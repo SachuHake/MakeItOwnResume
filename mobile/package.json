@@ -1,0 +1,18 @@
+{
+  "name": "make-it-own-resume-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android app (Capacitor) for Make It Own Resume",
+  "scripts": {
+    "apk": "bash build-apk.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.1",
+    "@capacitor/core": "6.2.1",
+    "@capacitor/filesystem": "6.0.3",
+    "@capacitor/share": "6.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.1"
+  }
+}

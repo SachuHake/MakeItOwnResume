@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Make It Own Resume</string>
+    <string name="title_activity_main">Make It Own Resume</string>
+    <string name="package_name">com.makeitownresume.app</string>
+    <string name="custom_url_scheme">com.makeitownresume.app</string>
+</resources>

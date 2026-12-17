@@ -1,0 +1,9 @@
+node_modules/
+data/
+.env
+dist/
+mobile/node_modules/
+mobile/android/app/build/
+mobile/android/.gradle/
+mobile/android/build/
+data-server.log

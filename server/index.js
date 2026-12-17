@@ -1,0 +1,618 @@
+// Make It Own Resume - API + website server.
+const path = require('path');
+const express = require('express');
+const { db } = require('./db');
+const crypto = require('crypto');
+const { hashPassword, verifyPassword, signToken, readToken } = require('./auth');
+const { sendMail, resetEmail } = require('./mailer');
+const { resumePdf, templates } = require('./pdf');
+const upi = require('./upigateway');
+const pages = require('./pages');
+const sec = require('./security');
+
+const PORT = Number(process.env.PORT || 4000);
+// Prices, pass length, UPIGateway key and business details: set by the super admin in Admin > Settings (stored in the settings table).
+// The .env values are only the starting defaults.
+const SETTING_DEFAULTS = {
+  price_single: String(process.env.PRICE_SINGLE || 50),
+  price_pass: String(process.env.PRICE_PASS || 199),
+  pass_days: String(process.env.PASS_DAYS || 15),
+  pass_daily_limit: String(process.env.PASS_DAILY_LIMIT ?? 2),     // downloads per day on the pass (0 = no limit)
+  // UPIGateway API key (portal.ekqr.in > API / Developer section)
+  upigateway_key: process.env.UPIGATEWAY_KEY || '',
+  // Business details shown on the Contact / Terms / Privacy pages (Google needs these to be real)
+  biz_name: process.env.BUSINESS_NAME || 'Make It Own Resume',
+  support_email: process.env.SUPPORT_EMAIL || '',
+  support_phone: process.env.SUPPORT_PHONE || '',
+  biz_address: process.env.BUSINESS_ADDRESS || '',
+};
+function settings() {
+  const out = { ...SETTING_DEFAULTS };
+  for (const r of db.prepare('SELECT key, value FROM settings').all()) if (r.key in out) out[r.key] = r.value;
+  return { priceSingle: +out.price_single, pricePass: +out.price_pass, passDays: +out.pass_days, passDailyLimit: +out.pass_daily_limit,
+    bizName: out.biz_name, supportEmail: out.support_email, supportPhone: out.support_phone, bizAddress: out.biz_address };
+}
+// The UPIGateway API key, or null when payments are not set up. Mock mode works without a key.
+function upiKey() {
+  const row = db.prepare("SELECT value FROM settings WHERE key = 'upigateway_key'").get();
+  const key = row ? row.value : SETTING_DEFAULTS.upigateway_key;
+  return key || (upi.MOCK ? 'mock-key' : null);
+}
+// The public address of the site (for payment return links, canonical URLs and the sitemap).
+const siteUrl = (req) => (process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+const PLAN_IDS = ['single', 'pass15'];
+const planAmount = (plan, st = settings()) => (plan === 'single' ? st.priceSingle : st.pricePass);
+const RESET_MINUTES = 15;
+
+const app = express();
+// Behind a hosting proxy (Render, Railway, Nginx...) the client IP and https come from X-Forwarded-* headers. Only trust
+// them from proxies on the same machine or private network (TRUST_PROXY in .env overrides), so nobody can fake an IP
+// to get around the rate limits.
+app.set('trust proxy', process.env.TRUST_PROXY || 'loopback, linklocal, uniquelocal');
+app.disable('x-powered-by');
+
+// Security headers expected of a public site (and checked by Google / payment gateways).
+app.use((req, res, next) => {
+  if (process.env.FORCE_HTTPS === '1' && !req.secure && req.method === 'GET' && !req.path.startsWith('/api/')) {
+    return res.redirect(301, 'https://' + req.get('host') + req.originalUrl);
+  }
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(self)',
+  });
+  if (req.secure) res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  next();
+});
+// Content-Security-Policy on every response: only this site's scripts run (see server/security.js).
+app.use(sec.csp);
+
+// Mock UPIGateway (UPIGATEWAY_MOCK=1 in .env): fake API and payment page for testing.
+if (upi.MOCK) app.use('/mock-upigateway', require('./upigateway-mock')());
+
+// UPIGateway webhook (form-encoded or JSON, not signed). Nothing in it is trusted: it only tells us which order
+// to check, and the order is marked paid only if UPIGateway's status API says so.
+app.post('/api/upigateway/webhook', express.urlencoded({ extended: false, limit: '64kb' }), express.json({ limit: '64kb' }), async (req, res) => {
+  const code = String(req.body?.client_txn_id || '').toUpperCase();
+  const order = code ? db.prepare('SELECT * FROM payment_orders WHERE code = ?').get(code) : null;
+  if (order && !order.paid_at && order.upi_txn_date) {
+    lastUpiCheck.delete(order.code);
+    try { await syncUpi(order); } catch (e) { console.error('[upigateway] webhook:', e.message); return res.status(500).json({ error: 'retry' }); }
+  }
+  res.json({ ok: true });
+});
+
+app.use(express.json({ limit: '1mb' }));
+
+// The API answers other websites only for the Android app (Capacitor WebView) and CORS_ORIGINS (see server/security.js).
+app.use('/api', sec.cors);
+
+// Sessions end when the password changes: tokens made before then stop working.
+if (!db.prepare('PRAGMA table_info(users)').all().some((c) => c.name === 'pw_changed_at')) db.exec('ALTER TABLE users ADD COLUMN pw_changed_at INTEGER');
+function setPassword(userId, password) {
+  db.prepare('UPDATE users SET password_hash = ?, pw_changed_at = ? WHERE id = ?').run(hashPassword(password), Date.now(), userId);
+  return db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
+}
+
+// Rate limits (per client IP; login also per account).
+const loginFails = sec.limiter({ windowMs: 15 * 60000, max: 8 });      // wrong passwords per account+IP
+const loginIp = sec.limiter({ windowMs: 15 * 60000, max: 40 });        // login attempts per IP, any account
+const limitRegister = sec.rateLimit({ windowMs: 60 * 60000, max: 10, message: 'Too many sign-ups from here. Please try again later.' });
+const limitForgot = sec.rateLimit({ windowMs: 15 * 60000, max: 5, message: 'Too many reset requests. Please wait 15 minutes.' });
+const limitReset = sec.rateLimit({ windowMs: 15 * 60000, max: 15, message: 'Too many attempts. Please wait 15 minutes.' });
+const pdfHourly = sec.limiter({ windowMs: 60 * 60000, max: 30 });     // PDFs per user per hour
+const pdfBusy = new Set();                                             // users with a PDF being made now
+let pdfRunning = 0; const PDF_MAX_AT_ONCE = 3;
+
+// ---------- helpers ----------
+const passActive = (u) => !!(u && u.pass_until && u.pass_until > db.prepare("SELECT datetime('now') AS n").get().n);
+const publicUser = (u) => u && ({ id: u.id, name: u.name, email: u.email, role: u.role, phone: u.phone || '', passUntil: passActive(u) ? u.pass_until : null, createdAt: u.created_at });
+
+function auth(req, res, next) {
+  const token = (req.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  const data = readToken(token);
+  if (!data) return res.status(401).json({ error: 'Please log in again.' });
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(data.uid);
+  if (!user) return res.status(401).json({ error: 'Account not found.' });
+  if (user.pw_changed_at && !(data.iat >= user.pw_changed_at)) return res.status(401).json({ error: 'Your password was changed. Please log in again.' });
+  req.user = user;
+  next();
+}
+const isAdminRole = (role) => role === 'admin' || role === 'superadmin';
+const adminOnly = (req, res, next) => (isAdminRole(req.user.role) ? next() : res.status(403).json({ error: 'Admin only.' }));
+const superOnly = (req, res, next) => (req.user.role === 'superadmin' ? next() : res.status(403).json({ error: 'Only a super admin can do this.' }));
+const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s || '');
+
+// ---------- public config ----------
+app.get('/api/config', (req, res) => {
+  res.json({ appName: 'Make It Own Resume', ...settings(), upi: { enabled: house.ON || !!upiKey(), ...(house.ON && { house: true }), ...((upi.MOCK || house.MOCK) && { mock: true }) } });
+});
+
+// Unambiguous characters for codes people read out or type (no 0/O, 1/I/L).
+const randCode = (n) => Array.from(crypto.randomBytes(n), (b) => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
+
+// ---------- In-house UPI (HOUSE_UPI=1, or HOUSE_UPI_MOCK=1 for testing): see server/houseupi.js ----------
+// When on, its POST /api/pay/upi is registered first and takes the place of the UPIGateway one below.
+const house = require('./houseupi');
+if (house.ON) house.mount(app, { db, auth, adminOnly, settings, siteUrl, planAmount, PLAN_IDS, resumeAccess, randCode, confirmOrder });
+
+// ---------- UPIGateway ----------
+// Creates an order on UPIGateway and returns its payment page (QR code on a computer, UPI app buttons on a phone).
+// The website opens it in a new tab; the Android app opens it in the phone's browser. The pay page polls the status.
+app.post('/api/pay/upi', auth, async (req, res) => {
+  const key = upiKey();
+  if (!key) return res.status(400).json({ error: 'Online payment is not set up yet. Please try again later.' });
+  const plan = PLAN_IDS.includes(req.body.plan) ? req.body.plan : null;
+  if (!plan) return res.status(400).json({ error: 'Choose a plan.' });
+  const mobile = String(req.body.mobile || '').replace(/\D/g, '').replace(/^(?:91|0)(?=\d{10}$)/, '');
+  if (!/^[6-9]\d{9}$/.test(mobile)) return res.status(400).json({ error: 'Enter your 10-digit mobile number.' });
+  const st = settings();
+  let resumeId = null, title = '';
+  if (plan === 'single') {
+    const r = db.prepare('SELECT * FROM resumes WHERE id = ? AND user_id = ?').get(req.body.resumeId, req.user.id);
+    if (!r) return res.status(400).json({ error: 'Resume not found.' });
+    if (resumeAccess(r, req.user).paidVersion) return res.status(400).json({ error: 'This resume is already unlocked.' });
+    resumeId = r.id; title = r.title;
+  }
+  db.prepare('UPDATE users SET phone = ? WHERE id = ?').run(mobile, req.user.id);
+  const amountRupees = planAmount(plan, st);
+  let code;
+  do { code = 'MIOR-' + randCode(6); } while (db.prepare('SELECT 1 FROM payment_orders WHERE code = ?').get(code));
+  const info = plan === 'single' ? `Resume download: ${title}`.slice(0, 80) : `${st.passDays}-day download pass`;
+  // UPIGateway wants a name of 3-95 characters.
+  let name = req.user.name.replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 95);
+  if (name.length < 3) name = 'Customer';
+  const date = upi.txnDate();
+  try {
+    const o = await upi.createOrder(key, {
+      code, amountRupees, info, name, email: req.user.email, mobile, udf1: plan,
+      redirectUrl: `${siteUrl(req)}/pay/done`,
+    });
+    if (!o.payment_url) throw new Error('No payment_url in the UPIGateway reply');
+    db.prepare(`INSERT INTO payment_orders (code, user_id, plan, resume_id, amount_paise, expires_at, upi_order_id, upi_payment_url, upi_txn_date)
+      VALUES (?, ?, ?, ?, ?, datetime('now', '+60 minutes'), ?, ?, ?)`).run(code, req.user.id, plan, resumeId, amountRupees * 100, String(o.order_id || ''), o.payment_url, date);
+    res.json({ code, amount: String(amountRupees), paymentUrl: o.payment_url });
+  } catch (e) {
+    console.error('[upigateway] create:', e.message);
+    res.status(502).json({ error: e.badKey ? 'The UPI payment key is wrong. Ask the admin to check it in Settings.' : 'Could not start the UPI payment. Please try again.' });
+  }
+});
+
+// Ask UPIGateway whether an open order has been paid (used by the status poll, the webhook and the return page).
+const lastUpiCheck = new Map();
+async function syncUpi(order) {
+  const key = upiKey();
+  if (!key || order.paid_at || !order.upi_txn_date) return;
+  const now = Date.now();
+  if (now - (lastUpiCheck.get(order.code) || 0) < 4000) return;
+  lastUpiCheck.set(order.code, now);
+  let d;
+  try { d = await upi.checkOrder(key, order.code, order.upi_txn_date); }
+  catch (e) { if (/not found/i.test(e.message)) return; throw e; }       // not created on their side yet / unknown
+  if (d.status !== 'success') return;
+  // The exact amount must have been paid, for this order.
+  if (String(d.client_txn_id || '').toUpperCase() !== order.code || Math.round(Number(d.amount) * 100) !== order.amount_paise) {
+    console.error(`[upigateway] ${order.code}: paid amount ${d.amount} does not match ₹${order.amount_paise / 100}; not unlocked.`);
+    return;
+  }
+  // Use the bank UTR when there is one; if that UTR is already on another payment, use the order code.
+  let ref = String(d.upi_txn_id || '').trim() || order.code;
+  if (ref !== order.code && db.prepare('SELECT 1 FROM payments WHERE utr = ? AND order_code IS NOT ?').get(ref, order.code)) ref = order.code;
+  confirmOrder(order, ref, `Paid by UPI via UPIGateway${d.customer_vpa ? ` from ${String(d.customer_vpa).slice(0, 60)}` : ''}`);
+}
+
+// The customer's browser comes back here after paying on UPIGateway's page (client_txn_id is added by UPIGateway).
+app.get('/pay/done', async (req, res) => {
+  const code = String(req.query.client_txn_id || '').toUpperCase();
+  let order = code ? db.prepare('SELECT * FROM payment_orders WHERE code = ?').get(code) : null;
+  if (order && !order.paid_at) {
+    lastUpiCheck.delete(order.code);
+    try { await syncUpi(order); } catch (e) { console.error('[upigateway] return:', e.message); }
+    order = db.prepare('SELECT * FROM payment_orders WHERE code = ?').get(code);
+  }
+  res.set('X-Robots-Tag', 'noindex').send(pages.payDone(settings(), !!(order && order.paid_at), order && order.code, order && order.resume_id));
+});
+
+// ---------- auth ----------
+app.post('/api/auth/register', limitRegister, (req, res) => {
+  const name = String(req.body.name || '').trim();
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const password = String(req.body.password || '');
+  if (!name) return res.status(400).json({ error: 'Name is required.' });
+  if (!isEmail(email)) return res.status(400).json({ error: 'Enter a valid email.' });
+  if (sec.passwordProblem(password)) return res.status(400).json({ error: sec.passwordProblem(password) });
+  if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) return res.status(409).json({ error: 'Email already registered. Please log in.' });
+  const info = db.prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)').run(name, email, hashPassword(password));
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
+  res.json({ token: signToken(user), user: publicUser(user) });
+});
+
+app.post('/api/auth/login', (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const ip = loginIp.hit(req.ip), acct = `${email}|${req.ip}`, fails = loginFails.peek(acct);
+  if (!ip.ok || !fails.ok) return sec.tooMany(res, Math.max(ip.ok ? 0 : ip.retryAfter, fails.ok ? 0 : fails.retryAfter), 'Too many login attempts. Please wait 15 minutes, or reset your password.');
+  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+  if (!user || !verifyPassword(String(req.body.password || ''), user.password_hash)) {
+    loginFails.hit(acct);
+    return res.status(401).json({ error: 'Wrong email or password.' });
+  }
+  loginFails.clear(acct);
+  res.json({ token: signToken(user), user: publicUser(user) });
+});
+
+app.get('/api/me', auth, (req, res) => {
+  res.json({ user: publicUser(req.user) });
+});
+
+app.post('/api/me/password', auth, (req, res) => {
+  const { current, next } = req.body || {};
+  if (!verifyPassword(String(current || ''), req.user.password_hash)) return res.status(400).json({ error: 'Current password is wrong.' });
+  if (sec.passwordProblem(next)) return res.status(400).json({ error: 'New p' + sec.passwordProblem(next).slice(1) });
+  if (String(next) === String(current)) return res.status(400).json({ error: 'Choose a new password different from the current one.' });
+  // Other sessions are logged out; this one gets a fresh token.
+  res.json({ ok: true, token: signToken(setPassword(req.user.id, String(next))) });
+});
+
+// ---------- password reset by email ----------
+// Creates a 6-digit code (stored hashed, valid RESET_MINUTES) and emails it to the user's registered address.
+// kind: false (user asked), true (admin started it) or 'invite' (new admin account: set your password).
+async function sendResetCode(user, byAdmin = false) {
+  db.prepare('UPDATE password_resets SET used = 1 WHERE user_id = ? AND used = 0').run(user.id);
+  const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+  db.prepare("INSERT INTO password_resets (user_id, code_hash, expires_at) VALUES (?, ?, datetime('now', '+' || ? || ' minutes'))")
+    .run(user.id, hashPassword(code), RESET_MINUTES);
+  return sendMail({ to: user.email, ...resetEmail({ name: user.name, code, minutes: RESET_MINUTES, byAdmin }) });
+}
+
+// Always answers the same way, so nobody can find out which emails are registered.
+app.post('/api/auth/forgot', limitForgot, async (req, res, next) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    if (!isEmail(email)) return res.status(400).json({ error: 'Enter a valid email.' });
+    const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+    if (user) {
+      const recent = db.prepare("SELECT 1 FROM password_resets WHERE user_id = ? AND created_at > datetime('now','-60 seconds')").get(user.id);
+      if (!recent) await sendResetCode(user);
+    }
+    res.json({ ok: true, minutes: RESET_MINUTES });
+  } catch (e) { console.error('[mail] reset email failed:', e.message); res.status(503).json({ error: 'The email could not be sent right now. Please try again in a few minutes.' }); }
+});
+
+app.post('/api/auth/reset', limitReset, (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const code = String(req.body.code || '').replace(/\D/g, '');
+  const password = String(req.body.password || '');
+  if (sec.passwordProblem(password)) return res.status(400).json({ error: 'New p' + sec.passwordProblem(password).slice(1) });
+  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+  const row = user && db.prepare("SELECT * FROM password_resets WHERE user_id = ? AND used = 0 AND expires_at > datetime('now') ORDER BY id DESC LIMIT 1").get(user.id);
+  if (!row) return res.status(400).json({ error: 'This code has expired or is not valid. Request a new code.' });
+  if (row.attempts >= 5) return res.status(429).json({ error: 'Too many wrong attempts. Request a new code.' });
+  if (!verifyPassword(code, row.code_hash)) {
+    db.prepare('UPDATE password_resets SET attempts = attempts + 1 WHERE id = ?').run(row.id);
+    return res.status(400).json({ error: `Wrong code. ${4 - row.attempts} attempt(s) left.` });
+  }
+  db.prepare('UPDATE password_resets SET used = 1 WHERE id = ?').run(row.id);
+  const fresh = setPassword(user.id, password);           // also logs out every other session
+  res.json({ token: signToken(fresh), user: publicUser(fresh) });
+});
+
+// ---------- resumes ----------
+// Valid template ids come straight from public/templates.js, so adding a template needs no server change.
+const isTemplate = (id) => templates().TEMPLATES.some((t) => t.id === id);
+// The ₹ per-resume plan pays for ONE version: free edits until the first download, then that exact version can be
+// downloaded again, but any change to the content, template or colour locks it until it is paid for again.
+// (The title is only the name in "My resumes" and is not part of the PDF.) The pass is unlimited while it runs.
+const stable = (v) => (Array.isArray(v) ? `[${v.map(stable).join(',')}]`
+  : v && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + stable(v[k])).join(',')}}` : JSON.stringify(v ?? null));
+const resumeHash = (r) => crypto.createHash('sha256').update(r.template + '\n' + stable(JSON.parse(r.data || '{}'))).digest('hex');
+function resumeAccess(r, user) {
+  const pass = passActive(user);
+  const paidVersion = !!r.unlocked && (!r.paid_hash || r.paid_hash === resumeHash(r));
+  const changed = !!r.unlocked && !!r.paid_hash && !paidVersion;
+  return { allowed: pass || paidVersion, pass, paidVersion, downloaded: !!r.unlocked && !!r.paid_hash, changed };
+}
+// Pass daily limit: each different resume version downloaded today (India time) counts once; admins are not limited.
+const indiaDay = () => db.prepare("SELECT date('now', '+5 hours', '+30 minutes') AS d").get().d;
+function passQuota(user, hash) {
+  const limit = settings().passDailyLimit;
+  if (!limit || isAdminRole(user.role)) return { limit: 0, used: 0, left: Infinity, again: false };
+  const day = indiaDay();
+  const used = db.prepare('SELECT COUNT(*) AS c FROM pass_downloads WHERE user_id = ? AND day = ?').get(user.id, day).c;
+  const again = !!(hash && db.prepare('SELECT 1 FROM pass_downloads WHERE user_id = ? AND day = ? AND hash = ?').get(user.id, day, hash));
+  return { limit, used, left: Math.max(0, limit - used), again, day };
+}
+const rowToResume = (r, user) => {
+  const a = resumeAccess(r, user);
+  return { id: r.id, title: r.title, template: r.template, data: JSON.parse(r.data || '{}'), updatedAt: r.updated_at,
+    unlocked: a.paidVersion, canDownload: a.allowed, downloadedVersion: a.downloaded && a.paidVersion, changedSinceDownload: a.changed, pass: a.pass };
+};
+
+app.get('/api/resumes', auth, (req, res) => {
+  res.json(db.prepare('SELECT * FROM resumes WHERE user_id = ? ORDER BY updated_at DESC').all(req.user.id).map((r) => rowToResume(r, req.user)));
+});
+
+app.get('/api/resumes/:id', auth, (req, res) => {
+  const r = db.prepare('SELECT * FROM resumes WHERE id = ? AND user_id = ?').get(req.params.id, req.user.id);
+  if (!r) return res.status(404).json({ error: 'Resume not found.' });
+  res.json(rowToResume(r, req.user));
+});
+
+app.post('/api/resumes', auth, (req, res) => {
+  const count = db.prepare('SELECT COUNT(*) AS c FROM resumes WHERE user_id = ?').get(req.user.id).c;
+  if (count >= 20) return res.status(400).json({ error: 'You can keep up to 20 resumes.' });
+  const template = isTemplate(req.body.template) ? req.body.template : 'aurora';
+  const info = db.prepare('INSERT INTO resumes (user_id, title, template, data) VALUES (?, ?, ?, ?)')
+    .run(req.user.id, String(req.body.title || 'My Resume').slice(0, 80), template, JSON.stringify(sec.cleanResumeData(req.body.data)));
+  res.json(rowToResume(db.prepare('SELECT * FROM resumes WHERE id = ?').get(info.lastInsertRowid), req.user));
+});
+
+app.put('/api/resumes/:id', auth, (req, res) => {
+  const r = db.prepare('SELECT * FROM resumes WHERE id = ? AND user_id = ?').get(req.params.id, req.user.id);
+  if (!r) return res.status(404).json({ error: 'Resume not found.' });
+  const template = isTemplate(req.body.template) ? req.body.template : r.template;
+  db.prepare("UPDATE resumes SET title = ?, template = ?, data = ?, updated_at = datetime('now') WHERE id = ?")
+    .run(String(req.body.title ?? r.title).slice(0, 80), template, JSON.stringify(sec.cleanResumeData(req.body.data ?? JSON.parse(r.data))), r.id);
+  res.json(rowToResume(db.prepare('SELECT * FROM resumes WHERE id = ?').get(r.id), req.user));
+});
+
+app.delete('/api/resumes/:id', auth, (req, res) => {
+  db.prepare('DELETE FROM resumes WHERE id = ? AND user_id = ?').run(req.params.id, req.user.id);
+  res.json({ ok: true });
+});
+
+// Download permission check - the client asks before generating the PDF.
+app.get('/api/resumes/:id/can-download', auth, (req, res) => {
+  const r = db.prepare('SELECT * FROM resumes WHERE id = ? AND user_id = ?').get(req.params.id, req.user.id);
+  if (!r) return res.status(404).json({ error: 'Resume not found.' });
+  const a = resumeAccess(r, req.user);
+  // On the pass (and not separately bought for this version), today's download limit applies.
+  if (a.pass && !a.paidVersion) {
+    const q = passQuota(req.user, resumeHash(r));
+    const blocked = q.limit && !q.again && q.left <= 0;
+    return res.json({ allowed: !blocked, limitReached: !!blocked, dailyLimit: q.limit, dailyLeft: q.limit ? q.left : null, again: q.again });
+  }
+  res.json({ allowed: a.allowed, changed: a.changed && !a.pass });
+});
+
+// The PDF itself: made on the server and only for resumes the user has paid for (no client-side bypass).
+app.get('/api/resumes/:id/pdf', auth, async (req, res, next) => {
+  try {
+    const r = db.prepare('SELECT * FROM resumes WHERE id = ? AND user_id = ?').get(req.params.id, req.user.id);
+    if (!r) return res.status(404).json({ error: 'Resume not found.' });
+    const a = resumeAccess(r, req.user);
+    if (!a.allowed) return res.status(402).json({ error: a.changed ? 'You changed this resume after downloading it. Pay again to download the new version.' : 'Pay to download this resume.' });
+    let passCount = null;
+    if (a.pass && !a.paidVersion) {
+      const h = resumeHash(r), q = passQuota(req.user, h);
+      if (q.limit && !q.again && q.left <= 0) return res.status(429).json({ error: `Daily limit reached: the pass allows ${q.limit} downloads a day. It resets at midnight (India time).`, limitReached: true });
+      if (q.limit && !q.again) passCount = { day: q.day, hash: h };
+    }
+    const data = sec.cleanResumeData(JSON.parse(r.data || '{}'));   // cleaned again: older rows were saved before the check
+    // Making a PDF is heavy (headless Chrome): one at a time per user, a few at a time in all, 30 an hour per user.
+    if (pdfBusy.has(req.user.id)) return res.status(429).json({ error: 'Your PDF is still being made. Please wait a moment.' });
+    if (pdfRunning >= PDF_MAX_AT_ONCE) return res.set('Retry-After', '5').status(503).json({ error: 'Many PDFs are being made right now. Please try again in a few seconds.' });
+    const hourly = pdfHourly.hit(String(req.user.id));
+    if (!hourly.ok) return sec.tooMany(res, hourly.retryAfter, 'Too many downloads this hour. Please try again later.');
+    pdfBusy.add(req.user.id); pdfRunning++;
+    let pdf;
+    try { pdf = await resumePdf(data, r.template); } finally { pdfBusy.delete(req.user.id); pdfRunning--; }
+    const file = ((data.fullName || 'resume').trim().replace(/[^\w]+/g, '_') || 'resume') + '_Resume.pdf';
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${file}"`, 'Access-Control-Expose-Headers': 'Content-Disposition' });
+    if (passCount) db.prepare('INSERT OR IGNORE INTO pass_downloads (user_id, day, resume_id, hash) VALUES (?, ?, ?, ?)').run(req.user.id, passCount.day, r.id, passCount.hash);
+    // First download on the per-resume plan fixes the paid version (pass downloads don't use it up).
+    if (!a.pass && r.unlocked && !r.paid_hash) db.prepare('UPDATE resumes SET paid_hash = ? WHERE id = ?').run(resumeHash(r), r.id);
+    res.send(Buffer.from(pdf));
+  } catch (e) { next(e); }
+});
+
+// ---------- payments (user side) ----------
+// The pay page asks this every few seconds; it turns "paid" as soon as UPIGateway confirms the payment.
+app.get('/api/pay/order/:code/status', auth, async (req, res) => {
+  const code = String(req.params.code).toUpperCase();
+  let o = db.prepare('SELECT * FROM payment_orders WHERE code = ? AND user_id = ?').get(code, req.user.id);
+  if (!o) return res.status(404).json({ error: 'Order not found.' });
+  if (!o.paid_at && o.upi_txn_date) {
+    try { await syncUpi(o); } catch (e) { console.error('[upigateway] status:', e.message); }
+    o = db.prepare('SELECT * FROM payment_orders WHERE code = ?').get(code);
+  }
+  if (o.paid_at) return res.json({ status: 'paid', utr: o.paid_utr, paidAt: o.paid_at, plan: o.plan, resumeId: o.resume_id });
+  const p = db.prepare('SELECT status FROM payments WHERE order_code = ?').get(o.code);
+  res.json({ status: p ? (p.status === 'approved' ? 'paid' : p.status === 'rejected' ? 'rejected' : 'submitted') : 'waiting' });
+});
+
+app.get('/api/payments/mine', auth, (req, res) => {
+  res.json(db.prepare(`SELECT p.id, p.plan, p.resume_id, r.title AS resume_title, p.amount, p.amount_paise, p.order_code, p.utr, p.status, p.note, p.created_at, p.reviewed_at
+    FROM payments p LEFT JOIN resumes r ON r.id = p.resume_id WHERE p.user_id = ? ORDER BY p.id DESC`).all(req.user.id));
+});
+
+// ---------- admin ----------
+app.get('/api/admin/stats', auth, adminOnly, (req, res) => {
+  const one = (sql) => db.prepare(sql).get().c;
+  res.json({
+    users: one("SELECT COUNT(*) AS c FROM users WHERE role = 'user'"),
+    activePasses: one("SELECT COUNT(*) AS c FROM users WHERE role = 'user' AND pass_until > datetime('now')"),
+    payments: one("SELECT COUNT(*) AS c FROM payments WHERE status = 'approved'"),
+    revenue: one("SELECT ROUND(COALESCE(SUM(COALESCE(amount_paise, amount * 100)), 0) / 100.0, 2) AS c FROM payments WHERE status = 'approved'"),
+    resumes: one('SELECT COUNT(*) AS c FROM resumes'),
+  });
+});
+
+app.get('/api/admin/payments', auth, adminOnly, (req, res) => {
+  const status = ['pending', 'approved', 'rejected'].includes(req.query.status) ? req.query.status : null;
+  const rows = db.prepare(`
+    SELECT p.*, u.name, u.email, r.title AS resume_title, a.name AS reviewer FROM payments p JOIN users u ON u.id = p.user_id
+    LEFT JOIN resumes r ON r.id = p.resume_id LEFT JOIN users a ON a.id = p.reviewed_by
+    ${status ? 'WHERE p.status = ?' : ''} ORDER BY p.id DESC LIMIT 500`).all(...(status ? [status] : []));
+  res.json(rows);
+});
+
+// A confirmed payment: 'single' unlocks that resume; 'pass15' adds the pass days (from Settings) from now (or from the end of a running pass).
+function grant(p) {
+  if (p.plan === 'single' && p.resume_id) db.prepare('UPDATE resumes SET unlocked = 1, paid_hash = NULL WHERE id = ?').run(p.resume_id);
+  if (p.plan === 'pass15') extendPass(p.user_id, settings().passDays);
+}
+function extendPass(userId, days) {
+  db.prepare(`UPDATE users SET pass_until = datetime(
+      CASE WHEN pass_until > datetime('now') THEN pass_until ELSE datetime('now') END, '+' || ? || ' days') WHERE id = ?`).run(days, userId);
+}
+
+app.get('/api/admin/users', auth, adminOnly, (req, res) => {
+  const q = `%${String(req.query.q || '').trim().toLowerCase()}%`;
+  const rows = db.prepare(`
+    SELECT u.*, (SELECT COUNT(*) FROM resumes r WHERE r.user_id = u.id) AS resume_count
+    FROM users u WHERE u.role = 'user' AND (lower(u.name) LIKE ? OR lower(u.email) LIKE ?)
+    ORDER BY u.id DESC LIMIT 500`).all(q, q);
+  res.json(rows.map((u) => ({ ...publicUser(u), resumeCount: u.resume_count })));
+});
+
+// Admin starts a password reset: the reset code is emailed to the user's registered address (the admin never sees a password).
+app.post('/api/admin/users/:id/send-reset', auth, adminOnly, async (req, res) => {
+  const u = db.prepare("SELECT * FROM users WHERE id = ? AND role = 'user'").get(req.params.id);
+  if (!u) return res.status(404).json({ error: 'User not found.' });
+  try { const r = await sendResetCode(u, true); res.json({ ok: true, email: u.email, sent: r.sent }); }
+  catch (e) { console.error('[mail] reset email failed:', e.message); res.status(503).json({ error: 'The email could not be sent. Check the SMTP settings in .env.' }); }
+});
+
+// ---------- super admin: settings ----------
+function adminSettings(req) {
+  const row = db.prepare("SELECT value FROM settings WHERE key = 'upigateway_key'").get();
+  return { ...settings(), upiKeySet: !!(row ? row.value : SETTING_DEFAULTS.upigateway_key), upiMock: upi.MOCK,
+    webhookUrl: `${siteUrl(req)}/api/upigateway/webhook`, redirectUrl: `${siteUrl(req)}/pay/done`, siteUrl: siteUrl(req),
+    // In-house UPI (server/houseupi.js): set in .env, shown read-only in Settings. The alert secret is never sent.
+    houseUpi: house.ON, houseMock: house.MOCK, houseVpa: house.ON ? house.VPA : '', housePayee: house.PAYEE, alertUrl: `${siteUrl(req)}/api/upi/alert` };
+}
+app.get('/api/admin/settings', auth, adminOnly, (req, res) => res.json(adminSettings(req)));
+app.put('/api/admin/settings', auth, superOnly, (req, res) => {
+  const b = req.body || {};
+  const int = (v, min, max) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : null; };
+  const priceSingle = int(b.priceSingle, 1, 100000), pricePass = int(b.pricePass, 1, 100000), passDays = int(b.passDays, 1, 365);
+  if (priceSingle === null || pricePass === null) return res.status(400).json({ error: 'Prices must be whole rupees between 1 and 1,00,000.' });
+  if (passDays === null) return res.status(400).json({ error: 'Pass length must be between 1 and 365 days.' });
+  const passDailyLimit = b.passDailyLimit === undefined ? settings().passDailyLimit : int(b.passDailyLimit, 0, 100);
+  if (passDailyLimit === null) return res.status(400).json({ error: 'Downloads per day must be between 0 (no limit) and 100.' });
+  const put = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
+  // UPIGateway key: secret, so it is only replaced when a new value is typed.
+  const upiKeyNew = String(b.upiKey || '').trim();
+  if (upiKeyNew && !/^[A-Za-z0-9-]{8,100}$/.test(upiKeyNew)) return res.status(400).json({ error: 'The UPIGateway API key looks wrong. Copy it again from the UPIGateway portal.' });
+  const supportEmail = String(b.supportEmail || '').trim();
+  if (supportEmail && !isEmail(supportEmail)) return res.status(400).json({ error: 'Enter a valid support email.' });
+  const pairs = [['price_single', priceSingle], ['price_pass', pricePass], ['pass_days', passDays], ['pass_daily_limit', passDailyLimit],
+    ['biz_name', String(b.bizName || '').trim().slice(0, 100) || 'Make It Own Resume'], ['support_email', supportEmail],
+    ['support_phone', String(b.supportPhone || '').replace(/[^\d+ -]/g, '').trim().slice(0, 20)], ['biz_address', String(b.bizAddress || '').trim().slice(0, 300)]];
+  if (upiKeyNew) pairs.push(['upigateway_key', upiKeyNew]);
+  if (b.upiClear) pairs.push(['upigateway_key', '']);
+  for (const [k, v] of pairs) put.run(k, String(v));
+  res.json(adminSettings(req));
+});
+
+// ---------- super admin: admin accounts ----------
+const adminRow = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role, createdAt: u.created_at });
+app.get('/api/admin/admins', auth, superOnly, (req, res) => {
+  res.json(db.prepare("SELECT * FROM users WHERE role IN ('admin', 'superadmin') ORDER BY role DESC, id").all().map(adminRow));
+});
+app.post('/api/admin/admins', auth, superOnly, async (req, res) => {
+  const name = String(req.body.name || '').trim();
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const role = req.body.role === 'superadmin' ? 'superadmin' : 'admin';
+  const password = String(req.body.password || '');
+  if (!name) return res.status(400).json({ error: 'Name is required.' });
+  if (!isEmail(email)) return res.status(400).json({ error: 'Enter a valid email.' });
+  if (password && sec.passwordProblem(password)) return res.status(400).json({ error: `${sec.passwordProblem(password)} Or leave it empty to email a set-up code.` });
+  const existing = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+  if (existing && isAdminRole(existing.role)) return res.status(409).json({ error: 'This email already has admin access.' });
+  if (existing) return res.status(409).json({ error: 'This email belongs to a user account. Use a different email for the admin login.' });
+  // No password given: create a random one and email a set-up code, so the new admin chooses their own password.
+  const info = db.prepare("INSERT INTO users (name, email, password_hash, role, pass_until) VALUES (?, ?, ?, ?, '9999-12-31 00:00:00')")
+    .run(name, email, hashPassword(password || crypto.randomBytes(24).toString('hex')), role);
+  const u = db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
+  let emailed = null;
+  if (!password) {
+    try { emailed = (await sendResetCode(u, 'invite')).sent; }
+    catch (e) { console.error('[mail] invite email failed:', e.message); emailed = false; }
+  }
+  res.json({ ok: true, admin: adminRow(u), emailed });
+});
+// The app always keeps at least one super admin, and nobody can change or remove their own access.
+function guardAdminChange(req, res) {
+  const u = db.prepare("SELECT * FROM users WHERE id = ? AND role IN ('admin', 'superadmin')").get(req.params.id);
+  if (!u) { res.status(404).json({ error: 'Admin not found.' }); return null; }
+  if (u.id === req.user.id) { res.status(400).json({ error: 'You cannot change your own access.' }); return null; }
+  return u;
+}
+const otherSupers = (id) => db.prepare("SELECT COUNT(*) AS c FROM users WHERE role = 'superadmin' AND id != ?").get(id).c;
+app.post('/api/admin/admins/:id/role', auth, superOnly, (req, res) => {
+  const u = guardAdminChange(req, res); if (!u) return;
+  const role = req.body.role === 'superadmin' ? 'superadmin' : 'admin';
+  if (u.role === 'superadmin' && role === 'admin' && !otherSupers(u.id)) return res.status(400).json({ error: 'There must be at least one super admin.' });
+  db.prepare('UPDATE users SET role = ? WHERE id = ?').run(role, u.id);
+  res.json({ ok: true });
+});
+// Removing admin access deletes the admin login (payments they approved keep their record).
+app.delete('/api/admin/admins/:id', auth, superOnly, (req, res) => {
+  const u = guardAdminChange(req, res); if (!u) return;
+  if (u.role === 'superadmin' && !otherSupers(u.id)) return res.status(400).json({ error: 'There must be at least one super admin.' });
+  db.prepare('DELETE FROM users WHERE id = ?').run(u.id);
+  res.json({ ok: true });
+});
+
+// Give / end a pass manually (e.g. cash payment).
+app.post('/api/admin/users/:id/access', auth, adminOnly, (req, res) => {
+  const u = db.prepare("SELECT id FROM users WHERE id = ? AND role = 'user'").get(req.params.id);
+  if (!u) return res.status(404).json({ error: 'User not found.' });
+  if (req.body.grant) extendPass(u.id, settings().passDays);
+  else db.prepare('UPDATE users SET pass_until = NULL WHERE id = ?').run(u.id);
+  res.json({ ok: true });
+});
+
+// ---------- Android app download (public, for everyone) ----------
+const APK_PATH = path.join(__dirname, '..', 'dist', 'MakeItOwnResume.apk');
+app.get('/api/app-info', (req, res) => res.json({ apk: require('fs').existsSync(APK_PATH) }));
+app.get('/download/app', (req, res) => {
+  if (!require('fs').existsSync(APK_PATH)) return res.status(404).send('The Android app is not available yet.');
+  res.download(APK_PATH, 'MakeItOwnResume.apk');
+});
+
+// ---------- static website ----------
+// Google needs: one canonical home page with real text, robots.txt, sitemap.xml, real 404s and the policy pages.
+app.get(['/', '/index.html'], (req, res) => {
+  if (req.path === '/index.html') return res.redirect(301, '/');
+  res.set('Cache-Control', 'no-cache').type('html').send(pages.home(settings(), siteUrl(req)));
+});
+app.get('/robots.txt', (req, res) => res.type('text/plain').send(pages.robots(siteUrl(req))));
+app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(pages.sitemap(siteUrl(req))));
+for (const slug of pages.LEGAL) app.get('/' + slug, (req, res) => res.type('html').send(pages.legal(slug, settings(), siteUrl(req))));
+// Code and styles are re-checked on every load (ETag, so unchanged files aren't re-downloaded) so an update reaches
+// browsers at once; images and icons may be cached for an hour.
+app.use(express.static(path.join(__dirname, '..', 'public'), {
+  index: false, maxAge: '1h',
+  setHeaders: (res, file) => { if (/\.(js|css|html|webmanifest)$/.test(file)) res.set('Cache-Control', 'no-cache'); },
+}));
+app.get(/^\/(?!api\/).*/, (req, res) => res.status(404).set('X-Robots-Tag', 'noindex').type('html').send(pages.notFound(settings())));
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: 'Something went wrong. Please try again.' });
+});
+
+// ---------- confirming a paid order (used by UPIGateway) ----------
+// Marks an order as paid: approves the customer's payment (creating it if they never typed a UTR) and unlocks the download.
+function confirmOrder(order, utr, how) {
+  const existing = db.prepare('SELECT * FROM payments WHERE order_code = ?').get(order.code);
+  if (existing && existing.status === 'approved') return 'duplicate';
+  if (existing) {
+    db.prepare("UPDATE payments SET status = 'approved', note = ?, reviewed_at = datetime('now'), reviewed_by = NULL WHERE id = ?")
+      .run(how + (utr && utr !== existing.utr ? ` (UTR ${utr})` : ''), existing.id);
+    grant(existing);
+  } else {
+    if (utr && db.prepare('SELECT 1 FROM payments WHERE utr = ?').get(utr)) return 'utr-used';
+    db.prepare(`INSERT INTO payments (user_id, plan, resume_id, amount, amount_paise, order_code, utr, status, note, reviewed_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 'approved', ?, datetime('now'))`)
+      .run(order.user_id, order.plan, order.resume_id, Math.round(order.amount_paise / 100), order.amount_paise, order.code, utr || order.code, how);
+    grant(order);
+  }
+  db.prepare("UPDATE payment_orders SET used = 1, paid_utr = ?, paid_at = datetime('now') WHERE code = ?").run(utr || existing?.utr || null, order.code);
+  return 'matched';
+}
+
+app.listen(PORT, '0.0.0.0', () => console.log(`Make It Own Resume running on http://localhost:${PORT}`));

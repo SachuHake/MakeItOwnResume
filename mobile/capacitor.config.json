@@ -1,0 +1,7 @@
+{
+  "appId": "com.makeitownresume.app",
+  "appName": "Make It Own Resume",
+  "webDir": "www",
+  "server": { "url": "http://10.116.174.60:4000", "cleartext": true, "androidScheme": "https" },
+  "android": { "allowMixedContent": true }
+}

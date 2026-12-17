@@ -1,0 +1,21 @@
+{
+  "name": "make-it-own-resume",
+  "version": "1.0.0",
+  "description": "Make It Own Resume - resume builder website with paid download and admin approval",
+  "main": "server/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "node --watch --env-file-if-exists=.env server/index.js",
+    "reset-admin": "node --env-file-if-exists=.env server/reset-admin.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "4.22.3",
+    "nodemailer": "10.6.7",
+    "puppeteer": "24.15.0",
+    "qrcode": "1.5.4"
+  }
+}
