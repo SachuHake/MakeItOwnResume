@@ -14,7 +14,8 @@ const PORT = Number(process.env.PORT || 4000);
 // Prices, pass length, UPIGateway key and business details: set by the super admin in Admin > Settings (stored in the settings table).
 // The .env values are only the starting defaults.
 const SETTING_DEFAULTS = {
-  price_single: String(process.env.PRICE_SINGLE || 50),
+  price_single: String(process.env.PRICE_SINGLE || 50),          // lowest template level (Simple)
+  price_step: String(process.env.PRICE_STEP || 0),               // added for each template level above the lowest
   price_pass: String(process.env.PRICE_PASS || 199),
   pass_days: String(process.env.PASS_DAYS || 15),
   pass_daily_limit: String(process.env.PASS_DAILY_LIMIT ?? 2),     // downloads per day on the pass (0 = no limit)
@@ -37,10 +38,22 @@ const SETTING_DEFAULTS = {
   house_upi_name: (process.env.HOUSE_UPI_NAME || '').trim() || 'Make It Own Resume',
 };
 const CLOSED_DEFAULT = 'The website is closed right now. Please come back later.';
+// ---------- template price levels ----------
+// Level 0 (Simple) costs the lowest price; each level up adds price_step. Levels come from public/templates.js.
+function priceTiers(base, step) {
+  const T = templates(), names = Object.fromEntries(T.CATEGORIES);
+  return T.PRICE_LEVELS.map((cat, i) => ({ cat, label: names[cat] || cat, price: base + i * step }));
+}
+function tplLevel(id) {
+  const T = templates(), t = T.TEMPLATES.find((x) => x.id === id);
+  return Math.max(0, t ? T.PRICE_LEVELS.indexOf(t.cat) : 0);
+}
+const levelPrice = (lvl, st) => st.priceSingle + lvl * st.priceStep;
 function settings() {
   const out = { ...SETTING_DEFAULTS };
   for (const r of db.prepare('SELECT key, value FROM settings').all()) if (r.key in out) out[r.key] = r.value;
-  return { priceSingle: +out.price_single, pricePass: +out.price_pass, passDays: +out.pass_days, passDailyLimit: +out.pass_daily_limit,
+  const priceSingle = +out.price_single, priceStep = +out.price_step;
+  return { priceSingle, priceStep, priceTiers: priceTiers(priceSingle, priceStep), pricePass: +out.price_pass, passDays: +out.pass_days, passDailyLimit: +out.pass_daily_limit,
     bizName: out.biz_name, supportEmail: out.support_email, supportPhone: out.support_phone, bizAddress: out.biz_address,
     singleOn: out.plan_single_on !== '0', passOn: out.plan_pass_on !== '0',
     siteOpen: out.site_open !== '0', closedMessage: out.closed_message };
@@ -59,7 +72,9 @@ function houseCfg() {
 // The public address of the site (for payment return links, canonical URLs and the sitemap).
 const siteUrl = (req) => (process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
 const PLAN_IDS = ['single', 'pass15'];
-const planAmount = (plan, st = settings()) => (plan === 'single' ? st.priceSingle : st.pricePass);
+// The amount to pay now. Per-resume plan: the price of the resume's template level, or only the difference when
+// a paid (not yet downloaded) resume was switched to a higher-level template.
+const planAmount = (plan, st = settings(), r = null, user = null) => (plan === 'single' ? (r ? resumeDue(r, user, st).due : st.priceSingle) : st.pricePass);
 const RESET_MINUTES = 15;
 
 const app = express();
@@ -188,7 +203,7 @@ const house = require('./houseupi');
 const PLAN_OFF = 'This plan is not available right now. Please choose the other one.';
 function planOnSale(plan) { const st = settings(); return plan === 'single' ? st.singleOn : st.passOn; }
 house.configure(houseCfg);
-house.mount(app, { db, auth, adminOnly, settings, siteUrl, planAmount, PLAN_IDS, resumeAccess, randCode, confirmOrder, planOnSale, PLAN_OFF });
+house.mount(app, { db, auth, adminOnly, settings, siteUrl, planAmount, tplLevel, PLAN_IDS, resumeAccess, randCode, confirmOrder, planOnSale, PLAN_OFF });
 
 // ---------- UPIGateway ----------
 // Creates an order on UPIGateway and returns its payment page (QR code on a computer, UPI app buttons on a phone).
@@ -202,15 +217,15 @@ app.post('/api/pay/upi', auth, async (req, res) => {
   const mobile = String(req.body.mobile || '').replace(/\D/g, '').replace(/^(?:91|0)(?=\d{10}$)/, '');
   if (!/^[6-9]\d{9}$/.test(mobile)) return res.status(400).json({ error: 'Enter your 10-digit mobile number.' });
   const st = settings();
-  let resumeId = null, title = '';
+  let resumeId = null, title = '', r = null, tplLvl = null;
   if (plan === 'single') {
-    const r = db.prepare('SELECT * FROM resumes WHERE id = ? AND user_id = ?').get(req.body.resumeId, req.user.id);
+    r = db.prepare('SELECT * FROM resumes WHERE id = ? AND user_id = ?').get(req.body.resumeId, req.user.id);
     if (!r) return res.status(400).json({ error: 'Resume not found.' });
     if (resumeAccess(r, req.user).paidVersion) return res.status(400).json({ error: 'This resume is already unlocked.' });
-    resumeId = r.id; title = r.title;
+    resumeId = r.id; title = r.title; tplLvl = tplLevel(r.template);
   }
   db.prepare('UPDATE users SET phone = ? WHERE id = ?').run(mobile, req.user.id);
-  const amountRupees = planAmount(plan, st);
+  const amountRupees = planAmount(plan, st, r, req.user);
   let code;
   do { code = 'MIOR-' + randCode(6); } while (db.prepare('SELECT 1 FROM payment_orders WHERE code = ?').get(code));
   const info = plan === 'single' ? `Resume download: ${title}`.slice(0, 80) : `${st.passDays}-day download pass`;
@@ -224,8 +239,8 @@ app.post('/api/pay/upi', auth, async (req, res) => {
       redirectUrl: `${siteUrl(req)}/pay/done`,
     });
     if (!o.payment_url) throw new Error('No payment_url in the UPIGateway reply');
-    db.prepare(`INSERT INTO payment_orders (code, user_id, plan, resume_id, amount_paise, expires_at, upi_order_id, upi_payment_url, upi_txn_date)
-      VALUES (?, ?, ?, ?, ?, datetime('now', '+60 minutes'), ?, ?, ?)`).run(code, req.user.id, plan, resumeId, amountRupees * 100, String(o.order_id || ''), o.payment_url, date);
+    db.prepare(`INSERT INTO payment_orders (code, user_id, plan, resume_id, amount_paise, expires_at, upi_order_id, upi_payment_url, upi_txn_date, tpl_level)
+      VALUES (?, ?, ?, ?, ?, datetime('now', '+60 minutes'), ?, ?, ?, ?)`).run(code, req.user.id, plan, resumeId, amountRupees * 100, String(o.order_id || ''), o.payment_url, date, tplLvl);
     res.json({ code, amount: String(amountRupees), paymentUrl: o.payment_url });
   } catch (e) {
     console.error('[upigateway] create:', e.message);
@@ -365,9 +380,20 @@ const stable = (v) => (Array.isArray(v) ? `[${v.map(stable).join(',')}]`
 const resumeHash = (r) => crypto.createHash('sha256').update(r.template + '\n' + stable(JSON.parse(r.data || '{}'))).digest('hex');
 function resumeAccess(r, user) {
   const pass = passActive(user);
-  const paidVersion = !!r.unlocked && (!r.paid_hash || r.paid_hash === resumeHash(r));
-  const changed = !!r.unlocked && !!r.paid_hash && !paidVersion;
-  return { allowed: pass || paidVersion, pass, paidVersion, downloaded: !!r.unlocked && !!r.paid_hash, changed };
+  // Paid for a lower template level than the one it uses now (switched up before downloading): pay the difference.
+  const levelOk = r.paid_level == null || tplLevel(r.template) <= r.paid_level;
+  const paidVersion = !!r.unlocked && levelOk && (!r.paid_hash || r.paid_hash === resumeHash(r));
+  const changed = !!r.unlocked && !!r.paid_hash && r.paid_hash !== resumeHash(r);
+  const upgrade = !!r.unlocked && !r.paid_hash && !levelOk;
+  return { allowed: pass || paidVersion, pass, paidVersion, downloaded: !!r.unlocked && !!r.paid_hash, changed, upgrade };
+}
+// What this resume costs on the per-resume plan: its template's full price, and what is due now.
+function resumeDue(r, user, st = settings()) {
+  const level = tplLevel(r.template), price = levelPrice(level, st);
+  const a = user ? resumeAccess(r, user) : { allowed: false, upgrade: false };
+  if (a.allowed && !a.pass) return { level, price, due: 0, upgrade: false };
+  if (a.upgrade) return { level, price, due: Math.max(0, price - levelPrice(r.paid_level, st)), upgrade: true, paidPrice: levelPrice(r.paid_level, st) };
+  return { level, price, due: price, upgrade: false };
 }
 // Pass daily limit: each different resume version downloaded today (India time) counts once; admins are not limited.
 const indiaDay = () => db.prepare("SELECT date('now', '+5 hours', '+30 minutes') AS d").get().d;
@@ -381,8 +407,10 @@ function passQuota(user, hash) {
 }
 const rowToResume = (r, user) => {
   const a = resumeAccess(r, user);
+  const p = resumeDue(r, user);
   return { id: r.id, title: r.title, template: r.template, data: JSON.parse(r.data || '{}'), updatedAt: r.updated_at,
-    unlocked: a.paidVersion, canDownload: a.allowed, downloadedVersion: a.downloaded && a.paidVersion, changedSinceDownload: a.changed, pass: a.pass };
+    unlocked: a.paidVersion, canDownload: a.allowed, downloadedVersion: a.downloaded && a.paidVersion, changedSinceDownload: a.changed, pass: a.pass,
+    price: p.price, due: p.due, upgrade: p.upgrade, paidPrice: p.paidPrice };
 };
 
 app.get('/api/resumes', auth, (req, res) => {
@@ -440,7 +468,7 @@ app.get('/api/resumes/:id/pdf', auth, async (req, res, next) => {
     const r = db.prepare('SELECT * FROM resumes WHERE id = ? AND user_id = ?').get(req.params.id, req.user.id);
     if (!r) return res.status(404).json({ error: 'Resume not found.' });
     const a = resumeAccess(r, req.user);
-    if (!a.allowed) return res.status(402).json({ error: a.changed ? 'You changed this resume after downloading it. Pay again to download the new version.' : 'Pay to download this resume.' });
+    if (!a.allowed) return res.status(402).json({ error: a.changed ? 'You changed this resume after downloading it. Pay again to download the new version.' : a.upgrade ? `You switched to a higher-priced template. Pay ₹${resumeDue(r, req.user).due} more to download.` : 'Pay to download this resume.' });
     let passCount = null;
     if (a.pass && !a.paidVersion) {
       const h = resumeHash(r), q = passQuota(req.user, h);
@@ -508,7 +536,12 @@ app.get('/api/admin/payments', auth, adminOnly, (req, res) => {
 
 // A confirmed payment: 'single' unlocks that resume; 'pass15' adds the pass days (from Settings) from now (or from the end of a running pass).
 function grant(p) {
-  if (p.plan === 'single' && p.resume_id) db.prepare('UPDATE resumes SET unlocked = 1, paid_hash = NULL WHERE id = ?').run(p.resume_id);
+  if (p.plan === 'single' && p.resume_id) {
+    // The template level paid for (from the order). Older orders without a level unlock every template.
+    const o = 'tpl_level' in p ? p : db.prepare('SELECT tpl_level FROM payment_orders WHERE code = ?').get(p.order_code) || {};
+    const lvl = o.tpl_level == null ? 99 : o.tpl_level;
+    db.prepare('UPDATE resumes SET unlocked = 1, paid_hash = NULL, paid_level = MAX(COALESCE(paid_level, -1), ?) WHERE id = ?').run(lvl, p.resume_id);
+  }
   if (p.plan === 'pass15') extendPass(p.user_id, settings().passDays);
 }
 function extendPass(userId, days) {
@@ -546,6 +579,8 @@ app.put('/api/admin/settings', auth, superOnly, (req, res) => {
   const b = req.body || {};
   const int = (v, min, max) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : null; };
   const priceSingle = int(b.priceSingle, 1, 100000), pricePass = int(b.pricePass, 1, 100000), passDays = int(b.passDays, 1, 365);
+  const priceStep = b.priceStep === undefined ? settings().priceStep : int(b.priceStep, 0, 100000);
+  if (priceStep === null) return res.status(400).json({ error: 'The difference per template level must be whole rupees from 0 to 1,00,000.' });
   if (priceSingle === null || pricePass === null) return res.status(400).json({ error: 'Prices must be whole rupees between 1 and 1,00,000.' });
   if (passDays === null) return res.status(400).json({ error: 'Pass length must be between 1 and 365 days.' });
   const passDailyLimit = b.passDailyLimit === undefined ? settings().passDailyLimit : int(b.passDailyLimit, 0, 100);
@@ -556,7 +591,7 @@ app.put('/api/admin/settings', auth, superOnly, (req, res) => {
   if (upiKeyNew && !/^[A-Za-z0-9-]{8,100}$/.test(upiKeyNew)) return res.status(400).json({ error: 'The UPIGateway API key looks wrong. Copy it again from the UPIGateway portal.' });
   const supportEmail = String(b.supportEmail || '').trim();
   if (supportEmail && !isEmail(supportEmail)) return res.status(400).json({ error: 'Enter a valid support email.' });
-  const pairs = [['price_single', priceSingle], ['price_pass', pricePass], ['pass_days', passDays], ['pass_daily_limit', passDailyLimit],
+  const pairs = [['price_single', priceSingle], ['price_step', priceStep], ['price_pass', pricePass], ['pass_days', passDays], ['pass_daily_limit', passDailyLimit],
     ['biz_name', String(b.bizName || '').trim().slice(0, 100) || 'Make It Own Resume'], ['support_email', supportEmail],
     ['support_phone', String(b.supportPhone || '').replace(/[^\d+ -]/g, '').trim().slice(0, 20)], ['biz_address', String(b.bizAddress || '').trim().slice(0, 300)]];
   if (upiKeyNew) pairs.push(['upigateway_key', upiKeyNew]);

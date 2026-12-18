@@ -8,8 +8,11 @@ const APP = 'Make It Own Resume';
 const DESCRIPTION = 'Make a professional, ATS-friendly resume online in minutes. 27 modern templates, free to build and preview, download a print-ready PDF';
 // The prices exactly as set in the Control panel, with only the plans that are on sale.
 const passOffer = (st) => `with the ${st.passDays}-day pass for ₹${st.pricePass} (${st.passDailyLimit ? `${st.passDailyLimit} download${st.passDailyLimit === 1 ? '' : 's'} a day` : 'unlimited downloads'})`;
-const priceText = (st) => [st.singleOn !== false && `for ₹${st.priceSingle} per resume`, st.passOn !== false && passOffer(st)].filter(Boolean).join(', or ');
-const shortPrice = (st) => st.singleOn !== false ? ` for ₹${st.priceSingle}` : st.passOn !== false ? ` with a ${st.passDays}-day pass for ₹${st.pricePass}` : '';
+// Per-resume price: one amount, or a range when templates are priced by level (Simple … Elegant).
+const tiers = (st) => (st.priceTiers && st.priceStep > 0 ? st.priceTiers : null);
+const singleRange = (st) => { const t = tiers(st); return t ? `₹${t[0].price} to ₹${t[t.length - 1].price}` : `₹${st.priceSingle}`; };
+const priceText = (st) => [st.singleOn !== false && `for ${tiers(st) ? 'from ' : ''}₹${st.priceSingle} per resume`, st.passOn !== false && passOffer(st)].filter(Boolean).join(', or ');
+const shortPrice = (st) => st.singleOn !== false ? ` for ${tiers(st) ? 'from ' : ''}₹${st.priceSingle}` : st.passOn !== false ? ` with a ${st.passDays}-day pass for ₹${st.pricePass}` : '';
 const UPDATED = '9 December 2026';
 
 let indexCache = { mtime: 0, html: '' };
@@ -42,7 +45,9 @@ function home(st, site) {
       description: desc, applicationCategory: 'BusinessApplication', operatingSystem: 'Web, Android',
       image: site + '/og-image.png', inLanguage: 'en-IN',
       offers: [
-        ...(st.singleOn === false ? [] : [{ '@type': 'Offer', name: 'One resume download', price: String(st.priceSingle), priceCurrency: 'INR' }]),
+        ...(st.singleOn === false ? [] : [tiers(st)
+          ? { '@type': 'AggregateOffer', name: 'One resume download', lowPrice: String(tiers(st)[0].price), highPrice: String(tiers(st)[tiers(st).length - 1].price), offerCount: String(tiers(st).length), priceCurrency: 'INR' }
+          : { '@type': 'Offer', name: 'One resume download', price: String(st.priceSingle), priceCurrency: 'INR' }]),
         ...(st.passOn === false ? [] : [{ '@type': 'Offer', name: `${st.passDays}-day download pass`, price: String(st.pricePass), priceCurrency: 'INR' }]),
       ],
     },
@@ -157,7 +162,7 @@ function legal(slug, st, site) {
 <p>These terms apply when you use the ${APP} website and Android app, run by ${biz}. By creating an account or making a payment, you agree to them.</p>
 <h2>The service</h2>
 <p>${APP} lets you build resumes from templates and preview them for free. Downloading a resume as a PDF needs one of these paid plans:</p>
-<ul>${st.singleOn === false ? '' : `<li><b>One resume: ₹${esc(st.priceSingle)}.</b> Covers one version of that resume. You can edit freely until the first download, and download that same version again at any time. Changing the resume (details, template or colour) after downloading it needs a new payment.</li>`}
+<ul>${st.singleOn === false ? '' : `<li><b>One resume: ${esc(singleRange(st))}.</b>${tiers(st) ? ` The price depends on the template's style: ${tiers(st).map((t) => `${esc(t.label)} ₹${esc(t.price)}`).join(', ')}. If you switch a paid resume to a higher-priced template before downloading it, you pay only the difference.` : ''} Covers one version of that resume. You can edit freely until the first download, and download that same version again at any time. Changing the resume (details, template or colour) after downloading it needs a new payment.</li>`}
 ${st.passOn === false ? '' : `<li><b>${pass}: ₹${esc(st.pricePass)}.</b> For ${esc(st.passDays)} days from the moment of payment: unlimited edits to all your resumes and ${st.passDailyLimit ? `up to <b>${esc(st.passDailyLimit)} PDF download${st.passDailyLimit === 1 ? '' : 's'} per day</b> (each different resume version counts once a day; the count resets at midnight India time)` : 'unlimited PDF downloads'}.</li>`}</ul>
 <p>Prices are in Indian Rupees and include any applicable taxes. A price change does not affect plans already paid for.</p>
 <h2>Your account</h2>

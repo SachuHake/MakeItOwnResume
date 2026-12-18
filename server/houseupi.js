@@ -118,23 +118,24 @@ function mount(app, d) {
     const mobile = String(req.body.mobile || '').replace(/\D/g, '').replace(/^(?:91|0)(?=\d{10}$)/, '');
     if (!/^[6-9]\d{9}$/.test(mobile)) return res.status(400).json({ error: 'Enter your 10-digit mobile number.' });   // mandatory
     db.prepare('UPDATE users SET phone = ? WHERE id = ?').run(mobile, req.user.id);
-    let resumeId = null, title = '';
+    let resumeId = null, title = '', r = null, tplLvl = null;
     if (plan === 'single') {
-      const r = db.prepare('SELECT * FROM resumes WHERE id = ? AND user_id = ?').get(req.body.resumeId, req.user.id);
+      r = db.prepare('SELECT * FROM resumes WHERE id = ? AND user_id = ?').get(req.body.resumeId, req.user.id);
       if (!r) return res.status(400).json({ error: 'Resume not found.' });
       if (d.resumeAccess(r, req.user).paidVersion) return res.status(400).json({ error: 'This resume is already unlocked.' });
-      resumeId = r.id; title = r.title;
+      resumeId = r.id; title = r.title; tplLvl = d.tplLevel(r.template);
     }
     const st = d.settings();
-    const amount = d.planAmount(plan, st) * 100;              // exactly the price set in Settings
+    // Exactly the price set in Settings for this template's level (or the difference after switching up).
+    const amount = d.planAmount(plan, st, r, req.user) * 100;
     const reply = (code, link) => res.json({ code, amount: rupees(amount), paymentUrl: `${d.siteUrl(req)}/upi/pay/${code}`, upiLink: link, title });
     // Pressing Pay again reuses the customer's open order for the same thing (still in time, or waiting for an admin),
     // so one customer never has two orders waiting.
     const same = db.prepare(`SELECT o.code, h.link, h.claimed_at, h.rejected_at FROM payment_orders o JOIN house_upi_orders h ON h.code = o.code
-      WHERE o.user_id = ? AND o.plan = ? AND o.resume_id IS ? AND o.amount_paise = ? AND o.paid_at IS NULL
+      WHERE o.user_id = ? AND o.plan = ? AND o.resume_id IS ? AND o.amount_paise = ? AND o.tpl_level IS ? AND o.paid_at IS NULL
         AND (o.expires_at > datetime('now') OR (h.claimed_at IS NOT NULL AND h.rejected_at IS NULL))
         AND (h.vpa = ? OR h.claimed_at IS NOT NULL)
-      ORDER BY o.created_at DESC LIMIT 1`).get(req.user.id, plan, resumeId, amount, c.vpa);
+      ORDER BY o.created_at DESC LIMIT 1`).get(req.user.id, plan, resumeId, amount, tplLvl, c.vpa);
     if (same) {
       if (!same.claimed_at || same.rejected_at) db.prepare("UPDATE payment_orders SET expires_at = datetime('now', ?) WHERE code = ?").run(`+${PAY_MINUTES} minutes`, same.code);
       return reply(same.code, same.link);
@@ -143,8 +144,8 @@ function mount(app, d) {
     do { code = 'MIOR-' + d.randCode(6); } while (db.prepare('SELECT 1 FROM payment_orders WHERE code = ?').get(code));
     const note = plan === 'single' ? `Resume ${code}` : `Pass ${code}`;
     const link = upiLink({ vpa: c.vpa, name: c.payee, amountPaise: amount, code, note });
-    db.prepare(`INSERT INTO payment_orders (code, user_id, plan, resume_id, amount_paise, expires_at)
-      VALUES (?, ?, ?, ?, ?, datetime('now', ?))`).run(code, req.user.id, plan, resumeId, amount, `+${PAY_MINUTES} minutes`);
+    db.prepare(`INSERT INTO payment_orders (code, user_id, plan, resume_id, amount_paise, expires_at, tpl_level)
+      VALUES (?, ?, ?, ?, ?, datetime('now', ?), ?)`).run(code, req.user.id, plan, resumeId, amount, `+${PAY_MINUTES} minutes`, tplLvl);
     db.prepare('INSERT INTO house_upi_orders (code, vpa, link) VALUES (?, ?, ?)').run(code, c.vpa, link);
     reply(code, link);
   });

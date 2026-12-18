@@ -672,3 +672,13 @@ a.pill + a.pill { margin-left: 8px; }
 .admin-login > p { margin: 0 0 20px; }
 .admin-login form { text-align: left; }
 @media (max-width: 600px) { .admin-login { margin: 24px auto; padding: 28px 20px 22px; } }
+
+/* ---------- Template download price (badge on each template card, levels in Settings) ---------- */
+.tpl-card .meta { position: relative; }
+.tpl-price { position: absolute; right: 12px; top: 10px; padding: 3px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: #5b21b6; background: #f3e8ff; border: 1px solid #e9d5ff; font-variant-numeric: tabular-nums; }
+.tpl-card .meta:has(.tpl-price) { padding-right: 70px; }
+.tpl-card .meta:has(.tpl-price) .swatch { top: auto; bottom: 14px; }
+.tier-list { display: grid; gap: 6px; margin: 8px 0 10px; }
+.tier { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #faf7ff; border: 1px solid #efe9fb; font-size: 14px; }
+.tier b { margin-left: auto; font-family: Poppins, sans-serif; }
+.tier-n { width: 22px; height: 22px; flex: none; border-radius: 7px; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; background: var(--grad); }

@@ -397,5 +397,8 @@
     return `<div class="resume tpl-${t}" style="--accent:${accent};--accent-12:${c.a12};--accent-20:${c.a20};--accent-40:${c.a40};--accent-dark:${c.dark}">${R[t](d, c)}${mark}</div>`;
   }
 
-  window.ResumeTemplates = { TEMPLATES, CATEGORIES, COLORS, SAMPLE, DEFAULT_TITLES, renderResume };
+  // Download price levels, cheapest first: level 1 = the lowest price set in the Control panel, each next level
+  // adds the "difference per level". A template's level is its category.
+  const PRICE_LEVELS = ['simple', 'professional', 'creative', 'elegant'];
+  window.ResumeTemplates = { TEMPLATES, CATEGORIES, COLORS, SAMPLE, DEFAULT_TITLES, PRICE_LEVELS, renderResume };
 })();

@@ -1,6 +1,6 @@
 // Make It Own Resume - single page app (website + Android app share this code).
 (function () {
-  const { TEMPLATES, CATEGORIES, COLORS, SAMPLE, DEFAULT_TITLES, renderResume } = window.ResumeTemplates;
+  const { TEMPLATES, CATEGORIES, COLORS, SAMPLE, DEFAULT_TITLES, renderResume, PRICE_LEVELS = [] } = window.ResumeTemplates;
   const tplById = (id) => TEMPLATES.find((t) => t.id === id) || TEMPLATES[0];
   let appInfo = { apk: false };
   const API = window.API_BASE || '';
@@ -22,7 +22,12 @@
   // Plans on sale (the super admin can switch each one ON or OFF in Settings).
   const singleOn = () => config.singleOn !== false, passOn = () => config.passOn !== false;
   // "₹50 for that resume or ₹199 for a 15-day pass", with only the plans that are on sale.
-  const planPrices = (what = 'that resume') => [singleOn() && `₹${config.priceSingle} for ${what}`, passOn() && `₹${config.pricePass} for a ${config.passDays}-day pass`].filter(Boolean).join(' or ');
+  // Template price levels (Control panel > Settings): Simple costs the lowest price, each level up adds the difference.
+  const tplLevel = (id) => { const t = TEMPLATES.find((x) => x.id === id); return Math.max(0, t ? PRICE_LEVELS.indexOf(t.cat) : 0); };
+  const tplPrice = (id) => (+config.priceSingle || 0) + tplLevel(id) * (+config.priceStep || 0);
+  const tiered = () => (+config.priceStep || 0) > 0;
+  const tierList = () => (config.priceTiers || []).map((t) => `${t.label} ₹${t.price}`).join(' · ');
+  const planPrices = (what = 'that resume', price = null) => [singleOn() && `${price != null ? '₹' + price : (tiered() ? 'from ' : '') + '₹' + config.priceSingle} for ${what}`, passOn() && `₹${config.pricePass} for a ${config.passDays}-day pass`].filter(Boolean).join(' or ');
   // "2 downloads a day" / "unlimited downloads" for the pass, from Settings.
   const passDl = () => (config.passDailyLimit ? `${config.passDailyLimit} download${config.passDailyLimit === 1 ? '' : 's'} a day` : 'unlimited downloads');
   const fmtDate = (sqlUtc) => new Date(sqlUtc.replace(' ', 'T') + 'Z').toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
@@ -190,7 +195,7 @@
     return `<div class="tpl-card ${active ? 'active' : ''}" data-cat="${t.cat}" data-ats="${t.ats ? 1 : 0}">
       ${t.tag ? `<span class="tpl-tag tag-${t.tag.toLowerCase()}">${t.tag}</span>` : ''}
       ${thumb(t.id, data, `<div class="tpl-actions"><button class="btn btn-primary btn-sm" data-use="${t.id}">${active ? '✓ In use' : 'Use this template'}</button><button class="btn btn-ghost btn-sm" data-preview="${t.id}">Preview</button></div>`)}
-      <div class="meta"><b>${t.name}${t.ats ? ' <span class="ats-chip">ATS ✓</span>' : ''}</b><span class="small muted">${t.desc}</span><span class="swatch" style="background:${t.accent}"></span></div>
+      <div class="meta"><b>${t.name}${t.ats ? ' <span class="ats-chip">ATS ✓</span>' : ''}</b><span class="small muted">${t.desc}</span><span class="swatch" style="background:${t.accent}"></span>${singleOn() ? `<span class="tpl-price" title="Download price for this template">₹${tplPrice(t.id)}</span>` : ''}</div>
     </div>`;
   }
   // Simple modal dialog. Returns the panel element; closes on backdrop click, ✕ or Escape.
@@ -232,7 +237,8 @@
       ['Is it free?', `Building, editing and previewing are completely free, with all ${TEMPLATES.length} templates. You pay only when you download a clean PDF.`],
       ['How do I pay?', `Press Download, ${singleOn() && passOn() ? 'choose' : 'pay'} ${planPrices()}, pay with any UPI app (Google Pay, PhonePe, Paytm, BHIM…), and the PDF downloads straight away.`],
       ['When does my download unlock?', 'Within seconds of a successful payment. The payment page shows "Payment received" and a Download PDF now button.'],
-      ['Can I edit after paying?', `Yes, until you download. ₹${config.priceSingle} covers one version: make your changes, download, and download that same version again whenever you like. Changing it after downloading needs a new payment.${passOn() ? ` Want to keep editing? The ${config.passDays}-day pass allows unlimited changes with ${passDl()}.` : ''}`],
+      ...(singleOn() && tiered() ? [['Why do templates have different prices?', `The download price depends on the template's style: ${tierList()}. If you switch a paid resume to a higher-priced template before downloading it, you pay only the difference.${passOn() ? ` The ${config.passDays}-day pass covers every template.` : ''}`]] : []),
+      ['Can I edit after paying?', `Yes, until you download. ${tiered() ? 'The template price' : '₹' + config.priceSingle} covers one version: make your changes, download, and download that same version again whenever you like. Changing it after downloading needs a new payment.${passOn() ? ` Want to keep editing? The ${config.passDays}-day pass allows unlimited changes with ${passDl()}.` : ''}`],
       ['Will my resume pass ATS filters?', `Pick any template marked “ATS ✓” (${TEMPLATES.filter((t) => t.ats).length} of them, see the ATS-friendly filter). Every PDF is made with real, selectable text, so applicant tracking systems can read it.`],
     ];
     $app.innerHTML = `
@@ -290,7 +296,7 @@
           <div class="price-card"><div class="p-ico">${ui('edit', 20)}</div><h3>Free</h3><div class="amt">₹0</div><p class="muted small">To build and preview</p>
             <ul><li>${ui('check', 15)} All ${TEMPLATES.length} templates</li><li>${ui('check', 15)} Unlimited edits</li><li>${ui('check', 15)} Live preview &amp; auto-save</li></ul>
             <a class="btn btn-ghost" href="${me ? '#/dashboard' : '#/templates'}">Start free</a></div>
-          ${!singleOn() ? '' : `<div class="price-card"><div class="p-ico">${ui('file', 20)}</div><h3>Single resume</h3><div class="amt">₹${config.priceSingle}<small> / resume</small></div><p class="muted small">One-time, for one resume</p>
+          ${!singleOn() ? '' : `<div class="price-card"><div class="p-ico">${ui('file', 20)}</div><h3>Single resume</h3><div class="amt">${tiered() ? '<small>from </small>' : ''}₹${config.priceSingle}<small> / resume</small></div><p class="muted small">${tiered() ? `By template style: ${tierList()}` : 'One-time, for one resume'}</p>
             <ul><li>${ui('check', 15)} Clean PDF, no watermark</li><li>${ui('check', 15)} Re-download the same version free</li><li>${ui('check', 15)} UPI, card or net banking</li></ul>
             <a class="btn btn-ghost" href="${me ? '#/dashboard' : '#/templates'}">Get started</a></div>`}
           ${!passOn() ? '' : `<div class="price-card featured"><span class="ribbon">Best value</span><div class="p-ico">${ui('ticket', 20)}</div><h3>${config.passDays}-day pass</h3><div class="amt">₹${config.pricePass}</div><p class="small">Perfect while job hunting</p>
@@ -605,15 +611,16 @@
 
   // Editor banner: what the customer's payment covers for this resume right now.
   function editorNotice(r, q) {
-    const price = planPrices('this resume');
+    const price = planPrices('this resume', tplPrice(r.template));
     if (r.guest) return `<div class="notice info small">Fill in your details and choose a template: no account needed. The preview has a watermark. When you press <b>Download PDF</b> you create a free account (or log in), then pay (${price}) and get a clean PDF.</div>`;
     if (r.pass && !r.unlocked) {
       if (!q || !q.dailyLimit) return '';
       return q.limitReached && !q.again
-        ? `<div class="notice warn small">${ui('clock', 14)} <b>Today's ${q.dailyLimit} pass downloads are used.</b> More downloads from midnight (India time)${singleOn() ? `, or buy this resume for ₹${config.priceSingle}` : ''}.</div>`
+        ? `<div class="notice warn small">${ui('clock', 14)} <b>Today's ${q.dailyLimit} pass downloads are used.</b> More downloads from midnight (India time)${singleOn() ? `, or buy this resume for ₹${tplPrice(r.template)}` : ''}.</div>`
         : `<div class="notice ok small">${ui('ticket', 14)} <b>Pass:</b> ${q.dailyLeft} of ${q.dailyLimit} downloads left today. Downloading the same version again today doesn't count. Resets at midnight (India time).</div>`;
     }
     if (r.pass) return '';
+    if (r.upgrade) return `<div class="notice warn small">${ui('rupee', 14)} <b>Higher-priced template.</b> You paid ₹${r.paidPrice} for this resume; this template costs ₹${r.price}. Pay only the difference, <b>₹${r.due}</b>, to download it, or switch back to a ₹${r.paidPrice} template to download free.</div>`;
     if (r.changedSinceDownload) return `<div class="notice warn small">${ui('lock', 14)} <b>You changed this resume after downloading it.</b> Your payment covered the version you downloaded, so this new version needs a new payment (${price}). Undo your changes to download the old version again for free.</div>`;
     if (r.downloadedVersion) return `<div class="notice ok small">${ui('check', 14)} <b>Downloaded.</b> You can download this same version again for free. Any change to the details, template or colour needs a new payment.</div>`;
     if (r.canDownload) return `<div class="notice ok small">${ui('check', 14)} <b>Paid.</b> Make your final changes, then download. After the first download, further changes need a new payment.</div>`;
@@ -788,9 +795,12 @@
     }
     // After each save the server says whether this version is still covered by the payment; update banner and watermark.
     function applyAccess(fresh) {
-      const was = [r.canDownload, r.downloadedVersion, r.changedSinceDownload].join();
-      r = { ...r, canDownload: fresh.canDownload, downloadedVersion: fresh.downloadedVersion, changedSinceDownload: fresh.changedSinceDownload, pass: fresh.pass };
-      if (was === [r.canDownload, r.downloadedVersion, r.changedSinceDownload].join()) return;
+      const key = () => [r.canDownload, r.downloadedVersion, r.changedSinceDownload, r.template, r.upgrade, r.due].join();
+      const was = key(), wasUpgrade = !!r.upgrade;
+      r = { ...r, template: fresh.template, canDownload: fresh.canDownload, downloadedVersion: fresh.downloadedVersion, changedSinceDownload: fresh.changedSinceDownload, pass: fresh.pass,
+        price: fresh.price, due: fresh.due, upgrade: fresh.upgrade, paidPrice: fresh.paidPrice };
+      if (was === key()) return;
+      if (r.upgrade && !wasUpgrade) toast(`This template costs ₹${r.price}. Pay only ₹${r.due} more to download it.`, true);
       document.getElementById('edNotice').innerHTML = editorNotice(r, quota);
       renderPreview();
       if (r.changedSinceDownload) toast('Changed after download: downloading this version needs a new payment.', true);
@@ -809,7 +819,11 @@
     }
 
     document.getElementById('title').addEventListener('input', (e) => { state.title = e.target.value; changed(); });
-    const useTemplate = (id) => { state.template = id; state.data.accent = tplById(id).accent; buildForm(); changed(); toast(`Template changed to ${tplById(id).name}`); };
+    const useTemplate = (id) => {
+      state.template = id; state.data.accent = tplById(id).accent; buildForm(); changed();
+      if (guest) { r.template = id; document.getElementById('edNotice').innerHTML = editorNotice(r, quota); }
+      toast(`Template changed to ${tplById(id).name}${singleOn() && tiered() ? ` (₹${tplPrice(id)})` : ''}`);
+    };
     document.getElementById('tplPick').onclick = () => {
       const m = openModal(`<h2 style="margin-top:0">Change template</h2><p class="muted small">Your details stay the same. Only the design changes.</p>
         <div class="tpl-grid">${TEMPLATES.map((t) => tplCard(t, { ...state.data, accent: t.accent }, t.id === state.template)).join('')}</div>`, true);
@@ -829,7 +843,7 @@
       if (quota.limitReached) {
         document.getElementById('edNotice').innerHTML = editorNotice(r, quota);
         if (!singleOn()) toast(`You have used today's ${quota.dailyLimit} pass downloads. More downloads are available from midnight (India time).`, true);
-        else if (confirm(`You have used today's ${quota.dailyLimit} pass downloads. More downloads are available from midnight (India time).\n\nBuy this resume for ₹${config.priceSingle} to download it now?`)) location.hash = '#/pay/' + id;
+        else if (confirm(`You have used today's ${quota.dailyLimit} pass downloads. More downloads are available from midnight (India time).\n\nBuy this resume for ₹${tplPrice(state.template)} to download it now?`)) location.hash = '#/pay/' + id;
         return;
       }
       if (!quota.allowed) { location.hash = '#/pay/' + id; return; }
@@ -925,8 +939,8 @@
       ${check.limitReached ? `<div class="notice warn small">${ui('clock', 14)} You have used today's ${check.dailyLimit} pass downloads. More downloads from midnight (India time), or buy this resume now.</div>` : ''}
       <p class="muted">${passOnly ? (config.upi && config.upi.house ? 'Pay with any UPI app. The pass starts as soon as we accept your payment.' : 'Pay with any UPI app. The pass starts as soon as the payment goes through.') : (config.upi && config.upi.house ? 'Choose a plan and pay with any UPI app. Your download unlocks as soon as we accept your payment.' : 'Choose a plan and pay with any UPI app. Your download unlocks as soon as the payment goes through.')}</p>
       <div class="plans">
-        ${passOnly || !singleOn() ? '' : `<button class="plan" data-plan="single"><div class="plan-name">This resume</div><div class="price">₹${config.priceSingle}</div>
-          <div class="small muted">Download this version of “${esc(resume.title)}”. Re-download it free; changes after downloading need a new payment.</div></button>`}
+        ${passOnly || !singleOn() ? '' : `<button class="plan" data-plan="single"><div class="plan-name">${resume.upgrade ? 'Upgrade to this template' : 'This resume'}</div><div class="price">₹${resume.due}</div>
+          <div class="small muted">${resume.upgrade ? `You already paid ₹${resume.paidPrice}. This template costs ₹${resume.price}, so you pay only the difference.` : `Download this version of “${esc(resume.title)}”${tiered() ? ` (${esc((CATEGORIES.find(([k]) => k === (TEMPLATES.find((t) => t.id === resume.template) || {}).cat) || [, ''])[1])} template)` : ''}. Re-download it free; changes after downloading need a new payment.`}</div></button>`}
         ${!passOn() ? '' : `<button class="plan" data-plan="pass15">${singleOn() && !passOnly ? '<span class="tag">Best value</span>' : ''}<div class="plan-name">${config.passDays}-day pass</div><div class="price">₹${config.pricePass}</div>
           <div class="small muted">Unlimited edits, ${passDl()}, all your resumes and templates for ${config.passDays} days.</div></button>`}
       </div>
@@ -965,7 +979,7 @@
       plan = p; sessionStorage.setItem('mior_plan', p);
       $app.querySelectorAll('[data-plan]').forEach((b) => b.classList.toggle('active', b.dataset.plan === p));
       clearInterval(poller); order = null; document.getElementById('orderRef').innerHTML = '';
-      const amt = p === 'single' ? config.priceSingle : config.pricePass;
+      const amt = p === 'single' ? resume.due : config.pricePass;
       const mob = String((me && me.phone) || (resume && resume.data && resume.data.phone) || '').replace(/\D/g, '').slice(-10);
       document.getElementById('payBox').innerHTML = `
         <div class="upi-box">
@@ -1240,7 +1254,8 @@
           <p class="small muted" style="margin:0 0 10px">Switch a plan OFF to stop selling it: it is hidden from customers and cannot be bought. Passes already bought keep running. At least one plan must stay ON.</p>
           <h3 class="tbl-title">${ui('rupee', 18)} Prices</h3>
           <div class="grid2">
-            <div class="field"><label>Price per resume (₹)</label><input id="stSingle" type="number" min="1" max="100000" step="1" value="${st.priceSingle}" required></div>
+            <div class="field"><label>Lowest price per resume (₹) <span class="muted">· Simple templates</span></label><input id="stSingle" type="number" min="1" max="100000" step="1" value="${st.priceSingle}" required></div>
+            <div class="field"><label>Difference per template level (₹) <span class="muted">· 0 = same price for all</span></label><input id="stStep" type="number" min="0" max="100000" step="1" value="${st.priceStep || 0}" required></div>
             <div class="field"><label>Pass price (₹)</label><input id="stPass" type="number" min="1" max="100000" step="1" value="${st.pricePass}" required></div>
             <div class="field"><label>Pass length (days)</label><input id="stDays" type="number" min="1" max="365" step="1" value="${st.passDays}" required></div>
             <div class="field"><label>Pass downloads per day <span class="muted">(0 = no limit)</span></label><input id="stDaily" type="number" min="0" max="100" step="1" value="${st.passDailyLimit}" required></div>
@@ -1272,12 +1287,15 @@
 
     function bindSettings() {
       const prev = () => {
-        const one = +stSingle.value || 0, pass = +stPass.value || 0, days = +stDays.value || 0, daily = +stDaily.value || 0;
+        const one = +stSingle.value || 0, step = +document.getElementById('stStep').value || 0, pass = +stPass.value || 0, days = +stDays.value || 0, daily = +stDaily.value || 0;
+        const names = Object.fromEntries(CATEGORIES);
         document.getElementById('stPreview').innerHTML = `<div class="small muted" style="margin-bottom:8px">What users will see</div>
-          <div class="plan active" style="margin-bottom:10px"><div class="plan-name">This resume</div><div class="price">₹${one}</div><div class="small muted">Per resume, one-time</div></div>
+          <div class="plan active" style="margin-bottom:10px"><div class="plan-name">This resume · by template level</div>
+            <div class="tier-list">${PRICE_LEVELS.map((c, i) => `<div class="tier"><span class="tier-n">${i + 1}</span><span>${names[c] || c} <span class="muted small">(${TEMPLATES.filter((t) => t.cat === c).length})</span></span><b>₹${one + i * step}</b></div>`).join('')}</div>
+            <div class="small muted">Per resume, one-time. Switching up a level after paying costs only the difference.</div></div>
           <div class="plan"><div class="plan-name">${days}-day pass</div><div class="price">₹${pass}</div><div class="small muted">${daily ? `${daily} download${daily === 1 ? '' : 's'} a day` : 'Unlimited downloads'} for ${days} days</div></div>`;
       };
-      ['stSingle', 'stPass', 'stDays', 'stDaily'].forEach((id) => document.getElementById(id).addEventListener('input', prev));
+      ['stSingle', 'stStep', 'stPass', 'stDays', 'stDaily'].forEach((id) => document.getElementById(id).addEventListener('input', prev));
       prev();
       const stOpen = document.getElementById('stOpen');
       const stHouseOn = document.getElementById('stHouseOn');
@@ -1290,7 +1308,7 @@
           if (!stHouseOn.checked && config.upi && config.upi.house && !confirm('Switch UPI payments OFF?\n\nCustomers will not be able to pay by UPI QR until you switch it ON again.')) return;
           const clear = document.getElementById('stUpiClear')?.checked;
           if (clear && !confirm('Turn off UPI payments? Customers will not be able to pay until a new key is added.')) return;
-          const st = await api('/api/admin/settings', { method: 'PUT', body: { priceSingle: +stSingle.value, pricePass: +stPass.value, passDays: +stDays.value, passDailyLimit: +stDaily.value,
+          const st = await api('/api/admin/settings', { method: 'PUT', body: { priceSingle: +stSingle.value, priceStep: +document.getElementById('stStep').value, pricePass: +stPass.value, passDays: +stDays.value, passDailyLimit: +stDaily.value,
             upiKey: document.getElementById('stUpiKey')?.value || '', upiClear: !!clear,
             houseUpiOn: stHouseOn.checked, houseVpa: document.getElementById('stHouseVpa').value.trim(), housePayee: document.getElementById('stHousePayee').value.trim(),
             siteOpen: stOpen.checked, closedMessage: document.getElementById('stClosedMsg').value,

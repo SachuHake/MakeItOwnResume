@@ -107,6 +107,10 @@ db.exec(`
 // Per-resume plan: fingerprint of the version that was downloaded. Changing the resume after that needs a new payment.
 const resumeCols = db.prepare('PRAGMA table_info(resumes)').all().map((c) => c.name);
 if (!resumeCols.includes('paid_hash')) db.exec('ALTER TABLE resumes ADD COLUMN paid_hash TEXT');
+// Template price levels: the highest level paid for on this resume (NULL = paid before levels existed: any template).
+if (!resumeCols.includes('paid_level')) db.exec('ALTER TABLE resumes ADD COLUMN paid_level INTEGER');
+// The template level a per-resume order pays for (NULL on older orders).
+if (!orderCols.includes('tpl_level')) db.exec('ALTER TABLE payment_orders ADD COLUMN tpl_level INTEGER');
 if (!orderCols.includes('rzp_order_id')) db.exec('ALTER TABLE payment_orders ADD COLUMN rzp_order_id TEXT');
 if (!orderCols.includes('rzp_link_id')) db.exec('ALTER TABLE payment_orders ADD COLUMN rzp_link_id TEXT');
 if (!orderCols.includes('rzp_link_url')) db.exec('ALTER TABLE payment_orders ADD COLUMN rzp_link_url TEXT');
