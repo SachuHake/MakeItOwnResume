@@ -321,13 +321,14 @@
       const draft = s.answer != null && s.answer !== '' ? s.answer : q.answer || '';
       return `<details class="q-card ${done(q) ? 'done' : ''}" data-q="${q.id}"><summary><span class="q-tick">${ui('check', 13)}</span><span>${esc(q.q)}</span></summary>
         <div class="q-body"><div class="q-tip">${ui('sparkles', 14)} <span>${esc(q.tip)}</span></div>
+          ${q.sample ? `<details class="q-sample"><summary>${ui('eye', 14)} See a sample answer</summary><p>${esc(q.sample)}</p><div class="row"><span class="small muted">This is an example. Use your own company, work and numbers.</span><span class="spacer"></span><button type="button" class="btn btn-ghost btn-sm" data-use>Use it as my draft</button></div></details>` : ''}
           <textarea rows="${q.answer ? 6 : 4}" maxlength="3000" placeholder="Type your answer here, then say it aloud. It is saved automatically.">${esc(draft)}</textarea>
           <label class="q-conf"><input type="checkbox" ${s.confident ? 'checked' : ''}> I can answer this confidently</label></div></details>`;
     };
     function draw() {
       const all = data.questions, n = all.filter(done).length;
       const pack = data.packs[0];
-      $app.innerHTML = `${head('Interview practice', 'Walk in prepared', 'Open a question, read the tip, type your answer and say it aloud. Tick it when you are confident.')}
+      $app.innerHTML = `${head('Interview practice', 'Walk in prepared', 'Open a question, read the tip and the sample answer, then type your own answer and say it aloud. Tick it when you are confident.')}
         <div class="tabs iv-tabs"><button data-ivtab="bank" class="${tab === 'bank' ? 'active' : ''}">${ui('star', 16)}<span>Common questions</span></button><button data-ivtab="pack" class="${tab === 'pack' ? 'active' : ''}">${ui('user', 16)}<span>Questions from my resume</span></button></div>
         ${tab === 'bank' ? `
           <div class="card iv-progress"><div class="row"><b>${n} of ${all.length} practised</b><span class="spacer"></span><span class="small muted">${n === all.length ? 'All done. You are ready.' : n ? 'Keep going.' : 'Start with the first three.'}</span></div><div class="bar"><i class="${tone((n / all.length) * 100)}" style="width:${(n / all.length) * 100}%"></i></div></div>
@@ -355,6 +356,11 @@
         };
         ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(save, 900); });
         cb.addEventListener('change', save);
+        const use = card.querySelector('[data-use]');
+        if (use) use.onclick = () => {
+          if (ta.value.trim() && !confirm('Replace what you have typed with the sample answer?')) return;
+          ta.value = card.querySelector('.q-sample p').textContent; ta.rows = 8; ta.focus(); save(); toast('Now change it to your own details');
+        };
       });
       const pf = document.getElementById('packForm');
       if (pf) pf.onsubmit = async (e) => {

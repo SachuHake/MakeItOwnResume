@@ -391,6 +391,7 @@ function hrEmail(d, f = {}) {
 const emailTypes = () => Object.entries(EMAILS).map(([id, e]) => ({ id, label: e.label, desc: e.desc, fields: e.fields }));
 
 // ---------- interview practice ----------
+const SAMPLE = require('./interview-answers');
 const Q = (cat, q, tip) => ({ cat, q, tip });
 const BANK = {
   hr: [
@@ -508,7 +509,9 @@ function interviewBank(d, role) {
   const fresher = isFresher(d);
   const hr = fresher ? BANK.hr.filter((x) => !/leaving your current job/.test(x.q)) : BANK.hr;
   const qs = [...hr, ...(fresher ? BANK.fresher : []), ...BANK.behavioural, ...BANK[fam]];
-  return { family: fam, familyLabel: FAMILY_LABEL[fam], fresher, questions: qs.map((x) => ({ id: qid(x.q), ...x })) };
+  // A mock answer for every question, so the customer sees what a good answer sounds like (a fresher gets the fresher version).
+  const sample = (q) => { const a = SAMPLE[q]; return Array.isArray(a) ? a[fresher ? 1 : 0] : a || ''; };
+  return { family: fam, familyLabel: FAMILY_LABEL[fam], fresher, questions: qs.map((x) => ({ id: qid(x.q), ...x, sample: sample(x.q) })) };
 }
 // Personal pack: questions an interviewer would ask from THIS resume, with a draft answer for each.
 function interviewPack(d, f = {}) {
