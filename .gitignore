@@ -1,7 +1,8 @@
 node_modules/
 data/
 .env
-dist/
+dist/*
+!dist/MakeItOwnResume.apk
 mobile/node_modules/
 mobile/android/app/build/
 mobile/android/.gradle/
