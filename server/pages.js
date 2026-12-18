@@ -4,7 +4,8 @@ const path = require('path');
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP = 'Make It Own Resume';
+const APP = 'OWNOVA';
+const TAGLINE = 'Own Your Future..! Our Support..!!!';
 const DESCRIPTION = 'Make a professional, ATS-friendly resume online in minutes. 27 modern templates, free to build and preview, download a print-ready PDF';
 // The prices exactly as set in the Control panel, with only the plans that are on sale.
 const passOffer = (st) => `with the ${st.passDays}-day pass for ₹${st.pricePass} (${st.passDailyLimit ? `${st.passDailyLimit} download${st.passDailyLimit === 1 ? '' : 's'} a day` : 'unlimited downloads'})`;
@@ -41,7 +42,7 @@ function home(st, site) {
   const desc = `${DESCRIPTION}${shortPrice(st)}.`;
   const ld = [
     {
-      '@context': 'https://schema.org', '@type': 'WebApplication', name: APP, url: site + '/',
+      '@context': 'https://schema.org', '@type': 'WebApplication', name: APP, alternateName: `${APP} – ${TAGLINE}`, url: site + '/',
       description: desc, applicationCategory: 'BusinessApplication', operatingSystem: 'Web, Android',
       image: site + '/og-image.png', inLanguage: 'en-IN',
       offers: [
@@ -52,7 +53,7 @@ function home(st, site) {
       ],
     },
     {
-      '@context': 'https://schema.org', '@type': 'Organization', name: st.bizName || APP, url: site + '/', logo: site + '/icon-512.png',
+      '@context': 'https://schema.org', '@type': 'Organization', name: st.bizName || APP, slogan: TAGLINE, url: site + '/', logo: site + '/icon-512.png',
       ...(st.supportEmail || st.supportPhone ? { contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', areaServed: 'IN',
         ...(st.supportEmail ? { email: st.supportEmail } : {}), ...(st.supportPhone ? { telephone: st.supportPhone } : {}) }] } : {}),
     },
@@ -64,14 +65,14 @@ function home(st, site) {
   ${verify}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="${APP}" />
-  <meta property="og:title" content="${APP} – Free online resume builder with ATS templates" />
+  <meta property="og:title" content="${APP} – ${TAGLINE}" />
   <meta property="og:description" content="${esc(desc)}" />
   <meta property="og:url" content="${esc(site)}/" />
   <meta property="og:image" content="${esc(site)}/og-image.png" />
   <meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
   <meta property="og:locale" content="en_IN" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="${APP} – Free online resume builder" />
+  <meta name="twitter:title" content="${APP} – ${TAGLINE}" />
   <meta name="twitter:description" content="${esc(desc)}" />
   <meta name="twitter:image" content="${esc(site)}/og-image.png" />
   <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
@@ -110,7 +111,7 @@ footer{padding-top:22px;padding-bottom:30px;font-size:14px;color:var(--muted)}fo
 </style>
 </head>
 <body>
-<header><a href="/"><img src="/icon.svg" alt="" width="34" height="34" /> ${APP}</a></header>
+<header><a href="/"><img src="/icon.svg" alt="${APP} logo" width="34" height="34" /> <span style="display:flex;flex-direction:column;line-height:1.1"><span style="letter-spacing:.06em">${APP}</span><small style="font-weight:600;color:var(--muted);font-size:11px;margin-top:3px">${TAGLINE}</small></span></a></header>
 <main>${body}</main>
 <footer><nav><a href="/">Home</a>${footerLinks()}</nav>© ${new Date().getFullYear()} ${esc(st.bizName || APP)}</footer>
 </body>

@@ -1,7 +1,7 @@
 {
   "name": "make-it-own-resume",
   "version": "1.0.0",
-  "description": "Make It Own Resume - resume builder website with paid download and admin approval",
+  "description": "OWNOVA - resume builder website with paid download and admin approval",
   "main": "server/index.js",
   "type": "commonjs",
   "scripts": {

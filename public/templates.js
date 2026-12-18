@@ -393,7 +393,7 @@
     const def = TEMPLATES.find((x) => x.id === t).accent;
     const accent = /^#[0-9a-f]{6}$/i.test(d.accent || '') ? d.accent : def;
     const c = { accent, a12: hexMix(accent, '#ffffff', 0.12), a20: hexMix(accent, '#ffffff', 0.2), a40: hexMix(accent, '#ffffff', 0.4), dark: hexMix(accent, '#000000', 0.55) };
-    const mark = opts.watermark ? '<div class="wm">MAKE IT OWN RESUME · PREVIEW</div>' : '';
+    const mark = opts.watermark ? '<div class="wm">OWNOVA · PREVIEW</div>' : '';
     return `<div class="resume tpl-${t}" style="--accent:${accent};--accent-12:${c.a12};--accent-20:${c.a20};--accent-40:${c.a40};--accent-dark:${c.dark}">${R[t](d, c)}${mark}</div>`;
   }
 

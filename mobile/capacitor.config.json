@@ -1,6 +1,6 @@
 {
   "appId": "com.makeitownresume.app",
-  "appName": "Make It Own Resume",
+  "appName": "OWNOVA",
   "webDir": "www",
   "server": { "url": "https://makeitownresume.onrender.com", "cleartext": false, "androidScheme": "https" },
   "android": { "allowMixedContent": false }

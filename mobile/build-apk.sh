@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the Android APK for Make It Own Resume.
+# Build the Android APK for OWNOVA.
 # Usage:  bash build-apk.sh https://your-website.com
 #   (for testing on the same Wi-Fi:  bash build-apk.sh http://192.168.1.20:4000)
 set -euo pipefail
@@ -19,7 +19,7 @@ export ANDROID_SDK_ROOT="$ANDROID_HOME"
 cat > capacitor.config.json <<JSON
 {
   "appId": "com.makeitownresume.app",
-  "appName": "Make It Own Resume",
+  "appName": "OWNOVA",
   "webDir": "www",
   "server": { "url": "$SITE_URL", "cleartext": $CLEARTEXT, "androidScheme": "https" },
   "android": { "allowMixedContent": $CLEARTEXT }

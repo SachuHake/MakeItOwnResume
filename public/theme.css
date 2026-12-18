@@ -1,5 +1,5 @@
 /* =====================================================================
-   Make It Own Resume: visual theme (loaded after styles.css)
+   OWNOVA: visual theme (loaded after styles.css)
    ===================================================================== */
 :root {
   --ink: #0f172a;
@@ -703,4 +703,15 @@ a.pill + a.pill { margin-left: 8px; }
   table.t-stack td .row { flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
   table.t-stack td[data-label=""] .row { justify-content: flex-start; width: 100%; }
   table.t-stack td[data-label=""] .row .btn { flex: 1 1 auto; }
+}
+
+/* ===== OWNOVA brand: name with tagline under it ===== */
+.brand .wordmark { display: flex; flex-direction: column; line-height: 1.05; }
+.brand .wm-name { font-family: Poppins, Inter, sans-serif; font-weight: 800; font-size: 19px; letter-spacing: .06em; color: var(--text); }
+.brand .wm-name b { background: linear-gradient(120deg, #7c3aed, #db2777 55%, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; }
+.brand .wm-tag { font-family: Inter, sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; color: var(--muted); margin-top: 3px; }
+.brand-foot b { letter-spacing: .06em; }
+@media (max-width: 600px) {
+  .brand .wm-name { font-size: 17px; }
+  .brand .wm-tag { font-size: 9.5px; }
 }

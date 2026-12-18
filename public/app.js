@@ -1,4 +1,4 @@
-// Make It Own Resume - single page app (website + Android app share this code).
+// OWNOVA (Own Your Future..! Our Support..!!!) - single page app (website + Android app share this code).
 (function () {
   const { TEMPLATES, CATEGORIES, COLORS, SAMPLE, DEFAULT_TITLES, renderResume, PRICE_LEVELS = [] } = window.ResumeTemplates;
   const tplById = (id) => TEMPLATES.find((t) => t.id === id) || TEMPLATES[0];
@@ -276,7 +276,7 @@
       </section>
 
       <section class="home-sec">
-        <div class="sec-head center"><span class="eyebrow">Why Make It Own Resume</span><h2>Everything you need for a standout resume</h2></div>
+        <div class="sec-head center"><span class="eyebrow">Why OWNOVA</span><h2>Everything you need for a standout resume</h2></div>
         <div class="feature-grid">${features.map(([i, t, d]) => `<div class="feature"><div class="f-ico">${ui(i, 22)}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
       </section>
 
@@ -320,9 +320,9 @@
       </section>
 
       <footer class="site-foot">
-        <div class="brand-foot"><img src="/icon.svg" alt="" width="36" height="36"><div><b>Make It Own Resume</b><span>Build a resume you are proud of.</span></div></div>
+        <div class="brand-foot"><img src="/icon.svg" alt="" width="36" height="36"><div><b>OWNOVA</b><span>Own Your Future..! Our Support..!!!</span></div></div>
         <nav><a href="#/templates">Templates</a><a href="#/" data-pricing>Pricing</a>${me ? '<a href="#/dashboard">My resumes</a>' : ''}${appInfo.apk && !isNative() ? '<a href="/download/app" download>Android app</a>' : ''}</nav>
-        <div class="copy">© ${new Date().getFullYear()} Make It Own Resume</div>
+        <div class="copy">© ${new Date().getFullYear()} OWNOVA</div>
       </footer>`;
     bindTplCards($app, createResume);
     const pr = $app.querySelector('[data-pricing]');
@@ -1202,7 +1202,7 @@
         <label class="row" style="gap:10px;align-items:center;cursor:pointer;margin-bottom:6px"><input type="checkbox" class="tgl" role="switch" id="stHouseOn" ${st.houseUpi ? 'checked' : ''}> <b id="stHouseLbl">${st.houseUpi ? 'ON: customers pay by scanning a UPI QR code' : 'OFF: customers cannot pay by UPI QR'}</b></label>
         <div class="grid2">
           <div class="field"><label>Your UPI ID</label><input id="stHouseVpa" maxlength="320" autocomplete="off" spellcheck="false" placeholder="yourname@oksbi" value="${esc(st.houseVpa || '')}"></div>
-          <div class="field"><label>Name customers see</label><input id="stHousePayee" maxlength="50" placeholder="Make It Own Resume" value="${esc(st.housePayee || '')}"></div>
+          <div class="field"><label>Name customers see</label><input id="stHousePayee" maxlength="50" placeholder="OWNOVA" value="${esc(st.housePayee || '')}"></div>
         </div>
         <p class="small muted" style="margin:-4px 0 8px">Customers scan a QR code and pay the plan price straight to this UPI ID, with no payment gateway. The UPI ID is never shown to them as text, only inside the QR. After paying, the customer enters the UTR and presses "I have paid"; you check your bank account and accept it in <b>Approve payments</b>.</p>
         ${st.mailReady ? '' : '<p class="small" style="margin:-4px 0 8px;color:#b45309">Email is not set up (no SMTP settings), so the "payment to approve" emails are not being sent. Payments still appear in <b>Approve payments</b>.</p>'}`;

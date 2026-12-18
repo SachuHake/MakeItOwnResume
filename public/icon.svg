@@ -1,26 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>OWNOVA</title>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4f46e5"/>
-      <stop offset=".55" stop-color="#7c3aed"/>
-      <stop offset="1" stop-color="#db2777"/>
+    <linearGradient id="ov-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f46e5"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/>
     </linearGradient>
-    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4f46e5"/>
-      <stop offset="1" stop-color="#9333ea"/>
-    </linearGradient>
-    <clipPath id="tile"><rect width="512" height="512" rx="116"/></clipPath>
+    <linearGradient id="ov-gold" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f59e0b"/><stop offset=".6" stop-color="#fcd34d"/><stop offset="1" stop-color="#fff7d6"/></linearGradient>
+    <clipPath id="ov-tile"><rect width="512" height="512" rx="116"/></clipPath>
+    <mask id="ov-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#fff"/><circle cx="346" cy="170" r="66" fill="#000"/>
+    </mask>
   </defs>
-  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
-  <circle cx="96" cy="88" r="150" fill="#fff" opacity=".10" clip-path="url(#tile)"/>
-  <!-- page with folded corner -->
-  <path d="M154 100h146l86 86v226a30 30 0 0 1-30 30H154a30 30 0 0 1-30-30V130a30 30 0 0 1 30-30z" fill="#fff"/>
-  <path d="M300 100v58a28 28 0 0 0 28 28h58z" fill="#e9d5ff"/>
-  <!-- M monogram -->
-  <path d="M182 336V232l52 62 52-62v104" fill="none" stroke="url(#ink)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- signature swoosh -->
-  <path d="M180 384c42-20 92 18 156-12" fill="none" stroke="#db2777" stroke-width="14" stroke-linecap="round"/>
-  <!-- spark -->
-  <path d="M420 62q5 32 36 36-31 4-36 36-5-32-36-36 31-4 36-36z" fill="#fff"/>
-  <circle cx="452" cy="160" r="9" fill="#fff" opacity=".8"/>
+  <rect width="512" height="512" rx="116" fill="url(#ov-bg)"/>
+  <circle cx="90" cy="84" r="160" fill="#fff" opacity=".09" clip-path="url(#ov-tile)"/>
+  <circle cx="246" cy="270" r="124" fill="none" stroke="#fff" stroke-width="58" mask="url(#ov-cut)"/>
+  <path d="M346 86Q356 160 430 170Q356 180 346 254Q336 180 262 170Q336 160 346 86Z" fill="url(#ov-gold)"/>
 </svg>

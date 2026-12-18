@@ -13,13 +13,13 @@ const QRCode = require('qrcode');
 const { sendMail } = require('./mailer');
 
 // Starting values from .env; the live values come from Settings once index.js calls configure().
-const ENV = { vpa: (process.env.HOUSE_UPI_VPA || '').trim(), payee: (process.env.HOUSE_UPI_NAME || 'Make It Own Resume').trim() };
+const ENV = { vpa: (process.env.HOUSE_UPI_VPA || '').trim(), payee: (process.env.HOUSE_UPI_NAME || 'OWNOVA').trim() };
 ENV.on = process.env.HOUSE_UPI === '1' && !!ENV.vpa;
 if (process.env.HOUSE_UPI === '1' && !ENV.on) console.error('[houseupi] HOUSE_UPI=1 is ignored: set HOUSE_UPI_VPA in .env.');
 let getCfg = () => ENV;
 function configure(fn) { getCfg = fn; }
 // { on, vpa, payee }: ON only with a UPI ID.
-function cfg() { const c = getCfg(); return { on: !!(c.on && c.vpa), vpa: c.vpa || '', payee: c.payee || 'Make It Own Resume' }; }
+function cfg() { const c = getCfg(); return { on: !!(c.on && c.vpa), vpa: c.vpa || '', payee: c.payee || 'OWNOVA' }; }
 const isVpa = (v) => /^[A-Za-z0-9._-]{2,256}@[A-Za-z][A-Za-z0-9.-]{1,64}$/.test(v) || /^[6-9]\d{9}$/.test(v);
 const masked = (v) => (v.includes('@') ? v.replace(/^.*(?=.{2}@)/, '****') : '****' + v.slice(-2));
 
