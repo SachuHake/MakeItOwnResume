@@ -35,7 +35,7 @@ function resetEmail({ name, code, minutes, byAdmin }) {
   const html = `<!doctype html><html><body style="margin:0;background:#f5f3ff;font-family:Arial,Helvetica,sans-serif;color:#0f172a">
   <table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 12px"><tr><td align="center">
     <table width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 8px 30px rgba(76,29,149,.12)">
-      <tr><td style="background:#6d28d9;background:linear-gradient(120deg,#4f46e5,#7c3aed,#db2777);padding:24px 28px;color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px">OWN<span style="color:#fcd34d">OVA</span><div style="font-size:13px;font-weight:normal;letter-spacing:0;opacity:.9;margin-top:4px">Own Your Future..! Our Support..!!!</div></td></tr>
+      <tr><td style="background:#6d28d9;background:linear-gradient(120deg,#4f46e5,#7c3aed,#db2777);padding:24px 28px;color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px">OWN<span style="color:#fcd34d">OVA</span><div style="font-size:13px;font-weight:normal;letter-spacing:0;opacity:.9;margin-top:4px">Make Own Your Future..! Our Support..!!</div></td></tr>
       <tr><td style="padding:28px">
         <p style="margin:0 0 12px;font-size:16px">Hi ${esc(name)},</p>
         <p style="margin:0 0 20px;font-size:15px;color:#475569">${intro} Use this code to set a new password:</p>

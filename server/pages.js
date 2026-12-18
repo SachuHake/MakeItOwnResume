@@ -5,7 +5,7 @@ const path = require('path');
 const PUBLIC = path.join(__dirname, '..', 'public');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const APP = 'OWNOVA';
-const TAGLINE = 'Own Your Future..! Our Support..!!!';
+const TAGLINE = 'Make Own Your Future..! Our Support..!!';
 const DESCRIPTION = 'Make a professional, ATS-friendly resume online in minutes. 27 modern templates, free to build and preview, download a print-ready PDF';
 // The prices exactly as set in the Control panel, with only the plans that are on sale.
 const passOffer = (st) => `with the ${st.passDays}-day pass for ₹${st.pricePass} (${st.passDailyLimit ? `${st.passDailyLimit} download${st.passDailyLimit === 1 ? '' : 's'} a day` : 'unlimited downloads'})`;

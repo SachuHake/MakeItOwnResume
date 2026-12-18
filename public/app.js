@@ -1,4 +1,4 @@
-// OWNOVA (Own Your Future..! Our Support..!!!) - single page app (website + Android app share this code).
+// OWNOVA (Make Own Your Future..! Our Support..!!) - single page app (website + Android app share this code).
 (function () {
   const { TEMPLATES, CATEGORIES, COLORS, SAMPLE, DEFAULT_TITLES, renderResume, PRICE_LEVELS = [] } = window.ResumeTemplates;
   const tplById = (id) => TEMPLATES.find((t) => t.id === id) || TEMPLATES[0];
@@ -320,7 +320,7 @@
       </section>
 
       <footer class="site-foot">
-        <div class="brand-foot"><img src="/icon.svg" alt="" width="36" height="36"><div><b>OWNOVA</b><span>Own Your Future..! Our Support..!!!</span></div></div>
+        <div class="brand-foot"><img src="/icon.svg" alt="" width="36" height="36"><div><b>OWNOVA</b><span>Make Own Your Future..! Our Support..!!</span></div></div>
         <nav><a href="#/templates">Templates</a><a href="#/" data-pricing>Pricing</a>${me ? '<a href="#/dashboard">My resumes</a>' : ''}${appInfo.apk && !isNative() ? '<a href="/download/app" download>Android app</a>' : ''}</nav>
         <div class="copy">© ${new Date().getFullYear()} OWNOVA</div>
       </footer>`;
