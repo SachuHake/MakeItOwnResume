@@ -218,7 +218,7 @@ function notFound(st) {
   return shell('Page not found', `<h1>Page not found</h1><p>This page doesn't exist. Start again from the <a href="/">${APP} home page</a>.</p>`, st, { noindex: true });
 }
 
-const robots = (site) => `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /pay/\nDisallow: /download/\n\nSitemap: ${site}/sitemap.xml\n`;
+const robots = (site) => `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /pay/\nDisallow: /download/\nDisallow: /admin\n\nSitemap: ${site}/sitemap.xml\n`;
 
 function sitemap(site) {
   const urls = [['/', 'weekly', '1.0'], ...LEGAL.map((s) => ['/' + s, 'yearly', '0.3'])];

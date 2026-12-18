@@ -101,14 +101,21 @@
     const chip = () => `<span class="user-chip" title="${esc(me.email)}"><span class="av">${esc((me.name || '?').trim()[0] || '?').toUpperCase()}</span><span class="nm">${esc((me.name || '').trim())}</span>${isAdmin(me) ? `<span class="role-tag ${me.role}">${ROLE_LABEL[me.role]}</span>` : ''}</span>`;
     $nav.classList.toggle('nav-admin', !!me && isAdmin(me));
     if (!me) {
-      $nav.innerHTML = `${link('#/templates', 'Templates', 'grid')}<a class="pill" href="#/login">Log in</a><a class="pill" href="#/register">Sign up free</a>`;
+      // Customers see no Log in / Sign up: the account page appears only when they press Download.
+      // Admins use their own link, /admin.
+      $nav.innerHTML = `${link('#/templates', 'Templates', 'grid')}`;
     } else if (isAdmin(me)) {
       $nav.innerHTML = `<a href="#/admin" title="Control panel" aria-label="Control panel" class="cp-link ${h.startsWith('#/admin') ? 'active' : ''}">${ui('shield', 16)}<span>Control panel</span></a>${link('#/dashboard', 'My resumes', 'file')}${chip()}<button id="logout" title="Log out">${ui('logout', 16)}</button>`;
     } else {
       $nav.innerHTML = `${link('#/dashboard', 'My resumes', 'file')}${link('#/templates', 'Templates', 'grid')}${link('#/payments', 'Payments', 'rupee')}${chip()}<button id="logout" title="Log out">${ui('logout', 16)}</button>`;
     }
     const lo = document.getElementById('logout');
-    if (lo) lo.onclick = () => { store.token = null; me = null; location.hash = '#/'; toast('Logged out'); };
+    if (lo) lo.onclick = () => {
+      const wasAdmin = isAdmin(me), to = wasAdmin ? '#/admin' : '#/';
+      store.token = null; me = null;
+      if (location.hash === to) route(); else location.hash = to;   // same address: draw the page again
+      toast('Logged out');
+    };
   }
 
   // ---------- router ----------
@@ -124,7 +131,7 @@
     [/^#\/pay\/(\d+)$/, guard(viewPay)],
     [/^#\/pass$/, guard(() => viewPay(null))],
     [/^#\/payments$/, guard(viewPayments)],
-    [/^#\/admin$/, guard(viewAdmin, true)],
+    [/^#\/admin$/, () => (!me ? viewAdminLogin() : !isAdmin(me) ? (location.hash = '#/dashboard') : viewAdmin())],
   ];
   function guard(fn, admin) {
     return (...args) => {
@@ -146,12 +153,12 @@
     window.scrollTo(0, 0);
     const h = location.hash || '#/';
     // Website switched OFF by the super admin: only admins get in. The login page stays, so an admin can log in.
-    if (config.closed && !isAdmin(me) && !/^#\/(login|forgot|reset)/.test(h)) {
+    if (config.closed && !isAdmin(me) && !/^#\/(login|forgot|reset|admin$)/.test(h)) {
       $app.innerHTML = `<div class="card" style="max-width:520px;margin:60px auto;text-align:center;padding:36px 24px">
         <div style="font-size:44px;line-height:1">🔒</div>
         <h1 style="margin:14px 0 8px;font-size:24px">We are closed right now</h1>
         <p class="muted" id="closedMsg" style="margin:0 0 22px"></p>
-        <a class="small muted" href="#/login">Admin login</a></div>`;
+        <a class="small muted" href="#/admin">Admin login</a></div>`;
       document.getElementById('closedMsg').textContent = config.closedMessage || 'The website is closed right now. Please come back later.';
       return;
     }
@@ -304,7 +311,7 @@
 
       <footer class="site-foot">
         <div class="brand-foot"><img src="/icon.svg" alt="" width="36" height="36"><div><b>Make It Own Resume</b><span>Build a resume you are proud of.</span></div></div>
-        <nav><a href="#/templates">Templates</a><a href="#/" data-pricing>Pricing</a>${me ? '<a href="#/dashboard">My resumes</a>' : '<a href="#/login">Log in</a><a href="#/register">Sign up</a>'}${appInfo.apk && !isNative() ? '<a href="/download/app" download>Android app</a>' : ''}</nav>
+        <nav><a href="#/templates">Templates</a><a href="#/" data-pricing>Pricing</a>${me ? '<a href="#/dashboard">My resumes</a>' : ''}${appInfo.apk && !isNative() ? '<a href="/download/app" download>Android app</a>' : ''}</nav>
         <div class="copy">© ${new Date().getFullYear()} Make It Own Resume</div>
       </footer>`;
     bindTplCards($app, createResume);
@@ -363,6 +370,38 @@
     location.hash = '#/edit/' + r.id;
   }
 
+  // Admin login: its own page at /admin (#/admin). Only admin accounts get in.
+  function viewAdminLogin() {
+    $app.innerHTML = `
+      <div class="admin-login card">
+        <div class="al-ico">${ui('shield', 30)}</div>
+        <div class="eyebrow">Control centre</div>
+        <h1>Admin login</h1>
+        <p class="muted small">For the website's administrators only.</p>
+        <form id="adminForm" novalidate>
+          <div class="field"><label for="email">Email</label><div class="input-ico">${ui('mail', 17)}<input id="email" type="email" autocomplete="username" placeholder="admin@email.com" required></div></div>
+          <div class="field"><div class="row" style="justify-content:space-between"><label for="password">Password</label><a class="small" href="#/forgot">Forgot password?</a></div>
+            <div class="input-ico">${ui('lock', 17)}<input id="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+            <button type="button" class="pw-toggle" aria-label="Show password">${ui('eye', 17)}</button></div></div>
+          <div class="error" id="err"></div>
+          <button class="btn btn-primary btn-lg" style="width:100%" type="submit">${ui('shield', 17)} Log in to Control panel</button>
+        </form>
+      </div>`;
+    $app.querySelector('.pw-toggle').onclick = (e) => { const i = document.getElementById('password'); i.type = i.type === 'password' ? 'text' : 'password'; e.currentTarget.classList.toggle('on'); };
+    document.getElementById('adminForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
+      try {
+        const r = await api('/api/auth/login', { method: 'POST', body: { email: email.value, password: password.value } });
+        store.token = r.token; await loadMe();
+        if (!isAdmin(me)) { store.token = null; me = null; renderNav(); throw new Error('This login is only for admins.'); }
+        toast(`Welcome back, ${me.name}`);
+        sessionStorage.removeItem('mior_next');
+        location.hash = '#/admin'; route();
+      } catch (err) { document.getElementById('err').textContent = err.message; btn.disabled = false; }
+    };
+  }
+
   function viewAuth(mode) {
     if (me) { location.hash = isAdmin(me) ? '#/admin' : '#/dashboard'; return; }
     const login = mode === 'login';
@@ -392,7 +431,6 @@
             <button class="btn btn-primary btn-lg" style="width:100%" type="submit">${login ? 'Log in' : 'Create account'}</button>
           </form>
           <p class="small muted center" style="margin-top:16px">${login ? `New here? <a href="#/register">Create a free account</a>` : `Already have an account? <a href="#/login">Log in</a>`}</p>
-          ${login ? '<p class="small muted center">The admin also logs in here.</p>' : ''}
         </div>
       </div>`;
     $app.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => (location.hash = '#/' + b.dataset.m)));
@@ -1292,9 +1330,11 @@
     const limit = (config.sessionMinutes || 5) * 60 * 1000, idle = Date.now() - lastActive();
     const paying = /^#\/(pay\/\d+|pass)$/.test(location.hash);
     if (idle >= limit && !paying) {
+      const wasAdmin = isAdmin(me);
       store.token = null; me = null;
-      if (!/^#\/(login|register|forgot)/.test(location.hash)) sessionStorage.setItem('mior_next', location.hash);
-      location.hash = '#/login';
+      if (!/^#\/(login|register|forgot|admin$)/.test(location.hash)) sessionStorage.setItem('mior_next', location.hash);
+      const to = wasAdmin ? '#/admin' : '#/login';
+      if (location.hash === to) route(); else location.hash = to;
       const m = config.sessionMinutes || 5;
       setTimeout(() => toast(`You were logged out after ${m} minute${m === 1 ? '' : 's'} of no activity. Please log in again.`, true), 300);
       return;
@@ -1314,7 +1354,7 @@
     // A logged-out visitor never starts on Log in / Sign up: a phone reopening a saved login link, or a
     // saved members-only page (which would bounce to login), also starts on Templates.
     // The Log in and Sign up buttons still work, since they change the page after this start-up.
-    const startsOnLogin = !me && /^#\/(login|register|dashboard|edit\/\d+|pay\/\d+|pass|payments|admin)$/.test(location.hash);
+    const startsOnLogin = !me && /^#\/(login|register|dashboard|edit\/\d+|pay\/\d+|pass|payments)$/.test(location.hash);
     if (!location.hash || location.hash === '#' || location.hash === '#/' || startsOnLogin) history.replaceState(null, '', '#/templates');
     // Admins always start on the Control panel (website and app).
     if (me && isAdmin(me) && /^(#?\/?|#\/(templates|login|register))$/.test(location.hash)) history.replaceState(null, '', '#/admin');

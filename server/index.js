@@ -655,6 +655,8 @@ app.get(['/', '/index.html'], (req, res) => {
   if (req.path === '/index.html') return res.redirect(301, '/');
   res.set('Cache-Control', 'no-cache').type('html').send(pages.home(settings(), siteUrl(req)));
 });
+// Admins have their own link: /admin opens the Admin login (customers never see a Log in button).
+app.get(['/admin', '/admin/'], (req, res) => res.set('X-Robots-Tag', 'noindex').redirect(302, '/#/admin'));
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(pages.robots(siteUrl(req))));
 app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(pages.sitemap(siteUrl(req))));
 for (const slug of pages.LEGAL) app.get('/' + slug, (req, res) => res.type('html').send(pages.legal(slug, { ...settings(), inactiveDays: INACTIVE_DAYS }, siteUrl(req))));
