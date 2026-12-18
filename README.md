@@ -29,8 +29,10 @@ npm install
 npm start                 # http://localhost:4000
 ```
 
-Admin login: the ADMIN_EMAIL / ADMIN_PASSWORD from `.env` (default `admin@makeitownresume.com` / `Admin@123` if not set; change it).
-Data is stored in `data/app.db` (SQLite). Back up this folder.
+Admin login: the ADMIN_EMAIL / ADMIN_PASSWORD from `.env`. The password is never printed in the log.
+Without ADMIN_PASSWORD, a local run saves a random one in `data/initial-admin-password.txt` (log in, change it, delete the file);
+on a live site (`NODE_ENV=production` or Render) no admin is created until ADMIN_PASSWORD is set.
+Data is stored in `data/app.db` (SQLite), or in `DATA_DIR` if set. Back up this folder.
 
 Needs Node.js 22.13 or newer (it uses the built-in `node:sqlite`).
 
@@ -152,3 +154,17 @@ Indexing usually takes a few days to a few weeks. The resume builder screens (`#
 
 - Customers can't pay until the UPIGateway API key is entered in Settings.
 - The server makes the PDF only after payment, but anyone can screenshot the watermarked preview.
+
+## Deploy on Render
+
+Render's own disk is wiped on every deploy and restart, so the SQLite database must live on a **persistent disk**
+(needs a paid instance type; the free type has no disk, and all users, resumes and payments are lost on each deploy).
+
+1. Service → **Disks** → Add disk, mount path `/var/data` (1 GB is plenty).
+2. Service → **Environment**, add:
+   - `DATA_DIR=/var/data`
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD` (8+ characters; without it no super admin is created)
+   - `TOKEN_SECRET`: a long random string (`openssl rand -hex 32`)
+   - `NODE_ENV=production`, `FORCE_HTTPS=1`, `SITE_URL=https://<your-service>.onrender.com`
+   - the `SMTP_*`, `UPIGATEWAY_KEY` / `HOUSE_UPI_*` and business values you use (see `.env.example`)
+3. Redeploy. The log shows a `[storage] WARNING` while `DATA_DIR` is not set.

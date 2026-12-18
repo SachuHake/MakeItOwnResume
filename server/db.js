@@ -119,11 +119,28 @@ function seedAdmin() {
     return;
   }
   const email = (process.env.ADMIN_EMAIL || 'admin@makeitownresume.com').toLowerCase();
-  // No ADMIN_PASSWORD in .env: a random one, shown once here (never a fixed default that anyone could look up).
-  const password = process.env.ADMIN_PASSWORD || require('crypto').randomBytes(9).toString('base64url');
+  const fromEnv = process.env.ADMIN_PASSWORD || '';
+  if (fromEnv && fromEnv.length < 8) {
+    console.error('[seed] ADMIN_PASSWORD must be 8+ characters. Super admin NOT created.');
+    return;
+  }
+  // A password is never written to the log: hosting logs are kept and readable by anyone with access to them.
+  // Live site (NODE_ENV=production or on Render) without ADMIN_PASSWORD: no admin is created until it is set.
+  if (!fromEnv && (process.env.NODE_ENV === 'production' || process.env.RENDER)) {
+    console.error('[seed] ADMIN_PASSWORD is not set. Super admin NOT created. Set ADMIN_EMAIL and ADMIN_PASSWORD in the host\'s environment settings and restart.');
+    return;
+  }
+  // Local run without ADMIN_PASSWORD: a random one, saved to a private file in the data folder (not printed).
+  let password = fromEnv;
+  let file = null;
+  if (!password) {
+    password = require('crypto').randomBytes(12).toString('base64url');
+    file = path.join(DATA_DIR, 'initial-admin-password.txt');
+    fs.writeFileSync(file, `${email}\n${password}\n`, { mode: 0o600 });
+  }
   db.prepare("INSERT INTO users (name, email, password_hash, role, pass_until) VALUES (?, ?, ?, 'superadmin', '9999-12-31 00:00:00')")
     .run('Super Admin', email, hashPassword(password));
-  console.log(`[seed] super admin created: ${email}${process.env.ADMIN_PASSWORD ? ' (password from ADMIN_PASSWORD)' : ` / password: ${password}  (shown only now: log in and change it)`}`);
+  console.log(`[seed] super admin created: ${email} ${file ? `(random password saved in ${file}: log in, change it, then delete the file)` : '(password from ADMIN_PASSWORD)'}`);
 }
 seedAdmin();
 
@@ -133,6 +150,13 @@ seedAdmin();
   for (const u of db.prepare("SELECT email, password_hash FROM users WHERE role IN ('admin', 'superadmin')").all()) {
     if (verifyPassword('Admin@123', u.password_hash)) console.warn(`\n[security] WARNING: admin ${u.email} still uses the default password Admin@123. Log in and change it now (My account > Password).\n`);
   }
+}
+
+// Render: the app's own disk is wiped on every deploy and restart. Without a persistent disk mounted at DATA_DIR,
+// every user, resume and payment is lost each time, and logins break (the token secret lives there too).
+if (process.env.RENDER) {
+  if (!process.env.DATA_DIR) console.warn('\n[storage] WARNING: DATA_DIR is not set. On Render the database is on a temporary disk and is DELETED on every deploy/restart. Add a persistent disk (e.g. mount path /var/data) and set DATA_DIR=/var/data.\n');
+  if (!process.env.TOKEN_SECRET) console.warn('[security] TOKEN_SECRET is not set: everyone is logged out whenever the data folder is lost. Set a long random TOKEN_SECRET in Render > Environment.');
 }
 
 module.exports = { db, DATA_DIR };
