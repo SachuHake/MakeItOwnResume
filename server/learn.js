@@ -49,8 +49,8 @@ const COURSES = [];
     track('english-pa', 'English: Primary to Advanced', ['Primary', 'Medium', 'Advanced'], 'The complete course: from the basics to confident, professional English, step by step.');
   }
   // The job-skill courses, by field. The Education page shows one section per field, in this order.
-  const FIELDS = { testing: ['istqb', 'playwright', 'postman'], programming: ['java', 'python', 'javascript', 'sql', 'html', 'oops', 'unix'],
-    banking: ['banking'], electrical: ['plc'], mechanical: ['cad', 'mechanical', 'mechatronics'] };
+  const FIELDS = { testing: ['manual', 'automation', 'istqb', 'playwright', 'postman'], programming: ['java', 'python', 'javascript', 'sql', 'html', 'oops', 'unix'],
+    cloud: ['aws', 'devops'], banking: ['banking'], electrical: ['plc'], mechanical: ['cad', 'mechanical', 'mechatronics'] };
   for (const [group, ids] of Object.entries(FIELDS)) for (const id of ids) {
     const c = subject(id);
     if (c) COURSES.push({ id, subject: id, group, title: c.title, about: c.about, outcome: c.outcome, exam: c.exam, levels: [...new Set(c.lessons.map((l) => l.level))], lessons: c.lessons });

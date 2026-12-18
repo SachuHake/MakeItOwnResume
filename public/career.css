@@ -307,3 +307,5 @@ b.plus { color: #047857; } b.minus { color: #b91c1c; }
 .q-sample[open] > summary { border-bottom: 1px solid #ede9fe; }
 .q-sample p { margin: 0; padding: 12px 14px 4px; font-size: 14.5px; line-height: 1.65; white-space: pre-line; }
 .q-sample .row { padding: 8px 14px 12px; gap: 8px; flex-wrap: wrap; }
+/* The price tag never runs over the tile's icon: it keeps to the space beside it and wraps if it must. */
+.tool-tile:not(.sm) .tt-cost { max-width: calc(100% - 100px); text-align: right; line-height: 1.3; border-radius: 12px; }

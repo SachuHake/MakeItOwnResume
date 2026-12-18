@@ -13,3 +13,5 @@ mobile/release.keystore
 mobile/keystore.properties
 *.keystore
 *.jks
+# Chrome for Puppeteer on Render (.puppeteerrc.cjs)
+.cache/

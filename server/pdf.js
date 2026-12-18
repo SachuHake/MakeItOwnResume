@@ -27,10 +27,33 @@ function fontsLink() {
   return m ? m[0] : '';
 }
 
+// Starting Chrome. If the host has no copy of Chrome (a fresh deploy whose download was lost: "Could not find Chrome"),
+// it is downloaded once (about a minute) and the start is tried again, so PDF downloads repair themselves.
+const launch = () => puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+let installing = null;
+function installChrome() {
+  if (!installing) {
+    console.error('[pdf] Chrome is missing. Downloading it now (puppeteer browsers install chrome)...');
+    installing = new Promise((resolve, reject) => require('child_process').execFile(process.platform === 'win32' ? 'npx.cmd' : 'npx',
+      ['puppeteer', 'browsers', 'install', 'chrome'], { cwd: path.join(__dirname, '..'), timeout: 5 * 60000, env: process.env },
+      (err, out, errOut) => (err ? reject(new Error('Chrome could not be downloaded: ' + (errOut || err.message))) : (console.error('[pdf] Chrome downloaded.'), resolve()))));
+    installing.catch(() => {}).then(() => { installing = null; });
+  }
+  return installing;
+}
+async function launchChrome() {
+  try { return await launch(); }
+  catch (e) {
+    console.error('[pdf] Chrome did not start: ' + e.message);
+    if (!/Could not find (Chrome|browser)|Browser was not found|no such file|ENOENT/i.test(e.message)) throw e;
+    await installChrome();
+    return launch();
+  }
+}
 let browserPromise = null;
 function browser() {
   if (!browserPromise) {
-    browserPromise = puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+    browserPromise = launchChrome();
     browserPromise.then((b) => b.on('disconnected', () => { browserPromise = null; })).catch(() => { browserPromise = null; });
   }
   return browserPromise;

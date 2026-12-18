@@ -30,8 +30,9 @@ Resume builder website + Android app.
 | Group | Courses |
 |---|---|
 | English course | Primary to Medium, Medium to Advanced, Primary to Advanced (grammar, speaking, communication skills, confidence and motivation) |
-| Software testing | ISTQB Foundation, Playwright with TypeScript, Postman and API testing |
+| Software testing | Manual testing, Automation testing (Selenium, Java, TestNG), ISTQB Foundation, Playwright with TypeScript, Postman and API testing |
 | Programming and IT | Java, Python, JavaScript, SQL, HTML, OOPs concepts, Unix and shell scripting |
+| Cloud and DevOps | AWS Cloud, DevOps (Git, Docker, Kubernetes, Terraform, CI/CD) |
 | Banking and finance | Banking domain: payments, LOS and LMS |
 | Electrical and electronics | PLC and HMI programming |
 | Mechanical engineering | CAD and engineering graphics, Mechanical engineering and mechanics, Mechatronics |

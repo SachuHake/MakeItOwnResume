@@ -1,0 +1,1159 @@
+{
+ "id": "aws",
+ "title": "AWS Cloud: Basic to Advanced",
+ "about": "Amazon Web Services from the first account to job-ready architecture: IAM, EC2, S3, VPC, databases, serverless, containers, CloudFormation, CI/CD, security, disaster recovery and cost, with real CLI commands.",
+ "outcome": [
+  "Set up a safe AWS account with IAM, MFA, budgets and the AWS CLI",
+  "Build and connect EC2, EBS, S3, VPC, load balancers, Auto Scaling, RDS and DynamoDB",
+  "Create serverless and container applications with Lambda, API Gateway, SQS, ECS and Fargate",
+  "Automate with CloudFormation and CI/CD, and secure, monitor and back up your workloads",
+  "Design highly available, low-cost architectures and answer AWS interview questions"
+ ],
+ "exam": "The official certificates are AWS Certified Cloud Practitioner, AWS Certified Solutions Architect - Associate and the other AWS certifications. They are given only by AWS after its own exam, not by this website. This course prepares you for the skills, the exam topics and job interviews.",
+ "lessons": [
+  {
+   "id": "aws-01",
+   "level": "Basic",
+   "title": "Cloud computing and the AWS global infrastructure",
+   "intro": "Cloud computing means renting servers, storage and databases over the internet and paying only for what you use. Amazon Web Services (AWS) is the largest cloud provider. This lesson explains the service models, Regions, Availability Zones, edge locations and who is responsible for security.",
+   "points": [
+    "Before the cloud, a company bought servers (a capital expense), waited weeks for delivery and guessed how much capacity it would need. In the cloud you create a server in minutes, pay per hour or per second (an operating expense) and delete it when the work is over. The main benefits are elasticity (grow and shrink with the load), no upfront cost, speed and global reach.",
+    "There are three service models. IaaS (Infrastructure as a Service) gives virtual machines and networks, and you manage the operating system: Amazon EC2. PaaS (Platform as a Service) runs your code or database and manages the operating system for you: Elastic Beanstalk, Amazon RDS. SaaS (Software as a Service) is a finished application such as Gmail. Deployment models are public cloud, private cloud and hybrid.",
+    "A Region is a geographic area with a code, such as ap-south-1 (Mumbai), ap-south-2 (Hyderabad) and us-east-1 (N. Virginia). Regions are isolated from each other, most services are regional, and your data stays in the Region unless you copy it. Choose a Region by four things: legal rules for the data, distance to your users (latency), the services available there, and price, which differs by Region.",
+    "Each Region has several Availability Zones (AZs), usually three or more. An AZ is one or more data centers with their own power, cooling and network, placed kilometres apart and joined by fast private links. AZ names look like ap-south-1a and ap-south-1b. Run your application in at least two AZs, so that the failure of one data center does not stop it.",
+    "Edge locations are hundreds of smaller sites in many cities. Amazon CloudFront, the content delivery network (CDN), and Amazon Route 53, the DNS service, use them to answer users from a place near them. There are many more edge locations than Regions. A few services are global and not tied to one Region: IAM, Route 53 and CloudFront.",
+    "The shared responsibility model: AWS is responsible for security OF the cloud, which means buildings, hardware, network and the virtualisation layer. You are responsible for security IN the cloud: your data, users and permissions, operating system patches on EC2, firewall rules and encryption. With managed services such as RDS or Lambda, AWS also patches the system, but data and access are always yours.",
+    "You can use AWS in three ways: the Management Console (a website), the AWS CLI (command line interface) and SDKs (software development kits) for Python, Java, JavaScript and others. All three call the same API over HTTPS. Every resource has an ARN (Amazon Resource Name), for example arn:aws:s3:::my-bucket, which is used in permission policies."
+   ],
+   "example": "AWS Region: ap-south-1 (Mumbai)\n+--------------------------------------------------------+\n|  +-------------+  +-------------+  +-------------+     |\n|  | AZ          |  | AZ          |  | AZ          |     |\n|  | ap-south-1a |  | ap-south-1b |  | ap-south-1c |     |\n|  | data center |  | data center |  | data center |     |\n|  +------+------+  +------+------+  +------+------+     |\n|         +--- fast private links --+-------+            |\n+--------------------------------------------------------+\n\n$ aws ec2 describe-availability-zones --region ap-south-1 \\\n    --query \"AvailabilityZones[].[ZoneName,State]\" \\\n    --output table\n----------------------------------\n|   DescribeAvailabilityZones    |\n+---------------+----------------+\n|  ap-south-1a  |  available     |\n|  ap-south-1b  |  available     |\n|  ap-south-1c  |  available     |\n+---------------+----------------+\n\nShared responsibility for an EC2 web server\n  You : data, users and permissions, OS patches,\n        firewall rules, encryption settings\n  AWS : buildings, hardware, network, virtualisation\n\nService models\n  IaaS : EC2 (you manage the operating system)\n  PaaS : Elastic Beanstalk, RDS (AWS manages the OS)\n  SaaS : a finished application, for example web mail",
+   "practice": "Open the AWS Global Infrastructure page and find the Region closest to you and its code. Then log in to the console, open CloudShell and run aws ec2 describe-regions --output table and aws ec2 describe-availability-zones. Write down three things AWS secures and three things you must secure for an EC2 web server.",
+   "quiz": [
+    {
+     "q": "Under the shared responsibility model, which task is the customer's job for an EC2 instance?",
+     "options": [
+      "Replacing failed disks in the data center",
+      "Patching the guest operating system",
+      "Securing the physical buildings",
+      "Maintaining the virtualisation layer"
+     ],
+     "answer": 1,
+     "why": "AWS secures the buildings, hardware and virtualisation layer. On EC2 the customer manages the operating system, its patches, the data and the access rules."
+    },
+    {
+     "q": "What is an Availability Zone?",
+     "options": [
+      "A small site that only caches content for CloudFront",
+      "A group of Regions on the same continent",
+      "A private network that you create in your account",
+      "One or more separate data centers inside a Region"
+     ],
+     "answer": 3,
+     "why": "An AZ is one or more data centers with their own power and network inside a Region. The caching sites are edge locations, and your private network is a VPC."
+    },
+    {
+     "q": "Interview question: How do you choose the AWS Region for a new application?",
+     "options": [
+      "By data rules, latency to users, available services and price",
+      "Always us-east-1, because every service is free there",
+      "The Region with the most AZs, because it is the fastest",
+      "Any Region, since price and services are the same everywhere"
+     ],
+     "answer": 0,
+     "why": "The four factors are compliance (where data may be stored), latency to the users, whether the needed services exist in that Region, and cost, which differs by Region."
+    }
+   ]
+  },
+  {
+   "id": "aws-02",
+   "level": "Basic",
+   "title": "Account setup, Free Tier, budgets and billing alarms",
+   "intro": "Many beginners get a surprise bill because they forget a running resource. In this lesson you create an account safely, learn what the Free Tier really gives, and set a budget and a billing alarm, so that AWS tells you by email before the cost grows.",
+   "points": [
+    "To create an account you need an email address, a phone number and a payment method. The email login is the root user. It has full power over the account and cannot be restricted. Use it only for a few account tasks, such as changing the payment method or closing the account. Turn on MFA (multi-factor authentication) for the root user at once, and never create access keys for it.",
+    "For daily work create a separate admin identity: a user in IAM Identity Center, or an IAM user with the AdministratorAccess policy, also with MFA. Give the account an alias so that the sign-in address is easy to remember. From now on, log in as this user and keep the root password and its MFA device in a safe place.",
+    "The Free Tier has always-free offers (for example a monthly amount of Lambda requests and DynamoDB storage), short free trials, and an offer for new accounts. The new-account rules changed in 2025: newer accounts get credits and choose a free plan or a paid plan, while older accounts had 12-month offers. Read aws.amazon.com/free for your account. The Free Tier does not block charges: above the limit you pay.",
+    "Common causes of surprise bills: an EC2 or RDS instance left running, a NAT gateway (charged per hour and per GB), public IPv4 addresses including unused Elastic IPs (charged per hour), EBS volumes and snapshots left after an instance is terminated, load balancers, and data sent out to the internet. Make it a habit to delete lab resources the same day and to check every Region you used.",
+    "AWS Budgets lets you set a monthly cost budget, for example 5 USD, with email alerts such as 80% of actual cost and 100% of forecast cost. Budgets can also track usage, and a budget action can apply a restrictive policy or stop instances. Billing data is refreshed only a few times a day, so an alert is a warning, not an instant stop.",
+    "A CloudWatch billing alarm is the second safety net. First enable \"Receive CloudWatch Billing Alerts\" in the billing preferences. The metric is EstimatedCharges in the namespace AWS/Billing, and it exists only in us-east-1, so create the alarm there. The alarm sends a message to an Amazon SNS (Simple Notification Service) topic, which emails you.",
+    "To see where money goes, use the Bills page for the current month and Cost Explorer for charts by service, Region or tag per day. Tag your resources, for example Project=lab, and activate the tag as a cost allocation tag. Before you build something, estimate it in the AWS Pricing Calculator (calculator.aws). Prices change, so always read the official pricing page of the service."
+   ],
+   "example": "# 1. A monthly cost budget of 5 USD with an email alert\n$ aws budgets create-budget --account-id 111122223333 \\\n    --budget file://budget.json \\\n    --notifications-with-subscribers file://notify.json\n\nbudget.json\n{\n  \"BudgetName\": \"monthly-5-usd\",\n  \"BudgetLimit\": { \"Amount\": \"5\", \"Unit\": \"USD\" },\n  \"TimeUnit\": \"MONTHLY\",\n  \"BudgetType\": \"COST\"\n}\n\nnotify.json\n[{\n  \"Notification\": {\n    \"NotificationType\": \"ACTUAL\",\n    \"ComparisonOperator\": \"GREATER_THAN\",\n    \"Threshold\": 80,\n    \"ThresholdType\": \"PERCENTAGE\"\n  },\n  \"Subscribers\": [{\n    \"SubscriptionType\": \"EMAIL\",\n    \"Address\": \"you@example.com\"\n  }]\n}]\n\n# 2. A billing alarm (billing metrics live in us-east-1)\n$ aws cloudwatch put-metric-alarm --region us-east-1 \\\n    --alarm-name bill-over-5-usd \\\n    --namespace AWS/Billing --metric-name EstimatedCharges \\\n    --dimensions Name=Currency,Value=USD \\\n    --statistic Maximum --period 21600 \\\n    --evaluation-periods 1 --threshold 5 \\\n    --comparison-operator GreaterThanThreshold \\\n    --alarm-actions \\\n      arn:aws:sns:us-east-1:111122223333:billing-alerts",
+   "practice": "In your own account: turn on MFA for the root user, create an admin user for daily work, and create a monthly cost budget of a few dollars with an email alert at 80%. Then open the Bills page and Cost Explorer and see which services have cost money so far. This task itself costs nothing.",
+   "quiz": [
+    {
+     "q": "What is the best practice for the root user of an AWS account?",
+     "options": [
+      "Use it every day, because only the root user can open the console",
+      "Share its password with the team so that anyone can fix problems",
+      "Enable MFA, create no access keys, use it only for rare account tasks",
+      "Create access keys for it and use them in scripts and in the CLI"
+     ],
+     "answer": 2,
+     "why": "The root user cannot be restricted, so a leak is very dangerous. Protect it with MFA, do not create keys, and do daily work as an admin user."
+    },
+    {
+     "q": "In which Region do you create a CloudWatch alarm on the EstimatedCharges billing metric?",
+     "options": [
+      "ap-south-1 (Mumbai)",
+      "The Region where most of your resources run",
+      "us-east-1 (N. Virginia)",
+      "Any Region; every Region has its own copy"
+     ],
+     "answer": 2,
+     "why": "Billing metrics are published only in us-east-1, for the whole account. You must also enable billing alerts in the billing preferences first."
+    },
+    {
+     "q": "Interview question: You terminated all EC2 instances, but the bill is still growing. What do you check first?",
+     "options": [
+      "Leftover EBS volumes, snapshots, Elastic IPs, NAT gateways and load balancers in all Regions",
+      "Nothing; the bill always stops one month after the instances are terminated",
+      "The root user password, because a weak password adds a penalty charge to the bill",
+      "Only the IAM users and groups, because every IAM user is charged for each hour"
+     ],
+     "answer": 0,
+     "why": "Terminating an instance does not remove every related resource. Storage, addresses, NAT gateways and load balancers are charged on their own, and they may be in another Region."
+    }
+   ]
+  },
+  {
+   "id": "aws-03",
+   "level": "Basic",
+   "title": "IAM: users, groups, roles and policies",
+   "intro": "IAM (Identity and Access Management) decides who can log in to your account and what each identity may do. It is the base of all AWS security and a topic in every AWS interview. This lesson covers users, groups, roles, policy JSON, MFA and the least privilege rule.",
+   "points": [
+    "IAM is a global service and it is free. It does two jobs: authentication (who are you?) and authorization (what are you allowed to do?). A new identity has no permissions at all. Everything is denied until a policy allows it. This is called an implicit deny.",
+    "A user is one person or one application with long-term credentials: a password for the console, and access keys (an access key ID plus a secret access key) for the CLI and code. A group is a set of users, such as Developers or Admins. Attach policies to the group, not to each user. A user can be in several groups, but a group cannot contain another group.",
+    "A role is an identity with no password and no long-term keys. Someone assumes the role, and STS (Security Token Service) returns temporary credentials, by default for one hour. Roles are used by EC2 instances (through an instance profile), Lambda functions, users from another account and users from a company login. A role has a trust policy (who may assume it) and permission policies (what it may do).",
+    "A policy is a JSON document: \"Version\": \"2012-10-17\" and a list of statements. Each statement has an Effect (Allow or Deny), an Action such as s3:GetObject, a Resource given as an ARN (Amazon Resource Name), and an optional Condition. Identity-based policies are attached to a user, group or role. Resource-based policies, such as an S3 bucket policy, are attached to the resource and also name a Principal.",
+    "How AWS decides: it starts with deny, an Allow in any policy grants the action, and an explicit Deny in any policy always wins over every Allow. Policies can be AWS managed (ready-made, such as AmazonS3ReadOnlyAccess), customer managed (written by you and reusable) or inline (inside one identity). Prefer customer managed policies, because they have versions and can be reused.",
+    "Least privilege means giving only the actions needed, on only the resources needed. Avoid \"Action\": \"*\" with \"Resource\": \"*\". IAM Access Analyzer can write a policy from the real activity recorded by CloudTrail, and it lists resources that are shared outside your account. The \"last accessed\" information shows permissions that nobody uses, so you can remove them.",
+    "Good habits: MFA (multi-factor authentication) for every human user, a strong password policy, and no access keys in code or in Git. Prefer roles and temporary credentials to access keys; if a key is needed, rotate it and delete unused ones. The credential report is a CSV file that lists every user, the age of keys and the MFA status. Companies use IAM Identity Center for single sign-on to many accounts."
+   ],
+   "example": "policy.json - read-only access to one bucket\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"ListTheBucket\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:ListBucket\",\n      \"Resource\": \"arn:aws:s3:::example-reports\"\n    },\n    {\n      \"Sid\": \"ReadObjects\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::example-reports/*\"\n    }\n  ]\n}\n\n$ aws iam create-group --group-name Analysts\n$ aws iam create-policy --policy-name ReportsReadOnly \\\n    --policy-document file://policy.json\n$ aws iam attach-group-policy --group-name Analysts \\\n    --policy-arn \\\n    arn:aws:iam::111122223333:policy/ReportsReadOnly\n$ aws iam create-user --user-name asha\n$ aws iam add-user-to-group --user-name asha \\\n    --group-name Analysts\n\n# Logged in as asha:\n$ aws sts get-caller-identity\n{\n    \"UserId\": \"AIDAEXAMPLEUSERID\",\n    \"Account\": \"111122223333\",\n    \"Arn\": \"arn:aws:iam::111122223333:user/asha\"\n}\n$ aws s3 ls s3://example-reports/\n2026-12-01 09:10:44      20480 sales-november.csv\n$ aws s3 rm s3://example-reports/sales-november.csv\ndelete failed: ... An error occurred (AccessDenied) when\ncalling the DeleteObject operation: Access Denied",
+   "practice": "Create a group named Analysts and attach the AWS managed policy AmazonS3ReadOnlyAccess. Create a user in the group and log in as that user. Check that you can list S3 buckets but cannot create a bucket or open EC2. Then run aws sts get-caller-identity in CloudShell. IAM is free; delete the user and the group at the end.",
+   "quiz": [
+    {
+     "q": "A user gets Allow s3:* from a group and an explicit Deny for s3:DeleteObject from another policy. Can the user delete objects?",
+     "options": [
+      "Yes, because the Allow covers more actions than the Deny",
+      "Yes, because group policies are checked before others",
+      "It depends on which policy was attached most recently",
+      "No, an explicit Deny always wins over an Allow"
+     ],
+     "answer": 3,
+     "why": "The order of policies does not matter. If any policy has an explicit Deny for the action, the request is denied."
+    },
+    {
+     "q": "How should an application on an EC2 instance get permission to read from S3?",
+     "options": [
+      "Save the access keys of an IAM user in a file on the instance",
+      "Attach an IAM role to the instance with an instance profile",
+      "Put the access keys of the root user in the application code",
+      "Open port 443 in the security group of the EC2 instance"
+     ],
+     "answer": 1,
+     "why": "A role gives the instance temporary credentials that rotate automatically. Keys saved on a server can be stolen and stay valid until someone deletes them."
+    },
+    {
+     "q": "Interview question: What is the difference between an IAM user and an IAM role?",
+     "options": [
+      "A user is global, but a role exists only inside one single Region",
+      "A user can have policies; a role cannot have any policy attached",
+      "A user is only for the console; a role is only for the AWS CLI",
+      "A user has long-term credentials; a role is assumed and gives temporary ones"
+     ],
+     "answer": 3,
+     "why": "A user belongs to one person or application and has a password or access keys. A role has no long-term credentials; trusted identities assume it and receive temporary credentials from STS."
+    }
+   ]
+  },
+  {
+   "id": "aws-04",
+   "level": "Basic",
+   "title": "EC2 basics: launch and connect to a virtual server",
+   "intro": "Amazon EC2 (Elastic Compute Cloud) gives you virtual servers, called instances, in minutes. To launch one you choose an image, an instance type, a key pair, a network and a firewall. This lesson explains each choice, the user data script and what stop and terminate really do.",
+   "points": [
+    "To launch an instance you choose an AMI, an instance type, a key pair, a subnet, a security group and storage. A running Linux instance is billed per second, with a minimum of 60 seconds. A stopped instance has no compute charge, but its EBS (Elastic Block Store) disks are still charged. A terminated instance is gone for ever.",
+    "An AMI (Amazon Machine Image) is the template for the disk: an operating system plus software, for example Amazon Linux 2023 or Ubuntu. An AMI belongs to one Region, so the same image has a different ID in Mumbai and in N. Virginia; you can copy it to another Region. You can create your own AMI from a configured instance and launch many identical servers from it.",
+    "The instance type sets CPU, memory and network. In t3.micro, t is the family, 3 the generation and micro the size. Families: t (general purpose, burstable with CPU credits), m (general purpose), c (compute), r (memory), i and d (storage), g and p (GPU). A g after the number, as in t4g or m7g, means an AWS Graviton (ARM) processor, often cheaper for the same work. Each size step roughly doubles capacity and price.",
+    "A key pair is used for SSH login. AWS stores the public key, and you download the private key (.pem file) only once. Run chmod 400 my-key.pem and then ssh -i my-key.pem ec2-user@PUBLIC_IP. The user name is ec2-user on Amazon Linux and ubuntu on Ubuntu. EC2 Instance Connect and Systems Manager Session Manager can open a shell without your own key; Session Manager needs no open port 22.",
+    "A security group is a virtual firewall around the instance. It has only allow rules. By default all inbound traffic is denied and all outbound traffic is allowed. It is stateful: the reply to allowed traffic is allowed automatically. The source of a rule can be a CIDR range such as 203.0.113.10/32 or another security group. Never open port 22 (SSH) or 3389 (Windows remote desktop) to 0.0.0.0/0.",
+    "User data is a script that runs as root at the first boot, used to install software automatically. The instance metadata service at http://169.254.169.254/latest/meta-data/ tells the instance its own ID, IP addresses and the temporary credentials of its role. Version 2 (IMDSv2) needs a session token and is safer, so set HttpTokens=required.",
+    "States: pending, running, stopping, stopped, shutting-down, terminated. After stop and start, EBS data is kept, but the automatic public IP address changes and instance store data is lost. An Elastic IP is a fixed public IPv4 address; every public IPv4 address is charged per hour. Terminate deletes the instance and, by default, its root volume. Termination protection blocks deletion by mistake."
+   ],
+   "example": "$ cat web.sh\n#!/bin/bash\ndnf install -y nginx\nsystemctl enable --now nginx\necho \"Hello from $(hostname)\" \\\n  > /usr/share/nginx/html/index.html\n\n$ aws ec2 create-security-group --group-name web-sg \\\n    --description \"Web server\" --vpc-id vpc-0abc1234\n{ \"GroupId\": \"sg-0abc1234def567890\" }\n$ aws ec2 authorize-security-group-ingress \\\n    --group-id sg-0abc1234def567890 \\\n    --protocol tcp --port 80 --cidr 0.0.0.0/0\n$ aws ec2 authorize-security-group-ingress \\\n    --group-id sg-0abc1234def567890 \\\n    --protocol tcp --port 22 --cidr 203.0.113.10/32\n\n$ aws ec2 run-instances \\\n    --image-id ami-0abc1234def567890 \\\n    --instance-type t3.micro --key-name my-key \\\n    --security-group-ids sg-0abc1234def567890 \\\n    --user-data file://web.sh \\\n    --metadata-options HttpTokens=required \\\n    --query \"Instances[0].InstanceId\" --output text\ni-0abc1234def567890\n$ aws ec2 describe-instances \\\n    --instance-ids i-0abc1234def567890 --output text \\\n    --query \"Reservations[0].Instances[0].PublicIpAddress\"\n198.51.100.25\n\n$ curl http://198.51.100.25\nHello from ip-172-31-5-20.ap-south-1.compute.internal\n$ chmod 400 my-key.pem\n$ ssh -i my-key.pem ec2-user@198.51.100.25\n$ aws ec2 terminate-instances \\\n    --instance-ids i-0abc1234def567890",
+   "practice": "Launch a t3.micro (or the type your Free Tier allows) with Amazon Linux 2023, a security group that opens port 80 to everyone and port 22 only to your IP, and the user data script from the example. Open the public IP in a browser and connect with SSH. Then terminate the instance so that it does not cost money.",
+   "quiz": [
+    {
+     "q": "A security group allows inbound TCP port 80, and all its outbound rules were removed. Can the web server still send its replies?",
+     "options": [
+      "No, an outbound rule for port 80 must be added first",
+      "Yes, security groups are stateful, so replies are allowed",
+      "No, replies need a network ACL rule inside the group",
+      "Yes, but only when the instance has an Elastic IP"
+     ],
+     "answer": 1,
+     "why": "A security group remembers the connection. The reply to allowed inbound traffic goes out without any outbound rule."
+    },
+    {
+     "q": "An instance has an automatic public IP (not an Elastic IP). What happens to this address after a stop and start?",
+     "options": [
+      "It stays the same until the instance is terminated",
+      "It becomes the private IP address of the instance",
+      "It is released, and a new address is given at start",
+      "It moves to another instance in the same subnet"
+     ],
+     "answer": 2,
+     "why": "The automatic public IP is released when the instance stops. To keep a fixed address use an Elastic IP, or better, a DNS name or a load balancer."
+    },
+    {
+     "q": "Interview question: What is EC2 user data, and when does it run?",
+     "options": [
+      "A script that runs as root, by default only at the first boot",
+      "A script that runs as ec2-user each time somebody logs in",
+      "A backup of the home directories, taken at every stop",
+      "A list of IAM users who may connect to the instance by SSH"
+     ],
+     "answer": 0,
+     "why": "User data is passed at launch and run by cloud-init as root during the first boot. It is the usual way to install software automatically, for example in an Auto Scaling group."
+    }
+   ]
+  },
+  {
+   "id": "aws-05",
+   "level": "Basic",
+   "title": "Storage for servers: EBS, snapshots, instance store, EFS",
+   "intro": "A server needs disks. AWS has three kinds of storage for instances: EBS volumes (network disks), instance store (fast temporary disks) and EFS (a shared file system). This lesson shows how each one behaves, how to back up with snapshots, and which one to choose.",
+   "points": [
+    "EBS (Elastic Block Store) is a network disk for EC2. A volume lives in one Availability Zone (AZ) and can be attached only to an instance in the same AZ. It exists independently of the instance, so the data stays when the instance stops. Normally one volume is attached to one instance at a time; only io1 and io2 volumes have a Multi-Attach option.",
+    "Volume types: gp3 is the general purpose SSD and the normal choice; it gives a baseline of 3,000 IOPS (input/output operations per second) and 125 MiB/s at any size, and you can pay for more. gp2 is the older type, where IOPS depend on the size. io1 and io2 give provisioned IOPS for busy databases. st1 (throughput HDD) and sc1 (cold HDD) are cheap disks for large sequential data and cannot be boot volumes.",
+    "A snapshot is a point-in-time backup of a volume, kept in Amazon S3 by AWS (you do not see the bucket). Snapshots are incremental: after the first one, only changed blocks are saved. A snapshot belongs to the Region, so you can create a new volume from it in any AZ, and you can copy it to another Region. That is how you move a volume to another AZ. Data Lifecycle Manager takes snapshots on a schedule.",
+    "EBS encryption uses keys from KMS (Key Management Service). It protects the data on the disk, the data moving between instance and volume, and all snapshots. You cannot switch on encryption for an existing unencrypted volume. Instead: take a snapshot, copy the snapshot with encryption on, and create a new volume from the copy. Turn on \"encryption by default\" in each Region you use.",
+    "With Elastic Volumes you can increase the size, change the type or change the IOPS while the volume is in use. After a size increase you must also grow the partition and the file system inside Linux: growpart, then xfs_growfs for XFS or resize2fs for ext4. A volume cannot be made smaller. To shrink, create a smaller volume and copy the data.",
+    "Instance store is a disk inside the physical host of the instance. It is very fast and included in the price of some instance types, but it is temporary: the data is lost when the instance stops, hibernates or terminates, or when the host fails. It survives a reboot. Use it for caches, temporary files and data that is replicated somewhere else.",
+    "EFS (Elastic File System) is a managed NFS (Network File System) share for Linux. Many instances in different AZs can mount it at the same time, it grows and shrinks automatically, and you pay per GB stored, at a higher price per GB than EBS. Rule of thumb: EBS is the disk of one server, EFS is for files shared by many servers, and S3 is for objects reached over HTTP."
+   ],
+   "example": "$ aws ec2 create-volume --availability-zone ap-south-1a \\\n    --size 10 --volume-type gp3 --encrypted \\\n    --query VolumeId --output text\nvol-0abc1234def567890\n$ aws ec2 attach-volume --device /dev/sdf \\\n    --volume-id vol-0abc1234def567890 \\\n    --instance-id i-0abc1234def567890\n\n# On the instance (new types show NVMe device names)\n$ lsblk\nNAME          MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nnvme0n1       259:0    0   8G  0 disk\n|-nvme0n1p1   259:1    0   8G  0 part /\nnvme1n1       259:4    0  10G  0 disk\n$ sudo mkfs -t xfs /dev/nvme1n1\n$ sudo mkdir /data\n$ sudo mount /dev/nvme1n1 /data\n$ df -h /data\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/nvme1n1     10G  104M  9.9G   2% /data\n\n# Back up, then grow the volume to 20 GiB\n$ aws ec2 create-snapshot \\\n    --volume-id vol-0abc1234def567890 \\\n    --description \"data before upgrade\"\n$ aws ec2 modify-volume \\\n    --volume-id vol-0abc1234def567890 --size 20\n$ sudo xfs_growfs /data    # no partition, so no growpart\n$ df -h /data | tail -1\n/dev/nvme1n1     20G  176M   20G   1% /data\n\nWhich storage?\n  EBS            one server, data must stay\n  Instance store one server, fast, temporary data\n  EFS            many Linux servers share the same files\n  S3             objects over HTTP, any amount",
+   "practice": "Create a 1 GiB gp3 volume in the AZ of your test instance, attach it, make a file system, mount it on /data and write a file. Take a snapshot, create a second volume from the snapshot and check that the file is there. At the end delete both volumes and the snapshot, because every stored GB is charged.",
+   "quiz": [
+    {
+     "q": "An EBS volume is in ap-south-1a and your instance is in ap-south-1b. How can the instance use that data?",
+     "options": [
+      "Take a snapshot and create a new volume from it in ap-south-1b",
+      "Attach it directly; a volume works in all AZs of its Region",
+      "Change the Availability Zone of the volume with modify-volume",
+      "Stop the instance, and the volume moves to its AZ by itself"
+     ],
+     "answer": 0,
+     "why": "A volume is tied to one AZ, and volume and instance must be in the same AZ. A snapshot is regional, so a volume can be created from it in any AZ."
+    },
+    {
+     "q": "Ten Linux instances in three AZs must read and write the same files at the same time. Which storage fits?",
+     "options": [
+      "One EBS gp3 volume",
+      "Instance store",
+      "Amazon EFS",
+      "An EBS snapshot"
+     ],
+     "answer": 2,
+     "why": "EFS is a shared NFS file system that many instances in several AZs can mount together. A normal EBS volume attaches to one instance in one AZ."
+    },
+    {
+     "q": "Interview question: What is the difference between EBS and instance store?",
+     "options": [
+      "EBS is always slower and free; instance store is charged for each GB",
+      "EBS data stays after stop and start; instance store data is lost on stop",
+      "EBS works in all AZs at once; instance store works in one AZ only",
+      "EBS is for Windows only; instance store is for Linux instances only"
+     ],
+     "answer": 1,
+     "why": "EBS is a network volume that exists independently of the instance. Instance store sits in the physical host, so it is fast but temporary: stop, terminate or a host failure erases it."
+    }
+   ]
+  },
+  {
+   "id": "aws-06",
+   "level": "Basic",
+   "title": "Amazon S3: buckets, storage classes and lifecycle",
+   "intro": "Amazon S3 (Simple Storage Service) stores any amount of files as objects and is one of the most used AWS services: backups, images, logs, data lakes and static websites all live in S3. This lesson covers buckets, storage classes, versioning, lifecycle rules, security and presigned URLs.",
+   "points": [
+    "S3 stores objects in buckets. A bucket name is unique across all of AWS, and the bucket is created in one Region. An object is a key (the full name, such as logs/2026/app.log), the data and some metadata; one object can be up to 5 TB. There are no real folders: the prefix logs/2026/ only looks like one. S3 is designed for 99.999999999% (eleven nines) durability and keeps data in at least three AZs.",
+    "Storage classes trade price against access. Standard is for frequent use. Standard-IA (Infrequent Access) has cheaper storage but a retrieval fee and a 30-day minimum. One Zone-IA keeps data in one AZ only. Intelligent-Tiering moves objects between tiers automatically. Glacier Instant Retrieval, Glacier Flexible Retrieval (minutes to hours) and Glacier Deep Archive (about 12 hours, the cheapest) are for archives.",
+    "Versioning keeps every version of an object. An overwrite creates a new version, and a delete only adds a delete marker, so the older versions can be restored. Once enabled, versioning can only be suspended, not removed. Old versions are charged like any object, so pair versioning with a lifecycle rule. MFA Delete adds a second factor before versions can be removed for ever.",
+    "A lifecycle rule moves objects to a cheaper class after some days and can expire (delete) them. Example for logs: Standard-IA after 30 days, Glacier Flexible Retrieval after 90 days, delete after 365 days. Rules can also remove noncurrent versions and incomplete multipart uploads. A rule applies to the whole bucket or to a prefix or tag filter.",
+    "Security: a new bucket is private, Block Public Access is on, and ACLs (access control lists) are disabled. Give access with IAM policies and with the bucket policy, a resource-based JSON policy. Objects are encrypted at rest by default with SSE-S3 (server-side encryption with keys managed by S3); choose SSE-KMS when you need your own key and an audit trail of its use.",
+    "A presigned URL is a temporary link, signed with your credentials, that lets anyone holding it download or upload one object until it expires. aws s3 presign makes one; the default life is 3600 seconds, and the maximum is 7 days. Web applications use presigned URLs for private downloads and for direct uploads from the browser to S3.",
+    "Static website hosting serves HTML, CSS and JavaScript directly from a bucket, but its website endpoint is HTTP only; for HTTPS and your own domain put CloudFront in front. Other features: Cross-Region Replication (needs versioning) copies objects to a bucket in another Region, event notifications call Lambda or send to SQS and SNS, and multipart upload sends large files in parts."
+   ],
+   "example": "$ aws s3 mb s3://example-notes-3333 --region ap-south-1\nmake_bucket: example-notes-3333\n$ aws s3 cp cv.pdf s3://example-notes-3333/docs/\nupload: ./cv.pdf to s3://example-notes-3333/docs/cv.pdf\n$ aws s3 ls s3://example-notes-3333/docs/\n2026-12-18 10:15:02     482113 cv.pdf\n\n$ aws s3 presign s3://example-notes-3333/docs/cv.pdf \\\n    --expires-in 600\nhttps://example-notes-3333.s3.ap-south-1.amazonaws.com/\ndocs/cv.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-\nExpires=600&X-Amz-Signature=3f9c...   (printed as one line)\n\nlifecycle.json\n{\n  \"Rules\": [{\n    \"ID\": \"archive-old-logs\",\n    \"Status\": \"Enabled\",\n    \"Filter\": { \"Prefix\": \"logs/\" },\n    \"Transitions\": [\n      { \"Days\": 30, \"StorageClass\": \"STANDARD_IA\" },\n      { \"Days\": 90, \"StorageClass\": \"GLACIER\" }\n    ],\n    \"Expiration\": { \"Days\": 365 }\n  }]\n}\n$ aws s3api put-bucket-lifecycle-configuration \\\n    --bucket example-notes-3333 \\\n    --lifecycle-configuration file://lifecycle.json\n\n$ aws s3api put-bucket-versioning \\\n    --bucket example-notes-3333 \\\n    --versioning-configuration Status=Enabled\n$ aws s3 rm s3://example-notes-3333/docs/cv.pdf\ndelete: s3://example-notes-3333/docs/cv.pdf\n$ aws s3api list-object-versions \\\n    --bucket example-notes-3333 \\\n    --query \"DeleteMarkers[].[Key,IsLatest]\" --output text\ndocs/cv.pdf     True",
+   "practice": "Create a bucket, upload a file and open its object URL in a browser (you should see AccessDenied). Create a presigned URL with a 5-minute life and open it; try again after 6 minutes. Add a lifecycle rule that deletes objects under tmp/ after 1 day. At the end empty the bucket, including old versions, and delete it.",
+   "quiz": [
+    {
+     "q": "Compliance backups are read about once a year, and waiting 12 hours for them is fine. Which storage class is the cheapest fit?",
+     "options": [
+      "S3 Standard-IA",
+      "S3 One Zone-IA",
+      "S3 Intelligent-Tiering",
+      "S3 Glacier Deep Archive"
+     ],
+     "answer": 3,
+     "why": "Glacier Deep Archive has the lowest storage price and a retrieval time of about 12 hours, which suits data that is almost never read."
+    },
+    {
+     "q": "Versioning is enabled on a bucket. What happens when you delete an object without giving a version ID?",
+     "options": [
+      "All versions are removed at once and for ever",
+      "A delete marker is added, and the old versions stay",
+      "The request fails until versioning is suspended",
+      "The object is moved to a Glacier storage class"
+     ],
+     "answer": 1,
+     "why": "S3 only adds a delete marker as the newest version. Remove the marker and the object is back. Deleting a specific version ID removes that version for ever."
+    },
+    {
+     "q": "Interview question: How do you let a customer download one private S3 file for the next ten minutes?",
+     "options": [
+      "Make the whole bucket public and delete it after ten minutes",
+      "Send the customer the access keys of an IAM user by email",
+      "Turn off Block Public Access and enable website hosting",
+      "Create a presigned URL that expires after 600 seconds"
+     ],
+     "answer": 3,
+     "why": "A presigned URL gives temporary access to exactly one object with the permissions of the signer. The bucket stays private and no credentials are shared."
+    }
+   ]
+  },
+  {
+   "id": "aws-07",
+   "level": "Basic",
+   "title": "AWS CLI and CloudShell",
+   "intro": "Clicking in the console is fine for learning, but real work is done with commands and scripts. The AWS CLI (command line interface) controls every service from a terminal. This lesson covers configuration, profiles, output formats, --query, --filters and CloudShell.",
+   "points": [
+    "Every command has the same shape: aws <service> <operation> [options], for example aws ec2 describe-instances. Install AWS CLI version 2 and check it with aws --version. Help is built in: aws help, aws ec2 help and aws ec2 describe-instances help list every option. Operation names match the API, so what you learn here also works in the SDKs.",
+    "aws configure asks for an access key ID, a secret access key, a default Region and an output format. It saves them in ~/.aws/credentials and ~/.aws/config. Named profiles keep several accounts apart: aws configure --profile dev, then add --profile dev to a command or run export AWS_PROFILE=dev. With IAM Identity Center, aws configure sso gives temporary credentials, so no long-term key lies on your laptop.",
+    "The CLI looks for credentials in a fixed order: command line options, then environment variables (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN), then the profile in the config and credentials files, and last the role of the container or EC2 instance. When something behaves strangely, first run aws sts get-caller-identity to see which identity is really in use.",
+    "--output sets the format: json (default), table, text or yaml. --query picks fields from the result with the JMESPath language, on your machine, after the data arrives. --filters asks the server to return only matching resources, which is faster on large accounts. Use both together: filter to running instances on the server, then query only the ID and type.",
+    "AWS CloudShell is a terminal in the browser, opened from the console toolbar. The CLI is already installed, and you are already logged in as your console identity, so there are no keys to create. It keeps 1 GB of files in your home directory per Region and has no extra charge. It is the easiest and safest way for a learner to practise CLI commands.",
+    "Useful options: --region runs one command in another Region; --dry-run (on EC2 commands) checks your permission without doing the action; --no-cli-pager stops output opening in a pager; --debug prints the HTTP calls. Waiters block until a state is reached, for example aws ec2 wait instance-running --instance-ids i-0abc..., which is very useful in scripts. aws s3 sync copies only changed files.",
+    "In scripts, capture IDs with --query and --output text into shell variables, and use set -e so that the script stops at the first error. Know the common errors: AccessDenied or UnauthorizedOperation means the IAM permission is missing, ExpiredToken means the temporary credentials have ended, and \"Unable to locate credentials\" means nothing is configured."
+   ],
+   "example": "$ aws --version\naws-cli/2.17.20 Python/3.11.9 Linux/6.1.0 exe/x86_64\n$ aws configure --profile dev\nAWS Access Key ID [None]: AKIAIOSFODNN7EXAMPLE\nAWS Secret Access Key [None]: ****************\nDefault region name [None]: ap-south-1\nDefault output format [None]: json\n$ export AWS_PROFILE=dev\n$ aws sts get-caller-identity --query Arn --output text\narn:aws:iam::111122223333:user/asha\n\n$ Q=\"Reservations[].Instances[].[InstanceId,InstanceType]\"\n$ aws ec2 describe-instances --output table \\\n    --filters \"Name=instance-state-name,Values=running\" \\\n    --query \"$Q\"\n--------------------------------------\n|          DescribeInstances         |\n+----------------------+-------------+\n|  i-0abc1234def567890 |  t3.micro   |\n|  i-0def5678abc123456 |  t3.small   |\n+----------------------+-------------+\n\n# Capture an id in a variable, then wait for the state\n$ ID=$(aws ec2 run-instances \\\n    --image-id ami-0abc1234def567890 \\\n    --instance-type t3.micro \\\n    --query \"Instances[0].InstanceId\" --output text)\n$ aws ec2 wait instance-running --instance-ids \"$ID\"\n$ echo \"$ID is running\"\ni-0aaa1111bbb222333 is running\n\n$ aws ec2 stop-instances --instance-ids \"$ID\" --dry-run\nAn error occurred (DryRunOperation) when calling the\nStopInstances operation: Request would have succeeded,\nbut DryRun flag is set.\n$ aws ec2 terminate-instances --instance-ids \"$ID\"",
+   "practice": "Open CloudShell and run aws sts get-caller-identity, aws s3 ls and aws ec2 describe-regions --query \"Regions[].RegionName\" --output text. Then list your instances with only the ID and the state, once with --output table and once with --output text. Finally run a stop-instances command with --dry-run and read the message.",
+   "quiz": [
+    {
+     "q": "Which option of aws ec2 describe-instances makes the AWS server return only the matching instances?",
+     "options": [
+      "--filters",
+      "--query",
+      "--output",
+      "--profile"
+     ],
+     "answer": 0,
+     "why": "--filters is applied by the service before data is sent. --query is applied by the CLI on your machine after the full result has arrived."
+    },
+    {
+     "q": "Which command shows the IAM identity that the CLI is using right now?",
+     "options": [
+      "aws iam list-users",
+      "aws configure list-profiles",
+      "aws sts get-caller-identity",
+      "aws ec2 describe-account-attributes"
+     ],
+     "answer": 2,
+     "why": "get-caller-identity returns the account ID and the ARN of the user or role behind the current credentials. It needs no special permission."
+    },
+    {
+     "q": "Interview question: Why are CloudShell or an IAM role safer than long-term access keys saved on a laptop?",
+     "options": [
+      "They work without any IAM permission, so nothing can be misused",
+      "They encrypt each command with the password of the root user",
+      "They use temporary credentials, so no permanent key can leak",
+      "They can run only read commands, so no resource can be changed"
+     ],
+     "answer": 2,
+     "why": "Temporary credentials expire by themselves after a short time. A long-term access key in a file or in Git stays valid until someone notices and deletes it."
+    }
+   ]
+  },
+  {
+   "id": "aws-08",
+   "level": "Intermediate",
+   "title": "VPC in depth: subnets, routing, NAT and firewalls",
+   "intro": "A VPC (Virtual Private Cloud) is your own private network inside AWS. Every instance, database and load balancer sits in one. Interviewers ask about VPCs more than any other topic. This lesson covers CIDR, subnets, route tables, gateways, security groups, network ACLs, endpoints and peering.",
+   "points": [
+    "A VPC belongs to one Region and has a CIDR (Classless Inter-Domain Routing) block such as 10.0.0.0/16. The number after the slash is how many bits are fixed, so /16 leaves 32 - 16 = 16 bits: 65,536 addresses. A VPC can be from /16 to /28. Use the private ranges 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16, and do not overlap with networks you may connect later.",
+    "A subnet is a part of the VPC range and lives in exactly one Availability Zone (AZ). AWS keeps 5 addresses in every subnet (the first four and the last one), so a /24 subnet has 256 - 5 = 251 usable addresses and the smallest subnet, /28, has 16 - 5 = 11. For high availability create each kind of subnet in at least two AZs.",
+    "A route table tells a subnet where to send traffic. Each table has a local route for the VPC range. A subnet is public when its route table sends 0.0.0.0/0 to an internet gateway (IGW); an instance there also needs a public IP address. A private subnet has no route to the IGW. When several routes match, the most specific one (the longest prefix) wins.",
+    "A NAT (network address translation) gateway lets private instances start connections to the internet, for example to download updates, while the internet cannot start connections to them. It sits in a public subnet with an Elastic IP, and the private route table sends 0.0.0.0/0 to it. It is charged per hour and per GB. Use one per AZ, or a failure of its AZ cuts off the other AZs.",
+    "Two firewalls. A security group works on the instance (its network interface), is stateful, has only allow rules, and all rules are checked. A network ACL (access control list) works on the subnet, is stateless, has allow and deny rules, and rules are checked in number order until the first match. Being stateless, it must also allow the reply traffic on ports 1024-65535. Use it to block an IP range.",
+    "VPC endpoints give private subnets a path to AWS services without a NAT gateway or the internet. A gateway endpoint exists for S3 and DynamoDB only; it is a route table entry and has no charge. An interface endpoint (AWS PrivateLink) places a network interface with a private IP in your subnet for most other services; it is charged per hour and per GB.",
+    "Connecting networks: VPC peering joins two VPCs privately. Their ranges must not overlap, and it is not transitive: if A peers with B and B with C, A still cannot reach C. A transit gateway is a hub for many VPCs and offices. Site-to-Site VPN is an encrypted tunnel over the internet; Direct Connect is a dedicated private line. VPC Flow Logs record accepted and rejected traffic."
+   ],
+   "example": "VPC 10.0.0.0/16 in ap-south-1\n\n                     Internet\n                        |\n                [internet gateway]\n                        |\n+-----------------------+-----------------------------+\n| AZ ap-south-1a            | AZ ap-south-1b          |\n| public  10.0.1.0/24       | public  10.0.2.0/24     |\n|   [ALB] [NAT gateway]     |   [ALB] [NAT gateway]   |\n| private 10.0.11.0/24      | private 10.0.12.0/24    |\n|   [app servers]           |   [app servers]         |\n| private 10.0.21.0/24      | private 10.0.22.0/24    |\n|   [database]              |   [database standby]    |\n+---------------------------+-------------------------+\n\nPublic route table           Private route table (1a)\n10.0.0.0/16 -> local         10.0.0.0/16 -> local\n0.0.0.0/0   -> igw-0abc12    0.0.0.0/0   -> nat-0abc12\n\nCIDR sizes (AWS keeps 5 addresses in every subnet)\nPrefix  Addresses        Usable in a subnet\n/16     65536            65531\n/20     4096             4091\n/24     256              251\n/28     16               11\n\n$ aws ec2 create-vpc --cidr-block 10.0.0.0/16 \\\n    --query Vpc.VpcId --output text\nvpc-0abc1234def567890\n$ aws ec2 create-subnet --vpc-id vpc-0abc1234def567890 \\\n    --cidr-block 10.0.1.0/24 \\\n    --availability-zone ap-south-1a\n$ aws ec2 create-route --route-table-id rtb-0abc1234 \\\n    --destination-cidr-block 0.0.0.0/0 \\\n    --gateway-id igw-0abc1234",
+   "practice": "On paper, plan a VPC 10.20.0.0/16 with two public and two private /24 subnets in two AZs. Then build it with the console wizard \"VPC and more\", with NO NAT gateway (it is charged per hour). Open the route tables and find which subnets have a route to the internet gateway. Delete the VPC afterwards.",
+   "quiz": [
+    {
+     "q": "How many IP addresses can you use for resources in a /24 subnet in AWS?",
+     "options": [
+      "251",
+      "256",
+      "254",
+      "250"
+     ],
+     "answer": 0,
+     "why": "A /24 has 256 addresses, and AWS reserves 5 in every subnet: the first four and the last one. 256 - 5 = 251."
+    },
+    {
+     "q": "What makes a subnet a public subnet?",
+     "options": [
+      "Its name starts with the word public in the console",
+      "Its network ACL allows all inbound and outbound traffic",
+      "Its instances use a security group that opens port 80",
+      "Its route table has a route to an internet gateway"
+     ],
+     "answer": 3,
+     "why": "Public or private is decided only by routing. A subnet whose route table sends 0.0.0.0/0 to an internet gateway is public; the name and the firewalls do not decide it."
+    },
+    {
+     "q": "Interview question: What is the difference between a security group and a network ACL?",
+     "options": [
+      "A security group has allow and deny rules; a network ACL has only allow rules",
+      "A security group is stateful, on the instance; a network ACL is stateless, on the subnet",
+      "A security group protects a whole subnet; a network ACL protects one instance",
+      "A security group checks rules in number order; a network ACL checks all rules"
+     ],
+     "answer": 1,
+     "why": "Security group: instance level, stateful, allow rules only, all rules evaluated. Network ACL: subnet level, stateless, allow and deny rules, evaluated in number order."
+    }
+   ]
+  },
+  {
+   "id": "aws-09",
+   "level": "Intermediate",
+   "title": "Load balancers and Auto Scaling",
+   "intro": "One server is a single point of failure and cannot grow with traffic. A load balancer spreads requests over many servers, and an Auto Scaling group adds and removes servers automatically. Together they give high availability and elasticity. This lesson explains both and how to connect them.",
+   "points": [
+    "ELB (Elastic Load Balancing) spreads incoming traffic over many targets in several Availability Zones (AZs) and sends requests only to healthy ones. A load balancer gives you one DNS name. Always use that name, not its IP addresses, because the addresses of an Application Load Balancer can change at any time.",
+    "The ALB (Application Load Balancer) works at layer 7, for HTTP and HTTPS. It can route by URL path (/api/*), by host name, by headers and by query string. Targets can be instances, IP addresses or Lambda functions. It ends TLS with a free public certificate from ACM (AWS Certificate Manager), supports WebSocket and HTTP/2, and has its own security group.",
+    "The NLB (Network Load Balancer) works at layer 4, for TCP, UDP and TLS. It handles very high traffic with low delay, gives one static IP address per AZ (you can use Elastic IPs), and keeps the source IP of the client. The Gateway Load Balancer is for third-party firewall appliances. The Classic Load Balancer is the old generation; do not use it for new work.",
+    "A target group is a set of targets plus a health check, for example GET /health every 30 seconds expecting status 200. A listener is a port with rules that forward to target groups. The deregistration delay (300 seconds by default) lets running requests finish before a target is removed. Sticky sessions tie a user to one target with a cookie; it is better to keep sessions in a shared store.",
+    "An ASG (Auto Scaling group) keeps the number of instances between a minimum and a maximum, at the desired capacity. It launches instances from a launch template (AMI, instance type, security group, user data), spreads them over the AZs you give, and replaces any instance that fails the EC2 or load balancer health check. The ASG is free; you pay for the instances.",
+    "Scaling policies: target tracking keeps a metric at a value, such as average CPU at 50%, and is the simplest and usual choice. Step scaling adds different amounts at different alarm levels. Scheduled scaling changes capacity at known times, such as 9 am on weekdays. Predictive scaling forecasts from history. A warm-up time stops new instances from counting before they are ready.",
+    "The usual design: the ALB in public subnets, the ASG instances in private subnets, and the instance security group allowing traffic only from the security group of the ALB. To release a new version, create a new launch template version and start an instance refresh, which replaces instances in batches while the load balancer keeps serving."
+   ],
+   "example": "Users --> ALB (public subnets in 2 AZs)\n            |   health check: GET /health -> 200\n      +-----+------+\n      |            |\n   EC2 (1a)     EC2 (1b)      Auto Scaling group\n   min 2 ---- desired 2 ---- max 6   (private subnets)\n\n$ aws elbv2 create-target-group --name web-tg \\\n    --protocol HTTP --port 80 --vpc-id vpc-0abc1234 \\\n    --health-check-path /health\n\n$ aws autoscaling create-auto-scaling-group \\\n    --auto-scaling-group-name web-asg \\\n    --launch-template LaunchTemplateName=web-lt \\\n    --min-size 2 --max-size 6 --desired-capacity 2 \\\n    --vpc-zone-identifier \"subnet-0aaa1111,subnet-0bbb2222\" \\\n    --target-group-arns \"$TG_ARN\" \\\n    --health-check-type ELB --health-check-grace-period 120\n\n$ aws autoscaling put-scaling-policy \\\n    --auto-scaling-group-name web-asg \\\n    --policy-name cpu-50 \\\n    --policy-type TargetTrackingScaling \\\n    --target-tracking-configuration file://cpu.json\n\ncpu.json\n{\n  \"PredefinedMetricSpecification\": {\n    \"PredefinedMetricType\": \"ASGAverageCPUUtilization\"\n  },\n  \"TargetValue\": 50.0\n}\n\n$ aws elbv2 describe-target-health \\\n    --target-group-arn \"$TG_ARN\" --output text \\\n    --query \"TargetHealthDescriptions[].TargetHealth.State\"\nhealthy healthy",
+   "practice": "Create a launch template with the nginx user data from lesson 4, an Auto Scaling group (min 1, max 2) in two subnets and an Application Load Balancer in front. Open the ALB DNS name, then terminate one instance and watch the group replace it. A load balancer is charged per hour, so delete the ALB, the group and the template the same day.",
+   "quiz": [
+    {
+     "q": "Requests for /api/* must go to one group of servers and /images/* to another group. Which load balancer do you choose?",
+     "options": [
+      "Network Load Balancer",
+      "Gateway Load Balancer",
+      "A NAT gateway per group",
+      "Application Load Balancer"
+     ],
+     "answer": 3,
+     "why": "Only the Application Load Balancer understands HTTP, so it can route by path, host name or header. A Network Load Balancer works on TCP and UDP and does not see the URL."
+    },
+    {
+     "q": "An Auto Scaling group has min 2, max 6 and desired 2. One instance fails its health check. What happens?",
+     "options": [
+      "The group runs with one instance until you repair it",
+      "The group terminates it and launches a new instance",
+      "The group scales out to the maximum of six instances",
+      "The load balancer reboots the failed instance by itself"
+     ],
+     "answer": 1,
+     "why": "The group always tries to keep the desired number of healthy instances, so it replaces the unhealthy one. The load balancer only stops sending traffic to it."
+    },
+    {
+     "q": "Interview question: Why should web servers behind a load balancer be stateless?",
+     "options": [
+      "Stateless servers need no security group and no health check at all",
+      "A load balancer refuses to send traffic to a server that has a disk",
+      "Any server can serve any request, so scaling in or out loses no sessions",
+      "Stateless servers are free of charge inside an Auto Scaling group"
+     ],
+     "answer": 2,
+     "why": "If session data is on one server, the user is logged out when that server is removed. Keep sessions in a shared store such as ElastiCache or DynamoDB, and any instance can be replaced."
+    }
+   ]
+  },
+  {
+   "id": "aws-10",
+   "level": "Intermediate",
+   "title": "Relational databases: Amazon RDS and Aurora",
+   "intro": "Amazon RDS (Relational Database Service) runs SQL databases for you: it installs, patches, backs up and fails over. This lesson explains Multi-AZ, read replicas, backups, security and Amazon Aurora, and the classic interview question about the difference between Multi-AZ and a read replica.",
+   "points": [
+    "RDS offers MySQL, PostgreSQL, MariaDB, Oracle, SQL Server and Db2, plus Amazon Aurora. AWS does the installation, patching, backups and failover, and you get no SSH access to the server. You choose the instance class (such as db.t3.micro) and the storage, and you still own the schema, the queries, the indexes and the database users.",
+    "Multi-AZ keeps a standby copy in another Availability Zone (AZ) with synchronous replication. If the primary fails, RDS fails over automatically, usually in one to two minutes, by pointing the same DNS endpoint at the standby. Its purpose is high availability, not speed: in the classic Multi-AZ instance setup the standby cannot be read.",
+    "A read replica is a copy with asynchronous replication, used to scale reads such as reports and dashboards. It has its own endpoint, can lag a little behind the primary, can live in another Region for disaster recovery, and can be promoted to an independent database. Remember: Multi-AZ is for availability, read replicas are for read performance. You can use both together.",
+    "Automated backups take a daily snapshot and save the transaction logs, kept for up to 35 days. This allows point-in-time recovery (PITR) to any second in that period. A restore never overwrites the database: it always creates a NEW instance with a new endpoint. Manual snapshots are kept until you delete them, even after the database itself is deleted.",
+    "Security: place the database in private subnets (a DB subnet group) with no public access. Its security group should allow the database port (3306 for MySQL, 5432 for PostgreSQL) only from the security group of the application. Encryption at rest with KMS (Key Management Service) is chosen at creation. Use TLS in transit, and keep the password in Secrets Manager.",
+    "Aurora is an AWS-built engine compatible with MySQL and PostgreSQL. Its storage grows automatically and keeps six copies of the data across three AZs. It allows up to 15 replicas that share the same storage, so lag is small and failover is fast. The cluster endpoint points to the writer; the reader endpoint balances over the replicas. Aurora Serverless v2 scales capacity up and down with the load.",
+    "More tools: RDS Proxy pools connections, which helps when many Lambda functions open connections. Parameter groups hold the engine settings. Performance Insights shows the slow queries. To scale, choose a bigger instance class (a short outage) or add read replicas. Amazon ElastiCache keeps the results of frequent queries in memory and takes load off the database."
+   ],
+   "example": "$ aws rds create-db-instance \\\n    --db-instance-identifier shop-db \\\n    --engine mysql --db-instance-class db.t3.micro \\\n    --allocated-storage 20 --storage-type gp3 \\\n    --master-username admin \\\n    --manage-master-user-password \\\n    --db-subnet-group-name private-db-subnets \\\n    --vpc-security-group-ids sg-0db11111aaaa22222 \\\n    --backup-retention-period 7 --multi-az \\\n    --storage-encrypted --no-publicly-accessible\n\n$ aws rds wait db-instance-available \\\n    --db-instance-identifier shop-db\n$ aws rds describe-db-instances \\\n    --db-instance-identifier shop-db \\\n    --query \"DBInstances[0].[Endpoint.Address,MultiAZ]\"\n[\n    \"shop-db.cabc123xyz.ap-south-1.rds.amazonaws.com\",\n    true\n]\n\n# A read replica for reports\n$ aws rds create-db-instance-read-replica \\\n    --db-instance-identifier shop-db-replica \\\n    --source-db-instance-identifier shop-db\n\n# Point-in-time restore always makes a NEW instance\n$ aws rds restore-db-instance-to-point-in-time \\\n    --source-db-instance-identifier shop-db \\\n    --target-db-instance-identifier shop-db-restored \\\n    --restore-time 2026-12-18T09:30:00Z\n\n               Multi-AZ standby    Read replica\nReplication    synchronous         asynchronous\nPurpose        failover            more read capacity\nReadable       no (classic)        yes, own endpoint\nOther Region   no                  possible",
+   "practice": "Create a single-AZ db.t3.micro MySQL or PostgreSQL instance (first check that it is in your Free Tier) with no public access and a security group that allows the DB port only from your EC2 security group. Connect from the EC2 instance, create a table and take a manual snapshot. Then delete the instance and the snapshot.",
+   "quiz": [
+    {
+     "q": "Heavy monthly reports slow down the main database. Which RDS feature moves this load away from the primary?",
+     "options": [
+      "A read replica",
+      "A Multi-AZ standby",
+      "A manual snapshot",
+      "A longer backup window"
+     ],
+     "answer": 0,
+     "why": "Reports can read from a read replica through its own endpoint. A classic Multi-AZ standby cannot be read; it only waits for a failover."
+    },
+    {
+     "q": "What does an RDS point-in-time restore do?",
+     "options": [
+      "It creates a new DB instance with the data of that moment",
+      "It rolls the existing DB instance back in the same place",
+      "It restores only the tables you select into the same DB",
+      "It switches the endpoint over to the Multi-AZ standby"
+     ],
+     "answer": 0,
+     "why": "A restore from a snapshot or to a point in time always creates a new instance with a new endpoint. You then point the application to it or copy the needed data."
+    },
+    {
+     "q": "Interview question: What is the difference between Multi-AZ and a read replica in RDS?",
+     "options": [
+      "Multi-AZ is an asynchronous copy for reads; a replica is synchronous, for failover",
+      "Multi-AZ copies the data to another Region; a replica must stay in the same AZ",
+      "Multi-AZ is a synchronous standby for failover; a replica is asynchronous, for reads",
+      "Multi-AZ is only for Aurora clusters; a read replica is only for RDS MySQL"
+     ],
+     "answer": 2,
+     "why": "Multi-AZ gives high availability with a synchronous standby and automatic failover. A read replica gives read scaling with an asynchronous copy that has its own endpoint."
+    }
+   ]
+  },
+  {
+   "id": "aws-11",
+   "level": "Intermediate",
+   "title": "DynamoDB: keys, indexes, capacity and streams",
+   "intro": "Amazon DynamoDB is a serverless NoSQL database: no servers, no patching, and response times of a few milliseconds at any size. It is very different from SQL, because you design the table from the queries you need. This lesson covers keys, Query and Scan, indexes, capacity and streams.",
+   "points": [
+    "A table holds items (like rows), and each item has attributes (like columns). Only the key attributes are fixed; every item can have different other attributes. One item can be up to 400 KB. The data is copied across three Availability Zones automatically. There are no joins, so data that is read together is usually stored together.",
+    "The primary key is either a partition key alone (such as userId) or a partition key plus a sort key (userId + orderDate). DynamoDB hashes the partition key to pick the storage partition. Items with the same partition key are kept together, ordered by the sort key. Choose a partition key with many different values, or one \"hot\" partition will get most of the traffic.",
+    "Three ways to read. GetItem fetches one item by its full key. Query returns the items of one partition key, with an optional sort key condition such as begins_with or BETWEEN; it is fast and cheap. Scan reads the whole table and filters afterwards; it is slow and costly on big tables, so avoid it in applications. List your access patterns first, then design the keys.",
+    "Indexes give more ways to query. A GSI (global secondary index) has a different partition key and sort key, can be added at any time, has its own capacity, and is eventually consistent. An LSI (local secondary index) keeps the same partition key with another sort key, must be created together with the table, and can give strongly consistent reads.",
+    "Capacity modes: on-demand charges per request and needs no planning, which is good for new or spiky workloads. Provisioned mode sets RCU and WCU, with auto scaling, and is cheaper for steady traffic. One RCU (read capacity unit) is one strongly consistent read per second of an item up to 4 KB, or two eventually consistent reads. One WCU (write capacity unit) is one write per second of an item up to 1 KB.",
+    "Reads are eventually consistent by default; set ConsistentRead to true for a strongly consistent read at double the read cost. A conditional write (ConditionExpression) succeeds only when a condition holds, for example attribute_not_exists(userId), which stops two users overwriting each other. Transactions change several items as all-or-nothing.",
+    "Features: DynamoDB Streams keeps an ordered record of item changes for 24 hours and can trigger a Lambda function. TTL (time to live) deletes expired items automatically at no cost. Point-in-time recovery restores the table to any second of the last 35 days. Global tables replicate to other Regions with writes in each. DAX (DynamoDB Accelerator) is an in-memory cache."
+   ],
+   "example": "$ aws dynamodb create-table --table-name Orders \\\n    --attribute-definitions \\\n      AttributeName=userId,AttributeType=S \\\n      AttributeName=orderDate,AttributeType=S \\\n    --key-schema \\\n      AttributeName=userId,KeyType=HASH \\\n      AttributeName=orderDate,KeyType=RANGE \\\n    --billing-mode PAY_PER_REQUEST\n\n$ aws dynamodb put-item --table-name Orders --item '{\n    \"userId\":    {\"S\": \"u101\"},\n    \"orderDate\": {\"S\": \"2026-12-18\"},\n    \"total\":     {\"N\": \"1499\"},\n    \"status\":    {\"S\": \"PAID\"} }'\n\n# Query: one partition key, sort key begins with 2026-12\n$ aws dynamodb query --table-name Orders \\\n    --key-condition-expression \\\n      \"userId = :u AND begins_with(orderDate, :m)\" \\\n    --expression-attribute-values \\\n      '{\":u\":{\"S\":\"u101\"},\":m\":{\"S\":\"2026-12\"}}' \\\n    --query \"Items[].[orderDate.S,total.N]\" --output text\n2026-12-18      1499\n\nCapacity sum (provisioned mode)\nItem of 6 KB, 100 reads per second\n  strong read   : ceil(6/4) = 2 RCU each -> 200 RCU\n  eventual read : half of that           -> 100 RCU\nItem of 2.5 KB, 20 writes per second\n  write         : ceil(2.5/1) = 3 WCU each -> 60 WCU\n\n$ aws dynamodb delete-table --table-name Orders",
+   "practice": "Create the Orders table from the example in on-demand mode and put five items for two users. Run a Query for one user and a Scan with a filter, and compare Count and ScannedCount in both outputs. Turn on TTL on an attribute named expireAt. Delete the table when you finish.",
+   "quiz": [
+    {
+     "q": "Items are 6 KB each. How many RCU does a provisioned table need for 100 strongly consistent reads per second?",
+     "options": [
+      "100",
+      "200",
+      "600",
+      "400"
+     ],
+     "answer": 1,
+     "why": "One RCU covers a strongly consistent read of up to 4 KB. A 6 KB item needs ceil(6/4) = 2 RCU, and 2 x 100 = 200. Eventually consistent reads would need half, 100."
+    },
+    {
+     "q": "Which DynamoDB operation reads every item of the table and filters afterwards?",
+     "options": [
+      "Query",
+      "GetItem",
+      "BatchGetItem",
+      "Scan"
+     ],
+     "answer": 3,
+     "why": "Scan reads the whole table and you pay for everything it reads. Query reads only the items of one partition key, and GetItem reads one item by its full key."
+    },
+    {
+     "q": "Interview question: What is the difference between a GSI and an LSI in DynamoDB?",
+     "options": [
+      "A GSI must be created with the table; an LSI can be added at any time",
+      "A GSI can have another partition key and be added later; an LSI cannot",
+      "A GSI gives strongly consistent reads; an LSI is eventually consistent only",
+      "A GSI keeps the partition key of the table; an LSI replaces it"
+     ],
+     "answer": 1,
+     "why": "A global secondary index has its own partition and sort key and can be created at any time. A local secondary index shares the partition key of the table and exists only from table creation."
+    }
+   ]
+  },
+  {
+   "id": "aws-12",
+   "level": "Intermediate",
+   "title": "Route 53 and CloudFront: DNS and content delivery",
+   "intro": "Users reach your application through a name such as www.example.com, and they expect it to be fast everywhere. Amazon Route 53 is the DNS service of AWS, and Amazon CloudFront is its content delivery network. This lesson covers records, routing policies, health checks, caching and a secure S3 origin.",
+   "points": [
+    "DNS (Domain Name System) turns names into IP addresses. Route 53 does three things: it registers domains, hosts DNS zones and runs health checks. A hosted zone holds the records of one domain. A public hosted zone answers the internet; a private hosted zone answers only inside the VPCs you connect to it. Each hosted zone has a small monthly charge.",
+    "Record types: A maps a name to an IPv4 address, AAAA to IPv6, CNAME to another name, MX to mail servers, TXT holds text for verification, and NS lists the name servers. A CNAME is not allowed at the zone apex (example.com itself). An alias record is a Route 53 feature that points to an AWS resource such as an ALB, CloudFront or S3 website, works at the apex, and has no query charge.",
+    "Routing policies: simple (one answer); weighted (for example 90% to the old version and 10% to the new one); latency (the Region with the lowest delay for the user); failover (primary and secondary with a health check); geolocation (by the country of the user); and multivalue answer (several healthy addresses). TTL (time to live) is how many seconds resolvers may cache an answer.",
+    "A health check calls your endpoint from several places in the world, for example GET /health every 30 seconds. When it fails, Route 53 stops returning that record, and a failover policy sends users to the secondary. This is the base of DNS failover between Regions. A low TTL such as 60 seconds makes the switch faster but causes more queries.",
+    "CloudFront is a CDN (content delivery network): it caches your content at edge locations close to users. A distribution has origins (an S3 bucket, a load balancer or any HTTP server) and cache behaviors, which are path patterns such as /images/* with their own cache settings. The first request is a miss and goes to the origin; later requests are hits served from the edge.",
+    "For an S3 origin, keep the bucket private and use OAC (origin access control): the bucket policy lets only your distribution read the objects. For HTTPS on your own domain, request a free certificate in ACM (AWS Certificate Manager); for CloudFront it must be in us-east-1. You can also redirect HTTP to HTTPS, attach a web firewall, block countries, and use signed URLs for paid content.",
+    "To update cached files, create an invalidation, for example for /index.html or /*. A better way is to put a version in file names (app.3f9c.js) and give them a long cache time, so a new release simply uses new names. CloudFront also lowers the load and the data transfer cost of the origin, and it can compress files and run small functions at the edge."
+   ],
+   "example": "Static site with HTTPS and a custom domain\n\nUser --> Route 53  (www.example.com, alias A record)\n     --> CloudFront edge  (HTTPS, cache)\n     --> S3 bucket  (private, readable only through OAC)\n\nchange.json - alias record to the distribution\n{\n  \"Changes\": [{\n    \"Action\": \"UPSERT\",\n    \"ResourceRecordSet\": {\n      \"Name\": \"www.example.com\",\n      \"Type\": \"A\",\n      \"AliasTarget\": {\n        \"HostedZoneId\": \"Z2FDTNDATAQYW2\",\n        \"DNSName\": \"d111111abcdef8.cloudfront.net\",\n        \"EvaluateTargetHealth\": false\n      }\n    }\n  }]\n}\n$ aws route53 change-resource-record-sets \\\n    --hosted-zone-id Z0123456789EXAMPLE \\\n    --change-batch file://change.json\n# Z2FDTNDATAQYW2 is the fixed zone id of CloudFront\n\n$ U=https://www.example.com/index.html\n$ curl -sI $U | grep -i -e \"^HTTP\" -e x-cache\nHTTP/2 200\nx-cache: Miss from cloudfront\n$ curl -sI $U | grep -i -e \"^HTTP\" -e x-cache\nHTTP/2 200\nx-cache: Hit from cloudfront\n\n# After you upload a new index.html\n$ aws cloudfront create-invalidation \\\n    --distribution-id E1ABCDEFGHIJKL --paths \"/index.html\"",
+   "practice": "Put an index.html in a private S3 bucket and create a CloudFront distribution with that bucket as the origin and origin access control. Open the cloudfront.net address, check the x-cache header twice with curl -I, change the file and create an invalidation. No domain is needed. Disable and delete the distribution afterwards.",
+   "quiz": [
+    {
+     "q": "Which record points the zone apex example.com to an Application Load Balancer?",
+     "options": [
+      "A CNAME record",
+      "An MX record",
+      "A TXT record",
+      "An alias A record"
+     ],
+     "answer": 3,
+     "why": "A CNAME is not allowed at the zone apex. An alias record is the Route 53 answer: it works at the apex and follows the changing addresses of the load balancer."
+    },
+    {
+     "q": "In which Region must you request the ACM certificate that a CloudFront distribution uses?",
+     "options": [
+      "us-east-1 (N. Virginia)",
+      "ap-south-1 (Mumbai)",
+      "The Region of the S3 origin",
+      "Any Region; ACM is global"
+     ],
+     "answer": 0,
+     "why": "CloudFront is a global service and reads its certificates only from us-east-1. A certificate for a load balancer must be in the Region of that load balancer."
+    },
+    {
+     "q": "Interview question: How can you send about 10% of users to a new version of a site with DNS only?",
+     "options": [
+      "Latency routing with a TTL of 10 seconds",
+      "Failover routing with a 10% health check",
+      "Weighted routing with weights 90 and 10",
+      "Geolocation routing for ten countries"
+     ],
+     "answer": 2,
+     "why": "Weighted routing returns each record in proportion to its weight, so weights 90 and 10 send roughly one user in ten to the new version. This is a simple canary release."
+    }
+   ]
+  },
+  {
+   "id": "aws-13",
+   "level": "Intermediate",
+   "title": "Serverless: AWS Lambda and API Gateway",
+   "intro": "Serverless means you write code and AWS runs it: no servers to patch, automatic scaling, and no charge while nothing runs. AWS Lambda runs functions when an event arrives, and Amazon API Gateway puts an HTTPS address in front of them. This lesson covers limits, triggers, roles, cold starts and a working API.",
+   "points": [
+    "A Lambda function is code plus configuration. You pick a runtime (Node.js, Python, Java, .NET, Ruby, or a custom runtime or container image for others such as Go) and a handler, the function that receives the event. AWS creates execution environments when events arrive and removes them when they are idle. You are billed per request and for the run time in milliseconds, multiplied by the memory size.",
+    "Know the limits: the timeout is 3 seconds by default and 15 minutes at most. Memory is from 128 MB to 10,240 MB, and more memory also gives more CPU. The /tmp directory has 512 MB by default and can be raised to 10 GB. A zip package can be 50 MB zipped (250 MB unzipped); a container image can be 10 GB. A function must not rely on local state between calls.",
+    "Three ways to invoke. Synchronous: the caller waits for the answer (API Gateway, a load balancer). Asynchronous: the event is queued and the caller gets no result (S3, SNS, EventBridge); Lambda retries twice on error and can send failed events to a dead-letter queue. Event source mapping: Lambda itself polls SQS, Kinesis or DynamoDB Streams and passes batches of records.",
+    "Permissions go two ways. The execution role is the IAM role the function assumes: it needs at least permission to write logs (the managed policy AWSLambdaBasicExecutionRole) plus whatever the code calls, such as DynamoDB. The resource-based policy of the function says who may invoke it, such as API Gateway. Keep configuration in environment variables and secrets in Secrets Manager.",
+    "A cold start is the extra time when Lambda must create a new execution environment: download the code, start the runtime and run your init code. Later calls reuse the warm environment. To reduce it, keep packages small, create SDK clients and database connections outside the handler, or pay for provisioned concurrency. The default limit is 1,000 concurrent executions per Region.",
+    "API Gateway creates HTTPS APIs. An HTTP API is the cheaper and simpler kind; a REST API has more features, such as API keys with usage plans, request validation and caching; a WebSocket API keeps two-way connections. All have stages (dev, prod), throttling, CORS settings and authorizers (IAM, Amazon Cognito or JWT, Lambda). The integration timeout is about 29 seconds by default.",
+    "A common serverless stack: S3 and CloudFront for the front end, API Gateway, Lambda, DynamoDB, and Amazon Cognito for sign-up and login. Step Functions joins several functions into a workflow. Lambda is a poor fit for jobs longer than 15 minutes and for heavy constant load, where containers are cheaper. A function inside a VPC needs a NAT gateway or endpoints to reach the internet."
+   ],
+   "example": "lambda_function.py\nimport json\n\ndef lambda_handler(event, context):\n    params = event.get(\"queryStringParameters\") or {}\n    name = params.get(\"name\", \"friend\")\n    return {\n        \"statusCode\": 200,\n        \"headers\": {\"Content-Type\": \"application/json\"},\n        \"body\": json.dumps({\"message\": \"Hello \" + name})\n    }\n\n$ zip function.zip lambda_function.py\n$ aws lambda create-function --function-name hello \\\n    --runtime python3.12 \\\n    --handler lambda_function.lambda_handler \\\n    --zip-file fileb://function.zip \\\n    --role arn:aws:iam::111122223333:role/hello-lambda-role\n$ aws lambda invoke --function-name hello \\\n    --cli-binary-format raw-in-base64-out \\\n    --payload '{\"queryStringParameters\":{\"name\":\"Asha\"}}' \\\n    out.json\n{ \"StatusCode\": 200, \"ExecutedVersion\": \"$LATEST\" }\n$ cat out.json\n{\"statusCode\": 200, \"headers\": {\"Content-Type\":\n\"application/json\"}, \"body\": \"{\\\"message\\\": \\\"Hello Asha\\\"}\"}\n\n# An HTTP API in front of the function (quick create)\n$ aws apigatewayv2 create-api --name hello-api \\\n    --protocol-type HTTP --target \\\n    arn:aws:lambda:ap-south-1:111122223333:function:hello\n$ aws lambda add-permission --function-name hello \\\n    --statement-id apigw --action lambda:InvokeFunction \\\n    --principal apigateway.amazonaws.com\n$ curl \"$API_ENDPOINT/?name=Ravi\"\n{\"message\": \"Hello Ravi\"}",
+   "practice": "Create the hello function from the example in the Lambda console (Python), run it with a test event and read its log in CloudWatch Logs. Add a function URL or an HTTP API and call it from the browser with ?name=YourName. Small use fits the always-free Lambda allowance. Delete the function and the API after the test.",
+   "quiz": [
+    {
+     "q": "What is the maximum time one invocation of a Lambda function can run?",
+     "options": [
+      "5 minutes",
+      "60 minutes",
+      "15 minutes",
+      "29 seconds"
+     ],
+     "answer": 2,
+     "why": "The timeout can be set up to 900 seconds (15 minutes). The default is 3 seconds. Longer jobs belong in containers, AWS Batch or Step Functions."
+    },
+    {
+     "q": "A Lambda function gets AccessDenied when it writes to a DynamoDB table. What must you fix?",
+     "options": [
+      "The permissions of the execution role of the function",
+      "The resource-based policy that lets API Gateway invoke it",
+      "The memory setting, because writes need more memory",
+      "The inbound rule in the security group of the table"
+     ],
+     "answer": 0,
+     "why": "The code runs with the permissions of the execution role, so that role needs dynamodb:PutItem on the table. The resource-based policy only controls who may invoke the function."
+    },
+    {
+     "q": "Interview question: What is a cold start in Lambda, and how do you reduce it?",
+     "options": [
+      "A failure after 15 minutes; raise the timeout of the function to one full hour",
+      "A throttling error; ask AWS to remove the concurrency limit of the account",
+      "A slow DNS lookup; give the function an Elastic IP address to make it fast",
+      "Start-up time of a new environment; use small packages or provisioned concurrency"
+     ],
+     "answer": 3,
+     "why": "When no warm environment is free, Lambda must create one and run the init code. Small packages, init code outside the handler and provisioned concurrency reduce the delay."
+    }
+   ]
+  },
+  {
+   "id": "aws-14",
+   "level": "Intermediate",
+   "title": "Decoupling with SQS, SNS and EventBridge",
+   "intro": "When one service calls another directly, a slow or failed service breaks the whole chain. Queues and events remove this tight link. This lesson covers Amazon SQS (queues), Amazon SNS (publish and subscribe) and Amazon EventBridge (event routing), and when to use each one.",
+   "points": [
+    "Decoupling means that service A does not wait for service B. A puts a message in a queue or publishes an event, and B works on it when it can. A failure of B does not reach the user, each part scales on its own, and a sudden spike is buffered in the queue. An order page can answer in milliseconds while the email and the invoice are made a few seconds later.",
+    "SQS (Simple Queue Service) is a queue that consumers pull from. A producer sends a message; a consumer receives it, does the work and then deletes it. Messages are kept 4 days by default and at most 14 days. Message size is limited (256 KB for many years, raised later; check the current quota), so put large data in S3 and send only its key. Long polling (WaitTimeSeconds up to 20) cuts empty replies and cost.",
+    "The visibility timeout (30 seconds by default) hides a received message from other consumers. If the consumer does not delete the message in that time, for example because it crashed, the message appears again and is processed again. Set the timeout longer than the work takes. A standard queue delivers at least once, so a duplicate is possible: make the consumer idempotent, so that doing a message twice is harmless.",
+    "A standard queue has almost unlimited throughput and best-effort ordering. A FIFO queue (first in, first out; its name ends in .fifo) keeps the exact order inside a message group and removes duplicates sent within 5 minutes, with lower throughput. A DLQ (dead-letter queue) collects messages that failed more than maxReceiveCount times, so one bad message does not block the rest.",
+    "SNS (Simple Notification Service) pushes each message published to a topic to all its subscribers: SQS queues, Lambda functions, HTTP endpoints, email and SMS. A filter policy lets a subscriber receive only some messages. The fan-out pattern is one SNS topic with one SQS queue per consuming service, so each service gets its own copy and works at its own speed.",
+    "EventBridge is an event bus. It receives events from AWS services (an EC2 instance changed state, a build failed), from your own applications and from partner software. A rule matches events with a JSON pattern and sends them to targets such as Lambda, SQS or Step Functions. EventBridge Scheduler runs targets on a cron or rate schedule, like a serverless cron job.",
+    "Choosing: SQS for a work queue where one group of workers processes each message once. SNS for simple, fast fan-out of the same message to many subscribers. EventBridge to route by the content of events, or to react to AWS and partner events. Kinesis Data Streams is different again: an ordered stream that many readers can replay for real-time analytics. Workers can scale on the queue length."
+   ],
+   "example": "Order service --> SNS topic \"orders\"\n                    |--> SQS billing-queue --> billing\n                    |--> SQS email-queue   --> Lambda mailer\n                    +--> SQS stock-queue   --> stock workers\n                              (after 3 failures --> DLQ)\n\n$ T=arn:aws:sns:ap-south-1:111122223333:orders\n$ aws sns create-topic --name orders\n$ aws sqs create-queue --queue-name billing-queue \\\n    --attributes VisibilityTimeout=60\n$ aws sns subscribe --topic-arn $T --protocol sqs \\\n    --notification-endpoint \\\n    arn:aws:sqs:ap-south-1:111122223333:billing-queue\n# The queue policy must allow this topic to send messages\n\n$ aws sns publish --topic-arn $T \\\n    --message '{\"orderId\":\"o-501\",\"total\":1499}'\n$ aws sqs receive-message --queue-url \"$Q_URL\" \\\n    --wait-time-seconds 20 --max-number-of-messages 10\n{ \"Messages\": [{\n    \"MessageId\": \"9f1c2d3e-...\",\n    \"ReceiptHandle\": \"AQEBwJnK...\",\n    \"Body\": \"{ SNS envelope; Message holds the order }\"\n} ] }\n$ aws sqs delete-message --queue-url \"$Q_URL\" \\\n    --receipt-handle \"AQEBwJnK...\"\n\nEventBridge rule pattern: an EC2 instance was stopped\n{\n  \"source\": [\"aws.ec2\"],\n  \"detail-type\": [\"EC2 Instance State-change Notification\"],\n  \"detail\": { \"state\": [\"stopped\"] }\n}",
+   "practice": "Create a standard queue and a second queue as its dead-letter queue with maxReceiveCount 2. Send a message, receive it without deleting it, wait for the visibility timeout and receive it again. After one more receive attempt, look for it in the DLQ. Then create an SNS topic, subscribe your email and publish a message. Delete everything at the end.",
+   "quiz": [
+    {
+     "q": "A consumer receives an SQS message and crashes before deleting it. What happens to the message?",
+     "options": [
+      "It is lost, because a message can be received only once",
+      "It becomes visible again after the visibility timeout",
+      "It moves to the dead-letter queue immediately",
+      "It is returned to the producer with an error code"
+     ],
+     "answer": 1,
+     "why": "A message leaves the queue only when it is deleted. If that does not happen within the visibility timeout, other consumers can receive it again."
+    },
+    {
+     "q": "One order event must reach the billing, email and stock services, and each must work at its own speed. Which design fits?",
+     "options": [
+      "One standard SQS queue shared by the three services",
+      "One FIFO queue with three message group IDs",
+      "Three Lambda functions that call each other in a chain",
+      "An SNS topic with one SQS queue for each service"
+     ],
+     "answer": 3,
+     "why": "This is the fan-out pattern. SNS copies the event to every queue, so each service has its own copy. With one shared queue, each message would go to only one of the services."
+    },
+    {
+     "q": "Interview question: What is the difference between a standard and a FIFO queue in SQS?",
+     "options": [
+      "Standard: strict order, exactly once. FIFO: no order, but much higher speed",
+      "Standard: at-least-once, best-effort order. FIFO: strict order, no duplicates",
+      "Standard: pushes to subscribers. FIFO: consumers must pull the messages",
+      "Standard: keeps messages 14 days. FIFO: keeps messages one hour only"
+     ],
+     "answer": 1,
+     "why": "A standard queue gives very high throughput but may deliver a duplicate or change the order. A FIFO queue keeps the order per message group and removes duplicates, with lower throughput."
+    }
+   ]
+  },
+  {
+   "id": "aws-15",
+   "level": "Intermediate",
+   "title": "Monitoring and audit: CloudWatch, CloudTrail, Config",
+   "intro": "You cannot run what you cannot see. Amazon CloudWatch watches metrics and logs and raises alarms, AWS CloudTrail records who did what in the account, and AWS Config tracks how resources are set up. This lesson shows what each one answers and how to use them from the CLI.",
+   "points": [
+    "CloudWatch metrics are numbers over time. They are grouped in namespaces such as AWS/EC2 and identified by dimensions such as InstanceId. EC2 sends CPU, network, disk I/O and status checks every 5 minutes, or every minute with detailed monitoring (paid). Memory use and free disk space are NOT sent by default: install the CloudWatch agent for those. You can send your own metrics with put-metric-data.",
+    "An alarm compares a metric with a threshold over some periods, for example average CPU above 80% for 2 periods of 5 minutes. Its states are OK, ALARM and INSUFFICIENT_DATA. Actions: send to an SNS (Simple Notification Service) topic for email, trigger Auto Scaling, or stop, reboot or recover an EC2 instance. A composite alarm joins several alarms to cut noise.",
+    "CloudWatch Logs keeps logs in log groups (one per application) made of log streams (one per instance or container). Lambda logs arrive automatically; EC2 needs the agent. By default logs never expire, so set a retention such as 30 days to control cost. Logs Insights is a query language for searching; a metric filter counts a pattern such as ERROR as a metric you can alarm on.",
+    "Other parts: dashboards put graphs of many resources on one page. AWS X-Ray traces one request through several services and shows where the time is lost. Synthetics canaries call your site on a schedule like a robot user. Metrics, logs and traces together are called observability. Decide for each alarm who gets it and what that person must do.",
+    "CloudTrail records API calls: who, what, when and from which IP address. Management events (create, change, delete) are recorded by default, and the Event history shows the last 90 days free of charge. Create a trail to keep events in S3 for years, for all Regions, with log file validation. Data events, such as each S3 object read, are optional and charged.",
+    "AWS Config records the configuration of resources and every change to it, so you can see how a security group looked last week. Config rules check resources continuously, for example \"S3 buckets must not be public\" or \"EBS volumes must be encrypted\", and mark them compliant or noncompliant. A rule can start an automatic fix. Config is charged per recorded item and rule evaluation.",
+    "How to remember: CloudWatch answers \"what is happening?\" (performance and health). CloudTrail answers \"who did it?\" (API activity). Config answers \"what does it look like, and is that allowed?\" (state and compliance). Also useful: Trusted Advisor checks cost, security and service limits, and Systems Manager patches and runs commands on many servers."
+   ],
+   "example": "$ aws cloudwatch put-metric-alarm \\\n    --alarm-name web1-cpu-high \\\n    --namespace AWS/EC2 --metric-name CPUUtilization \\\n    --dimensions Name=InstanceId,Value=i-0abc1234def567890 \\\n    --statistic Average --period 300 \\\n    --evaluation-periods 2 --threshold 80 \\\n    --comparison-operator GreaterThanThreshold \\\n    --alarm-actions \\\n      arn:aws:sns:ap-south-1:111122223333:ops-alerts\n\n# Send your own metric\n$ aws cloudwatch put-metric-data --namespace Shop \\\n    --metric-name OrdersPlaced --value 12 --unit Count\n\n# Logs Insights query: the last 20 errors\nfields @timestamp, @message\n| filter @message like /ERROR/\n| sort @timestamp desc\n| limit 20\n\n$ aws logs put-retention-policy \\\n    --log-group-name /aws/lambda/hello \\\n    --retention-in-days 30\n\n# CloudTrail: who terminated an instance?\n$ aws cloudtrail lookup-events --lookup-attributes \\\n    AttributeKey=EventName,AttributeValue=TerminateInstances \\\n    --query \"Events[].[EventTime,Username]\" --output text\n2026-12-17T16:42:10+05:30       ravi\n\nWhich tool answers which question?\n  CloudWatch : Is CPU high? Are there errors in the logs?\n  CloudTrail : Who made this API call, when, from where?\n  Config     : How was this resource set up last week?",
+   "practice": "Create an SNS topic with your email, then a CloudWatch alarm on CPUUtilization above 70% for a test instance. Make the CPU busy for some minutes (for example with: yes > /dev/null &), wait for the email and then kill the process. Open the CloudTrail Event history and find your own RunInstances event. Terminate the instance.",
+   "quiz": [
+    {
+     "q": "Which EC2 measurement is only available in CloudWatch after you install the CloudWatch agent?",
+     "options": [
+      "CPU utilization",
+      "Network bytes in",
+      "Memory used",
+      "Status check failed"
+     ],
+     "answer": 2,
+     "why": "CPU, network, disk I/O and status checks are seen from outside the instance. Memory and free disk space are known only inside the operating system, so an agent must send them."
+    },
+    {
+     "q": "Last night somebody opened a security group to 0.0.0.0/0. Which service shows who made that API call?",
+     "options": [
+      "AWS CloudTrail",
+      "Amazon CloudWatch alarms",
+      "AWS X-Ray",
+      "Amazon Inspector"
+     ],
+     "answer": 0,
+     "why": "CloudTrail records each API call with the identity, time and source IP. Look for the AuthorizeSecurityGroupIngress event. AWS Config would show the before and after of the rule."
+    },
+    {
+     "q": "Interview question: What is the difference between CloudWatch and CloudTrail?",
+     "options": [
+      "CloudWatch monitors metrics and logs; CloudTrail records API calls",
+      "CloudWatch records API calls; CloudTrail monitors metrics and logs",
+      "CloudWatch is only for EC2; CloudTrail is only for S3 buckets",
+      "CloudWatch stores backups; CloudTrail checks compliance rules"
+     ],
+     "answer": 0,
+     "why": "CloudWatch is about performance and health: metrics, logs, alarms. CloudTrail is about audit: which identity called which API, when and from where."
+    }
+   ]
+  },
+  {
+   "id": "aws-16",
+   "level": "Advanced",
+   "title": "Containers on AWS: ECR, ECS, Fargate and EKS",
+   "intro": "A container packs an application with everything it needs, so it runs the same on a laptop and in production. AWS stores container images in ECR and runs them with ECS or EKS, on Fargate or on EC2. This lesson explains the parts, the two IAM roles of a task and how to choose.",
+   "points": [
+    "A container image is built from a Dockerfile and holds the application, its libraries and a small operating system layer. A container is a running copy of an image. Containers share the kernel of the host, so they start in seconds and are lighter than virtual machines. On AWS there are three questions: where images are stored (ECR), what manages the containers (ECS or EKS), and what they run on (Fargate or EC2).",
+    "ECR (Elastic Container Registry) holds private image repositories. An image address looks like 111122223333.dkr.ecr.ap-south-1.amazonaws.com/web:1.0. Log in with aws ecr get-login-password piped into docker login; the token is valid for 12 hours. ECR can scan images for known vulnerabilities, delete old images with lifecycle policies, and make tags immutable so that a tag is never overwritten.",
+    "ECS (Elastic Container Service) has four ideas. A cluster is a logical group. A task definition is the blueprint in JSON: image, CPU, memory, ports, environment, roles and logging. A task is one running copy of a task definition, with one or more containers. A service keeps the wanted number of tasks running, replaces failed ones, registers them with a load balancer and does rolling deployments.",
+    "Where tasks run: with Fargate, AWS provides the servers, and you pay for the vCPU and memory of each task per second; there is nothing to patch. With the EC2 launch type, you run and patch the instances of the cluster yourself, which can be cheaper for large steady loads and is needed for GPUs or special settings. Fargate Spot runs interruptible tasks at a lower price.",
+    "An ECS task has two IAM roles, a favourite interview question. The task execution role is used by ECS itself to pull the image from ECR, write logs to CloudWatch and read secrets at start. The task role is used by your application code to call AWS services such as S3 or DynamoDB. In awsvpc network mode each task gets its own network interface, private IP and security group.",
+    "A service behind an Application Load Balancer uses a target group of type ip, and ECS registers and deregisters the tasks for you. Service auto scaling changes the task count by CPU, memory or requests per target. A rolling update starts new tasks before stopping old ones; the deployment circuit breaker rolls back automatically when new tasks keep failing. Blue/green is also possible.",
+    "EKS (Elastic Kubernetes Service) runs the Kubernetes control plane for you, for an hourly charge per cluster. Worker nodes come from managed node groups (EC2) or Fargate, and you work with kubectl, manifests and Helm as on any Kubernetes. Choose ECS for a simpler, AWS-native setup. Choose EKS when the team knows Kubernetes or needs its tools and portability to other clouds."
+   ],
+   "example": "Dockerfile\nFROM public.ecr.aws/docker/library/node:20-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --omit=dev\nCOPY . .\nEXPOSE 3000\nCMD [\"node\", \"server.js\"]\n\n$ REPO=111122223333.dkr.ecr.ap-south-1.amazonaws.com\n$ aws ecr create-repository --repository-name web\n$ aws ecr get-login-password --region ap-south-1 | \\\n    docker login --username AWS --password-stdin $REPO\nLogin Succeeded\n$ docker build -t $REPO/web:1.0 .\n$ docker push $REPO/web:1.0\n\ntaskdef.json\n{\n  \"family\": \"web\",\n  \"requiresCompatibilities\": [\"FARGATE\"],\n  \"networkMode\": \"awsvpc\",\n  \"cpu\": \"256\",\n  \"memory\": \"512\",\n  \"executionRoleArn\":\n    \"arn:aws:iam::111122223333:role/ecsTaskExecutionRole\",\n  \"containerDefinitions\": [{\n    \"name\": \"web\",\n    \"image\":\n\"111122223333.dkr.ecr.ap-south-1.amazonaws.com/web:1.0\",\n    \"portMappings\": [{ \"containerPort\": 3000 }],\n    \"essential\": true\n  }]\n}\n$ aws ecs register-task-definition \\\n    --cli-input-json file://taskdef.json\n$ aws ecs create-cluster --cluster-name demo\n$ aws ecs create-service --cluster demo \\\n    --service-name web --task-definition web \\\n    --desired-count 2 --launch-type FARGATE \\\n    --network-configuration file://network.json",
+   "practice": "Install Docker, write the Dockerfile from the example for a small web app, build it and run it on your machine. Create an ECR repository, log in and push the image. To go further, run it as one Fargate task in the default VPC and open its public IP. Fargate is charged per second, so delete the service, cluster and repository afterwards.",
+   "quiz": [
+    {
+     "q": "Which IAM role lets the application code inside an ECS task read objects from S3?",
+     "options": [
+      "The task execution role",
+      "The service-linked role of ECS",
+      "The task role",
+      "The role of the load balancer"
+     ],
+     "answer": 2,
+     "why": "The task role is for the application code. The task execution role is for ECS itself: pulling the image, writing logs and fetching secrets at start."
+    },
+    {
+     "q": "Which option runs containers without any EC2 instances for you to manage or patch?",
+     "options": [
+      "ECS with the EC2 launch type",
+      "AWS Fargate",
+      "EKS with self-managed nodes",
+      "An Auto Scaling group of Docker hosts"
+     ],
+     "answer": 1,
+     "why": "With Fargate, AWS provides and patches the compute, and you pay per task for vCPU and memory. In the other options you look after the instances."
+    },
+    {
+     "q": "Interview question: When would you choose ECS, and when EKS?",
+     "options": [
+      "ECS for Windows containers only; EKS for Linux containers only",
+      "ECS when you need Kubernetes; EKS for a simpler AWS-only setup",
+      "ECS for batch jobs only; EKS for web applications only",
+      "ECS for a simpler AWS-native setup; EKS when you need Kubernetes"
+     ],
+     "answer": 3,
+     "why": "ECS is the AWS-built orchestrator with fewer parts to learn. EKS is managed Kubernetes: more to learn, but a standard API, a large tool ecosystem and portability."
+    }
+   ]
+  },
+  {
+   "id": "aws-17",
+   "level": "Advanced",
+   "title": "Infrastructure as code with CloudFormation",
+   "intro": "Building by clicks in the console is slow, hard to repeat and easy to get wrong. Infrastructure as code (IaC) describes the infrastructure in text files that live in Git. AWS CloudFormation is the IaC service of AWS. This lesson covers templates, stacks, functions, change sets, and a note on Terraform and CDK.",
+   "points": [
+    "With IaC you write what you want (a VPC, two subnets, an instance) in a file, and a tool creates it. The benefits: the same file builds dev, test and production alike, changes are reviewed in Git like code, a lost environment can be rebuilt in minutes, and there is a history of who changed what. CloudFormation itself is free; you pay only for the resources it creates.",
+    "A template is a YAML or JSON file. Its sections: AWSTemplateFormatVersion, Description, Parameters (inputs such as the instance type), Mappings (lookup tables), Conditions, Resources and Outputs. Only Resources is required. A stack is one deployment of a template. All resources of a stack are created, updated and deleted together, so deleting the stack cleans up everything.",
+    "Intrinsic functions connect things. !Ref gives the value of a parameter or the ID of a resource. !GetAtt reads an attribute, for example !GetAtt WebSG.GroupId. !Sub puts values into a string. !ImportValue reads an output that another stack exported. Pseudo parameters such as AWS::Region and AWS::AccountId are always available. CloudFormation works out the creation order from these references.",
+    "Before an update, create a change set: a preview that lists which resources will be added, modified or replaced. Watch for \"Replacement: True\", because replacing a database means a new empty one. If a create or update fails half-way, CloudFormation rolls back to the last good state automatically. Read the stack events to find the first resource that failed.",
+    "Protect data and control: DeletionPolicy: Retain keeps a resource when the stack is deleted, and Snapshot takes a final snapshot of a database or volume. Termination protection blocks deletion of the stack by mistake. Drift detection finds resources that were changed by hand outside CloudFormation. The rule of a team: never change a stack resource in the console.",
+    "For larger systems: nested stacks reuse a template inside another; cross-stack references let a network stack export subnet IDs that application stacks import; StackSets deploy one template to many accounts and Regions. When a template creates IAM resources you must pass --capabilities CAPABILITY_NAMED_IAM, as a sign that you know it changes permissions.",
+    "Other IaC tools: Terraform uses its own language (HCL) and works with many clouds; you run plan and apply, and it keeps a state file that must be stored safely, for example in S3. AWS CDK (Cloud Development Kit) lets you write TypeScript or Python that is turned into CloudFormation. AWS SAM (Serverless Application Model) is a shorter syntax for Lambda applications. The ideas are the same."
+   ],
+   "example": "# web.yaml\nAWSTemplateFormatVersion: \"2010-09-09\"\nDescription: One web server with a security group\nParameters:\n  InstanceType:\n    Type: String\n    Default: t3.micro\n    AllowedValues: [t3.micro, t3.small]\n  ImageId:\n    Type: AWS::EC2::Image::Id\nResources:\n  WebSG:\n    Type: AWS::EC2::SecurityGroup\n    Properties:\n      GroupDescription: Allow HTTP\n      SecurityGroupIngress:\n        - IpProtocol: tcp\n          FromPort: 80\n          ToPort: 80\n          CidrIp: 0.0.0.0/0\n  Web:\n    Type: AWS::EC2::Instance\n    Properties:\n      ImageId: !Ref ImageId\n      InstanceType: !Ref InstanceType\n      SecurityGroupIds: [!GetAtt WebSG.GroupId]\n      Tags:\n        - Key: Name\n          Value: !Sub \"${AWS::StackName}-web\"\nOutputs:\n  Url:\n    Value: !Sub \"http://${Web.PublicDnsName}\"\n\n$ aws cloudformation deploy --stack-name demo \\\n    --template-file web.yaml \\\n    --parameter-overrides ImageId=ami-0abc1234def567890\nWaiting for changeset to be created..\nWaiting for stack create/update to complete\nSuccessfully created/updated stack - demo\n$ aws cloudformation describe-stacks --stack-name demo \\\n    --query \"Stacks[0].Outputs[0].OutputValue\" --output text\nhttp://ec2-198-51-100-25.ap-south-1.compute.amazonaws.com\n$ aws cloudformation delete-stack --stack-name demo",
+   "practice": "Save the template from the example as web.yaml and deploy it with aws cloudformation deploy, using a current Amazon Linux AMI ID of your Region. Open the stack in the console and read the events and outputs. Change InstanceType through a change set and read what will be modified. Delete the stack and confirm that the instance is gone.",
+   "quiz": [
+    {
+     "q": "Which section is the only required one in a CloudFormation template?",
+     "options": [
+      "Parameters",
+      "Resources",
+      "Outputs",
+      "Mappings"
+     ],
+     "answer": 1,
+     "why": "A template must declare at least one resource. Parameters, Mappings, Conditions and Outputs are all optional."
+    },
+    {
+     "q": "How do you see what a stack update will change before it runs?",
+     "options": [
+      "Run drift detection",
+      "Write a stack policy",
+      "Turn on termination protection",
+      "Create a change set"
+     ],
+     "answer": 3,
+     "why": "A change set lists the resources that would be added, modified or replaced. Drift detection is different: it compares the current resources with the template."
+    },
+    {
+     "q": "Interview question: What does CloudFormation do when one resource fails during stack creation?",
+     "options": [
+      "It rolls back and deletes the resources it has created",
+      "It keeps the finished resources and skips the failed one",
+      "It retries the failed resource until it finally succeeds",
+      "It pauses and waits for you to repair the resource by hand"
+     ],
+     "answer": 0,
+     "why": "By default a failed creation is rolled back, so you never get a half-built stack. The stack events show the first failure and its reason."
+    }
+   ]
+  },
+  {
+   "id": "aws-18",
+   "level": "Advanced",
+   "title": "CI/CD on AWS: CodeBuild, CodeDeploy, CodePipeline",
+   "intro": "CI/CD means that every code change is built, tested and released by a pipeline, not by hand. On AWS the main tools are CodeBuild (build and test), CodeDeploy (release) and CodePipeline (the flow that joins them). This lesson covers each one, deployment strategies and good practices.",
+   "points": [
+    "CI (continuous integration): every push is built and tested automatically, so errors are found in minutes. Continuous delivery: every good build is ready for production and waits only for a manual approval. Continuous deployment: it goes to production with no manual step. The goal is small, frequent, low-risk releases in place of big, rare, risky ones.",
+    "Source: most teams keep code in GitHub, GitLab or Bitbucket and link the repository to AWS with a connection, so that a push starts the pipeline. AWS also has its own Git service, CodeCommit, and container images come from ECR. Branch rules and pull request reviews stay in the Git platform; the pipeline starts after the merge.",
+    "CodeBuild is a managed build service. For each build it starts a fresh container, runs the commands from buildspec.yml in the repository and then removes the container. The phases are install, pre_build, build and post_build; the artifacts section says which files to keep. You pay per build minute. Secrets come from Parameter Store or Secrets Manager, never from the file itself.",
+    "CodeDeploy releases to EC2 or on-premises servers (an agent must be installed), to Lambda and to ECS. For servers, appspec.yml lists the files to copy and the hook scripts: BeforeInstall, AfterInstall, ApplicationStart and ValidateService. In-place deployments update the same servers in batches (one at a time, half at a time, all at once). It can roll back automatically on failure or on an alarm.",
+    "CodePipeline is the flow: stages such as Source, Build, Test, Approval and Deploy, each with one or more actions. Files pass from stage to stage as artifacts kept in an S3 bucket. A manual approval action stops the pipeline and notifies people through SNS (Simple Notification Service). Deploy actions exist for CloudFormation, CodeDeploy, ECS and S3.",
+    "Deployment strategies: all at once is fast but risks downtime. Rolling replaces servers batch by batch, with two versions live for a while. Blue/green builds a full new environment (green), switches the traffic and keeps the old one (blue) for an instant rollback, at double the resources for a short time. Canary sends a small share, such as 10%, to the new version first and watches the metrics.",
+    "Good practices: build once and deploy the same artifact to every environment; tag images with the commit ID, not \"latest\"; give the pipeline role only the permissions it needs; run tests and security scans in the pipeline; use separate accounts for dev and production. GitHub Actions and Jenkins are common alternatives; with OIDC (OpenID Connect) they assume an IAM role without stored keys."
+   ],
+   "example": "[Source: GitHub] --> [Build: CodeBuild] --> [Approval]\n       --> [Deploy: CodeDeploy to the Auto Scaling group]\n\nbuildspec.yml\nversion: 0.2\nphases:\n  install:\n    runtime-versions:\n      nodejs: 20\n  pre_build:\n    commands:\n      - npm ci\n  build:\n    commands:\n      - npm test\n      - npm run build\nartifacts:\n  files:\n    - appspec.yml\n    - scripts/**/*\n    - dist/**/*\n\nappspec.yml\nversion: 0.0\nos: linux\nfiles:\n  - source: dist\n    destination: /var/www/app\nhooks:\n  BeforeInstall:\n    - location: scripts/stop.sh\n      timeout: 60\n  ApplicationStart:\n    - location: scripts/start.sh\n      timeout: 60\n  ValidateService:\n    - location: scripts/health.sh\n      timeout: 60\n\n$ Q=\"stageStates[].[stageName,latestExecution.status]\"\n$ aws codepipeline get-pipeline-state \\\n    --name web-pipeline --query \"$Q\" --output text\nSource      Succeeded\nBuild       Succeeded\nApproval    Succeeded\nDeploy      InProgress",
+   "practice": "Put a small Node.js or Python project on GitHub with a buildspec.yml that runs its tests. Create a CodeBuild project connected to the repository, start a build and read the log of each phase. Break a test on purpose and see the build fail. Builds are charged per minute beyond a free monthly allowance; check the pricing page first.",
+   "quiz": [
+    {
+     "q": "Which file tells CodeBuild which commands to run?",
+     "options": [
+      "appspec.yml",
+      "taskdef.json",
+      "buildspec.yml",
+      "template.yaml"
+     ],
+     "answer": 2,
+     "why": "buildspec.yml holds the build phases and the artifacts. appspec.yml belongs to CodeDeploy and describes how to install and start the application."
+    },
+    {
+     "q": "Which deployment strategy allows an instant rollback by sending traffic back to the old environment?",
+     "options": [
+      "In-place, all at once",
+      "In-place, half at a time",
+      "Blue/green",
+      "Rolling, one at a time"
+     ],
+     "answer": 2,
+     "why": "In blue/green the old environment stays untouched until you remove it, so a rollback is only a traffic switch. In-place and rolling deployments must redeploy the old version."
+    },
+    {
+     "q": "Interview question: What is the difference between continuous delivery and continuous deployment?",
+     "options": [
+      "Delivery waits for a manual approval before production; deployment does not",
+      "Delivery is for Lambda functions; deployment is for EC2 instances only",
+      "Delivery runs the tests; deployment only compiles the source code",
+      "Delivery releases once a month; deployment releases once every week"
+     ],
+     "answer": 0,
+     "why": "In both, every change is built and tested automatically. Continuous delivery keeps a human decision before the production release; continuous deployment releases automatically."
+    }
+   ]
+  },
+  {
+   "id": "aws-19",
+   "level": "Advanced",
+   "title": "Security in depth: KMS, secrets, WAF, policies, SCPs",
+   "intro": "Security is the first topic in every architecture review. This lesson goes deeper than the IAM basics: encryption keys with KMS, secrets, the full policy evaluation logic, AWS Organizations with service control policies, and the services that protect and watch an account.",
+   "points": [
+    "KMS (Key Management Service) creates and guards encryption keys; the key material never leaves KMS in plain form. AWS managed keys (such as aws/s3) are created for you and have no monthly fee. Customer managed keys give you control: a key policy, rotation, disabling and deletion with a waiting period; they have a monthly fee and a charge per request. Every use of a key is recorded in CloudTrail.",
+    "Envelope encryption: KMS itself encrypts at most 4 KB. For larger data, GenerateDataKey returns a data key twice: in plain form and encrypted under the KMS key. The data is encrypted locally with the plain data key, which is then thrown away, and the encrypted data key is stored beside the data. To decrypt, KMS first decrypts the data key. S3, EBS and RDS do this for you.",
+    "Secrets Manager stores database passwords and API keys, controls access with IAM, records each read, and can rotate secrets automatically (built in for RDS). It is charged per secret per month. Systems Manager Parameter Store holds configuration values and encrypted SecureString values; its standard tier is free but has no built-in rotation. Never keep secrets in code, images, user data or Git.",
+    "Full policy evaluation: an explicit Deny in any policy ends the check with a deny. Otherwise the action must be allowed by the SCP of the organization, by the permissions boundary if one is set, and by an identity-based or resource-based policy. If nothing allows it, the result is an implicit deny. Across accounts, both sides must allow: the identity policy in one account and the resource policy in the other.",
+    "AWS Organizations groups many accounts under one management account, with one bill and OUs (organizational units). An SCP (service control policy) sets the maximum permissions of the accounts in an OU. It grants nothing by itself, and it limits even the root user of a member account, but not the management account. Typical SCPs: deny all Regions except the approved ones, deny stopping CloudTrail.",
+    "At the edge: AWS WAF (web application firewall) sits on CloudFront, an Application Load Balancer or API Gateway and filters HTTP requests: SQL injection, cross-site scripting (XSS), bad bots, and rate-based rules that block an IP sending too many requests. Shield Standard protects every account against common DDoS (distributed denial of service) attacks at no cost; Shield Advanced is a paid upgrade.",
+    "Detection services: GuardDuty finds threats, such as crypto-mining or stolen credentials, by analysing CloudTrail, VPC Flow Logs and DNS logs. Inspector scans EC2 instances, container images and Lambda functions for known vulnerabilities. Macie finds personal data in S3. Security Hub gathers all findings and checks the account against best-practice standards."
+   ],
+   "example": "SCP: allow work only in the Mumbai Region\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Sid\": \"DenyOtherRegions\",\n    \"Effect\": \"Deny\",\n    \"NotAction\": [\n      \"iam:*\", \"organizations:*\", \"route53:*\",\n      \"cloudfront:*\", \"support:*\", \"sts:*\"\n    ],\n    \"Resource\": \"*\",\n    \"Condition\": {\n      \"StringNotEquals\": {\n        \"aws:RequestedRegion\": \"ap-south-1\"\n      }\n    }\n  }]\n}\n\nIs a request allowed?\n  explicit Deny in any policy?      yes -> DENY\n  SCP allows the action?            no  -> DENY\n  permissions boundary allows it?   no  -> DENY\n  identity or resource policy\n  has an Allow?                     yes -> ALLOW\n  nothing matched                       -> DENY (implicit)\n\n$ aws kms create-key --description \"app data\" \\\n    --query KeyMetadata.KeyId --output text\n1234abcd-12ab-34cd-56ef-1234567890ab\n$ aws kms create-alias --alias-name alias/app-data \\\n    --target-key-id 1234abcd-12ab-34cd-56ef-1234567890ab\n$ aws kms encrypt --key-id alias/app-data \\\n    --plaintext fileb://note.txt \\\n    --query CiphertextBlob --output text > note.b64\n\n$ aws secretsmanager create-secret --name prod/db \\\n    --secret-string '{\"username\":\"app\",\"password\":\"S3cr3t!\"}'\n$ aws secretsmanager get-secret-value --secret-id prod/db \\\n    --query SecretString --output text\n{\"username\":\"app\",\"password\":\"S3cr3t!\"}",
+   "practice": "Create a customer managed KMS key with an alias, encrypt and decrypt a small text file with the CLI, and find the Decrypt event in the CloudTrail Event history. Store a test secret in Secrets Manager and read it with get-secret-value. A key and a secret both have a monthly charge, so schedule the key for deletion and delete the secret.",
+   "quiz": [
+    {
+     "q": "An SCP denies ec2:RunInstances for an account. An IAM user in that account has AdministratorAccess. Can this user launch an instance?",
+     "options": [
+      "Yes, AdministratorAccess overrides every other policy",
+      "Yes, because an SCP applies to the root user only",
+      "No, but only until the user detaches the SCP in IAM",
+      "No, the SCP sets the maximum permissions of the account"
+     ],
+     "answer": 3,
+     "why": "An SCP limits every identity in the member account, even its root user. It can be changed only from the management account of the organization."
+    },
+    {
+     "q": "Which service blocks SQL injection requests before they reach an Application Load Balancer?",
+     "options": [
+      "AWS Shield Standard",
+      "AWS WAF",
+      "Amazon GuardDuty",
+      "Amazon Macie"
+     ],
+     "answer": 1,
+     "why": "WAF inspects HTTP requests and blocks patterns such as SQL injection. Shield is about DDoS, GuardDuty detects threats from logs, and Macie looks for personal data in S3."
+    },
+    {
+     "q": "Interview question: Explain envelope encryption.",
+     "options": [
+      "Data is encrypted two times with the same KMS key to make it much stronger",
+      "Data is sent to KMS in 4 KB pieces and joined together after encryption",
+      "Data is zipped with a password, and the password is kept in Secrets Manager",
+      "Data is encrypted with a data key, and the data key is encrypted with a KMS key"
+     ],
+     "answer": 3,
+     "why": "Only the small data key goes to KMS. The large data is encrypted locally and stored with the encrypted data key, so it is fast and the KMS key never leaves KMS."
+    }
+   ]
+  },
+  {
+   "id": "aws-20",
+   "level": "Advanced",
+   "title": "High availability, disaster recovery, Well-Architected",
+   "intro": "Everything fails sometimes: a disk, a server, a data center, even a whole Region. A good architect plans for this. This lesson explains high availability, the RPO and RTO targets, the four disaster recovery strategies, availability maths and the six pillars of the AWS Well-Architected Framework.",
+   "points": [
+    "High availability (HA) means the system keeps working when one part fails, for example with two Availability Zones (AZs), a load balancer and Auto Scaling. Disaster recovery (DR) means getting the system back after a large event, such as the loss of a Region or damaged data. HA is not a backup: a wrong DELETE statement is copied to every replica at once. You need both HA and backups.",
+    "Two targets drive every DR design. RPO (recovery point objective) is how much data you may lose, measured in time: with a backup every 6 hours, up to 6 hours of data can be lost. RTO (recovery time objective) is how long the system may be down before it works again. Smaller RPO and RTO cost more money, so the business must decide them for each system.",
+    "Four DR strategies, from cheap to costly. Backup and restore: copy backups to another Region and rebuild when needed; RPO and RTO are hours. Pilot light: data is replicated live, but the servers in the second Region are switched off. Warm standby: a small but complete copy always runs and is scaled up in a disaster. Multi-site active/active: full capacity in two Regions; near-zero RPO and RTO.",
+    "Building blocks for DR: S3 Cross-Region Replication, RDS cross-Region read replicas and Aurora Global Database, DynamoDB global tables, copies of AMIs and snapshots to another Region, AWS Backup for central backup plans with cross-Region and cross-account copies, Route 53 failover records with health checks, and infrastructure as code to rebuild the rest quickly.",
+    "Availability maths: parts in a chain multiply, so two parts of 99.9% each give about 99.8%, less than either alone. Redundant parts help: two independent copies of 99% each give 1 - (0.01 x 0.01) = 99.99%. In a year, 99.9% allows about 8.76 hours of downtime and 99.99% about 52.6 minutes. So remove every single point of failure before chasing more nines.",
+    "The Well-Architected Framework is the AWS checklist for good design. It has six pillars: operational excellence (automate, learn from failures), security, reliability (recover from failure, scale with demand), performance efficiency (use the right resource types), cost optimization (pay only for what you need) and sustainability. The Well-Architected Tool in the console guides a review.",
+    "Design principles to say in an interview: design for failure, avoid single points of failure, couple services loosely with queues, keep servers stateless, scale out with more small servers and not up with one big server, automate recovery, and test it. Run restore tests and failover drills regularly; a backup that was never restored is only a hope."
+   ],
+   "example": "DR strategy       RPO        RTO          Cost\nBackup + restore  hours      hours        lowest\nPilot light       minutes    tens of min  low\nWarm standby      seconds    minutes      medium\nMulti-site        near zero  near zero    highest\n\nWarm standby with Route 53 failover\n          Route 53 (health check on the primary)\n            | primary                  | secondary\n  +---------+----------+    +----------+-----------+\n  | ap-south-1 Mumbai  |    | ap-south-2 Hyderabad |\n  | ALB + ASG (6 EC2)  |    | ALB + ASG (2 EC2)    |\n  | Aurora writer -----+----+-> Aurora replica     |\n  +--------------------+    +----------------------+\n\nDowntime allowed in one year (8760 hours)\n  99%     -> 87.6 hours\n  99.9%   -> 8.76 hours\n  99.95%  -> 4.38 hours\n  99.99%  -> 52.6 minutes\n  99.999% -> 5.3 minutes\n\nCombined availability\n  In a chain: ALB 99.99% -> app 99.9% -> DB 99.95%\n    0.9999 x 0.999 x 0.9995 = 99.84%\n  Side by side: two app copies of 99% each\n    1 - (0.01 x 0.01)       = 99.99%\n\nBackups every 6 hours, a restore takes 2 hours\n  worst case RPO = 6 hours, RTO = 2 hours\n\n$ aws ec2 copy-snapshot --region ap-south-2 \\\n    --source-region ap-south-1 \\\n    --source-snapshot-id snap-0abc1234def567890 \\\n    --description \"DR copy\"",
+   "practice": "For a college result website, write down the RPO and RTO you would accept, and choose one of the four DR strategies with your reasons. Then practise a real restore: take an EBS snapshot, copy it to a second Region and create a volume from the copy there. Delete the snapshots and volumes in both Regions afterwards.",
+   "quiz": [
+    {
+     "q": "A database is backed up every 6 hours, and a restore takes 2 hours. What are the worst-case RPO and RTO?",
+     "options": [
+      "RPO 2 hours, RTO 6 hours",
+      "RPO 6 hours, RTO 2 hours",
+      "RPO 8 hours, RTO 8 hours",
+      "RPO 0 hours, RTO 2 hours"
+     ],
+     "answer": 1,
+     "why": "RPO is the data you can lose: everything since the last backup, up to 6 hours. RTO is the time to be working again: the 2 hours of the restore."
+    },
+    {
+     "q": "Which DR strategy keeps a small but complete copy of the system always running in a second Region?",
+     "options": [
+      "Backup and restore",
+      "Pilot light",
+      "Warm standby",
+      "Multi-site active/active"
+     ],
+     "answer": 2,
+     "why": "Warm standby runs a scaled-down full copy that is scaled up in a disaster. In pilot light only the data layer is live, and multi-site runs full capacity in both Regions."
+    },
+    {
+     "q": "Interview question: Name the six pillars of the AWS Well-Architected Framework.",
+     "options": [
+      "Operational excellence, security, reliability, performance efficiency, cost optimization, sustainability",
+      "Compute, storage, databases, networking, monitoring, identity management, analytics, migration",
+      "Planning, development, testing, deployment, monitoring, maintenance, decommissioning",
+      "Scalability, elasticity, agility, durability, availability, portability, global reach"
+     ],
+     "answer": 0,
+     "why": "These six pillars are the areas of a Well-Architected review. Sustainability was the last one to be added."
+    }
+   ]
+  },
+  {
+   "id": "aws-21",
+   "level": "Advanced",
+   "title": "Cost optimisation: pricing models and right-sizing",
+   "intro": "In the cloud every engineer spends money with each resource, so cost is part of the design. This lesson explains how AWS charges, the purchase options for compute (On-Demand, Savings Plans, Reserved, Spot), right-sizing, storage and network savings, and the tools that keep spending visible.",
+   "points": [
+    "AWS charges for four things: compute time, storage per GB per month, requests, and data transfer. Data coming in from the internet is generally free; data going out to the internet, between Regions and between Availability Zones is charged. Prices differ by Region and change over time, so read the pricing page of each service and estimate with the AWS Pricing Calculator.",
+    "On-Demand has no commitment and the highest price; use it for short or unknown workloads. A Savings Plan is a commitment to spend an amount per hour for 1 or 3 years in return for a large discount. A Compute Savings Plan applies to any instance family and Region, and also to Fargate and Lambda. An EC2 Instance Savings Plan is tied to one family in one Region and gives a bigger discount.",
+    "Reserved Instances are the older commitment model for a specific instance type; the same idea is still used for RDS, ElastiCache and others. Spot Instances are spare EC2 capacity at up to 90% off, but AWS can take them back with a two-minute warning. Use Spot for work that can be interrupted: batch jobs, CI builds, data processing and stateless workers. Never run a single database on Spot.",
+    "Right-sizing means matching the resource to the real need. If CloudWatch shows CPU under 20% for weeks, go one size down. AWS Compute Optimizer recommends sizes from your metrics. Graviton (ARM) types often cost less for the same work, and gp3 volumes cost less than gp2. Stop dev and test systems at night and on weekends, and let Auto Scaling follow the demand.",
+    "Storage: move old S3 objects to cheaper classes with lifecycle rules, or use Intelligent-Tiering when the access pattern is unknown. Remember that the infrequent-access and archive classes have retrieval fees and minimum storage times, so they are wrong for short-lived data. Delete unattached EBS volumes, old snapshots, old object versions and incomplete multipart uploads.",
+    "Network: a NAT gateway charges for each GB it processes, so send S3 and DynamoDB traffic through gateway endpoints, which are free. CloudFront lowers the data transfer cost of the origin and its load. Traffic between AZs is charged, so place chatty services with care. Every public IPv4 address is charged per hour: release unused Elastic IPs.",
+    "Visibility: tag resources (Project, Environment, Owner) and activate cost allocation tags; use Cost Explorer for trends, AWS Budgets for alerts, and Cost Anomaly Detection for unusual spending. With AWS Organizations, consolidated billing shares volume discounts and Savings Plans across accounts. Make each team see its own cost; this practice is called FinOps."
+   ],
+   "example": "Worked example with EXAMPLE rates (check the real prices)\nOn-Demand rate of one server : 0.10 USD per hour\nHours in a month             : 730\n\nA. 4 servers, On-Demand, always on\n   4 x 730 x 0.10                =  292.00 USD\nB. The same with a Savings Plan (say 40% off)\n   292.00 x 0.60                 =  175.20 USD\nC. 2 servers always on with the Savings Plan, and\n   2 more only in office hours (10 h x 22 days = 220 h)\n   2 x 730 x 0.10 x 0.60         =   87.60\n   2 x 220 x 0.10                =   44.00\n   total                         =  131.60 USD\nD. Like C, with the 2 extra servers on Spot (say 70% off)\n   87.60 + 44.00 x 0.30          =  100.80 USD\nSaving of D against A: 191.20 USD, about 65%\n\nDev server that runs 12 h x 22 days = 264 of 730 hours\n  it runs 36% of the month, so about 64% is saved\n\n$ aws ce get-cost-and-usage \\\n    --time-period Start=2026-11-01,End=2026-12-01 \\\n    --granularity MONTHLY --metrics UnblendedCost \\\n    --group-by Type=DIMENSION,Key=SERVICE \\\n    --query \"ResultsByTime[0].Groups[].Keys[0]\"\n[\n    \"Amazon Elastic Compute Cloud - Compute\",\n    \"Amazon Simple Storage Service\",\n    \"Amazon Relational Database Service\"\n]\n# Cost Explorer API calls are charged per request;\n# the Cost Explorer page in the console is free.",
+   "practice": "Open Cost Explorer and group the cost of last month by service, then by Region. In the AWS Pricing Calculator, estimate two t3.medium servers, 100 GB of gp3 storage and 50 GB of S3 Standard in Mumbai, first On-Demand and then with a 1-year Savings Plan. Write down the monthly difference. This task costs nothing.",
+   "quiz": [
+    {
+     "q": "A nightly batch job can simply start again if it is interrupted. Which purchase option is the cheapest for it?",
+     "options": [
+      "Spot Instances",
+      "On-Demand Instances",
+      "Dedicated Hosts",
+      "A 3-year Reserved Instance"
+     ],
+     "answer": 0,
+     "why": "Spot gives the largest discount, and its only risk is interruption, which this job can accept. A commitment makes no sense for a few hours per night."
+    },
+    {
+     "q": "Private instances download many terabytes from S3 through a NAT gateway. What lowers this cost the most?",
+     "options": [
+      "Add a second NAT gateway in the same subnet",
+      "Give every instance an Elastic IP address",
+      "Add an S3 gateway endpoint to the VPC",
+      "Turn on S3 Transfer Acceleration"
+     ],
+     "answer": 2,
+     "why": "A NAT gateway charges per GB processed. A gateway endpoint for S3 is free, and the S3 traffic then goes through the endpoint and not through the NAT gateway."
+    },
+    {
+     "q": "Interview question: What is the difference between a Savings Plan and Spot Instances?",
+     "options": [
+      "A Savings Plan is spare capacity that can be taken back; Spot is a 3 year spend commitment",
+      "A Savings Plan is a 1 or 3 year spend commitment; Spot is spare capacity that can be taken back",
+      "A Savings Plan is only for S3 storage; Spot Instances are only for RDS databases",
+      "A Savings Plan is free for the first 12 months; Spot is free for students with a college email"
+     ],
+     "answer": 1,
+     "why": "A Savings Plan gives a discount for a promise of steady spending and has no interruption. Spot gives a bigger discount with no promise, but the instance can be reclaimed at two minutes notice."
+    }
+   ]
+  },
+  {
+   "id": "aws-22",
+   "level": "Advanced",
+   "title": "Architecture case study, interview questions, certification",
+   "intro": "This last lesson joins the whole course. You design a complete system the way an interviewer expects, see how the earlier lessons fit into one diagram, revise the questions asked most often, and learn the AWS certification path and how to prepare for it.",
+   "points": [
+    "A method for any design question: 1) ask about the requirements: users, traffic, data size, RPO and RTO (allowed data loss and downtime), budget, legal rules; 2) draw the flow from user to data; 3) choose compute; 4) choose data stores; 5) add network and security; 6) explain scaling and what happens when a part fails; 7) add monitoring and cost. Say the trade-offs aloud; there is no single right answer.",
+    "Case: an online shop for India with 50,000 users a day and sale days with ten times the traffic. Answer: Route 53, then CloudFront with WAF (web application firewall), then an Application Load Balancer in public subnets of two or three Availability Zones, then an Auto Scaling group or ECS Fargate in private subnets, then Aurora with a replica in another AZ. Images and scripts are in S3 behind CloudFront.",
+    "Handling the sale: CloudFront serves the static content, which is most of the requests. ElastiCache holds sessions and the hot product list, so the database gets fewer reads. Orders go to an SQS queue, and workers send emails and make invoices at their own speed, with a dead-letter queue for failures. Use scheduled scaling before the sale and target tracking during it.",
+    "Security of the design: IAM roles with least privilege and no access keys on servers; private subnets for the application and the database; chained security groups (load balancer to app to database); encryption at rest with KMS and TLS certificates from ACM; passwords in Secrets Manager; CloudTrail, GuardDuty and AWS Config switched on; production in its own account.",
+    "Reliability and operations: everything runs in at least two AZs; health checks replace failed instances; the database has automated backups with point-in-time recovery and a copy in a second Region (pilot light in Hyderabad); the infrastructure is in CloudFormation or Terraform; releases go through a pipeline with blue/green; alarms watch 5xx errors, latency and queue length.",
+    "Questions asked again and again: stop versus terminate; security group versus network ACL; S3 versus EBS versus EFS; Multi-AZ versus read replica; IAM user versus role; ALB versus NLB; public versus private subnet; how to serve an S3 website over HTTPS; how to fix \"cannot SSH to my instance\". Answer in two sentences: first the difference, then when you would use each one.",
+    "Certification path: AWS Certified Cloud Practitioner (foundational), then Solutions Architect - Associate, the one most asked for by employers; other Associate exams cover development and operations. After that come the Professional and Specialty levels. The exams are run by AWS at test centres or online, and a certificate is valid for three years. Read the exam guide, do hands-on labs and take practice exams."
+   ],
+   "example": "Online shop on AWS: three tiers in two Availability Zones\n\n Users\n   |\n Route 53 --> CloudFront + WAF ----> S3 (images, JS, CSS)\n                 |\n       +---------+-------- VPC 10.0.0.0/16 ----------+\n       |  ALB (public subnets, AZ a + AZ b)          |\n       |        |                                    |\n       |  Auto Scaling group or ECS Fargate          |\n       |  (private app subnets, AZ a + AZ b)         |\n       |     |            |            |             |\n       | ElastiCache    Aurora       SQS queue       |\n       | (sessions)     writer (a)     |             |\n       |                replica (b)  workers --> SES |\n       +---------------------------------------------+\n CloudWatch alarms, CloudTrail, GuardDuty, AWS Backup\n\nSecurity groups (chained)\n  alb-sg : 443 from 0.0.0.0/0\n  app-sg : 8080 from alb-sg\n  db-sg  : 3306 from app-sg\n\nCannot SSH to an EC2 instance? Check in this order\n  1. Instance is running and its status checks pass\n  2. Security group: port 22 from your current IP\n  3. Public IP present; subnet route 0.0.0.0/0 -> IGW\n  4. Network ACL allows 22 in and 1024-65535 out\n  5. Right key file (chmod 400) and user (ec2-user)\n\nInterview one-liners\n  Stop / terminate : stop keeps EBS; terminate deletes\n  ALB / NLB        : HTTP at layer 7 / TCP, UDP at layer 4\n  S3 / EBS / EFS   : objects / disk of one server / shared",
+   "practice": "Draw the architecture of a food-delivery app with 20,000 daily users on one page: DNS, CDN, load balancer, compute, database, cache, queue, monitoring and backups, in two AZs. Explain it aloud in three minutes, with one way it survives a failure and one way it saves cost. Then answer the one-liners from the example without looking.",
+   "quiz": [
+    {
+     "q": "In the three-tier design, what should the security group of the database allow?",
+     "options": [
+      "The database port from 0.0.0.0/0, protected by a strong password",
+      "All ports from the public subnets of the load balancer",
+      "Port 22 and port 443 from the CloudFront edge locations",
+      "The database port, only from the security group of the app servers"
+     ],
+     "answer": 3,
+     "why": "Chained security groups let each tier talk only to the next one. The database is reachable from the application servers alone, never from the internet."
+    },
+    {
+     "q": "A sale starts at 12:00 and brings ten times the normal traffic for one hour. Which scaling plan is the best?",
+     "options": [
+      "One very large instance that is kept running for the whole year",
+      "Scheduled scaling before the sale, plus target tracking during it",
+      "Launching instances by hand after users report the first errors",
+      "A bigger NAT gateway and a second internet gateway for the VPC"
+     ],
+     "answer": 1,
+     "why": "A known peak is best met by adding capacity in advance, because new instances need minutes to start. Target tracking then follows the real load up and down."
+    },
+    {
+     "q": "Interview question: You cannot SSH to a new EC2 instance in a public subnet. What do you check first?",
+     "options": [
+      "The S3 bucket policy, the KMS key rotation and the billing alarm settings",
+      "The Lambda concurrency limit, the DynamoDB capacity and the SQS queue length",
+      "The CloudFront cache policy, the Route 53 TTL and the WAF rate-based rule",
+      "Security group port 22 from my IP, the public IP, the route to the internet gateway"
+     ],
+     "answer": 3,
+     "why": "A timeout is nearly always a network path problem: security group, public IP, route table or network ACL. \"Permission denied\" points to the key file or the user name."
+    }
+   ]
+  }
+ ]
+}

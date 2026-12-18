@@ -12,12 +12,13 @@
   // A short mark and colour for each subject
   const LOOK = { english: ['Aa', '#2563eb', '#dbeafe'], istqb: ['QA', '#7c3aed', '#ede9fe'], playwright: ['PW', '#16a34a', '#dcfce7'], java: ['Jv', '#dc2626', '#fee2e2'], javascript: ['JS', '#ca8a04', '#fef9c3'],
     sql: ['SQL', '#0891b2', '#cffafe'], html: ['</>', '#ea580c', '#ffedd5'], oops: ['{ }', '#db2777', '#fce7f3'], unix: ['$_', '#0f172a', '#e2e8f0'], postman: ['API', '#c2410c', '#ffedd5'], banking: ['₹', '#047857', '#d1fae5'], plc: ['PLC', '#b45309', '#fef3c7'], python: ['Py', '#1d4ed8', '#dbeafe'],
-    cad: ['CAD', '#4338ca', '#e0e7ff'], mechanical: ['ME', '#be123c', '#ffe4e6'], mechatronics: ['MX', '#0e7490', '#cffafe'] };
+    cad: ['CAD', '#4338ca', '#e0e7ff'], mechanical: ['ME', '#be123c', '#ffe4e6'], mechatronics: ['MX', '#0e7490', '#cffafe'], aws: ['AWS', '#c2410c', '#ffedd5'], devops: ['CI', '#0369a1', '#e0f2fe'], manual: ['MT', '#9333ea', '#f3e8ff'], automation: ['AT', '#0d9488', '#ccfbf1'] };
   // The sections of the Education page, in order: [group, icon, heading, who it is for and what is inside]
   const SECTIONS = [
     ['english', 'users', 'English course', 'For everyone who wants to speak and write English with confidence. Grammar, speaking, emails, interviews, communication skills, confidence and motivation. Choose where you are today and where you want to reach.'],
-    ['testing', 'shield', 'Software testing', 'For freshers and testers. The testing theory interviewers ask (ISTQB), API testing with Postman and test automation with Playwright.'],
+    ['testing', 'shield', 'Software testing', 'For freshers and testers. Manual testing from the first test case to test leadership, automation with Selenium and Java, the theory interviewers ask (ISTQB), API testing with Postman and Playwright.'],
     ['programming', 'code', 'Programming and IT', 'For students, developers and support engineers. Languages, databases, the web, object-oriented concepts and every Unix command, each with real code.'],
+    ['cloud', 'cloud', 'Cloud and DevOps', 'For developers, testers and support engineers moving into cloud and DevOps jobs. AWS from the first account to architecture and cost, and DevOps from Git and Docker to Kubernetes, Terraform and CI/CD pipelines.'],
     ['banking', 'rupee', 'Banking and finance', 'For jobs in banks, NBFCs and fintech companies. How payments work (UPI, NEFT, RTGS, IMPS, cards, NACH) and how a loan moves through an LOS and an LMS.'],
     ['electrical', 'zap', 'Electrical and electronics engineering', 'For electrical, electronics and instrumentation engineers. Industrial automation with PLC and HMI programming, from the first rung to PID, drives and communication.'],
     ['mechanical', 'gear', 'Mechanical engineering', 'For mechanical engineers. Engineering graphics and CAD, the core subjects with worked problems, and mechatronics.'],

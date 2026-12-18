@@ -23,7 +23,7 @@
     if (id === 'learn') return member() ? 'Unlimited' : 'Free to start';
     if (member()) return 'Unlimited';
     const n = cfg().costs[id] || 0;
-    if (id === 'interview') return n ? `Questions free · pack ${plural(n, 'credit')}` : 'Free';
+    if (id === 'interview') return n ? `Free · pack ${plural(n, "credit")}` : 'Free';
     return n ? plural(n, 'credit') : 'Free';
   }
   const costBtn = (id) => (member() || !(cfg().costs[id] > 0) ? '' : ` <span class="cost">${plural(cfg().costs[id], 'credit')}</span>`);

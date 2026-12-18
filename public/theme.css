@@ -732,3 +732,31 @@ a.pill + a.pill { margin-left: 8px; }
   .brand-lock .bl-name { font-size: 21px; }
   .brand-lock .bl-tag { font-size: 11px; }
 }
+
+/* ---------- Top bar, logged in, on tablets and small laptops ----------
+   Six links, the credits, the name and Log out do not fit in one row with their labels, so the links that are
+   not open show their icon only (as on phones). The open page keeps its name. */
+@media (min-width: 721px) and (max-width: 1320px) {
+  #nav:has(.user-chip) { flex-wrap: nowrap; }
+  #nav:has(.user-chip) a:not(.active):not(.pill):not(.cp-link) .ui-ico + span { display: none; }
+  #nav:has(.user-chip) a:not(.pill) { flex: none; }
+}
+/* Admin top bar on phones and small tablets: always its own full row under the logo, never wider than the screen. */
+@media (max-width: 720px) {
+  #nav.nav-admin { width: auto; flex: 1 1 100%; min-width: 0; }
+}
+/* Narrow tablets: the name gives way first (the round initial stays), so the bar never becomes wider than the screen. */
+@media (min-width: 721px) and (max-width: 860px) {
+  #nav:has(.user-chip) .user-chip .nm, #nav:has(.user-chip) .user-chip .role-tag { display: none; }
+  #nav:has(.user-chip) .user-chip { padding: 2px; }
+}
+@media (min-width: 500px) and (max-width: 720px) {
+  #nav.nav-admin .user-chip .role-tag { display: none; }
+}
+@media (min-width: 721px) and (max-width: 800px) {
+  #nav:has(.user-chip) a:not(.pill):not(.cp-link) .ui-ico + span { display: none; }
+}
+/* Very small phones, admin: the Control panel button shows its icon only. */
+@media (max-width: 350px) {
+  #nav.nav-admin a.cp-link.cp-link .ui-ico + span { display: none; }
+}
