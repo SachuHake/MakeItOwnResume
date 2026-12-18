@@ -5,7 +5,11 @@ const path = require('path');
 const PUBLIC = path.join(__dirname, '..', 'public');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const APP = 'Make It Own Resume';
-const DESCRIPTION = 'Make a professional, ATS-friendly resume online in minutes. 27 modern templates, free to build and preview, download a print-ready PDF for ₹';
+const DESCRIPTION = 'Make a professional, ATS-friendly resume online in minutes. 27 modern templates, free to build and preview, download a print-ready PDF';
+// The prices exactly as set in the Control panel, with only the plans that are on sale.
+const passOffer = (st) => `with the ${st.passDays}-day pass for ₹${st.pricePass} (${st.passDailyLimit ? `${st.passDailyLimit} download${st.passDailyLimit === 1 ? '' : 's'} a day` : 'unlimited downloads'})`;
+const priceText = (st) => [st.singleOn !== false && `for ₹${st.priceSingle} per resume`, st.passOn !== false && passOffer(st)].filter(Boolean).join(', or ');
+const shortPrice = (st) => st.singleOn !== false ? ` for ₹${st.priceSingle}` : st.passOn !== false ? ` with a ${st.passDays}-day pass for ₹${st.pricePass}` : '';
 const UPDATED = '9 December 2026';
 
 let indexCache = { mtime: 0, html: '' };
@@ -31,7 +35,7 @@ function footerLinks() {
 
 // <head> tags for the home page: canonical, Open Graph, Twitter card, structured data and Search Console verification.
 function home(st, site) {
-  const desc = `${DESCRIPTION}${st.priceSingle}.`;
+  const desc = `${DESCRIPTION}${shortPrice(st)}.`;
   const ld = [
     {
       '@context': 'https://schema.org', '@type': 'WebApplication', name: APP, url: site + '/',
@@ -69,7 +73,7 @@ function home(st, site) {
   return indexHtml()
     .replace('<!--SEO-->', head)
     .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${esc(desc)}" />`)
-    .replace(/<!--PRICE_SINGLE-->/g, esc(st.priceSingle)).replace(/<!--PRICE_PASS-->/g, esc(st.pricePass)).replace(/<!--PASS_DAYS-->/g, esc(st.passDays));
+    .replace(/<!--PRICE_TEXT-->/g, esc(`Download a print-ready PDF${priceText(st) ? ' ' + priceText(st) : ''}.`));
 }
 
 function shell(title, body, st, { noindex = false, site = '', slug = '' } = {}) {
