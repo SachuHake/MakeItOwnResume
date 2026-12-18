@@ -1,0 +1,1053 @@
+{
+ "id": "manual",
+ "title": "Manual Testing: Basic to Advanced",
+ "about": "A practical, job-ready manual testing course: requirements, test cases, design techniques, bug reports, Jira, web, database, API and mobile testing, exploratory testing, metrics, domain scenarios and a complete mini project.",
+ "outcome": [
+  "Read requirements, find the gaps, and write clear test scenarios, test cases and an RTM",
+  "Design tests with boundary values, decision tables and state transitions, and report bugs well",
+  "Test web, mobile, database and API layers with browser tools, SQL, Postman and Jira",
+  "Plan, estimate, explore, measure and report testing with real numbers and risk",
+  "Answer the common manual testing interview questions and show a complete mini project"
+ ],
+ "exam": "No licence is needed to work as a manual tester. The best-known official certificate is ISTQB Certified Tester Foundation Level (CTFL). Official certificates such as this are given only by those bodies after their own exams, not by this website. This course prepares you for the practical skills and for job interviews; the ISTQB Foundation course on this site covers the exam theory.",
+ "lessons": [
+  {
+   "id": "manual-01",
+   "level": "Basic",
+   "title": "What testing is and a tester's working day",
+   "intro": "Software testing means checking that a product does what it should, and finding the problems before the customer finds them. This lesson explains testing, QA (quality assurance) and QC (quality control) in plain words, and shows what a manual tester really does in one working day.",
+   "points": [
+    "Testing has two sides. Verification asks \"are we building the product right?\": you review requirements, designs and screens without running the software. Validation asks \"are we building the right product?\": you run the software and compare what you see with what the user needs. A good tester does both, and starts with verification on day one.",
+    "Learn three words. A person makes an error (a mistake). The error puts a defect, also called a bug, into the code or a document. When the code with the defect runs, the user sees a failure. Example: the developer types age > 18 in place of age >= 18. That is the defect. A user aged exactly 18 is rejected. That is the failure.",
+    "QA (quality assurance) is about the process. It prevents defects with standards, reviews, checklists, training and audits. QC (quality control) is about the product. It finds defects in what was built, and testing is the main QC activity. In most Indian companies the job title \"QA Engineer\" simply means a tester who does both.",
+    "Manual testing means a person runs the steps by hand, thinks like a real user and watches the result. It is the best choice for new features, usability, exploratory testing and one-time checks. Automation is the best choice for stable checks that are repeated often. You cannot automate a test that you do not know how to design, so manual skill comes first.",
+    "You will work on different environments. Developers use DEV. Testers use QA, also called SIT (system integration testing). The customer checks the product on UAT (user acceptance testing). Real users are on production. Every build has a version number such as 2.4.1. Always note the environment and the build number in your results and bug reports.",
+    "A tester's main outputs are: questions on requirements, test scenarios and test cases, test data, execution results, bug reports, and a daily status report. Your work is judged by how clear these are. A bug that a developer can reproduce in two minutes is worth more than ten bugs with unclear steps.",
+    "Skills that get you hired: curiosity, attention to detail, clear written English, basic SQL to check data, basic API testing, and knowledge of one business domain such as banking or e-commerce. This site has separate courses for SQL, Postman and API Testing, and ISTQB Foundation theory. This course is the hands-on part."
+   ],
+   "example": "ONE MISTAKE, THREE NAMES\nRule    : users aged 18 or more can open an account\nError   : developer types  age > 18  (should be  age >= 18)\nDefect  : the wrong condition now sits in the code\nFailure : a user aged exactly 18 sees \"You are not eligible\"\n\nA MANUAL TESTER'S DAY (QA environment, build 2.4.1)\n09:30  Read mail and the Jira board. 2 bugs came back fixed\n10:00  Stand-up: what I did, what I will do, what blocks me\n10:15  Read story SHOP-214 \"Apply coupon\". Ask the product\n       owner: can two coupons be used on one order?\n11:00  Write 14 test cases for SHOP-214, get a peer review\n12:30  New build 2.4.2 arrives. Smoke test: 12 checks, 20 min\n14:00  Execute the 14 cases: 11 pass, 2 fail, 1 blocked\n15:30  Log 2 bugs with steps, data, screenshot and build no.\n16:15  Retest the 2 fixed bugs: 1 closed, 1 reopened\n17:00  Run 25 regression cases around the changed area\n18:00  Send the daily status report to the team\n\nDAILY STATUS (short form)\nExecuted today : 14 new + 25 regression = 39\nPassed 36 | Failed 2 | Blocked 1\nBugs: 2 new, 1 closed, 1 reopened\nRisk: payment sandbox was down for 1 hour",
+   "practice": "Open any shopping or food delivery app you use. Use the search box for 15 minutes like a tester: empty search, one letter, a very long text, special characters, a spelling mistake. Write down every result you did not expect, with the exact steps, in a notebook or spreadsheet.",
+   "quiz": [
+    {
+     "q": "A developer writes age > 18 where the rule says age >= 18. A customer aged exactly 18 is rejected on the screen. What is the rejection that the customer sees called?",
+     "options": [
+      "An error",
+      "A test case",
+      "A failure",
+      "A requirement"
+     ],
+     "answer": 2,
+     "why": "The mistake by the person is the error, the wrong code is the defect, and the wrong behaviour seen when it runs is the failure."
+    },
+    {
+     "q": "Which activity is quality assurance (QA, process focused) and not quality control (QC)?",
+     "options": [
+      "Training the team to use a review checklist for each story",
+      "Executing the test cases on the new build in the QA environment",
+      "Retesting a bug after the developer has marked it as fixed",
+      "Logging a defect that was found during user acceptance testing"
+     ],
+     "answer": 0,
+     "why": "QA improves the process so that defects are prevented. Executing tests, retesting and logging defects check the product, which is QC."
+    },
+    {
+     "q": "Interview question: \"Automation tools exist. Why do companies still need manual testers?\" Which answer is the best?",
+     "options": [
+      "Automation tools are very costly, so most companies cannot buy the licences for them",
+      "Manual testing is always faster than automation, even when the same test runs every day",
+      "Automation can only test APIs and databases, and it cannot click on web or mobile screens",
+      "Automation repeats known checks; people explore, judge usability and design the tests"
+     ],
+     "answer": 3,
+     "why": "Automation is strong at repeating stable checks. Thinking, exploring, judging usability and designing good tests still need a person."
+    }
+   ]
+  },
+  {
+   "id": "manual-02",
+   "level": "Basic",
+   "title": "SDLC models and where testing fits",
+   "intro": "SDLC means software development life cycle: the steps a team follows from an idea to a working product. Your daily work as a tester depends on the model the project uses. This lesson compares waterfall, the V-model and Agile from the tester's seat.",
+   "points": [
+    "Every SDLC has the same basic phases: requirement gathering, design, coding, testing, deployment and maintenance. The models differ in the order and the size of the steps. On your first day in a project, ask: which model do we follow, how often do we release, where are the requirements kept, and who gives the final sign-off?",
+    "Waterfall runs the phases one after another, and each phase is signed off before the next starts. It suits projects with fixed, well known requirements, such as a government or compliance project. The danger is that testing comes late, so defects are found late and cost more. A good tester still reviews the requirement document early and prepares test cases while coding goes on.",
+    "The V-model adds a matching test level to every development phase. Business requirements pair with acceptance testing, system design with system testing, architecture with integration testing, and module design with unit testing. The key idea for you: test design starts on the left side, long before the code is ready.",
+    "Agile builds the product in small pieces. Work is done in sprints of one to four weeks, and every sprint gives working software. Testing happens inside every sprint, not at the end of the project. Documents are lighter and talking is more important. The regression set grows each sprint, so teams automate the stable part.",
+    "The cost of a defect grows with time. A wrong rule found in a requirement review needs one line to be changed. The same mistake found in production needs changes to the document, design, code and tests, a new release, and maybe a refund to customers. Finding problems early is called shift-left, and it is the cheapest testing you can do.",
+    "Other words you will hear: iterative (repeat and improve), incremental (deliver in pieces), prototype (a quick model to confirm the idea), and DevOps with CI/CD (continuous integration and continuous delivery), where a pipeline builds and deploys the code many times a day. With CI/CD you receive builds often, so a quick smoke test on every build becomes very important."
+   ],
+   "example": "FEATURE: \"Pay by UPI\" in a shopping app\n\nV-MODEL: each phase on the left has a test level on the right\n  Business requirement  ------------>  Acceptance test (UAT)\n    System design  --------------->  System test\n      Architecture  ----------->  Integration test\n        Module design  ------>  Unit test\n                    Coding\n\nWATERFALL (6 months, one release)\n  Month 1    Requirements signed.  Tester: review, ask queries\n  Month 2    Design.               Tester: plan, scenarios\n  Month 3-4  Coding.               Tester: cases, test data\n  Month 5    Testing.              Tester: execute, log bugs\n  Month 6    UAT and go-live.      Tester: UAT support\n\nAGILE (2-week sprints, release every sprint)\n  Sprint 1   Story: pay with a UPI ID        -> tested, done\n  Sprint 2   Story: pay by scanning QR code  -> tested, done\n             + regression of Sprint 1 story\n  Sprint 3   Story: refund to UPI            -> tested, done\n             + regression of Sprint 1 and 2 stories\n\nSAME BUG, DIFFERENT COST\n  Found in requirement review : change one line of the story\n  Found in system testing     : fix code, rebuild, retest\n  Found in production         : hotfix, new release, refunds,\n                                unhappy customers",
+   "practice": "Take a feature you know, for example \"forgot password\". Write how it would be delivered in waterfall (one list of phases) and in Agile (split it into three small stories for three sprints). For each step, write one thing the tester does.",
+   "quiz": [
+    {
+     "q": "In the V-model, which test level is designed against the business requirements?",
+     "options": [
+      "Unit testing",
+      "Acceptance testing",
+      "Integration testing",
+      "Smoke testing"
+     ],
+     "answer": 1,
+     "why": "The V-model pairs business requirements with acceptance testing, system design with system testing and module design with unit testing."
+    },
+    {
+     "q": "Why does a requirement mistake cost much more when it is found in production than in a requirement review?",
+     "options": [
+      "Production servers are slower than the servers used for the QA environment",
+      "Developers are paid a higher salary for the bugs that are found in production",
+      "Bugs found in a review cannot be fixed until the coding phase is fully complete",
+      "The document, design, code and tests all change, and a new release is needed"
+     ],
+     "answer": 3,
+     "why": "The later a defect is found, the more work products are already built on it, so more must be changed, retested and released again."
+    },
+    {
+     "q": "Interview question: \"How is a tester's work in Agile different from waterfall?\" Which answer is the best?",
+     "options": [
+      "In Agile the testers do not write any test cases, because documentation is not allowed",
+      "Testing is done inside every sprint, on small stories, with regression each time",
+      "In Agile the testing is done only once, in a special sprint at the end of the project",
+      "In Agile the developers do all the testing and the testers only attend the meetings"
+     ],
+     "answer": 1,
+     "why": "In Agile, testing is continuous: each story is tested in its sprint, testers work closely with developers, and regression is repeated."
+    }
+   ]
+  },
+  {
+   "id": "manual-03",
+   "level": "Basic",
+   "title": "STLC step by step with entry and exit criteria",
+   "intro": "STLC means software testing life cycle: the steps of the testing work itself. Each step has entry criteria (what must be ready before you start) and exit criteria (what must be true before you stop). Knowing these protects you from starting too early and from stopping too early.",
+   "points": [
+    "Step 1, requirement analysis. You read the requirements, list what is testable, and write down every doubt as a query. Entry: requirement documents or user stories are available. Exit: queries are answered or tracked, and you have a first list of features to test. Output: a query log and a draft RTM (requirement traceability matrix).",
+    "Step 2, test planning. The lead decides the scope, the approach, people, tools, schedule and risks. Entry: clear requirements and a rough release date. Exit: the test plan and the effort estimate are reviewed and approved. As a junior tester you give inputs: how many test cases you expect and how long they will take.",
+    "Step 3, test case design. You write test scenarios, test cases and test data, and get them reviewed. Entry: approved plan and stable requirements. Exit: test cases are reviewed, approved and linked to requirements in the RTM. Prepare data now: user accounts, coupons and test cards. Missing test data is the most common reason for delay.",
+    "Step 4, environment setup. The QA environment gets the build, database, test data and third-party links such as a payment sandbox. Entry: the environment design and the build are available. Exit: a smoke test passes on the environment. If the smoke test fails, the build is rejected and goes back. Do not start full execution on a broken build.",
+    "Step 5, test execution. You run the test cases, mark pass, fail or blocked, log bugs, retest fixes and run regression. Entry: smoke test passed, test cases and data ready. Exit: all planned tests are run, no critical or high bug is open, and the agreed pass rate is reached. Update the RTM with results every day.",
+    "Step 6, test closure. The team writes the test summary report, counts the metrics, stores the test cases and data for the next release, and holds a lessons-learned meeting. Entry: execution is complete and exit criteria are met or formally accepted. Exit: the summary report is signed off by the stakeholders.",
+    "In Agile you run the same six steps in a small form inside every sprint: understand the story, plan in sprint planning, write cases, get the build, execute, and report in the sprint review. Exit criteria appear as the definition of done. If someone asks you to skip an exit criterion, say the risk clearly and get the decision in writing."
+   ],
+   "example": "STLC FOR RELEASE 2.4 OF A SHOPPING APP\n\nPHASE            ENTRY                 EXIT\n---------------------------------------------------------\n1 Requirement    Stories available     Queries answered,\n  analysis                             draft RTM ready\n2 Test planning  Scope is clear        Plan and estimate\n                                       approved\n3 Test design    Plan approved         Cases reviewed and\n                                       linked in the RTM\n4 Environment    Build 2.4.0 deployed  Smoke test passed\n  setup          on QA                 (12 of 12 checks)\n5 Execution      Smoke passed, cases   See exit criteria\n                 and data ready        below\n6 Closure        Exit criteria met     Summary report\n                                       signed off\n\nEXIT CRITERIA FOR EXECUTION (from the test plan)\n[x] 100% of planned test cases executed     (180 of 180)\n[x] Pass rate 95% or more                 (173 of 180 = 96.1%)\n[x] 0 open bugs of severity Critical or High\n[ ] Not more than 5 open Medium bugs        (7 open)\n[x] Regression suite executed on the final build\n\nDECISION: one criterion is not met. The test lead reports\nit. The product owner accepts 7 Medium bugs with a fix date\nin release 2.4.1. This decision is written in the report.",
+   "practice": "Imagine you must test a \"book a cab\" feature in two weeks. Write the six STLC steps on a page. Under each step write one entry criterion, one exit criterion and one document or output you would produce.",
+   "quiz": [
+    {
+     "q": "Which output belongs to the requirement analysis step of the STLC?",
+     "options": [
+      "A list of queries and a draft traceability matrix",
+      "The signed test summary report",
+      "Bug reports with screenshots, logs and the build number",
+      "The smoke test result of the build"
+     ],
+     "answer": 0,
+     "why": "In requirement analysis you study the requirements, raise queries and start the RTM. Bug reports come in execution and the summary report in closure."
+    },
+    {
+     "q": "A new build is deployed on the QA environment. Login fails for every user in your smoke test. What should happen next?",
+     "options": [
+      "Continue with the full regression suite and mark every test case as blocked",
+      "Wait silently for two days, because the developers will surely notice the problem",
+      "Reject the build and send it back; the entry criteria for execution are not met",
+      "Mark all the planned test cases as failed and close the test execution phase"
+     ],
+     "answer": 2,
+     "why": "A passed smoke test is the entry criterion for execution. A build that fails it is rejected at once so that no testing time is wasted."
+    },
+    {
+     "q": "Interview question: \"What are exit criteria in testing? Give an example.\" Which answer is the best?",
+     "options": [
+      "The list of testers who are allowed to leave the project after the release is over",
+      "Agreed conditions to stop testing, such as all tests run and no critical bug open",
+      "The steps that a user follows to log out of the application at the end of a session",
+      "The conditions that must be ready before testing starts, such as a deployed build"
+     ],
+     "answer": 1,
+     "why": "Exit criteria define when a test phase can end. Conditions needed before the start are entry criteria."
+    }
+   ]
+  },
+  {
+   "id": "manual-04",
+   "level": "Basic",
+   "title": "Reading requirements, finding gaps and the RTM",
+   "intro": "Many bugs are born in the requirement, not in the code. A tester who reads requirements carefully and asks good questions saves the team days of rework. This lesson shows the documents you will meet, a checklist to find gaps, and the requirement traceability matrix (RTM).",
+   "points": [
+    "Know the documents. A BRD (business requirement document) says what the business wants and why. An FRS (functional requirement specification) or SRS (software requirement specification) says exactly how the system must behave: fields, rules and messages. In Agile, the same information comes as user stories with acceptance criteria, plus screen designs called wireframes or mock-ups.",
+    "A user story has the form: As a <role>, I want <feature>, so that <benefit>. Acceptance criteria are the conditions that must be true for the story to be accepted. They are often written as Given (starting situation), When (action), Then (expected result). Each acceptance criterion should give you at least one positive and one negative test.",
+    "Hunt for unclear words. Words such as fast, user-friendly, strong, valid, recent, some, etc. and \"as required\" cannot be tested. Ask for a number or a rule. \"The page should load fast\" becomes \"the page loads within 3 seconds on a 4G network\". \"Strong password\" becomes \"8 to 16 characters with one capital letter, one digit and one special character\".",
+    "Use a gap checklist for every field and rule: minimum and maximum length or value, allowed characters, mandatory or optional, default value, the exact error message, what happens on failure, which user roles can do it, limits on repeats (how many wrong tries?), and what happens on the Back button, a timeout or a double click. Missing answers are your queries.",
+    "Keep a query log: a simple table with query number, story or section, your question, who must answer, the answer and the date. Ask in writing, in the story comments or by mail, so that the answer is on record. Never guess a rule and never accept \"test it as per your understanding\". An unanswered query is a risk, so show it in your status report.",
+    "The RTM (requirement traceability matrix) is a table that links each requirement to its test scenarios, test cases, results and bugs. Forward traceability (requirement to test) proves that every requirement is tested. Backward traceability (test to requirement) shows that no test is for a feature nobody asked for.",
+    "Use the RTM daily. An empty test case cell means a coverage gap. When a requirement changes, the RTM tells you which test cases to update. At release time it gives a clear answer: which requirements passed, which failed and which are not tested. Tools such as Jira with a test management add-on build this report from links, but a spreadsheet works well too."
+   ],
+   "example": "USER STORY SHOP-310\nAs a registered user, I want to reset my password by email,\nso that I can log in when I forget it.\nAcceptance criteria\nAC1 Given a registered email, when I submit it, then a\n    reset link is sent to that email.\nAC2 The link opens a page to set a new strong password.\nAC3 After reset, I can log in with the new password.\n\nGAPS THE TESTER FOUND (query log)\nQ1 AC1: what is shown for an email that is NOT registered?\nQ2 AC1: how long is the link valid? Can it be used twice?\nQ3 AC2: \"strong\" means what? Length, capital, digit, symbol?\nQ4 AC2: can the new password be the same as the old one?\nQ5 AC3: is the user logged out on other devices?\nQ6 How many reset mails are allowed per hour?\n\nRTM (after the answers)\nReq  | Scenario               | Test cases   | Result | Bug\n-----+------------------------+--------------+--------+-----\nAC1  | Send link, valid mail  | TC-01,02     | Pass   |\nAC1  | Unregistered mail      | TC-03        | Pass   |\nAC1  | Link expiry, reuse     | TC-04,05     | Fail   | B-88\nAC2  | Password rules         | TC-06 to 12  | Pass   |\nAC3  | Login with new/old     | TC-13,14     | Pass   |\nQ6   | Reset mail limit       | (none yet)   | -      |\nCoverage gap: the mail limit rule has no test case yet.",
+   "practice": "Write a user story with three acceptance criteria for \"Add a delivery address\" in a shopping app. Then act as the tester: write at least eight questions about missing rules (PIN code length, number of addresses, mandatory fields, and so on) and build a small RTM in a spreadsheet.",
+   "quiz": [
+    {
+     "q": "A requirement says: \"The password should be strong.\" What is the main problem for the tester?",
+     "options": [
+      "It is too long to read in one sprint",
+      "It is a non-functional requirement, so only developers can check it",
+      "It cannot be linked to any test case",
+      "It is ambiguous: no exact rule exists to test against"
+     ],
+     "answer": 3,
+     "why": "\"Strong\" has no measurable meaning. The tester must ask for exact rules such as length and character types before designing tests."
+    },
+    {
+     "q": "In the RTM, one requirement has no test case linked to it. What does this tell you?",
+     "options": [
+      "The requirement has passed, because no bug is linked to it",
+      "The requirement is out of scope and can be deleted now",
+      "There is a coverage gap: this requirement is not tested yet",
+      "The developer has not started the coding of this requirement"
+     ],
+     "answer": 2,
+     "why": "Forward traceability shows which requirements have tests. An empty cell means nothing verifies that requirement."
+    },
+    {
+     "q": "Interview question: \"The project has no written requirements. How will you test?\" Which answer is the best?",
+     "options": [
+      "Talk to the product owner and developers, study the app, and get my notes confirmed",
+      "Refuse to start the testing work until a complete requirement document has been signed off",
+      "Test only the login page, because the login rules are the same in every application",
+      "Wait for the customers to report the problems, and then add test cases for those problems"
+     ],
+     "answer": 0,
+     "why": "Without documents, a tester collects knowledge from people, the existing product and similar products, writes it down and gets it confirmed."
+    }
+   ]
+  },
+  {
+   "id": "manual-05",
+   "level": "Basic",
+   "title": "Test scenarios and writing a good test case",
+   "intro": "A test scenario says what to test. A test case says exactly how to test it. Writing clear test cases is the core skill of a manual tester and a common interview task. This lesson gives the format, the rules and a full worked example for a login page.",
+   "points": [
+    "A test scenario is one line that names something to check, for example \"Verify login with a locked account\". A test case gives the exact steps, test data and expected result for one situation. One scenario usually gives several test cases. Write the scenarios first to see the full coverage, get them reviewed, and then write the detailed cases.",
+    "Standard fields of a test case: ID, title, linked requirement, priority, precondition (what must be true before step 1), steps, test data, expected result, actual result and status (Pass, Fail, Blocked or Not run). Keep one objective in one test case. If a title needs the word \"and\", it should probably be two test cases.",
+    "Write steps that anyone can follow. Number each step and put one action in each. Give exact data: write \"Enter ravi.test01@example.com\", not \"Enter a valid email\". Write the expected result so that it can be checked with yes or no. \"Login should work properly\" is not an expected result. \"The Home page opens and shows Welcome, Ravi\" is one.",
+    "Cover positive and negative cases. A positive case uses valid data and expects success. A negative case uses invalid data or a wrong order of actions and expects a correct, polite error. Good testers write more negative cases than positive ones, because most defects hide in the situations the developer did not think about.",
+    "Keep test cases independent. Each case must set up what it needs in its precondition and must not depend on another case having run before it. Then cases can be run in any order, shared among testers and automated later. Prepare the test data in advance: an active user, a locked user, an unverified user and so on.",
+    "Set a priority for each case. P1 cases cover the main business flows and become the smoke and regression set. P2 cases cover important validations. P3 cases cover rare situations and small look-and-feel checks. When time is short, you run P1 first. Without priorities you cannot answer \"what will you test in two hours?\".",
+    "Review before you execute. Give your test cases to another tester or the developer of the feature. A review checklist: every acceptance criterion is covered, data is exact, expected results are clear, negative cases exist, and there are no duplicates. Update test cases when the requirement changes, because old test cases produce false failures."
+   ],
+   "example": "SCENARIOS FOR LOGIN (what to test)\nTS-01 Login with valid email and password\nTS-02 Login with a wrong password\nTS-03 Login with an unregistered email\nTS-04 Login with blank fields\nTS-05 Account lock after 3 wrong passwords\nTS-06 \"Show password\" eye icon and \"Forgot password\" link\n\nONE FULL TEST CASE (how to test)\nID           : TC-LOGIN-005\nTitle        : Account is locked after 3 wrong passwords\nRequirement  : SHOP-101 AC4        Priority: P1\nPrecondition : User ravi.test01@example.com is registered\n               and active. Password is Test@1234. The\n               failed attempt count is 0.\nSteps\n 1 Open the login page of the QA site.\n 2 Enter email ravi.test01@example.com.\n 3 Enter password Wrong@111 and click Login.\n 4 Repeat step 3 two more times.\n 5 Enter the correct password Test@1234 and click Login.\nExpected results\n 3 Message \"Invalid email or password\" is shown. The user\n   stays on the login page. The password box is cleared.\n 4 After the third wrong try, message \"Your account is\n   locked. Reset your password to unlock.\" is shown.\n 5 Login is refused with the same locked message.\nActual result: (fill in during execution)\nStatus       : Not run",
+   "practice": "Choose the registration (sign-up) page of any demo website. Write 10 one-line test scenarios for it. Then write 3 full test cases in a spreadsheet with all the standard fields: one positive, one negative and one for a boundary such as the shortest allowed password.",
+   "quiz": [
+    {
+     "q": "Which expected result is written in the best way?",
+     "options": [
+      "Message \"Invalid email or password\" is shown and the user stays on the login page",
+      "The login function should work properly and correctly as per the given requirement",
+      "The system should handle the wrong password in a user-friendly and secure manner",
+      "An error should come if the tester enters some invalid data in the fields of the page"
+     ],
+     "answer": 0,
+     "why": "A good expected result is exact and can be checked with yes or no: the precise message and the precise state of the screen."
+    },
+    {
+     "q": "What is the usual relation between a test scenario and test cases?",
+     "options": [
+      "One test case gives many scenarios",
+      "They are two names for the same thing",
+      "One scenario gives many test cases",
+      "A scenario is written after execution"
+     ],
+     "answer": 2,
+     "why": "A scenario is a one-line \"what to test\". Each scenario is broken into several detailed test cases with steps, data and expected results."
+    },
+    {
+     "q": "Interview question: \"What makes a test case a good test case?\" Which answer is the best?",
+     "options": [
+      "It should be very long, so that it covers every field of the complete application in one single flow",
+      "One clear objective, exact steps and data, a checkable expected result, and independence",
+      "It should use general words like \"valid data\", so that each tester can choose any data they like",
+      "It should always pass, because a test case that fails shows that the tester has made a mistake"
+     ],
+     "answer": 1,
+     "why": "Good test cases are atomic, exact, repeatable by anyone and independent, with a result that can be clearly marked pass or fail."
+    }
+   ]
+  },
+  {
+   "id": "manual-06",
+   "level": "Basic",
+   "title": "Test design techniques with worked examples",
+   "intro": "You can never test every possible input. Test design techniques help you pick a small set of tests that finds the most bugs. This lesson applies five techniques to real fields: equivalence partitioning, boundary value analysis, decision tables, state transition and error guessing.",
+   "points": [
+    "Equivalence partitioning (EP) splits inputs into groups that the system should treat in the same way. You test one value from each group. For an age field that accepts 18 to 60 there are three groups: below 18 (invalid), 18 to 60 (valid) and above 60 (invalid). Add groups for wrong types too: letters, blank, decimals. Four or five tests replace hundreds.",
+    "Boundary value analysis (BVA) tests the edges of each group, because developers often write < where <= was needed. For 18 to 60, the 2-value method tests 17, 18, 60 and 61. The 3-value method also tests the neighbour on both sides of each boundary: 17, 18, 19, 59, 60 and 61. Use BVA for every range: length, amount, quantity, date and file size.",
+    "A decision table is for rules that combine conditions. List the conditions as rows and each combination as a column, called a rule, with the expected actions below. With n yes/no conditions there are 2 to the power n full rules: 3 conditions give 8. Merge rules where a condition does not matter, shown as a dash. Each remaining column becomes at least one test case.",
+    "State transition testing is for things that behave differently depending on what happened before: an account (active, locked), an order (placed, shipped, delivered, cancelled), a bug. Draw the states and the events that move between them. Test every valid move, and also the invalid moves, such as cancelling an order that is already delivered.",
+    "Error guessing uses experience of where software usually breaks. Keep a personal list: blank and only spaces, leading and trailing spaces, very long text, special characters and emoji, zero and negative numbers, 29 February, pasting text into a numbers-only field, double click on Submit, the Back button after payment, refresh in the middle of a flow, and two tabs with the same user.",
+    "Combine the techniques. For a money transfer screen, use EP and BVA for the amount, a decision table for the rules (balance enough? daily limit crossed? beneficiary added?), state transition for the transfer status, and error guessing for double click and timeout. For the formal theory and exam-style questions, see the ISTQB Foundation course on this site."
+   ],
+   "example": "RULE: age must be 18 to 60 (whole numbers)\n\nEQUIVALENCE PARTITIONS          one test value from each\n  below 18    (invalid)          10\n  18 to 60    (valid)            35\n  above 60    (invalid)          75\n  wrong type  (invalid)          abc, blank, 18.5\n\nBOUNDARY VALUES\n  2-value: 17 18 60 61\n  3-value: 17 18 19 59 60 61\n  | Input  | 17     | 18     | 60     | 61     |\n  | Result | reject | accept | accept | reject |\n\nDECISION TABLE: login. 3 conditions = 8 full rules,\nmerged to 4 rules (\"-\" = the value does not matter)\n                      R1   R2   R3   R4\n  Email registered    N    Y    Y    Y\n  Account locked      -    Y    N    N\n  Password correct    -    -    N    Y\n  --------------------------------------\n  Show \"invalid\"      X         X\n  Show \"locked\"            X\n  Add 1 failed try              X\n  Open home page                     X\n\nSTATE TRANSITION: 3 wrong passwords lock the account\n  Active(0) -wrong-> Active(1) -wrong-> Active(2)\n  Active(2) -wrong-> Locked\n  Active(n) -right-> Home page, count back to 0\n  Locked -right password-> stays Locked (invalid move)\n  Locked -reset link from email-> Active(0)",
+   "practice": "A coupon field accepts a discount from 5 to 50 percent, whole numbers only. Write the equivalence partitions, the 2-value and 3-value boundary values, and ten error-guessing inputs. Then try similar inputs on a quantity or age field of any demo site and note what happens.",
+   "quiz": [
+    {
+     "q": "A quantity field accepts 1 to 10. Which set is the 2-value boundary value analysis?",
+     "options": [
+      "1, 5, 10",
+      "0, 5, 11",
+      "1, 2, 9, 10",
+      "0, 1, 10, 11"
+     ],
+     "answer": 3,
+     "why": "2-value BVA takes each boundary and its nearest neighbour in the other partition: 0 and 1 at the lower edge, 10 and 11 at the upper edge."
+    },
+    {
+     "q": "A rule depends on 4 conditions, and each can be Yes or No. How many columns does the full decision table have before merging?",
+     "options": [
+      "4",
+      "8",
+      "16",
+      "24"
+     ],
+     "answer": 2,
+     "why": "Each yes/no condition doubles the number of combinations: 2 x 2 x 2 x 2 = 16 full rules."
+    },
+    {
+     "q": "Interview question: \"What is the difference between equivalence partitioning and boundary value analysis?\" Which answer is the best?",
+     "options": [
+      "EP tests one value from each group of similar inputs; BVA tests the edges of the groups",
+      "EP is used only for text fields, and BVA is used only for the date fields of an application form",
+      "EP is a white-box technique for developers, and BVA is a black-box technique used by testers",
+      "EP tests the valid values of a field only, and BVA tests the invalid values of that field only"
+     ],
+     "answer": 0,
+     "why": "EP reduces the tests to one per partition. BVA adds tests at the partition edges, where off-by-one defects are common. Both are black-box."
+    }
+   ]
+  },
+  {
+   "id": "manual-07",
+   "level": "Basic",
+   "title": "Types and levels of testing you will use",
+   "intro": "Interviewers love the question \"what is the difference between X testing and Y testing?\". More important, you must know which type to run at which moment of a release. This lesson explains the levels and types with the moment when each one is used.",
+   "points": [
+    "Test levels follow how the product is built. Unit testing checks one function or class and is done by developers. Integration testing checks that modules or systems talk to each other correctly. System testing checks the complete product against the requirements and is the main work of the test team. UAT (user acceptance testing) is done by the customer or business users before go-live.",
+    "Smoke testing is a short, wide check of the most important functions on every new build: does the app open, can I log in, can I do the main flow? It takes 15 to 30 minutes and decides whether the build is accepted for testing. Sanity testing is a short, narrow check of one area after a small change or bug fix, to decide whether deeper testing is worth starting.",
+    "Retesting, also called confirmation testing, means running the failed test again after the fix, with the same steps and data, to confirm that the bug is gone. Regression testing means running other, earlier passed tests to confirm that the change did not break something else. After every bug fix you do both: retest the bug, then regress the area around it.",
+    "Functional testing checks what the system does: features, rules, calculations and messages. Non-functional testing checks how well it does it: performance, security, usability, accessibility, compatibility and reliability. A login that works but takes 40 seconds passes the functional test and fails the non-functional test.",
+    "Integration and end-to-end testing matter a lot in real projects. An order flow touches the website, the payment gateway, the stock system, and SMS and email services. Each part may work alone and fail together. End-to-end testing follows one business flow through all the systems. A stub or mock is a fake part used when a real system is not ready.",
+    "More names: ad hoc testing (no plan, no documents), exploratory testing (learning and testing together with a goal), alpha testing (inside the company, before release), beta testing (by selected real users), black-box (testing without seeing the code) and white-box (testing with knowledge of the code). Manual testers work mostly in black-box style.",
+    "Regression is never \"run everything\" when time is short. Pick with logic: tests for the changed feature, tests for features that share code or data with it, the main business flows, and areas that had many bugs before. Stable regression tests are the first to be automated. See the Automation Testing course on this site for that."
+   ],
+   "example": "ONE RELEASE WEEK: WHICH TESTING HAPPENS WHEN\n\nMon 10:00  Build 3.1.0 arrives on QA\n           SMOKE: open app, login, search, add to cart,\n           pay with a test card, logout     -> passed, accept\nMon-Wed    FUNCTIONAL / SYSTEM testing of new stories\n           INTEGRATION: order -> payment gateway -> SMS\nWed 15:00  Bug B-140 \"coupon applied twice\" is fixed in\n           build 3.1.1\n           SANITY: coupon area works in general? -> yes\n           RETEST: run the failed case of B-140   -> passed\n           REGRESSION: cart total, tax, delivery charge,\n           checkout, order summary              -> passed\nThu        NON-FUNCTIONAL: 3 browsers, 2 phones, page speed\n           END-TO-END: order placed -> shipped -> delivered\n           -> return -> refund\nFri        Full REGRESSION on the final build 3.1.2\nNext week  UAT by business users, then go-live\n\nQUICK COMPARE\n            | Smoke             | Sanity\nScope       | wide and shallow  | narrow and deeper\nWhen        | every new build   | after a small fix\nDecides     | accept the build? | go on with testing?\n\n            | Retesting         | Regression\nRuns        | the failed test   | other passed tests\nPurpose     | bug really fixed? | nothing else broken?",
+   "practice": "For a food delivery app, write: 8 smoke test checks that you would run on every new build, and a regression list of 10 checks that you would run after a bug in \"apply coupon\" is fixed. Explain in one line why each regression check is on the list.",
+   "quiz": [
+    {
+     "q": "A developer fixes a bug. The tester runs the same failed test case again with the same data. What is this called?",
+     "options": [
+      "Regression testing",
+      "Smoke testing",
+      "Alpha testing",
+      "Retesting"
+     ],
+     "answer": 3,
+     "why": "Running the failed test again to confirm the fix is retesting (confirmation testing). Regression checks that other areas still work."
+    },
+    {
+     "q": "A new build arrives. The tester spends 20 minutes checking that the app opens, login works and an order can be placed. Which testing is this?",
+     "options": [
+      "Regression testing, to check all the old features in depth",
+      "Smoke testing, to decide if the build can be accepted",
+      "Usability testing, to check whether the screens are easy",
+      "Beta testing, which is done by a group of real customers"
+     ],
+     "answer": 1,
+     "why": "A quick, wide check of the main functions on a new build is smoke testing. It decides whether the build is stable enough to test."
+    },
+    {
+     "q": "Interview question: \"What is the difference between smoke testing and sanity testing?\" Which answer is the best?",
+     "options": [
+      "Smoke testing is always done by the developers; sanity testing is always done by the end customers",
+      "Smoke testing is a non-functional test type; sanity testing is a functional test type for the database",
+      "Smoke testing is done after the release in production; sanity testing is done before the coding starts",
+      "Smoke is a wide, shallow check of every new build; sanity is a narrow check after a small change"
+     ],
+     "answer": 3,
+     "why": "This is the commonly accepted industry answer: smoke checks build stability across main features, sanity checks one changed area quickly."
+    }
+   ]
+  },
+  {
+   "id": "manual-08",
+   "level": "Intermediate",
+   "title": "Bug life cycle, severity, priority and bug reports",
+   "intro": "A bug report is the product a tester is judged by. If the developer can understand and reproduce it in two minutes, it gets fixed fast. This lesson covers the bug life cycle, severity and priority, a model bug report, and the triage meeting.",
+   "points": [
+    "The bug life cycle is the set of statuses a bug moves through. A common flow is New, Assigned, In Progress, Fixed, Ready for Retest, and then Closed if the retest passes or Reopened if it fails. Other endings are Rejected (not a bug), Duplicate, Deferred (fix in a later release) and Cannot Reproduce. Status names differ between companies, but the idea is the same.",
+    "Severity is how badly the bug hurts the system or the user. The tester sets it. Typical levels: Critical (crash, data loss, payment wrong, no workaround), High (a main function fails), Medium (a function fails but a workaround exists) and Low (spelling or alignment). Decide severity by impact, not by how hard the bug was to find.",
+    "Priority is how soon the bug must be fixed. The product owner or manager decides it from business needs. The two can differ. A wrong company name on the home page is low severity but high priority. A crash in a report that one admin opens once a year is high severity but low priority. Interviewers ask for one example of each.",
+    "A good title answers what, where and when in one line: \"Checkout - coupon is applied twice on double click of Apply\". Bad titles are \"Coupon not working\" or \"Issue in cart\". People search and triage by title, so put the screen or module name first, then the wrong behaviour, then the condition that causes it.",
+    "The body needs: environment and build, precondition, numbered steps with exact data, actual result, expected result with the requirement reference, how often it happens (5 of 5 tries), and evidence. Evidence can be a screenshot with the problem marked, a short video, the console error, or the failed request from the Network tab. Report one bug per report.",
+    "Before logging, do four checks. Reproduce it again from a clean start. Search for a duplicate. Reduce the steps to the minimum. Find the pattern: only one browser, only one user role, only large amounts? This isolation is what makes a senior tester. Also try it on the latest build, because it may already be fixed.",
+    "Triage is a short meeting where the product owner, a developer lead and a tester go through new bugs. They decide whether each is valid, confirm severity, set priority, and choose the owner and the target release. When a developer says \"works on my machine\", stay calm and compare build, data, user role and steps, or show it live. Talk about the bug, never about the person."
+   ],
+   "example": "BUG REPORT\nID          : SHOP-482\nTitle       : Checkout - coupon SAVE10 is applied twice on\n              double click of the Apply button\nEnvironment : QA, build 3.1.0, Chrome, Windows 11\nSeverity    : High          Priority: High\nPrecondition: Logged in as ravi.test01@example.com.\n              Cart has 1 item of Rs 1,000. Coupon SAVE10\n              gives 10% off, one use per order.\nSteps to reproduce\n 1 Open the cart page.\n 2 Type SAVE10 in the coupon box.\n 3 Double-click the Apply button.\nActual result\n Discount line shows Rs 200. Order total shows Rs 800.\nExpected result\n Discount is Rs 100 and the total is Rs 900. The Apply\n button is disabled after the first click (SHOP-214 AC2).\nReproducible: 5 of 5 tries. Not seen with a single click.\nAttachments : coupon-twice.mp4, network-log.har\nNotes       : POST /api/cart/coupon is sent two times (seen\n              in the Network tab). Same result in Firefox.\n\nLIFE CYCLE OF THIS BUG\nNew -> Assigned -> In Progress -> Fixed -> Ready for Retest\n -> Closed        (or -> Reopened if the retest fails)\nOther endings: Rejected, Duplicate, Deferred,\n               Cannot Reproduce",
+   "practice": "Find one real problem on any website or app (a broken link, a wrong message, a layout problem on a phone). Write a complete bug report for it in the format of the example: title, environment, steps, actual, expected, severity, priority and one screenshot.",
+   "quiz": [
+    {
+     "q": "The company name is spelled wrongly on the home page of a public website. Which rating fits best?",
+     "options": [
+      "High severity, low priority",
+      "Low severity, high priority",
+      "High severity, high priority",
+      "Low severity, low priority"
+     ],
+     "answer": 1,
+     "why": "Nothing is broken, so severity is low. But every visitor sees it and it hurts the brand, so it must be fixed quickly: high priority."
+    },
+    {
+     "q": "A developer changes your bug to \"Cannot Reproduce\". What is the best next step?",
+     "options": [
+      "Reproduce it on the latest build, add exact data and a video, and show it",
+      "Close the bug at once, because the developer knows the code much better",
+      "Log the same bug again with a new ID, so that it gets noticed this time",
+      "Raise the severity to Critical, so that the developer is forced to fix it"
+     ],
+     "answer": 0,
+     "why": "\"Cannot reproduce\" usually means missing detail. Confirm it still happens, add the precise data and evidence, and walk the developer through it."
+    },
+    {
+     "q": "Interview question: \"What is the difference between severity and priority?\" Which answer is the best?",
+     "options": [
+      "Severity is decided by the customer after release; priority is decided by the tester during design",
+      "Severity is used for bugs in the user interface; priority is used for the bugs in the database",
+      "Severity is the impact of the bug on the system; priority is how soon the business wants it fixed",
+      "Severity and priority mean the same thing, and the tools keep two fields only for old projects"
+     ],
+     "answer": 2,
+     "why": "Severity measures impact and is set by the tester. Priority measures urgency and is set by the product owner or manager."
+    }
+   ]
+  },
+  {
+   "id": "manual-09",
+   "level": "Intermediate",
+   "title": "Test planning, estimation and risk-based testing",
+   "intro": "Sooner or later a manager asks: \"How many days do you need to test this?\" This lesson shows how to plan the testing, how to estimate with numbers you can defend, and how to use risk to decide what to test first when time is short.",
+   "points": [
+    "A test strategy is a high-level document for the organisation or a whole program. It states the general approach: test levels, types, tools, environments and how defects are managed. It changes rarely. A test plan is for one project or release. It states what will be tested, by whom, when and with what risk. Short form: the strategy is how we test here, the plan is how we test this release.",
+    "Main sections of a test plan: scope (features in and out), approach, entry and exit criteria, suspension and resumption criteria (when to stop and restart testing), environment and test data needs, roles, schedule, deliverables, and risks with their mitigation. In Agile the plan is often one page for a release, plus what is agreed in each sprint planning.",
+    "Estimate bottom-up. Break the work into tasks: understanding requirements, test design, test data, execution cycle 1, bug reporting, retest and regression cycles, and reporting. Count the test cases for each feature and multiply by minutes per case from your past projects. Use real productive hours: about 6 hours in a working day, not 8.",
+    "Three-point estimation handles doubt. Take an optimistic (O), most likely (M) and pessimistic (P) value and compute (O + 4 x M + P) / 6. Always state your assumptions with the estimate: the build arrives on time, the environment is stable, two cycles are needed. When an assumption breaks, you can ask for a new date with a clear reason.",
+    "Risk-based testing puts effort where failure is most likely and most costly. Give each feature a likelihood score (new code, complex logic, many past bugs) and an impact score (money loss, legal trouble, many users), each from 1 to 5. Multiply them. Test the highest score first and most deeply. Low scores get a light check.",
+    "When time is cut, do not silently test less. Show the options: test the high-risk features fully and the low-risk features with a smoke check, or add a tester, or move the date. Let the product owner choose, and write in the report what was not tested. A tester does not own the release decision. A tester owns clear information about the risk.",
+    "Project risks also go into the plan: build delays, unstable environment, late requirement changes, missing test data, a third-party sandbox that is down, or a team member on leave. For each risk write a mitigation, for example \"payment sandbox down: use the mock service and run the payment cases when it is back\"."
+   ],
+   "example": "ESTIMATE FOR RELEASE 2.4 (1 tester)\n\nFeature   Cases   Risk = likelihood x impact (1 to 5)\nPayment     50    4 x 5 = 20   test first and deepest\nCart        40    3 x 4 = 12\nLogin       20    2 x 5 = 10\nSearch      30    3 x 2 =  6   light check if time is cut\nTotal      140\n\nEffort\n Test design      140 cases x 10 min     = 23.3 h\n Execution 1      140 cases x  6 min     = 14.0 h\n Bug reporting    20 bugs x 20 min       =  6.7 h\n Cycle 2 (retest + regression)\n                  60% of execution 1     =  8.4 h\n Subtotal                                = 52.4 h\n Buffer 15% (meetings, environment)      =  7.9 h\n Total                                   = 60.3 h\n At 6 productive hours a day             = 10.0 days\n\nTHREE-POINT CHECK (days)\n Optimistic 8, most likely 10, pessimistic 15\n (8 + 4 x 10 + 15) / 6 = 10.5 days\n\nASSUMPTIONS\n - Build on QA by the 3rd, environment stable\n - Requirements frozen; payment sandbox available\n - 2 test cycles; a 3rd cycle adds about 1.5 days",
+   "practice": "Pick an app with five features you know, such as a cab booking app. Give each feature a likelihood and an impact score from 1 to 5 and rank them. Then estimate the testing effort in hours with the same table as the example, and write three assumptions.",
+   "quiz": [
+    {
+     "q": "A task has optimistic 2 days, most likely 5 days and pessimistic 14 days. What is the three-point estimate (O + 4M + P) / 6?",
+     "options": [
+      "5 days",
+      "6 days",
+      "7 days",
+      "21 days"
+     ],
+     "answer": 1,
+     "why": "(2 + 4 x 5 + 14) / 6 = 36 / 6 = 6 days. The most likely value has four times the weight of the other two."
+    },
+    {
+     "q": "Which item belongs in a test plan for release 2.4 and not in the organisation's test strategy?",
+     "options": [
+      "The general test levels that are used in all the projects",
+      "The company standard for how defects are managed",
+      "The list of approved test tools for the organisation",
+      "The schedule and the names of the testers for release 2.4"
+     ],
+     "answer": 3,
+     "why": "A test plan is specific to one project or release: scope, people, dates. The strategy holds the long-lived general approach."
+    },
+    {
+     "q": "Interview question: \"Testing needs 5 days but you get only 2. What will you do?\" Which answer is the best?",
+     "options": [
+      "Work day and night without telling anyone, and try to finish all the test cases somehow",
+      "Execute the test cases in the order of their ID and stop wherever the time is over",
+      "Rank features by risk, test the high-risk ones first, and report what is not tested",
+      "Mark all the remaining test cases as passed, because the developers have tested them"
+     ],
+     "answer": 2,
+     "why": "With less time, use risk-based testing, agree the priorities with the product owner, and make the remaining risk visible."
+    }
+   ]
+  },
+  {
+   "id": "manual-10",
+   "level": "Intermediate",
+   "title": "Agile and Scrum for testers",
+   "intro": "Most job descriptions for testers ask for Agile experience. In Scrum there is no separate test phase: the tester is part of one small team and the work is finished story by story. This lesson explains what a tester does in each Scrum event and how to work well with developers.",
+   "points": [
+    "Scrum has three accountabilities. The product owner (PO) decides what is built and in which order, and owns the product backlog. The scrum master helps the team follow Scrum and removes blockers. The developers are everyone who builds the product, and that includes testers. Quality belongs to the whole team, not only to the tester.",
+    "Sprint planning: the team picks stories for the sprint. The tester asks questions about acceptance criteria, points out the testing effort (test data, devices, regression) and adds test tasks. In story point estimation, give your number too. A story with easy coding and heavy testing must not get a small estimate.",
+    "Daily scrum, also called stand-up: 15 minutes, every day. Say what you finished, what you will do today and what blocks you. Good tester updates are concrete: \"SHOP-214 tested, 2 bugs open, both with Kiran. Today SHOP-220. Blocked: the payment sandbox is down.\" Long bug discussions happen after the meeting.",
+    "Backlog refinement is where a tester adds the most value. Stories for coming sprints are discussed before they are picked. The PO, a developer and a tester look at each story together. This is often called the three amigos. You ask \"what if\" questions and the answers become acceptance criteria. Bugs prevented here cost nothing.",
+    "The definition of ready (DoR) says when a story may enter a sprint: clear acceptance criteria, designs attached, dependencies known. The definition of done (DoD) says when a story is finished: code reviewed, tested on QA, no open critical or high bug, regression passed, and accepted by the PO. A story that is coded but not tested is not done.",
+    "Test inside the sprint. Write test cases while the developer codes. Ask for a desk check: a five-minute demo on the developer's machine before the code is merged. Test each story as soon as it is deployed, not in the last two days. Small stories delivered early stop the last-day rush that makes teams skip regression.",
+    "Sprint review: the team shows the working stories to the stakeholders, and testers often run the demo. Retrospective: the team discusses what went well, what did not and what to change. Bring facts, for example \"5 of 9 stories reached QA in the last 2 days\". Kanban is another Agile method: no sprints, a board with a work-in-progress (WIP) limit for each column."
+   ],
+   "example": "A 2-WEEK SPRINT FROM THE TESTER'S SEAT\n\nDay 1   Sprint planning. 6 stories picked. Tester adds a\n        test task to each story and asks about data needs\nDay 2   Write test cases for SHOP-214, SHOP-215. Review\n        them with the developer and the product owner\nDay 3   Desk check of SHOP-214 on the developer's laptop.\n        One missing rule found before the code is merged\nDay 4-7 Stories arrive on QA one by one. Test each on the\n        same day: story tests + exploratory + bugs\nDay 5   Refinement for the next sprint (three amigos)\nDay 8   Retest the fixes. Update the regression suite\nDay 9   Regression on the sprint build. Cross-browser run\nDay 10  Sprint review (demo), then the retrospective\n\nDEFINITION OF DONE (team agreement)\n[ ] Code reviewed and merged\n[ ] Unit tests pass in the pipeline\n[ ] All acceptance criteria tested on the QA environment\n[ ] No open Critical or High bug for the story\n[ ] Regression suite passed\n[ ] Test cases updated in the test management tool\n[ ] Product owner has accepted the story\n\nSTAND-UP UPDATE (30 seconds)\n\"Yesterday: SHOP-214 tested, 2 bugs logged, both with Kiran.\n Today: retest those, start SHOP-220.\n Blocker: payment sandbox is down since 4 pm.\"",
+   "practice": "Write a definition of done with at least six points for a team that builds a mobile wallet app. Then write three stand-up updates for three different days of a sprint: one normal day, one day with a blocker, and one day when a story is at risk.",
+   "quiz": [
+    {
+     "q": "In which Scrum event does the team discuss how to improve its own way of working?",
+     "options": [
+      "Sprint retrospective",
+      "Sprint review",
+      "Sprint planning",
+      "Daily scrum"
+     ],
+     "answer": 0,
+     "why": "The retrospective is about the process and the team. The sprint review is about the product increment and is held with the stakeholders."
+    },
+    {
+     "q": "On the last day of the sprint, a story is fully coded but testing is not complete. According to the definition of done, the story is:",
+     "options": [
+      "Not done; it returns to the backlog to be finished later",
+      "Done, because the coding is the largest part of the work",
+      "Done, if the developer confirms that it works on the laptop",
+      "Half done, so the team gets half of the story points for it"
+     ],
+     "answer": 0,
+     "why": "A story is done only when every point of the definition of done is met, including testing. There is no partial credit in Scrum."
+    },
+    {
+     "q": "Interview question: \"What is the role of a tester in sprint planning?\" Which answer is the best?",
+     "options": [
+      "Only listen, because the planning is a meeting for the developers and the product owner",
+      "Execute the regression suite of the last sprint while the rest of the team is planning",
+      "Clarify acceptance criteria, point out test effort and data needs, and help estimate",
+      "Decide alone which stories the team will take in the sprint, based on the test effort"
+     ],
+     "answer": 2,
+     "why": "Testers are full team members in planning: they question the stories, add test tasks and make sure the testing effort is in the estimate."
+    }
+   ]
+  },
+  {
+   "id": "manual-11",
+   "level": "Intermediate",
+   "title": "Jira and test management tools in practice",
+   "intro": "Jira is the most widely used tool for tracking stories and bugs, and almost every tester job asks for it. This lesson covers issue types, workflow, boards, searching with JQL (Jira Query Language), and how test management tools such as Zephyr, Xray and TestRail keep test cases and results.",
+   "points": [
+    "Jira stores work as issues. Common issue types: Epic (a large feature, made of many stories), Story (one user need), Task (technical or other work), Bug (a defect) and Sub-task (a piece of a story, such as \"write test cases\"). Every issue has a key made of the project code and a number, for example SHOP-482. Use the key in mails, test cases and commit messages.",
+    "A workflow is the path of statuses an issue can take, for example To Do, In Progress, In Review, Ready for QA, In QA and Done. Each company sets its own. The Reopened status and the \"Ready for QA\" column are the tester's signals. Move an issue only when the work for that status is truly complete, and add a comment with the build number and the result.",
+    "Boards show issues as cards in columns. A Scrum board shows the current sprint and has a backlog view for planning. A Kanban board shows a continuous flow. Use quick filters such as \"Only my issues\". A column that keeps growing, for example Ready for QA, shows a bottleneck that you should raise in the stand-up.",
+    "Key fields for a bug in Jira: Summary (the title), Description (steps, actual, expected), Priority, Severity (often a custom field), Affects Version (the build where it was found), Fix Version (the release that will contain the fix), Components, Labels, Sprint, Attachments and Linked Issues. Link each bug to its story with \"relates to\" or \"is caused by\" to keep traceability.",
+    "JQL lets you search precisely with field, operator and value, joined by AND and OR, with ORDER BY at the end. Functions such as currentUser() and openSprints() and relative dates such as -7d (seven days ago) make filters that stay correct every day. Save a query as a filter, and add filters to a dashboard to show bug counts by status and priority.",
+    "Test management tools hold the test cases. Zephyr and Xray are apps inside Jira. TestRail is a separate tool that links to Jira. The ideas are the same in all: a repository of test cases in folders, a test cycle or test run for each build or sprint, and an execution status for each case (Passed, Failed, Blocked, Not run), with a bug created straight from a failed step.",
+    "Good habits: one test cycle per build, so that results are never mixed. Mark Blocked, not Failed, when a case cannot be run because of another bug, and link the blocking bug. Link each test to its story to get the traceability report for free. If your team has no tool, a well kept spreadsheet with the same columns is acceptable in a small project."
+   ],
+   "example": "JQL QUERIES A TESTER USES EVERY DAY\n\n-- Open bugs of my project, most urgent first\nproject = SHOP AND issuetype = Bug AND status != Done\nORDER BY priority DESC, created ASC\n\n-- Everything waiting for me to test\nproject = SHOP AND status = \"Ready for QA\"\nAND assignee = currentUser()\n\n-- Bugs I reported that are still not resolved\nreporter = currentUser() AND issuetype = Bug\nAND resolution = Unresolved\n\n-- Bugs created in the last 7 days\nproject = SHOP AND issuetype = Bug AND created >= -7d\n\n-- Stories and bugs in the running sprint\nproject = SHOP AND sprint in openSprints()\nAND issuetype in (Story, Bug)\n\n-- High priority bugs for release 2.4 that are still open\nproject = SHOP AND issuetype = Bug AND fixVersion = \"2.4\"\nAND priority in (Highest, High) AND status != Done\n\n-- Payment bugs with the regression label\nproject = SHOP AND issuetype = Bug\nAND summary ~ \"payment\" AND labels = regression\n\nTEST CYCLE \"Release 2.4 - build 2.4.2\" (test tool view)\nPassed 96 | Failed 9 | Blocked 5 | Not run 10 | Total 120\nProgress: 110 of 120 cases have a result = 91.7%",
+   "practice": "Create a free Jira Cloud site or use any free issue tracker. Create one project, one story and three bugs with full details. Move them through the workflow on the board. Then write and save three searches: my open bugs, bugs created this week, and high priority bugs.",
+   "quiz": [
+    {
+     "q": "Which JQL query lists the unresolved bugs that are assigned to the logged-in user?",
+     "options": [
+      "issuetype = Bug AND reporter = currentUser() AND resolution = Done",
+      "issuetype = Bug AND assignee = currentUser() AND resolution = Unresolved",
+      "type = Defect WHERE assignee IS me AND status NOT closed",
+      "SELECT * FROM bugs WHERE assignee = currentUser()"
+     ],
+     "answer": 1,
+     "why": "JQL uses field, operator, value joined by AND. assignee = currentUser() means assigned to me and resolution = Unresolved means still open."
+    },
+    {
+     "q": "A test case cannot be executed because another open bug stops you from reaching that screen. Which status should you give it?",
+     "options": [
+      "Failed",
+      "Passed",
+      "Deferred",
+      "Blocked"
+     ],
+     "answer": 3,
+     "why": "Failed means the test ran and the result was wrong. Blocked means it could not be run. Link the blocking bug to the case."
+    },
+    {
+     "q": "Interview question: \"How do you show which requirements are covered by tests in Jira?\" Which answer is the best?",
+     "options": [
+      "Write the names of all the stories in one long comment on the last bug of the sprint",
+      "Ask the developers to confirm in the stand-up that every story has been tested by them",
+      "Link each test case to its story in the test tool and use the coverage report",
+      "Count the total number of bugs in the project and divide it by the number of stories"
+     ],
+     "answer": 2,
+     "why": "Test management apps such as Xray or Zephyr link tests to stories and produce a coverage report: stories with tests, results and bugs."
+    }
+   ]
+  },
+  {
+   "id": "manual-12",
+   "level": "Intermediate",
+   "title": "Web application testing with browser tools",
+   "intro": "Most testers start on web applications. The browser's developer tools turn you from someone who says \"it is not working\" into someone who says \"the request returned 500\". This lesson covers dev tools, HTTP status codes, cookies and sessions, cross-browser and responsive checks, forms and links.",
+   "points": [
+    "Open the developer tools with F12, or right-click and choose Inspect. Four tabs matter to a tester. Elements shows the HTML and CSS of the page. Console shows JavaScript errors in red. Network shows every request with its status, time and data. Application shows cookies, local storage and session storage. Attach what you see there to your bug reports.",
+    "Read HTTP (the protocol between browser and server) status codes in the Network tab. 2xx means success: 200 OK, 201 Created. 3xx means redirect: 301, 302, and 304 Not Modified. 4xx means the request is wrong: 400 Bad Request, 401 not logged in, 403 no permission, 404 Not Found. 5xx means the server failed: 500, 502, 503. A 4xx often points to the front end or the data, a 5xx to the back end.",
+    "A cookie is a small piece of data that the site stores in your browser. A session is the server's memory of a logged-in user, usually found through a session cookie. Cache is a saved copy of files that makes pages load faster. Test: after logout, the Back button and a pasted URL must not show private pages. After the idle timeout, the next action must ask for login again.",
+    "Cache hides new changes. If a fix \"does not work\", do a hard reload (Ctrl+Shift+R) or test in a private window before you reopen the bug. Also test what a real user gets: an old cached page with a new server version must not break. Clearing cookies logs you out. Clearing cache does not.",
+    "Cross-browser testing: the main engines are Blink (Chrome, Edge), Gecko (Firefox) and WebKit (Safari). You cannot test everything, so use the visitor numbers of the product to choose the top browsers and versions. Run all cases on the main browser and the main flows on the others. Safari on iPhone often behaves differently, mostly with dates, file upload and video.",
+    "Responsive testing: the page must fit different widths. Use the device toolbar in dev tools for widths such as 360 (phone), 768 (tablet) and 1366 (laptop) pixels, in portrait and landscape. Check that there is no sideways scroll, menus work, buttons are not cut and text is readable. The toolbar only changes the size, so confirm on at least one real phone.",
+    "Forms and links: check mandatory fields, each validation message, spaces before and after text, the tab order, the Enter key, double click on Submit (only one record must be created), and the Back button after submit. Check that every link opens the right page, external links open in a new tab, and there are no broken links (404). Check page titles too."
+   ],
+   "example": "NETWORK TAB WHILE PLACING AN ORDER (F12 -> Network)\nName                   Method  Status  Time\n/api/cart              GET     200     180 ms\n/api/coupon/apply      POST    200     240 ms\n/api/orders            POST    201     650 ms\n/api/orders/9001       GET     200     150 ms\n/img/banner-old.png    GET     404      40 ms  <- broken image\n/api/recommendations   GET     500     2.1 s   <- server error\n\nSTATUS CODES TO REMEMBER\n200 OK            201 Created          204 No Content\n301/302 Redirect  304 Not Modified (served from cache)\n400 Bad Request   401 Not logged in    403 Not allowed\n404 Not Found     500 Server error     503 Service down\n\nSESSION AND COOKIE CHECKS\n[ ] Login, copy the URL of My Orders, logout, paste the URL\n    -> the login page opens, no private data is shown\n[ ] Logout, then press the browser Back button\n    -> the account page is not shown from cache\n[ ] Stay idle past the timeout -> next click asks for login\n[ ] Delete the session cookie (Application tab)\n    -> the user is logged out on the next request\n[ ] The session cookie has the Secure and HttpOnly flags\n\nRESPONSIVE WIDTHS (device toolbar: Ctrl+Shift+M)\n360 px phone | 768 px tablet | 1366 px laptop\nCheck: no sideways scroll, menu usable, buttons not cut,\ntext readable, images not stretched",
+   "practice": "Open any demo shopping site with the developer tools open. In the Network tab, note the status code and time of five requests while you log in and add an item to the cart. Check the Console for errors. Then view the site at 360 and 768 pixel widths and list three layout problems or confirm there are none.",
+   "quiz": [
+    {
+     "q": "A logged-in customer (not an admin) opens the admin page URL directly. Which HTTP status code is the correct response?",
+     "options": [
+      "403 Forbidden",
+      "200 OK",
+      "500 Internal Server Error",
+      "304 Not Modified"
+     ],
+     "answer": 0,
+     "why": "The user is logged in but has no permission, so 403 is correct. 401 would mean the user is not logged in at all."
+    },
+    {
+     "q": "A user logs out of a banking site and then presses the browser Back button. What is the expected result?",
+     "options": [
+      "The account page is shown, because it is in the cache",
+      "The browser closes the tab to protect the user's data",
+      "A 404 Not Found page is shown for every bank screen",
+      "The login page opens and no account data is visible"
+     ],
+     "answer": 3,
+     "why": "After logout the session is ended. Private pages must not be shown from cache; the user must be sent to the login page."
+    },
+    {
+     "q": "Interview question: \"The page looks fine but nothing happens when you click Submit. How do you investigate?\" Which answer is the best?",
+     "options": [
+      "Clear the test cases and write new ones, because the old steps must be wrong",
+      "Check the Console for errors and the Network tab for the request and status",
+      "Restart the computer and wait one day before trying the same steps once more",
+      "Log a bug with the title \"Submit not working\" and attach no other details"
+     ],
+     "answer": 1,
+     "why": "Console errors show front-end failures. The Network tab shows whether a request was sent and what the server replied. Both go in the bug report."
+    }
+   ]
+  },
+  {
+   "id": "manual-13",
+   "level": "Intermediate",
+   "title": "Database testing with SQL for testers",
+   "intro": "The screen can say \"Saved successfully\" while the database holds the wrong value. Database testing means checking the stored data directly with SQL (structured query language). This lesson shows what to verify and gives ready queries. For SQL itself, see the SQL: Basic to Advanced course on this site.",
+   "points": [
+    "Why testers check the database: the UI may show a value from memory and not the saved one, data may be cut short or rounded, a failed step may leave half-saved records, and reports and other systems read the database, not the screen. Think of every screen action as CRUD: create, read, update or delete. For each one, check that the rows really changed as expected.",
+    "After a create or update, verify with SELECT: the row exists, there is exactly one row, each column has the value you typed, spaces are trimmed, the email is in the agreed case, default columns such as status and created_at are filled, and the date and time are in the right time zone. For numbers, check decimals and rounding: an amount of 99.99 must not be stored as 100 or 99.9.",
+    "Check the rules that the UI cannot show. Passwords and PINs must be stored as a hash, never as plain text. Card numbers must be masked or tokenised. Mandatory columns must not be NULL. Deleted records are often soft deleted with a flag such as is_deleted = 1, so check the flag and check that such rows do not appear on the screen again.",
+    "Check relations between tables with JOIN. Every order item must belong to an existing order. Every order must belong to an existing user. Rows without a parent are called orphan records, and a LEFT JOIN with IS NULL finds them. Compare totals as well: the order total must equal the sum of quantity multiplied by price over its items.",
+    "Find duplicates with GROUP BY and HAVING COUNT(*) > 1. Double click, retry after timeout and the Back button often create two users, two orders or two payments. Run this check after each such test. A unique key in the database should stop duplicates even when the UI check is skipped.",
+    "Check transactions. Placing an order writes to orders, order_items, payments and stock. If payment fails, all the changes must be undone, or the order must be clearly marked as failed. This all-or-nothing rule is called atomicity. Test it by failing a step on purpose, for example with a declined test card, and then reading all four tables.",
+    "Be safe. Use only SELECT unless your lead has approved a data change. Always write the WHERE clause first. Never run UPDATE or DELETE on a shared environment without telling the team, and never on production. Ask for read-only access. Save your useful queries in a file: they are your personal toolkit, and interviewers like to see them."
+   ],
+   "example": "-- 1. Was the new user saved correctly after UI sign-up?\nSELECT id, name, email, status, created_at\nFROM users WHERE email = 'asha.test01@example.com';\n-- expect exactly 1 row, status = 'ACTIVE'\n\n-- 2. The password must not be stored as plain text\nSELECT password_hash FROM users WHERE id = 501;\n-- expect a long hash, never 'Test@1234'\n\n-- 3. Duplicate emails (expect 0 rows)\nSELECT email, COUNT(*) AS cnt FROM users\nGROUP BY email HAVING COUNT(*) > 1;\n\n-- 4. Does the order total match its items? Order 9001:\n--    2 x 499 + 1 x 1299 + 3 x 150 = 2747\nSELECT o.id, o.total, SUM(i.qty * i.price) AS items_total\nFROM orders o JOIN order_items i ON i.order_id = o.id\nWHERE o.id = 9001 GROUP BY o.id, o.total;\n-- expect total = items_total = 2747\n\n-- 5. Orphan items: items whose order does not exist\nSELECT i.id FROM order_items i\nLEFT JOIN orders o ON o.id = i.order_id\nWHERE o.id IS NULL;                 -- expect 0 rows\n\n-- 6. Stock went down? Before the order 40, bought 2\nSELECT stock FROM products WHERE id = 77;   -- expect 38\n\n-- 7. Failed payment must not leave a confirmed order\nSELECT o.id, o.status, p.status FROM orders o\nJOIN payments p ON p.order_id = o.id\nWHERE p.status = 'FAILED' AND o.status = 'CONFIRMED';\n-- expect 0 rows",
+   "practice": "Install a free database such as SQLite or MySQL, or use any online SQL playground. Create tables users, orders and order_items with a few rows, including one duplicate email and one orphan item on purpose. Write the queries that find the duplicate, the orphan and an order whose total does not match its items.",
+   "quiz": [
+    {
+     "q": "Which query finds email addresses that are stored more than once in the users table?",
+     "options": [
+      "SELECT email, COUNT(*) FROM users WHERE COUNT(*) > 1 GROUP BY email;",
+      "SELECT DISTINCT email FROM users ORDER BY email DESC;",
+      "SELECT email FROM users WHERE email IS NOT NULL;",
+      "SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) > 1;"
+     ],
+     "answer": 3,
+     "why": "GROUP BY makes one group per email and HAVING filters the groups by their count. WHERE cannot use COUNT(*)."
+    },
+    {
+     "q": "Some rows in order_items have an order_id that does not exist in the orders table. What are these rows called, and how do you find them?",
+     "options": [
+      "Duplicate records; GROUP BY the order id and keep counts above 1",
+      "Orphan records; LEFT JOIN orders and keep rows with o.id IS NULL",
+      "Soft deleted records; filter the rows where is_deleted equals 1",
+      "Locked records; use an INNER JOIN and sort by the item id"
+     ],
+     "answer": 1,
+     "why": "A child row without a parent is an orphan. A LEFT JOIN keeps all items, and IS NULL on the parent side shows those with no order."
+    },
+    {
+     "q": "Interview question: \"After registering a user from the UI, what will you verify in the database?\" Which answer is the best?",
+     "options": [
+      "One row with correct values, defaults set, the password hashed and no duplicate created",
+      "Nothing, because the success message on the screen already proves that the data was saved correctly",
+      "Only that the users table exists in the database and has the same name as the registration page",
+      "That the database server is running on the same machine as the browser used for the test"
+     ],
+     "answer": 0,
+     "why": "Back-end verification covers the presence, correctness and uniqueness of the row, default columns, and safe storage of the password."
+    }
+   ]
+  },
+  {
+   "id": "manual-14",
+   "level": "Intermediate",
+   "title": "API testing basics for manual testers",
+   "intro": "Behind every screen, the app talks to the server through APIs (application programming interfaces). Testing the API directly is faster than the UI and finds bugs that the UI hides. This lesson gives the basics that every manual tester needs. The full course is Postman and API Testing on this site.",
+   "points": [
+    "An API takes a request and returns a response without any screen. Most web APIs follow REST (representational state transfer) and exchange data as JSON (JavaScript Object Notation), which is text made of \"name\": value pairs. Testers test APIs because they are ready before the UI, they run in seconds, and they let you send data that the UI would never allow.",
+    "A request has four parts. The method says what to do. The URL says on what: base URL, endpoint path, path parameter such as /users/501 and query parameters such as ?page=2. Headers carry extra information such as Content-Type: application/json and Authorization: Bearer <token>. The body carries the data for POST, PUT and PATCH.",
+    "Methods: GET reads data. POST creates a new record. PUT replaces a whole record. PATCH changes some fields of a record. DELETE removes a record. GET, PUT and DELETE are idempotent: sending the same request twice leaves the same end state. POST is not, so a repeated POST can create two orders. That is a classic bug to test.",
+    "Check every response in the same order. Status code: is it the right one, for example 201 for create? Body: are all the fields there, with the right values and data types? Headers: is the content type correct? Time: is it within the limit, for example 2 seconds? Then the side effect: is the row in the database, and does a GET return the new data?",
+    "Negative tests find most API bugs. Send a missing mandatory field, a wrong data type (text for a number), an empty body, a very long text, a wrong id, a wrong method, no token, an expired token, and the token of another user. Expected: a 4xx code with a clear message. A 500 code or a stack trace in the response is always a bug.",
+    "The UI is not a guard. A form may block a negative amount, but the API behind it must block it too, because anyone can call the API directly. So take the rules of the screen (mandatory, length, range, role) and test each of them again at API level. Also try to read or change another user's data by changing the id in the URL.",
+    "Postman basics: put requests in a collection, keep the base URL and token in environment variables such as {{baseUrl}}, and write small checks in the Scripts tab with pm.test. Save the token from the login response into a variable and use it in the next requests. One click then runs the whole collection as a quick API smoke test."
+   ],
+   "example": "REQUEST\nPOST {{baseUrl}}/api/users\nContent-Type: application/json\nAuthorization: Bearer {{token}}\n\n{ \"name\": \"Asha Patil\", \"email\": \"asha01@example.com\" }\n\nRESPONSE\n201 Created                 time: 340 ms\n{ \"id\": 501, \"name\": \"Asha Patil\",\n  \"email\": \"asha01@example.com\", \"status\": \"ACTIVE\" }\n\nPOSTMAN TESTS (Scripts tab, Post-response)\npm.test(\"Status is 201\", function () {\n  pm.response.to.have.status(201);\n});\npm.test(\"Body is correct\", function () {\n  const body = pm.response.json();\n  pm.expect(body.id).to.be.a(\"number\");\n  pm.expect(body.email).to.eql(\"asha01@example.com\");\n});\npm.test(\"Faster than 2 seconds\", function () {\n  pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\nNEGATIVE CHECKS FOR THE SAME API\n| Test                       | Expected              |\n| same email again           | 409 or 400 + message  |\n| email = \"asha@\"            | 400 Bad Request       |\n| body without \"name\"        | 400 Bad Request       |\n| no Authorization header    | 401 Unauthorized      |\n| token of a normal user     | 403 Forbidden         |\n| GET /api/users/999999      | 404 Not Found         |",
+   "practice": "Install Postman (free) and find any free public practice API that allows GET and POST. Send one GET and one POST request. Add three pm.test checks: status code, one body field and response time. Then send two negative requests and note the status codes and messages.",
+   "quiz": [
+    {
+     "q": "A POST request creates a new user successfully. Which status code is the most correct response?",
+     "options": [
+      "204 No Content",
+      "302 Found",
+      "201 Created",
+      "404 Not Found"
+     ],
+     "answer": 2,
+     "why": "201 means a new resource was created. Many APIs return 200 as well, but 201 is the precise code for a successful create."
+    },
+    {
+     "q": "You call an API that needs login, without sending any token. Which status code should come back?",
+     "options": [
+      "200 OK",
+      "401 Unauthorized",
+      "500 Internal Server Error",
+      "201 Created"
+     ],
+     "answer": 1,
+     "why": "401 means the caller is not authenticated. 403 is for a caller who is known but not allowed. A 500 here would be a bug."
+    },
+    {
+     "q": "Interview question: \"What is the difference between PUT and PATCH?\" Which answer is the best?",
+     "options": [
+      "PUT creates a new record every time; PATCH deletes the old record",
+      "PUT is used for the JSON data only; PATCH is used for the XML data only",
+      "PUT needs a login token in the header; PATCH never needs any token",
+      "PUT replaces the whole record; PATCH changes only the fields sent"
+     ],
+     "answer": 3,
+     "why": "PUT sends the full new version of a resource. PATCH sends a partial change. POST is the method that normally creates a new record."
+    }
+   ]
+  },
+  {
+   "id": "manual-15",
+   "level": "Advanced",
+   "title": "Mobile app testing on Android and iOS",
+   "intro": "Most users in India reach a product through a phone. Mobile testing adds things a website never meets: installs and upgrades, phone calls in the middle of a payment, weak networks, permissions and hundreds of device models. This lesson gives the checks that are special to mobile.",
+   "points": [
+    "Know the app type. A native app is built for one platform: Android (file types APK and AAB) or iOS (IPA). A hybrid app wraps web pages inside a native shell. A mobile web app runs in the phone's browser. Native and hybrid apps come through Google Play or the App Store, and test builds through internal channels such as TestFlight on iOS. The type decides what you test.",
+    "Android and iOS differ. Android runs on phones from many makers, with many screen sizes, OS versions and maker changes, so layout and background behaviour vary. iOS has fewer models, and its users update the OS sooner. Test the back gesture on Android, and the notch, home bar and swipe-back on iPhone. Use each platform's own patterns for date pickers and the share sheet.",
+    "Install, upgrade and uninstall. Check a fresh install and the first launch. For the upgrade test, install the old version, log in and create data, then install the new version over it: the user must stay logged in and the data must be kept. Uninstall and install again: no old data should return. Also test the forced update message for a very old version.",
+    "Interrupt testing: real life interrupts the app. During an important flow such as payment, cause an incoming call, an SMS, a notification, an alarm, a low battery warning, screen lock, phone rotation, and sending the app to the background and back. Expected: no crash, the same screen with the data kept, and no step done twice.",
+    "Network testing: test on Wi-Fi, mobile data and a slow connection, switch between them in the middle of a request, and use airplane mode. The app must show a clear message, allow a retry, and never create two orders or two debits after a retry. Check what happens when the reply to a payment is lost: the status must be read from the server, not guessed.",
+    "Permissions: camera, location, contacts, storage, microphone and notifications. Test Allow, Deny, \"Only this time\" and \"Don't ask again\", and removing the permission later from the phone settings. The app must explain why it needs the permission, must work as far as possible without it, and must never crash. It should ask only when the feature is used, not all at first launch.",
+    "Emulators (Android) and simulators (iOS) are free and good for early checks of layout and OS versions. Real devices are needed for performance, battery, heat, camera, sensors, gestures, real networks and push notifications. Build a small device matrix from your product's user numbers: the most used models, the oldest supported OS, the newest OS and one small screen. Cloud device farms rent real devices."
+   ],
+   "example": "DEVICE MATRIX (chosen from the app's own user numbers)\n| Device              | OS                | Why           |\n| Samsung mid-range   | Android, last year| most users    |\n| Budget phone, 4 GB  | Android, 3 yr old | low memory    |\n| Google Pixel        | Android, newest   | new OS first  |\n| iPhone, 2 yr old    | iOS, newest       | common iPhone |\n| Small iPhone        | iOS, oldest       | small screen  |\n\nINTERRUPT TESTS ON THE PAYMENT SCREEN\n| Interrupt                | Expected                    |\n| Incoming call, then back | same screen, data kept      |\n| App in background 5 min  | session rule is applied     |\n| Screen lock and unlock   | same screen                 |\n| Rotate the phone         | layout fits, data kept      |\n| Wi-Fi to mobile data     | request retried, one debit  |\n| Airplane mode on         | clear \"no internet\" message |\n\nINSTALL AND UPGRADE\n1 Fresh install of v2.4 -> first launch works\n2 Install v2.3, log in, add 2 items to the cart\n3 Install v2.4 over it -> still logged in, cart kept\n4 Uninstall, install again -> no old data, login needed\n\nADB (Android Debug Bridge) COMMANDS\nadb devices                   list the connected phones\nadb install -r shop-2.4.apk   install over the old version\nadb logcat > log.txt          save the device log for a bug\nadb shell pm clear com.shop.app     clear the app's data",
+   "practice": "Take any free app on your own phone, or an emulator from the free Android Studio. Run ten interrupt and network tests on one flow, such as search or sign-up: call, lock, rotate, background, airplane mode, switch from Wi-Fi to mobile data. Note the expected and actual result for each in a table.",
+   "quiz": [
+    {
+     "q": "Which steps describe a correct upgrade test of a mobile app?",
+     "options": [
+      "Uninstall the old version, restart the phone, install the new version, and check that the first launch works",
+      "Install the new version on a new phone, register a new user, and check that the registration is successful",
+      "Install the old version, log in and add data, install the new one over it, check login and data are kept",
+      "Install the new version, then install the old version over it, and check that the old screens are shown again"
+     ],
+     "answer": 2,
+     "why": "An upgrade test installs the new build over the old one with existing data, because that is what real users do through the store."
+    },
+    {
+     "q": "Which check needs a real device and cannot be trusted on an emulator?",
+     "options": [
+      "Battery use and heating during a long video call",
+      "The layout of the login screen on a small display",
+      "The text of the validation message for a blank field",
+      "The navigation from the home screen to the cart"
+     ],
+     "answer": 0,
+     "why": "Emulators run on computer hardware. Battery, heat, camera, sensors and real network behaviour must be checked on real phones."
+    },
+    {
+     "q": "Interview question: \"In a KYC (know your customer) flow the user denies the camera permission. What should the app do?\" Which answer is the best?",
+     "options": [
+      "Not crash, explain why the camera is needed, and offer settings or another upload option",
+      "Close itself at once, because the user cannot complete the flow without the camera permission",
+      "Keep showing the permission pop-up again and again until the user finally presses the Allow button",
+      "Turn the camera on silently in the background, because the KYC step is mandatory for the user"
+     ],
+     "answer": 0,
+     "why": "Denied permission is a normal user choice. The app must handle it politely, explain the need and keep the rest of the app usable."
+    }
+   ]
+  },
+  {
+   "id": "manual-16",
+   "level": "Advanced",
+   "title": "Non-functional checks a manual tester can do",
+   "intro": "Performance and security have specialist teams and tools, but a manual tester is the first person to notice a slow page, a form that cannot be used with the keyboard, or an order that another user can open. This lesson gives practical checks for usability, accessibility, compatibility, performance and security.",
+   "points": [
+    "Usability: can a new user finish the task without help? Check that labels and buttons use the same words everywhere, the main action is easy to see, error messages say what is wrong and how to fix it, typed data is not lost after an error, the user always knows where they are, and risky actions ask for confirmation. Watch a new person use the feature for five minutes. It teaches more than any checklist.",
+    "Accessibility means people with disabilities can use the product. The standard is WCAG (Web Content Accessibility Guidelines) with four principles: perceivable, operable, understandable and robust. It has three levels: A, AA and AAA. Most companies and laws aim at AA. In India, banks and government services are increasingly asked to follow accessibility rules.",
+    "Manual accessibility checks: use only the keyboard (Tab, Shift+Tab, Enter, Space, Esc) and see if every action is possible and the focus is visible. Images need alt text. Each field needs a label. Normal text needs a contrast ratio of at least 4.5:1 at level AA, and large text 3:1. The page must work at 200% zoom. Colour alone must not carry meaning.",
+    "Tools that help: Lighthouse inside Chrome dev tools and the axe DevTools and WAVE browser extensions find many accessibility problems automatically, but not all. Screen readers read the page aloud: NVDA (free, Windows), VoiceOver (Apple) and TalkBack (Android). Listen to one full flow with the screen off. Unlabelled buttons that are read only as \"button\" are a common bug.",
+    "Compatibility: the product must work on the agreed mix of browsers, operating systems, devices and screen sizes. Write this mix as a matrix in the test plan. Run the full suite on the most used combination and the main flows on the rest. Also check different system settings: large font size, dark mode, another language and another time zone.",
+    "Basic performance checks: in the Network tab, read the load time and the size of the page, and find the slowest and largest requests. Test with network throttling for a slow connection. Lighthouse gives a score and measures such as LCP (largest contentful paint), where 2.5 seconds or less is rated good. Load tests (expected users), stress tests (beyond the limit), spike and soak tests need tools such as JMeter.",
+    "Security awareness: OWASP (Open Worldwide Application Security Project) publishes the Top 10 web risks. Broken access control and injection are two well-known ones. Manual checks: change an id in the URL to see another user's data, type a quote or script text into inputs, and check that sessions end on logout, OTP tries are limited, and errors show no technical details. Test only systems you are allowed to test."
+   ],
+   "example": "ACCESSIBILITY QUICK CHECK: login page\n[x] Tab key reaches every field and button in a clear order\n[x] Focus is always visible (outline on the active element)\n[ ] Enter submits the form           -> BUG: only mouse works\n[x] Every input has a label that a screen reader announces\n[ ] Logo image has alt text          -> BUG: alt is missing\n[ ] Text contrast is 4.5:1 or more   -> BUG: grey hint 2.8:1\n[x] Page is usable at 200% zoom, no text is cut\n[x] Error is shown as text, not only as a red border\n\nSECURITY AWARENESS CHECKS (only on your own test system)\n| Check                              | Expected            |\n| Open /orders/1002 of another user  | 403 or 404          |\n| Type ' OR '1'='1 as login email    | normal error, no 500|\n| Save <script>alert(1)</script> as  | shown as plain text,|\n|   the profile name                 | no pop-up           |\n| Enter 10 wrong OTPs                | blocked or delayed  |\n| Password field                     | masked, not in URL  |\n| Open the site with http://         | redirect to https   |\n| Force a server error               | no stack trace shown|\n\nPERFORMANCE SMOKE (Network tab, \"Disable cache\" ticked)\nHome page load: 2.1 s on Wi-Fi | 6.8 s on a throttled network\nLargest file: banner image 1.9 MB -> BUG: compress it\nRequirement: under 3 s on a 4G connection",
+   "practice": "Pick the login or sign-up page of any demo site. Complete it with the keyboard only and note every problem. Run the Lighthouse report from Chrome dev tools and write down the performance and accessibility scores with the top three issues from each.",
+   "quiz": [
+    {
+     "q": "At WCAG level AA, what is the minimum contrast ratio between normal-size text and its background?",
+     "options": [
+      "2:1",
+      "3:1",
+      "4.5:1",
+      "10:1"
+     ],
+     "answer": 2,
+     "why": "WCAG AA asks for at least 4.5:1 for normal text and 3:1 for large text. Level AAA asks for 7:1 for normal text."
+    },
+    {
+     "q": "You change the order number in the URL from 1001 to 1002 and see the order of another customer. Which kind of security problem is this?",
+     "options": [
+      "SQL injection",
+      "Broken access control",
+      "Cross-site scripting",
+      "Weak password policy"
+     ],
+     "answer": 1,
+     "why": "The server did not check that the order belongs to the logged-in user. That is broken access control, a leading risk in the OWASP Top 10."
+    },
+    {
+     "q": "Interview question: \"What is the difference between load testing and stress testing?\" Which answer is the best?",
+     "options": [
+      "Load testing is done manually by one tester; stress testing is done by the customers after the product goes live",
+      "Load testing checks the page design on phones; stress testing checks the page design on large desktop screens",
+      "Load testing is for the database only; stress testing is for the user interface and the mobile application only",
+      "Load tests the expected number of users; stress goes beyond the limit to see how the system fails and recovers"
+     ],
+     "answer": 3,
+     "why": "Load testing checks behaviour at the expected volume. Stress testing pushes past the limit to find the breaking point and the recovery."
+    }
+   ]
+  },
+  {
+   "id": "manual-17",
+   "level": "Advanced",
+   "title": "Exploratory testing, metrics and test reports",
+   "intro": "Scripted test cases find the bugs you expected. Exploratory testing finds the ones nobody thought of. Managers then ask for numbers: how much is tested, how good is the build, can we release? This lesson covers charters, session-based testing, the SFDPOT heuristic, and metrics with worked numbers.",
+   "points": [
+    "Exploratory testing means learning the product, designing tests and running them at the same time, and using each result to decide the next test. It is not random clicking. It has a goal, a time limit and notes. Use it when requirements are thin, when a story is new, after the scripted cases pass, and around every bug you find, because bugs live in groups.",
+    "A charter is the mission of one session. A simple form is: Explore <area> with <resources or data> to discover <information>. Session-based testing gives each charter a time-box of 60 to 90 minutes without interruptions. The tester writes notes on what was tested, bugs, questions and ideas, and then has a short debrief with the lead. This makes exploratory work visible and countable.",
+    "SFDPOT is a memory aid for test ideas: Structure (what the product is made of: screens, files, services), Function (what it does), Data (what it takes in and gives out), Platform (what it depends on: browser, OS, device), Operations (how real users use it, including mistakes) and Time (timeouts, time zones, speed, two actions at once). Walk through the six words for any feature and write three ideas for each.",
+    "Progress metrics: test execution percentage is executed tests divided by planned tests. Pass rate is passed tests divided by executed tests. Requirement coverage is requirements with at least one executed test divided by all requirements. Always show the blocked and not-run counts with their reasons. They are the hidden risk in a report that looks green.",
+    "Quality metrics: defect density is the number of defects divided by size, where size can be thousand lines of code, stories or modules. It shows the weak areas. DRE (defect removal efficiency) is defects found before release divided by all defects found before and after release, times 100. Defect leakage is the share that escaped to production. A high DRE means the testing caught most bugs.",
+    "Reports: the daily status report has tests executed today and in total, pass, fail and blocked, new and open bugs by severity, blockers and the plan for tomorrow. The test summary report at the end of a release adds scope, coverage, open bugs with their risk, what was not tested, and a clear go or no-go recommendation. Write it for a busy reader, with the conclusion first.",
+    "Use metrics with care. Counting bugs per tester makes people log small bugs and avoid hard areas. A 100% pass rate with weak test cases means nothing. Use numbers to ask questions, for example \"why does the cart have three times the defect density of search?\", and never to rank people. Track the trend over releases more than a single value."
+   ],
+   "example": "EXPLORATORY CHARTER (one session)\nExplore  the coupon box on the cart page\nWith     expired, used and lower-case coupons, 2 browser\n         tabs and a slow network\nTo find  wrong totals and ways to get an extra discount\nTime-box 60 min    Tester: Asha    Build: 2.4.2\nNotes    14 ideas tested. BUG: \"save10\" in lower case is\n         rejected. BUG: coupon stays after cart is emptied.\n         QUESTION: is a coupon allowed on a sale item?\n\nTEST SUMMARY REPORT - RELEASE 2.4\nPlanned 240 | Passed 205 | Failed 17 | Blocked 6 | Not run 12\nExecuted (pass + fail)   222 of 240  = 92.5%\nPass rate                205 of 222  = 92.3%\nRequirement coverage     58 of 60    = 96.7%\nBugs found in testing    46 (Critical 2, High 9,\n                         Medium 21, Low 14)\nClosed 38 | Still open 8 (Medium 3, Low 5)\nDefect density  46 bugs / 23 stories = 2.0 per story\nRecommendation: GO. No Critical or High bug is open.\nRisk: 12 cases not run (wallet refund, sandbox was down)\n\n30 DAYS AFTER THE RELEASE\nBugs found by customers: 4\nDRE      46 / (46 + 4) x 100 = 92.0%\nLeakage  4 / (46 + 4) x 100 = 8.0%",
+   "practice": "Write a charter for the search feature of any demo shopping site. Run a 45-minute session with a timer and take notes: ideas tested, bugs and questions. Then make up numbers for a small release (planned, passed, failed, blocked, bugs before and after release) and calculate the pass rate, DRE and leakage.",
+   "quiz": [
+    {
+     "q": "The test team found 90 defects before release. Customers found 10 more after release. What is the defect removal efficiency (DRE)?",
+     "options": [
+      "10%",
+      "80%",
+      "90%",
+      "111%"
+     ],
+     "answer": 2,
+     "why": "DRE = found before release / (before + after) x 100 = 90 / 100 x 100 = 90%. The other 10% is the defect leakage."
+    },
+    {
+     "q": "Which line is a well-formed exploratory testing charter?",
+     "options": [
+      "Explore the money transfer screen with boundary amounts to discover rounding problems",
+      "Test the complete banking application fully and find all the bugs in it before the release",
+      "Step 1: open the login page. Step 2: enter the user name. Step 3: click the Login button",
+      "Execute test cases TC-01 to TC-40 from the regression suite and mark them pass or fail"
+     ],
+     "answer": 0,
+     "why": "A charter names the target, the resources or data, and the information to discover. It gives direction without scripted steps."
+    },
+    {
+     "q": "Interview question: \"Is exploratory testing the same as ad hoc testing?\" Which answer is the best?",
+     "options": [
+      "Yes. Both of them mean clicking around the application at random without any goal or any thinking",
+      "No. Exploratory testing is done only with automation tools; ad hoc testing is always done by hand",
+      "Yes. Both of them are done only by the end users during the user acceptance testing phase",
+      "No. Exploratory testing has a charter, a time-box and notes; ad hoc testing has no plan or record"
+     ],
+     "answer": 3,
+     "why": "Exploratory testing is structured and accountable through charters and session notes. Ad hoc testing is informal and leaves no record."
+    }
+   ]
+  },
+  {
+   "id": "manual-18",
+   "level": "Advanced",
+   "title": "Domain testing: banking, payments and e-commerce",
+   "intro": "Companies pay more for testers who understand the business. A tester who knows how a payment can fail finds bugs that others never look for. This lesson walks through real scenarios in e-commerce checkout, payments and banking. For more depth, see the Banking Domain course on this site.",
+   "points": [
+    "E-commerce flow: search, product page, cart, checkout, payment, order tracking, cancel, return and refund. Search: spelling mistakes, filters used together, sorting by price, out-of-stock items. Cart: quantity limits, the same item added twice, a price or stock change while the item waits in the cart, and whether the cart of a guest is kept after login.",
+    "Price calculation is where the money bugs are. Test the order of the steps: item total, discount, tax, delivery charge, wallet or reward points, and the final rounding. Test coupon rules: minimum cart value, maximum discount, expiry, one use per user, not valid on sale items, and what happens to the coupon when an item is removed and the cart falls below the minimum.",
+    "A payment has more than two results. Success: order confirmed, stock reduced, mail and SMS sent. Failure: no debit, cart kept. Pending: the bank has not replied yet. The dangerous case is money debited while the shop got no reply. The system must later confirm the order or refund the money automatically. It must never do both and never do neither.",
+    "Payment edge cases to run every release: double click on Pay, the Back button and refresh on the bank page, closing the browser during payment, session timeout while the OTP (one-time password) is typed, a wrong OTP three times, a card that is declined, and partial and full refunds. Use the test cards and test UPI ids of the payment gateway's sandbox, never real cards.",
+    "Banking basics: the customer has accounts, and money moves by transfers such as NEFT, IMPS and UPI in India. Test balance checks, per-transaction and daily limits, beneficiary rules such as a cooling period after adding, charges, and statements. Debit and credit must always match. After a failed transfer the amount must come back, and the reversal must be visible in the statement.",
+    "Controls in banking software: maker-checker means one user creates a transaction and a different user approves it. The same user must not be able to do both. An audit trail records who did what and when, and it cannot be edited. Sensitive data such as card, PAN and Aadhaar numbers is masked on screen, for example XXXX XXXX 1234. Sessions time out quickly.",
+    "Calculations in loans and deposits must be verified independently. Do the EMI (equated monthly instalment) or interest calculation yourself in a spreadsheet and compare it with the screen, the stored value and the printed document. Check rounding rules, leap years, the last instalment, and prepayment. A difference of one rupee across thousands of accounts is a serious defect."
+   ],
+   "example": "E-COMMERCE CHECKOUT: WORKED CALCULATION\nCart: 2 x 499 + 1 x 1299 + 3 x 150        = Rs 2,747\nCoupon SAVE10: 10% off, maximum Rs 200\n  10% of 2,747 = 274.70 -> capped at      = Rs 200\nDelivery: free when payable is Rs 499 +   = Rs 0\nAmount to pay                             = Rs 2,547\nTest ideas: is the cap applied? Is the coupon removed when\nan item is removed? Does the price change while in the cart?\n\nPAYMENT RESULT SCENARIOS\n| Case                      | Expected                    |\n| Success                   | order Confirmed, stock down |\n| Declined by the bank      | order Failed, no debit      |\n| User closes the bank page | Pending, then Failed        |\n| Debited, no reply to shop | Pending, then auto confirm  |\n|                           | or auto refund, never both  |\n| Double click on Pay       | one order and one debit     |\n| Back button after success | no second payment           |\n\nBANKING: EMI CHECK FOR A LOAN\nLoan Rs 2,00,000 at 12% a year for 24 months\nr = 12 / 12 / 100 = 0.01 per month, n = 24\nEMI = P x r x (1+r)^n / ((1+r)^n - 1) = 9414.69\nScreen shows Rs 9,415 (rounded to the nearest rupee)\nTotal paid 9,415 x 24 = Rs 2,25,960\nTotal interest = Rs 25,960",
+   "practice": "Open a spreadsheet and build an EMI calculator with the formula from the example. Compare your EMI for three loans with any public online EMI calculator. Then write 15 test scenarios for the checkout of any demo shopping site, with at least five about coupons and five about payment results.",
+   "quiz": [
+    {
+     "q": "A coupon gives 10% off with a maximum discount of Rs 200. The cart value is Rs 3,200. What discount should be applied?",
+     "options": [
+      "Rs 320",
+      "Rs 200",
+      "Rs 300",
+      "Rs 120"
+     ],
+     "answer": 1,
+     "why": "10% of 3,200 is 320, which is above the cap, so the discount is limited to Rs 200. Test just below, at and above the cap."
+    },
+    {
+     "q": "The customer's bank account is debited, but the shop never receives the reply and the order shows \"Pending\". What is the correct final behaviour?",
+     "options": [
+      "The order stays Pending for ever, and the customer must place a new order and pay again",
+      "The order is cancelled, and the money is kept by the shop as a charge for the failed order",
+      "The order is confirmed two times, so that the customer surely gets the product delivered",
+      "The system later either confirms the order or refunds the money automatically, never both"
+     ],
+     "answer": 3,
+     "why": "Systems reconcile pending payments with the gateway. The money must end in exactly one place: a confirmed order or a refund."
+    },
+    {
+     "q": "Interview question: \"What is maker-checker in a banking application?\" Which answer is the best?",
+     "options": [
+      "One user creates a transaction and the same user approves it from a second browser tab",
+      "One user creates a transaction and a different user must approve it before it is done",
+      "A report that compares the number of test cases made with the number of cases checked",
+      "A tool that makes test data for the bank and checks the data for duplicate accounts"
+     ],
+     "answer": 1,
+     "why": "Maker-checker is a control that needs two different people for one action, so that a single person cannot commit an error or fraud alone."
+    }
+   ]
+  },
+  {
+   "id": "manual-19",
+   "level": "Advanced",
+   "title": "Test leadership: reviews, root cause and automation",
+   "intro": "A senior tester is measured by the quality of the whole team's work, not by the count of their own bugs. This lesson covers reviewing and mentoring, improving the test process, root cause analysis (RCA), deciding what to automate, and handing test cases over to the automation team.",
+   "points": [
+    "Reviews are the cheapest quality tool. Review test cases against a checklist: every acceptance criterion covered, negative and boundary cases present, exact data, clear expected results, no duplicates, priority set. Review bug reports of juniors before triage. Give comments on the work, with an example of the better version, and keep them private and kind.",
+    "Mentoring: pair with a new tester for the first week on one story, from the requirement to the bug reports. Then give a small area to own fully. Explain why a test matters, not only what to click. Ask them to demo their testing to you. Praise good bug reports in front of the team. A lead who hides knowledge to stay important stops growing.",
+    "Root cause analysis is done for every serious bug that escaped to production. The 5 Whys method asks \"why?\" again and again until you reach a cause in the process that you can fix, not a person. A fishbone diagram groups causes under headings such as requirement, design, code, testing, environment and data. Every RCA must end with actions, each with an owner and a date.",
+    "Test process improvement uses data. Sort the escaped bugs by root cause: requirement gap, missed test case, not enough regression, environment difference, wrong test data. Fix the biggest group first. Typical improvements: a story checklist in refinement, a stronger definition of done, a smoke test in the pipeline, better test data, and reviews of test cases. Change one thing at a time and measure.",
+    "When to automate: tests that are run often, on stable features, with clear expected results and high business risk, such as smoke and regression suites, and data-driven checks with many input sets. Do not automate one-time tests, screens that are still changing, usability and look-and-feel checks, or exploratory work. Automation checks. It does not explore.",
+    "Do the simple return calculation before you ask for automation. Compare the manual effort per run with the cost to build the scripts plus the effort to run and maintain them. The break-even is the build cost divided by the saving per run. If the suite runs twice a week, break-even comes quickly. If it runs twice a year, automation will not pay back.",
+    "Handing over to automation: good manual test cases are the input. Mark the candidates, make every step and all data exact, keep one expected result per check, remove dependencies between cases, and provide test users and data that can be reset. Ask developers for stable element ids on the screens. See the Automation Testing and Playwright with TypeScript courses on this site for the next step."
+   ],
+   "example": "ROOT CAUSE ANALYSIS: 5 WHYS\nProblem: customers got the 10% coupon twice in production.\nWhy 1? The Apply request was processed two times.\nWhy 2? The server did not check if a coupon was already\n       applied to the cart.\nWhy 3? The story said only \"disable the button on click\".\nWhy 4? The acceptance criteria covered the UI, not the API.\nWhy 5? Refinement has no step that asks \"what if the API\n       is called directly or twice?\"\nRoot cause: requirement gap + no API-level negative tests\nActions   : 1 Server check and its test (Kiran, this sprint)\n            2 \"Double submit\" added to the story checklist\n            3 API negative cases added to regression (Asha)\n\nSHOULD WE AUTOMATE THE REGRESSION SUITE?\nManual run     120 cases x 5 min           = 10 h per run\nBuild cost     scripts and framework       = 160 h\nAutomated run  1 h watching + 2 h upkeep   = 3 h per run\nSaving         10 - 3                      = 7 h per run\nBreak-even     160 / 7 = 22.9  ->  23 runs\nAt 2 runs a week: about 12 weeks. Decision: automate.\n\nHANDOVER TO THE AUTOMATION TEAM\n- P1 regression cases tagged \"automation-candidate\"\n- Each case: exact steps, exact data, one expected result\n- Stable features only, no screens that still change\n- Test users and data that can be reset before each run",
+   "practice": "Think of a real bug you have seen in any app, or use \"OTP SMS arrives after the OTP has expired\". Write a 5 Whys analysis that ends in a process cause, with three actions. Then take 10 test cases you wrote earlier in this course and mark which ones you would automate, with one line of reason each.",
+   "quiz": [
+    {
+     "q": "Building an automated suite costs 100 hours. Each automated run saves 5 hours compared with a manual run. After how many runs does the automation break even?",
+     "options": [
+      "20 runs",
+      "5 runs",
+      "105 runs",
+      "500 runs"
+     ],
+     "answer": 0,
+     "why": "Break-even = build cost / saving per run = 100 / 5 = 20 runs. After that, each run gives a real saving."
+    },
+    {
+     "q": "Which set of tests is the best candidate for automation?",
+     "options": [
+      "A usability review of the new home page design with five users",
+      "A one-time check of the data migration for a single release",
+      "The regression pack of a stable feature, run in every sprint",
+      "Exploratory sessions on a screen that changes every week"
+     ],
+     "answer": 2,
+     "why": "Automation pays back for stable, repeated tests with clear expected results. One-time, changing or judgement-based tests stay manual."
+    },
+    {
+     "q": "Interview question: \"A critical bug escaped to production. What do you do as the test lead?\" Which answer is the best?",
+     "options": [
+      "Find the tester who missed the bug and report the name to the manager before anything else",
+      "Help reproduce and verify the fix first, then run a blame-free RCA and add tests and process actions",
+      "Explain to the customer that the testers cannot find all the bugs and close the discussion",
+      "Wait for the developers to fix it and stay silent, because the bug is in the code and not in the tests"
+     ],
+     "answer": 1,
+     "why": "First limit the damage, then learn. A good RCA finds the process gap, and the lead owns the actions that stop the same escape again."
+    }
+   ]
+  },
+  {
+   "id": "manual-20",
+   "level": "Advanced",
+   "title": "Mini project, interview questions and career path",
+   "intro": "This last lesson puts the whole course into one small project that you can do alone and show in an interview: testing a personal loan application form from requirements to the summary report. It ends with common interview questions with model answers, and the career paths open to a tester.",
+   "points": [
+    "Project steps 1 and 2: read the rules of the QuickLoan form in the example and write your queries first. Then list the scenarios: valid application, each field's boundaries, PAN (the Indian tax id) format, EMI (equated monthly instalment) above half of the income, duplicate application, Back and refresh, and session timeout. Build an RTM (requirement traceability matrix) that links every rule to its scenarios.",
+    "Project steps 3 and 4: design test cases with boundary values for age, income, amount and tenure, and a decision table for the approve or reject rule. Verify the EMI yourself in a spreadsheet. Execute, and write a bug report for every failure with steps, data, actual and expected result. Finish with a one-page summary: counts, open bugs, risks and a go or no-go recommendation.",
+    "Interview: \"Explain the bug life cycle.\" Model answer: \"I log the bug as New. In triage it is assigned to a developer, who fixes it and marks it Fixed. I retest on the new build. If it passes I close it. If not I reopen it with new evidence. A bug can also be rejected, marked duplicate or deferred. Then I run regression around the fix.\"",
+    "Interview: \"When do you stop testing?\" Model answer: \"When the exit criteria in the test plan are met: planned tests executed, required pass rate reached, no critical or high bug open, and requirement coverage complete. If the deadline comes first, I report what is not tested and the risk, and the product owner decides.\"",
+    "Interview: \"The developer says it is not a bug. What do you do?\" Model answer: \"I check the requirement again. If it supports me, I show the acceptance criterion and reproduce the bug on the developer's build. If the requirement is unclear, I ask the product owner to decide and I record the answer in the ticket. I keep the discussion about the behaviour, not the person.\"",
+    "Interview: \"Tell me about a good bug you found.\" Prepare one true story in four parts: the situation, what you tested and why, the bug and its impact, and what the team changed afterwards. Also prepare: how to test a login page, a lift or a pen, and the difference pairs from this course (severity and priority, smoke and sanity, retesting and regression).",
+    "Career path: junior tester, tester, senior tester, test lead, test manager. Other branches are automation engineer or SDET (software development engineer in test), API and performance testing, security testing, business analyst and product owner. Next steps on this site: SQL, Postman and API Testing, Automation Testing, Playwright with TypeScript, and ISTQB Foundation for the certificate exam."
+   ],
+   "example": "MINI PROJECT: \"QUICKLOAN\" PERSONAL LOAN FORM\nRules: age 21-58 | income Rs 25,000 or more a month |\namount Rs 50,000-5,00,000 | tenure 12-60 months | PAN =\n5 letters + 4 digits + 1 letter | EMI <= 50% of income\n\n1 QUERIES    Is age counted on the date of application?\n             Is a PAN in lower case accepted?\n2 SCENARIOS  TS-01 Apply with all valid data\n             TS-02 Boundaries of age, amount, tenure, income\n             TS-03 PAN format     TS-04 EMI above 50%\n             TS-05 Second application with the same PAN\n3 BOUNDARY VALUES (2-value)\n  Age    20 21 58 59          Tenure 11 12 60 61\n  Amount 49,999 50,000 5,00,000 5,00,001\n  Income 24,999 25,000\n  PAN    ABCDE1234F accepted | ABCD1234F, ABCDE12345: error\n4 CALCULATION CASES (rate 14% a year, income Rs 25,000)\n  Rs 3,00,000 for 36 months: EMI Rs 10,253\n  Limit is Rs 12,500 -> accept\n  Rs 5,00,000 for 12 months: EMI Rs 44,894 -> reject\n5 BUG  LOAN-31, High: age 58 is rejected with \"Maximum age\n  is 58\". Boundary bug: the code checks age < 58.\n6 SUMMARY  Planned 64 | Passed 55 | Failed 6 | Blocked 3\n  Pass rate 55 of 64 = 85.9%\n  Bugs 9: Critical 1, High 3, Medium 3, Low 2\n  Recommendation: NO GO until the Critical bug LOAN-27\n  (wrong EMI for 60 months) and the 3 High bugs are fixed",
+   "practice": "Do the mini project fully for the QuickLoan rules, or for the checkout of any demo shopping site: a query list, an RTM, 10 scenarios, 25 test cases in a spreadsheet, 3 sample bug reports and a one-page summary report. Keep the files in a folder or on GitHub and mention the project in your resume.",
+   "quiz": [
+    {
+     "q": "The QuickLoan form accepts ages 21 to 58. Which values does 2-value boundary value analysis give for age?",
+     "options": [
+      "21, 40, 58",
+      "20, 22, 57, 59",
+      "0, 21, 58, 100",
+      "20, 21, 58, 59"
+     ],
+     "answer": 3,
+     "why": "Each boundary is tested with its nearest invalid neighbour: 20 and 21 at the lower edge, 58 and 59 at the upper edge."
+    },
+    {
+     "q": "A PAN must be 5 letters, then 4 digits, then 1 letter. Which test value is a valid PAN format?",
+     "options": [
+      "ABCD12345F",
+      "ABCDE12345",
+      "ABCDE1234F",
+      "ABCDE-1234-F"
+     ],
+     "answer": 2,
+     "why": "ABCDE1234F has 5 letters, 4 digits and 1 letter. The others have a wrong count of letters or digits, or extra characters."
+    },
+    {
+     "q": "Interview question: \"How do you decide that testing is complete?\" Which answer is the best?",
+     "options": [
+      "When the agreed exit criteria are met, or the remaining risk is formally accepted",
+      "When the tester feels that the application has no more bugs left in any of the modules",
+      "When every possible input and combination has been tested on every device and browser",
+      "When the developers say that the code is complete and that no more builds will be given"
+     ],
+     "answer": 0,
+     "why": "Exhaustive testing is impossible. Completion is judged by exit criteria such as coverage, pass rate and open bugs, plus accepted risk."
+    }
+   ]
+  }
+ ]
+}
