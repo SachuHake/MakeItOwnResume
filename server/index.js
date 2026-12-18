@@ -3,7 +3,7 @@ const path = require('path');
 const express = require('express');
 const { db } = require('./db');
 const crypto = require('crypto');
-const { hashPassword, verifyPassword, signToken, readToken, SESSION_MINUTES } = require('./auth');
+const { hashPassword, verifyPassword, signToken, readToken, SESSION_MINUTES, useSecret } = require('./auth');
 const { sendMail, resetEmail, mailConfigured } = require('./mailer');
 const { resumePdf, templates } = require('./pdf');
 const upi = require('./upigateway');
@@ -38,6 +38,15 @@ const SETTING_DEFAULTS = {
   house_upi_name: (process.env.HOUSE_UPI_NAME || '').trim() || 'Make It Own Resume',
 };
 const CLOSED_DEFAULT = 'The website is closed right now. Please come back later.';
+// Login signing key: kept in the database (unless TOKEN_SECRET is set), so a deploy or restart does not log everyone out.
+if (!process.env.TOKEN_SECRET) {
+  let row = db.prepare("SELECT value FROM settings WHERE key = 'token_secret'").get();
+  if (!row) {
+    db.prepare("INSERT INTO settings (key, value) VALUES ('token_secret', ?) ON CONFLICT(key) DO NOTHING").run(crypto.randomBytes(32).toString('hex'));
+    row = db.prepare("SELECT value FROM settings WHERE key = 'token_secret'").get();
+  }
+  useSecret(row && row.value);
+}
 // ---------- template price levels ----------
 // Level 0 (Simple) costs the lowest price; each level up adds price_step. Levels come from public/templates.js.
 function priceTiers(base, step) {

@@ -34,17 +34,20 @@
 
   // ---------- api ----------
   // The server renews the login on every request (5-minute sliding session): keep the newest token.
-  function takeToken(res) { const t = res.headers.get('X-Session-Token'); if (t && store.token) { store.token = t; lastServer = Date.now(); } }
+  // Only when the stored login is still the one this request sent: another tab may have logged in since.
+  function takeToken(res, sent) { const t = res.headers.get('X-Session-Token'); if (t && store.token && store.token === sent) { store.token = t; lastServer = Date.now(); } }
   let lastServer = Date.now();
   async function api(path, opts = {}) {
+    const sent = store.token;
     const res = await fetch(API + path, {
       method: opts.method || 'GET',
-      headers: { 'Content-Type': 'application/json', ...(store.token ? { Authorization: 'Bearer ' + store.token } : {}) },
+      headers: { 'Content-Type': 'application/json', ...(sent ? { Authorization: 'Bearer ' + sent } : {}) },
       body: opts.body ? JSON.stringify(opts.body) : undefined,
     });
-    takeToken(res);
+    takeToken(res, sent);
     const data = await res.json().catch(() => ({}));
-    if (res.status === 401 && store.token) { store.token = null; me = null; }
+    // An expired login is cleared only if it is still the stored one (an old tab must not log out a new login).
+    if (res.status === 401 && sent) { if (store.token === sent) store.token = null; me = null; }
     // The super admin switched the website OFF while this page was open: show the closed screen.
     if (res.status === 503 && data.closed && !config.closed) { config.closed = true; config.closedMessage = data.error; setTimeout(route); }
     if (!res.ok) throw new Error(data.error || 'Request failed');
@@ -880,8 +883,9 @@
 
   // The PDF is made on the server (real text, ATS-readable) and only for paid resumes.
   async function downloadPdf(id, state) {
-    const res = await fetch(`${API}/api/resumes/${id}/pdf`, { headers: { Authorization: 'Bearer ' + store.token } });
-    takeToken(res);
+    const sent = store.token;
+    const res = await fetch(`${API}/api/resumes/${id}/pdf`, { headers: { Authorization: 'Bearer ' + sent } });
+    takeToken(res, sent);
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Could not create the PDF');
     const blob = await res.blob();
     const fileName = ((state.data.fullName || 'resume').trim().replace(/[^\w]+/g, '_') || 'resume') + '_Resume.pdf';
@@ -1194,7 +1198,7 @@
     // ---- super admin: prices, UPIGateway, business details ----
     // In-house UPI: ON / OFF switch, UPI ID and payee name (super admin). The QR code customers scan pays this UPI ID.
     function houseUpiSettings(st) {
-      return `<h3 class="tbl-title" style="margin-top:10px">${ui('lock', 18)} UPI payments (QR to your UPI ID) <span class="badge ${st.houseUpi ? 'ok' : 'bad'}">${st.houseUpi ? 'ON' : 'OFF'}</span></h3>
+      return `<h3 class="tbl-title" style="margin-top:10px">${ui('lock', 18)} <span>UPI payments <span class="muted small" style="font-weight:400">QR to your UPI ID</span></span> <span class="badge ${st.houseUpi ? 'ok' : 'bad'}">${st.houseUpi ? 'ON' : 'OFF'}</span></h3>
         <label class="row" style="gap:10px;align-items:center;cursor:pointer;margin-bottom:6px"><input type="checkbox" class="tgl" role="switch" id="stHouseOn" ${st.houseUpi ? 'checked' : ''}> <b id="stHouseLbl">${st.houseUpi ? 'ON: customers pay by scanning a UPI QR code' : 'OFF: customers cannot pay by UPI QR'}</b></label>
         <div class="grid2">
           <div class="field"><label>Your UPI ID</label><input id="stHouseVpa" maxlength="320" autocomplete="off" spellcheck="false" placeholder="yourname@oksbi" value="${esc(st.houseVpa || '')}"></div>
@@ -1270,7 +1274,7 @@
           <p class="small muted" style="margin:-4px 0 8px">In the UPIGateway portal, set the <b>Webhook URL</b> to <code class="wrap-any">${esc(st.webhookUrl)}</code> (recommended; payments also confirm without it). ${st.upiKeySet ? '<label class="small" style="display:inline-flex;gap:6px;align-items:center;margin-left:4px"><input type="checkbox" id="stUpiClear" style="width:auto"> Turn UPI payments off (remove key)</label>' : ''}</p>
           ${st.upiMock ? '<p class="small" style="margin:-4px 0 8px;color:#b45309">Mock mode is on (UPIGATEWAY_MOCK=1 in .env): payments are fake. Remove it before going live.</p>' : ''}`}
 
-          <h3 class="tbl-title" style="margin-top:10px">${ui('idcard', 18)} Business details <span class="muted small" style="font-weight:400">shown on Contact, Terms and Privacy pages</span></h3>
+          <h3 class="tbl-title" style="margin-top:10px">${ui('idcard', 18)} <span>Business details <span class="muted small tbl-sub">shown on Contact, Terms and Privacy pages</span></span></h3>
           <div class="grid2">
             <div class="field"><label>Business / owner name</label><input id="stBiz" value="${esc(st.bizName || '')}" maxlength="100"></div>
             <div class="field"><label>Support email</label><input id="stMail" type="email" value="${esc(st.supportEmail || '')}" placeholder="support@yourdomain.com"></div>
@@ -1333,6 +1337,20 @@
     }
     await draw();
   }
+
+  // ---------- tables on phones ----------
+  // Every table gets its column names on each cell (data-label), so on a phone each row shows as a labelled card
+  // instead of a table wider than the screen (see "Tables on phones" in theme.css).
+  function stackTables() {
+    $app.querySelectorAll('table').forEach((tb) => {
+      const rows = [...tb.rows], head = rows[0];
+      if (!head || !head.cells.length || head.cells[0].tagName !== 'TH') return;
+      const labels = [...head.cells].map((c) => c.textContent.trim());
+      head.classList.add('t-head'); tb.classList.add('t-stack');
+      rows.slice(1).forEach((r) => [...r.cells].forEach((c, i) => { if (!c.hasAttribute('data-label')) c.setAttribute('data-label', labels[i] || ''); }));
+    });
+  }
+  new MutationObserver(stackTables).observe($app, { childList: true, subtree: true });
 
   // ---------- automatic logout after 5 minutes of no activity ----------
   // Any click, tap, key, scroll or typing counts as activity (shared by all tabs through localStorage).

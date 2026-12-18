@@ -26,7 +26,10 @@ function loadSecret() {
   if (!fs.existsSync(file)) fs.writeFileSync(file, crypto.randomBytes(32).toString('hex'), { mode: 0o600 });
   return fs.readFileSync(file, 'utf8').trim();
 }
-const SECRET = loadSecret();
+let SECRET = loadSecret();
+// index.js replaces the key with one kept in the database (when TOKEN_SECRET is not set), so logins survive
+// deploys and restarts on hosts whose disk is wiped (Render).
+function useSecret(s) { if (s && !process.env.TOKEN_SECRET) SECRET = s; }
 // A login lasts SESSION_MINUTES (default 5) after the user's last activity: every logged-in request
 // gets a renewed token (see auth() in index.js), so only an idle session runs out.
 const SESSION_MINUTES = Math.max(1, Number(process.env.SESSION_MINUTES ?? 5) || 5);
@@ -53,4 +56,4 @@ function readToken(token) {
   } catch { return null; }
 }
 
-module.exports = { hashPassword, verifyPassword, signToken, readToken, SESSION_MINUTES };
+module.exports = { hashPassword, verifyPassword, signToken, readToken, SESSION_MINUTES, useSecret };
