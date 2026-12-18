@@ -95,10 +95,11 @@
     const h = location.hash || '#/';
     const link = (href, label, icon) => `<a href="${href}" title="${label}" aria-label="${label}" class="${h.startsWith(href) && href !== '#/' ? 'active' : ''}">${icon ? ui(icon, 16) : ''}<span>${label}</span></a>`;
     const chip = () => `<span class="user-chip" title="${esc(me.email)}"><span class="av">${esc((me.name || '?').trim()[0] || '?').toUpperCase()}</span><span class="nm">${esc((me.name || '').trim())}</span>${isAdmin(me) ? `<span class="role-tag ${me.role}">${ROLE_LABEL[me.role]}</span>` : ''}</span>`;
+    $nav.classList.toggle('nav-admin', !!me && isAdmin(me));
     if (!me) {
       $nav.innerHTML = `${link('#/templates', 'Templates', 'grid')}<a class="pill" href="#/login">Log in</a><a class="pill" href="#/register">Sign up free</a>`;
     } else if (isAdmin(me)) {
-      $nav.innerHTML = `${link('#/admin', 'Admin panel', 'shield')}${link('#/dashboard', 'My resumes', 'file')}${chip()}<button id="logout" title="Log out">${ui('logout', 16)}</button>`;
+      $nav.innerHTML = `<a href="#/admin" title="Control panel" aria-label="Control panel" class="cp-link ${h.startsWith('#/admin') ? 'active' : ''}">${ui('shield', 16)}<span>Control panel</span></a>${link('#/dashboard', 'My resumes', 'file')}${chip()}<button id="logout" title="Log out">${ui('logout', 16)}</button>`;
     } else {
       $nav.innerHTML = `${link('#/dashboard', 'My resumes', 'file')}${link('#/templates', 'Templates', 'grid')}${link('#/payments', 'Payments', 'rupee')}${chip()}<button id="logout" title="Log out">${ui('logout', 16)}</button>`;
     }
@@ -1035,7 +1036,7 @@
       ]);
       if (location.hash !== '#/admin') return;
       $app.innerHTML = `
-        <div class="page-head"><div><div class="eyebrow">Control centre</div><h1>Admin panel</h1></div></div>
+        <div class="page-head"><div><div class="eyebrow">Control centre</div><h1>Control panel</h1></div></div>
         ${config.closed ? `<div class="card" style="border:2px solid #dc2626;color:#991b1b;margin-bottom:14px;padding:12px 16px"><b>The website is OFF.</b> Customers cannot use it. ${isSuper(me) ? 'Switch it ON in Settings.' : 'Only a super admin can switch it ON.'}</div>` : ''}
         <div class="stats kpis">
           <div class="kpi kpi-feat"><span class="kpi-ico">${ui('rupee', 22)}</span><span class="kpi-lbl">Revenue</span><b class="kpi-val">₹${Number(stats.revenue).toLocaleString('en-IN')}</b><span class="kpi-sub">from approved payments</span></div>
@@ -1273,6 +1274,8 @@
     // The Log in and Sign up buttons still work, since they change the page after this start-up.
     const startsOnLogin = !me && /^#\/(login|register|dashboard|edit\/\d+|pay\/\d+|pass|payments|admin)$/.test(location.hash);
     if (!location.hash || location.hash === '#' || location.hash === '#/' || startsOnLogin) history.replaceState(null, '', '#/templates');
+    // Admins always start on the Control panel (website and app).
+    if (me && isAdmin(me) && /^(#?\/?|#\/(templates|login|register))$/.test(location.hash)) history.replaceState(null, '', '#/admin');
     route();
   })();
 })();

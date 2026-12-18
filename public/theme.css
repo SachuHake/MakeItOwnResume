@@ -638,3 +638,28 @@ a.pill + a.pill { margin-left: 8px; }
   .kpi-lbl { font-size: 11px; }
   .kpi-sub { font-size: 11.5px; }
 }
+
+/* ---------- Admin top bar on phones ----------
+   [🛡 Control panel] [S  Admin name  Super admin]        [📄] [⎋]
+   The Control panel button keeps its icon and name; the admin's name sits right beside it. */
+@media (max-width: 720px) {
+  #nav.nav-admin { flex-wrap: nowrap; overflow: visible; gap: 6px; width: 100%; }
+  #nav.nav-admin .cp-link { order: 1; flex: none; padding: 7px 12px; border-radius: 12px; font-weight: 600; }
+  #nav.nav-admin a.cp-link.cp-link .ui-ico + span { display: inline; }
+  #nav.nav-admin .cp-link:not(.active) { background: #fff; border: 1px solid #ece9f5; box-shadow: var(--shadow-sm); }
+  #nav.nav-admin .cp-link.active { color: #fff; background: var(--grad); box-shadow: 0 4px 14px rgba(124,58,237,.3); }
+  #nav.nav-admin .user-chip { order: 2; margin-left: 0; flex: 0 1 auto; min-width: 0; padding: 2px 10px 2px 2px; }
+  #nav.nav-admin .user-chip .nm { display: inline; }
+  #nav.nav-admin .user-chip .role-tag { display: none; }
+  #nav.nav-admin a[href="#/dashboard"] { order: 3; margin-left: auto; }
+  #nav.nav-admin #logout { order: 4; margin-left: 0; }
+}
+@media (min-width: 440px) and (max-width: 720px) {
+  #nav.nav-admin .user-chip .role-tag { display: inline-flex; }
+}
+@media (max-width: 380px) {
+  #nav.nav-admin { gap: 4px; }
+  #nav.nav-admin .cp-link { padding: 7px 9px; font-size: 13px; gap: 5px; }
+  #nav.nav-admin .user-chip { padding-right: 8px; font-size: 12.5px; gap: 5px; }
+  #nav.nav-admin a[href="#/dashboard"], #nav.nav-admin #logout { padding: 6px 5px; }
+}
