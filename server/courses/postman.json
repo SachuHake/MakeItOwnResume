@@ -1,0 +1,735 @@
+{
+  "id": "postman",
+  "title": "Postman and API Testing",
+  "about": "Learn API testing from zero with Postman: HTTP and REST basics, requests, authentication, variables, test scripts, data-driven runs, Newman, CI/CD, security checks and interview preparation.",
+  "outcome": [
+    "Explain REST, HTTP methods, status codes, headers and JSON with confidence in an interview",
+    "Send and save GET, POST, PUT, PATCH and DELETE requests with authentication in Postman",
+    "Write test scripts with pm.test and pm.expect, chain requests and validate JSON schemas",
+    "Design positive, negative, boundary and security test cases for any API endpoint",
+    "Run collections with Newman in a CI pipeline and present a project on GitHub"
+  ],
+  "exam": "Postman's own badges, such as Postman API Fundamentals Student Expert, are given only by Postman. What employers look for is proof of work: a public Postman collection or a GitHub repository with your collection, data files and CI run.",
+  "lessons": [
+    {
+      "id": "post-01",
+      "level": "Basic",
+      "title": "What an API Is and Why We Test It",
+      "intro": "Before you open Postman you must know what you are testing. This lesson explains APIs, client and server, REST and JSON, and why companies test the API layer before the screen.",
+      "points": [
+        "API means Application Programming Interface. It is a set of rules that lets one program ask another program for data or work. When a food app shows restaurants, the app calls an API and the server sends back the list. There is no screen in between, only a request and a response.",
+        "Client and server: the client sends the request (a mobile app, a browser, or Postman). The server receives it, runs the business logic, talks to the database and sends the response. In API testing, Postman plays the role of the client.",
+        "REST is the most common style for web APIs. Everything is a resource with its own URL, for example /users or /users/7. You act on a resource with HTTP methods such as GET and POST. REST is stateless: every request must carry all the information the server needs, because the server does not remember the previous request.",
+        "JSON is the usual data format. An object is written in curly brackets with \"key\": value pairs, and an array is written in square brackets. Values can be a string, number, true or false, null, another object or an array. Keys and strings always use double quotes.",
+        "An endpoint is one URL plus one method, for example GET /posts/1. The base URL is the common first part (https://jsonplaceholder.typicode.com) and the path is the rest (/posts/1).",
+        "Why test APIs: the business rules live in the API, not in the screen. API tests run in milliseconds, need no browser, and can start before the UI is built. This is the test pyramid: many unit tests at the bottom, a good number of API tests in the middle, and only a few slow UI tests at the top.",
+        "A bug found at the API layer is cheaper to fix and easier to locate. If the API returns a wrong price, every app that uses it shows a wrong price, so one API test protects many screens."
+      ],
+      "example": "Request (sent by the client)\n  GET https://jsonplaceholder.typicode.com/users/1\n  Accept: application/json\n\nResponse (sent by the server)\n  Status: 200 OK\n  Content-Type: application/json; charset=utf-8\n\n  {\n    \"id\": 1,\n    \"name\": \"Leanne Graham\",\n    \"email\": \"Sincere@april.biz\",\n    \"address\": { \"city\": \"Gwenborough\" },\n    \"company\": { \"name\": \"Romaguera-Crona\" }\n  }\n\nReading it\n  resource  : users, item number 1\n  method    : GET (read only)\n  \"address\" : an object inside the object (nested JSON)",
+      "practice": "Open https://jsonplaceholder.typicode.com/users/1 in your browser. Write down three keys with a string value, one key with a number value and one key whose value is another object.",
+      "quiz": [
+        {
+          "q": "In API testing with Postman, what role does Postman play?",
+          "options": [
+            "The client that sends requests to the server",
+            "The server that stores the data",
+            "The database behind the API",
+            "The browser that draws the screen"
+          ],
+          "answer": 0,
+          "why": "Postman sends requests and shows responses, exactly like a mobile app or browser would. That is the client role."
+        },
+        {
+          "q": "What does \"stateless\" mean for a REST API?",
+          "options": [
+            "The API never returns a status code",
+            "The API can only read data and never change it",
+            "Each request carries everything the server needs; the server does not remember earlier requests",
+            "The server keeps the user logged in forever"
+          ],
+          "answer": 2,
+          "why": "In REST the server keeps no memory of earlier calls, so every request must bring its own data, such as the token."
+        },
+        {
+          "q": "Interview question: why does the test pyramid suggest more API tests than UI tests?",
+          "options": [
+            "UI tests cannot find any bugs",
+            "API tests are faster, more stable and can start before the UI is ready",
+            "API tests do not need test cases",
+            "UI tests are not allowed in agile projects"
+          ],
+          "answer": 1,
+          "why": "API tests run in milliseconds without a browser and check the business logic directly, so teams keep many of them and only a few UI tests."
+        }
+      ]
+    },
+    {
+      "id": "post-02",
+      "level": "Basic",
+      "title": "HTTP in Depth: Methods, Status Codes, Headers",
+      "intro": "Every API call is an HTTP request and response. If you can read the method, the URL, the headers, the body and the status code, you can test any REST API and answer most interview questions.",
+      "points": [
+        "Methods map to CRUD. GET reads data. POST creates a new resource. PUT replaces the whole resource. PATCH changes only the fields you send. DELETE removes the resource. GET and DELETE normally have no request body; POST, PUT and PATCH do.",
+        "Safe and idempotent. A safe method does not change data (GET, HEAD, OPTIONS). An idempotent method gives the same final result on the server when you repeat the same request many times: GET, PUT and DELETE are idempotent. POST is not, because sending it twice can create two records. PATCH is not guaranteed to be idempotent.",
+        "Status codes come in families. 2xx is success: 200 OK, 201 Created, 204 No Content. 3xx is redirect: 301 Moved Permanently, 302 Found, 304 Not Modified. 4xx is a client mistake: 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 405 Method Not Allowed, 409 Conflict, 415 Unsupported Media Type, 422 Unprocessable Content, 429 Too Many Requests.",
+        "5xx means the server failed: 500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable, 504 Gateway Timeout. Rule for testers: bad input from the client must give a 4xx with a clear message. If bad input gives a 500, that is a bug, because the server crashed instead of validating.",
+        "Headers are key and value pairs with extra information. Content-Type tells the format of the body you send (application/json). Accept tells the format you want back. Authorization carries the credentials. The response also has headers, for example Content-Type and Cache-Control.",
+        "Path parameter and query parameter. A path parameter is part of the path and identifies one resource: /posts/1. A query parameter comes after a question mark and filters, sorts or pages a list: /posts?userId=1&_limit=5. Many parameters are joined with the & sign.",
+        "The request body (payload) holds the data for POST, PUT and PATCH, normally as JSON. The response body holds the result. Always check three things together: status code, body and headers."
+      ],
+      "example": "Request\n  POST https://jsonplaceholder.typicode.com/posts\n  Content-Type: application/json\n  Accept: application/json\n\n  {\n    \"title\": \"My first post\",\n    \"body\": \"Learning API testing\",\n    \"userId\": 1\n  }\n\nResponse\n  Status: 201 Created\n  Content-Type: application/json; charset=utf-8\n\n  {\n    \"title\": \"My first post\",\n    \"body\": \"Learning API testing\",\n    \"userId\": 1,\n    \"id\": 101\n  }\n\nPath parameter :  GET /posts/1            -> one post\nQuery parameter:  GET /posts?userId=1     -> posts of user 1\nNot found      :  GET /posts/9999         -> 404 Not Found",
+      "practice": "Without opening any tool, write the method and the expected status code for these four actions on /posts: read post 5, create a post, change only the title of post 5, read post 9999. Then check your answers against the lesson.",
+      "quiz": [
+        {
+          "q": "Which set contains only idempotent HTTP methods?",
+          "options": [
+            "GET, POST, PUT",
+            "POST, PATCH, DELETE",
+            "POST, PUT, PATCH",
+            "GET, PUT, DELETE"
+          ],
+          "answer": 3,
+          "why": "Repeating GET, PUT or DELETE leaves the server in the same final state. POST can create a new record every time."
+        },
+        {
+          "q": "A tester sends a text value in a numeric field and the API returns 500 Internal Server Error. What is the right conclusion?",
+          "options": [
+            "It is correct, because 500 means the input was wrong",
+            "It is a bug: invalid input should give a 4xx such as 400 or 422 with a clear message",
+            "It is correct, because every error returns 500",
+            "It cannot be judged without the UI"
+          ],
+          "answer": 1,
+          "why": "A 5xx means the server failed. Bad input is a client mistake, so the server must validate it and answer with a 4xx."
+        },
+        {
+          "q": "In the URL /posts?userId=1&_limit=5 what are userId and _limit?",
+          "options": [
+            "Path parameters",
+            "Request headers",
+            "Query parameters",
+            "Fields of the request body"
+          ],
+          "answer": 2,
+          "why": "Everything after the question mark is a query parameter, written as key=value and joined with &."
+        }
+      ]
+    },
+    {
+      "id": "post-03",
+      "level": "Basic",
+      "title": "Postman Tour and Your First GET Request",
+      "intro": "Postman is the most used tool for manual API testing. In this lesson you learn the main parts of the screen, send your first request, read the response properly and save your work in a collection.",
+      "points": [
+        "Install the Postman desktop app from postman.com and sign in with a free account. A workspace is the place where your work lives. A collection is a folder of saved requests, and a collection can have sub-folders. Start with a personal workspace and one collection per API.",
+        "The request builder has a method drop-down, a URL box and the Send button. Below it are the tabs Params (query parameters), Authorization, Headers, Body, Scripts and Settings. When you type key and value pairs in Params, Postman adds them to the URL for you.",
+        "The response area shows the status code and text, the time in milliseconds and the size. The Body tab has the views Pretty (formatted), Raw (exact text) and Preview. The Headers tab lists the response headers. Test Results shows the outcome of your test scripts.",
+        "What to read after every Send: 1) the status code, 2) the body, field by field, 3) the response time, 4) the important headers such as Content-Type. Do not stop at \"200 OK\". A 200 with wrong data is still a bug.",
+        "The Postman Console (View menu, Show Postman Console) shows the exact request that was sent, with all headers, and the raw response. It is the first place to look when a request behaves in a strange way. Output of console.log in your scripts also appears there.",
+        "Save a request with Ctrl+S, give it a clear name such as \"Get post by id\" and choose the collection. Name requests by what they do, not by the URL. Note for this course: public demo APIs such as JSONPlaceholder may change, and they fake write operations, which means a created record is not really stored."
+      ],
+      "example": "Steps in Postman\n  1. New -> HTTP request\n  2. Method: GET\n  3. URL: https://jsonplaceholder.typicode.com/posts/1\n  4. Click Send\n\nWhat you see\n  Status: 200 OK     Time: about 150 ms     Size: about 1.2 KB\n\n  Body (Pretty)\n  {\n    \"userId\": 1,\n    \"id\": 1,\n    \"title\": \"sunt aut facere repellat provident ...\",\n    \"body\": \"quia et suscipit ...\"\n  }\n\n  Headers\n    Content-Type: application/json; charset=utf-8\n\nNow use the Params tab\n  URL : https://jsonplaceholder.typicode.com/comments\n  Key : postId     Value: 1\n  Postman builds: .../comments?postId=1\n  Result: 200 OK with an array of 5 comments",
+      "practice": "Create a collection named \"JSONPlaceholder Practice\". Send GET https://jsonplaceholder.typicode.com/posts/1 and save it as \"Get post by id\". Then send GET /comments with the query parameter postId=1 from the Params tab and count the items in the array.",
+      "quiz": [
+        {
+          "q": "Where do you add query parameters in Postman so that they are attached to the URL automatically?",
+          "options": [
+            "In the Params tab",
+            "In the Body tab",
+            "In the Scripts tab",
+            "In the Test Results tab"
+          ],
+          "answer": 0,
+          "why": "Key and value pairs typed in Params are added to the URL after the question mark."
+        },
+        {
+          "q": "A request returns 200 OK. What should a good tester do next?",
+          "options": [
+            "Mark the test as passed and move on",
+            "Send the request again until the status changes",
+            "Delete the request from the collection",
+            "Check the response body, the response time and the important headers as well"
+          ],
+          "answer": 3,
+          "why": "A 200 only says the server handled the request. The data can still be wrong, slow or in the wrong format."
+        },
+        {
+          "q": "What is a collection in Postman?",
+          "options": [
+            "A list of status codes",
+            "A group of saved requests, which can be organised in folders",
+            "A type of request body",
+            "The log of all network calls"
+          ],
+          "answer": 1,
+          "why": "Collections store requests so that you can organise, share and run them together later."
+        }
+      ]
+    },
+    {
+      "id": "post-04",
+      "level": "Basic",
+      "title": "POST, PUT, PATCH, DELETE and Request Bodies",
+      "intro": "Reading data is only one part of an API. Here you create, update and delete resources, learn the body types Postman offers and run a complete CRUD flow, which is the base of most API test suites.",
+      "points": [
+        "To send JSON, open the Body tab, choose raw and pick JSON in the drop-down. Postman then adds the header Content-Type: application/json for you. If JSON is sent with the wrong Content-Type, many APIs answer 415 Unsupported Media Type or 400 Bad Request.",
+        "Body types. raw is free text such as JSON or XML. form-data (multipart/form-data) is for forms that include files, for example a resume upload. x-www-form-urlencoded sends simple key=value pairs joined with &, like a plain HTML form and many token endpoints. binary sends one file as the whole body.",
+        "POST creates. A good API answers 201 Created and returns the new resource with its id, often with a Location header that points to it. Always note the new id, because the next requests need it.",
+        "PUT replaces the whole resource, so you send all the fields. A field you leave out may be removed or reset. PATCH is a partial update: you send only the fields that change, and the others stay as they were. This is the classic PUT versus PATCH interview question.",
+        "DELETE removes the resource. Common success answers are 204 No Content (empty body) or 200 OK. After a real delete, a GET on the same id should return 404 Not Found.",
+        "A CRUD flow tests the life of one record: create it, read it back and compare every field, update it, read again to confirm the change, delete it, then read once more and expect 404. On JSONPlaceholder writes are faked, so the read after create will not find your record. On a real project it must."
+      ],
+      "example": "PUT (replace everything)\n  PUT https://jsonplaceholder.typicode.com/posts/1\n  Content-Type: application/json\n\n  { \"id\": 1, \"title\": \"New title\", \"body\": \"New text\", \"userId\": 1 }\n\n  -> 200 OK\n  { \"id\": 1, \"title\": \"New title\", \"body\": \"New text\", \"userId\": 1 }\n\nPATCH (change one field)\n  PATCH https://jsonplaceholder.typicode.com/posts/1\n  Content-Type: application/json\n\n  { \"title\": \"Only the title changes\" }\n\n  -> 200 OK\n  { \"userId\": 1, \"id\": 1, \"title\": \"Only the title changes\",\n    \"body\": \"quia et suscipit ...\" }\n\nDELETE\n  DELETE https://jsonplaceholder.typicode.com/posts/1\n  -> 200 OK\n  {}\n\nx-www-form-urlencoded body (as sent on the wire)\n  POST https://postman-echo.com/post\n  Content-Type: application/x-www-form-urlencoded\n\n  name=Asha&city=Pune",
+      "practice": "In your collection add a folder \"Posts CRUD\" with five requests on https://jsonplaceholder.typicode.com: POST /posts, GET /posts/1, PUT /posts/1, PATCH /posts/1 and DELETE /posts/1. Send each one and note the status code you get.",
+      "quiz": [
+        {
+          "q": "Interview question: what is the main difference between PUT and PATCH?",
+          "options": [
+            "PUT creates and PATCH deletes",
+            "PUT needs no body, PATCH needs a body",
+            "PUT replaces the whole resource, PATCH updates only the fields that are sent",
+            "PUT works only with XML, PATCH only with JSON"
+          ],
+          "answer": 2,
+          "why": "PUT is a full replacement, so all fields are sent. PATCH is a partial update of the given fields only."
+        },
+        {
+          "q": "Which body type should you choose in Postman to upload a file together with some text fields?",
+          "options": [
+            "form-data",
+            "x-www-form-urlencoded",
+            "raw with JSON",
+            "none"
+          ],
+          "answer": 0,
+          "why": "form-data is multipart/form-data, the format made for sending files along with other fields."
+        },
+        {
+          "q": "A record was deleted successfully. What should a GET on the same id return on a real API?",
+          "options": [
+            "201 Created",
+            "200 OK with the old data",
+            "302 Found",
+            "404 Not Found"
+          ],
+          "answer": 3,
+          "why": "The resource no longer exists, so the correct answer is 404. If the old data comes back, the delete did not work."
+        }
+      ]
+    },
+    {
+      "id": "post-05",
+      "level": "Basic",
+      "title": "Authentication: API Key, Basic, Bearer, OAuth 2.0",
+      "intro": "Real APIs do not allow everyone in. This lesson shows the common ways an API checks who you are, how to set each one in Postman, and the difference between 401 and 403 that interviewers love to ask.",
+      "points": [
+        "Authentication answers \"who are you?\". Authorization answers \"what are you allowed to do?\". 401 Unauthorized means authentication failed: the credentials are missing, wrong or expired. 403 Forbidden means the server knows who you are, but you do not have permission for this action.",
+        "API key: a long secret string given to each client. It goes in a header such as x-api-key, or sometimes in a query parameter such as ?api_key=abc. In Postman choose Authorization, type API Key, then \"Add to\" Header or Query Params. A key in the URL is weaker, because URLs are stored in logs and browser history.",
+        "Basic auth: the username and password are joined as username:password, encoded in Base64 and sent as Authorization: Basic followed by that text. Base64 is encoding, not encryption. Anyone can decode it, so Basic auth is acceptable only over HTTPS.",
+        "Bearer token: you log in once, the server gives a token (often a JWT), and you send it with every request as Authorization: Bearer followed by the token. Tokens expire. An expired token must give 401, and the client must log in or refresh again.",
+        "OAuth 2.0 lets an app get limited access for a user without knowing the password. The app receives an access token from an authorization server and then uses it as a Bearer token. Common grant types are Authorization Code (user login) and Client Credentials (server to server). In Postman choose type OAuth 2.0 and use Get New Access Token.",
+        "Set auth once on the collection or folder and keep \"Inherit auth from parent\" on each request. Then a change in one place updates every request. Never type real keys or passwords directly in a request that you share; keep them in variables."
+      ],
+      "example": "Basic auth (demo credentials given by Postman Echo)\n  GET https://postman-echo.com/basic-auth\n  Authorization: Basic cG9zdG1hbjpwYXNzd29yZA==\n      (Base64 of  postman:password)\n\n  -> 200 OK\n  { \"authenticated\": true }\n\nSame request with a wrong password\n  -> 401 Unauthorized\n\nBearer token\n  GET https://postman-echo.com/headers\n  Authorization: Bearer abc123token\n\n  -> 200 OK\n  { \"headers\": { \"authorization\": \"Bearer abc123token\", ... } }\n      (Echo only repeats what you sent; it does not check the token)\n\nAPI key in a header            x-api-key: 9f8e7d6c\nAPI key in a query parameter   GET /orders?api_key=9f8e7d6c\n\n401 = I do not know who you are (login problem)\n403 = I know you, but you may not do this (permission problem)",
+      "practice": "Send GET https://postman-echo.com/basic-auth with Authorization type Basic Auth, username postman and password password, and confirm \"authenticated\": true. Change the password and note the status. Then open the Headers tab and find the Authorization header Postman created.",
+      "quiz": [
+        {
+          "q": "A normal user with a valid token calls an admin-only endpoint. Which status code is correct?",
+          "options": [
+            "401 Unauthorized",
+            "403 Forbidden",
+            "404 Not Found",
+            "500 Internal Server Error"
+          ],
+          "answer": 1,
+          "why": "The user is authenticated, so it is not 401. The user lacks permission, which is exactly what 403 means."
+        },
+        {
+          "q": "Why is Basic authentication unsafe over plain HTTP?",
+          "options": [
+            "Base64 is only an encoding and can be decoded by anyone who reads the traffic",
+            "Basic auth does not send any password",
+            "Base64 text is too long for a header",
+            "Basic auth works only with GET requests"
+          ],
+          "answer": 0,
+          "why": "Base64 hides nothing. Without HTTPS, the username and password can be read directly from the header."
+        },
+        {
+          "q": "How is a Bearer token normally sent to the API?",
+          "options": [
+            "In the Content-Type header",
+            "As the name of the request in the collection",
+            "In the Authorization header as \"Bearer\" followed by the token",
+            "In the response body"
+          ],
+          "answer": 2,
+          "why": "The standard form is the header Authorization: Bearer plus the token value, sent on every request."
+        }
+      ]
+    },
+    {
+      "id": "post-06",
+      "level": "Intermediate",
+      "title": "Variables and Environments",
+      "intro": "Hard-coded URLs and tokens make a collection impossible to reuse. Variables let the same requests run on dev, QA and UAT, and keep secrets out of shared work. This is the first step from clicking to real test design.",
+      "points": [
+        "A variable is a named value. You use it with double curly brackets: {{baseUrl}}/posts/{{postId}}. Postman replaces the name with the value when the request is sent. Variables work in the URL, the params, the headers, the body and the auth fields.",
+        "Scopes, from widest to narrowest. Global: available in the whole workspace. Collection: for all requests of one collection. Environment: a named set of values such as \"QA\" or \"UAT\" that you switch from the drop-down at the top right. Data: values from a CSV or JSON file during a collection run. Local: set by a script and alive only for that request or run.",
+        "Precedence: when the same name exists in more than one scope, the narrowest scope wins. The order is local, then data, then environment, then collection, then global. So an environment value of baseUrl overrides a collection value of baseUrl.",
+        "Environments solve the \"many servers\" problem. Create one environment per stage with the same variable names and different values: baseUrl is https://qa.example.com in QA and https://uat.example.com in UAT. The requests never change; you only switch the environment.",
+        "Each variable has a value that is shared with your team when the workspace syncs, and a value that stays only on your machine. Older versions call them initial value and current value; newer versions call them shared value and local value. Put real passwords and tokens only in the value that stays on your machine, and mark them as type secret so they are masked on screen.",
+        "In scripts, read and write variables with the pm object: pm.environment.get(\"baseUrl\"), pm.environment.set(\"token\", value), pm.collectionVariables.get and set, pm.globals.get and set. pm.variables.get(\"name\") reads the value that wins after precedence. Prefer collection or environment scope; use globals rarely."
+      ],
+      "example": "Environment \"QA\"\n  baseUrl = https://jsonplaceholder.typicode.com\n  postId  = 1\n\nRequest saved in the collection\n  GET {{baseUrl}}/posts/{{postId}}\n\nWhat Postman really sends\n  GET https://jsonplaceholder.typicode.com/posts/1\n\nReading and writing variables in a script\n  const url = pm.environment.get(\"baseUrl\");\n  pm.environment.set(\"postId\", 5);\n  pm.collectionVariables.set(\"apiVersion\", \"v1\");\n  console.log(pm.variables.get(\"postId\"));   // 5\n\nPrecedence example\n  collection variable   postId = 10\n  environment variable  postId = 5\n  {{postId}} resolves to 5  (environment is narrower than collection)",
+      "practice": "Create an environment \"Practice\" with baseUrl = https://jsonplaceholder.typicode.com and postId = 1. Change all your saved requests to start with {{baseUrl}}. Send GET {{baseUrl}}/posts/{{postId}}, then change postId to 7 and send again.",
+      "quiz": [
+        {
+          "q": "The variable \"baseUrl\" exists as a global, a collection and an environment variable. Which value does {{baseUrl}} use?",
+          "options": [
+            "The global value, because global is the strongest",
+            "The collection value, because it is saved with the requests",
+            "Postman shows an error for duplicate names",
+            "The environment value, because the narrower scope wins"
+          ],
+          "answer": 3,
+          "why": "Precedence is local, data, environment, collection, global. Among the three given, environment is the narrowest."
+        },
+        {
+          "q": "What is the correct way to use a variable named token in a request header value?",
+          "options": [
+            "Bearer $token",
+            "Bearer {{token}}",
+            "Bearer <token>",
+            "Bearer pm.token"
+          ],
+          "answer": 1,
+          "why": "Postman variables are written inside double curly brackets in any request field."
+        },
+        {
+          "q": "Interview question: how do you run the same collection against QA and UAT servers?",
+          "options": [
+            "Create one environment per server with the same variable names and switch the environment",
+            "Copy the whole collection and edit every URL",
+            "Use a different Postman account for each server",
+            "Change the method of every request"
+          ],
+          "answer": 0,
+          "why": "Environments hold stage-specific values such as baseUrl, so the requests stay the same and only the selected environment changes."
+        }
+      ]
+    },
+    {
+      "id": "post-07",
+      "level": "Intermediate",
+      "title": "Writing Tests with Postman Scripts",
+      "intro": "Checking responses by eye does not scale. Postman lets you write small JavaScript checks that run after every response and show pass or fail. This is where manual API testing becomes automated API testing.",
+      "points": [
+        "Open the Scripts tab of a request. It has two sections: Pre-request (runs before the request is sent) and Post-response (runs after the response arrives). Older Postman versions show the Post-response section as a separate tab named Tests. Scripts can also be set on a folder or a collection, and then they run for every request inside.",
+        "A test is written as pm.test(\"name\", function () { ... }). The name appears in Test Results. If any assertion inside throws an error, the test fails; otherwise it passes. Write one clear idea per test so that a failure tells you what is wrong.",
+        "Assertions use pm.expect, which is the Chai library. Common forms: pm.expect(value).to.eql(expected) for equality, .to.be.a(\"string\") for the type, .to.be.above(0) and .to.be.below(500) for numbers, .to.include(\"text\"), .to.have.property(\"id\"), .to.be.true and .to.have.lengthOf(10) for arrays.",
+        "Response helpers: pm.response.to.have.status(200) checks the code, pm.response.json() gives the body as a JavaScript object, pm.response.text() gives it as text, pm.response.responseTime is the time in milliseconds, and pm.response.headers.get(\"Content-Type\") reads one header.",
+        "Check values, not only presence. \"id exists\" is weak. \"id equals the id I asked for\" is strong. For lists, check that it is an array, check the size and check at least one item in detail.",
+        "Legacy style: in old projects you may see tests[\"Status is 200\"] = responseCode.code === 200 and postman.setEnvironmentVariable(...). It is deprecated. When you touch such scripts, rewrite them with pm.test and pm.expect."
+      ],
+      "example": "// Post-response script for  GET {{baseUrl}}/posts/1\n\npm.test(\"Status code is 200\", function () {\n  pm.response.to.have.status(200);\n});\n\npm.test(\"Response time is below 1000 ms\", function () {\n  pm.expect(pm.response.responseTime).to.be.below(1000);\n});\n\npm.test(\"Content-Type is JSON\", function () {\n  pm.expect(pm.response.headers.get(\"Content-Type\"))\n    .to.include(\"application/json\");\n});\n\nconst post = pm.response.json();\n\npm.test(\"Post has the right id and owner\", function () {\n  pm.expect(post.id).to.eql(1);\n  pm.expect(post.userId).to.eql(1);\n});\n\npm.test(\"Title is a non-empty string\", function () {\n  pm.expect(post.title).to.be.a(\"string\");\n  pm.expect(post.title.length).to.be.above(0);\n});\n\n// For a list:  GET {{baseUrl}}/posts?userId=1\n// pm.expect(pm.response.json()).to.be.an(\"array\").with.lengthOf(10);",
+      "practice": "Add the five tests from the example to your \"Get post by id\" request and send it. All must pass. Then change the expected id to 2, send again, and read the failure message in Test Results. Change it back.",
+      "quiz": [
+        {
+          "q": "Which line correctly checks that the status code is 201?",
+          "options": [
+            "pm.status.equals(201);",
+            "pm.expect.status(201);",
+            "pm.response.to.have.status(201);",
+            "response.code.is(201);"
+          ],
+          "answer": 2,
+          "why": "pm.response.to.have.status(code) is the built-in assertion for the status code."
+        },
+        {
+          "q": "How do you read the JSON response body as an object in a script?",
+          "options": [
+            "pm.response.json()",
+            "pm.body.parse()",
+            "pm.request.json()",
+            "pm.response.object"
+          ],
+          "answer": 0,
+          "why": "pm.response.json() parses the response body and returns a JavaScript object or array."
+        },
+        {
+          "q": "In which script section do response assertions belong?",
+          "options": [
+            "Pre-request, because it runs first",
+            "The Params tab",
+            "The Body tab of the request",
+            "Post-response, because it runs after the response is received"
+          ],
+          "answer": 3,
+          "why": "The response exists only after the request is sent, so checks on it go in Post-response (called Tests in older versions)."
+        }
+      ]
+    },
+    {
+      "id": "post-08",
+      "level": "Intermediate",
+      "title": "Chaining Requests and Pre-request Scripts",
+      "intro": "Real flows need data from an earlier step: log in, take the token, create an order, take the id, fetch that order. Chaining passes values between requests with variables, so a whole flow runs without copy and paste.",
+      "points": [
+        "Chaining has two steps. In the Post-response script of the first request, read a value from the response and save it: pm.environment.set(\"token\", pm.response.json().token). In the next request, use it as {{token}}. Copying by hand is slow and breaks as soon as the token expires.",
+        "Save the id of every record you create. After POST, store json.id in a variable, then use {{postId}} in the GET, PUT, PATCH and DELETE that follow. The flow then works on any environment and any data.",
+        "Pre-request scripts prepare the request before it is sent. Typical uses: build unique test data (an email with a timestamp), set a date, or compute a value that a header needs. Postman also has dynamic variables such as {{$randomInt}}, {{$guid}}, {{$timestamp}} and {{$randomEmail}} that you can type directly in the body.",
+        "pm.sendRequest sends an extra call from inside a script. A common pattern: in a collection-level pre-request script, call the login endpoint when no token is saved, store the token, and let every request use {{token}}. The call is asynchronous, so use the response inside the callback.",
+        "Order and cleanup. In a collection run, requests run from top to bottom, so arrange them as a flow: login, create, read, update, delete. Remove temporary values at the end with pm.environment.unset(\"postId\"). To pass a value only within one run, use pm.variables.set, which sets a local variable.",
+        "Always assert before you save. If login fails and you still save undefined as the token, every later request fails with a confusing 401. Check the status first, so the first failing test shows the real cause."
+      ],
+      "example": "// 1. POST {{baseUrl}}/posts   Body uses a value made in Pre-request\n//    { \"title\": \"{{uniqueTitle}}\", \"body\": \"chain demo\", \"userId\": 1 }\n\n// Pre-request script\npm.variables.set(\"uniqueTitle\", \"Post \" + Date.now());\n\n// Post-response script\npm.test(\"Post is created\", function () {\n  pm.response.to.have.status(201);\n});\nconst created = pm.response.json();\npm.environment.set(\"postId\", created.id);\n\n// 2. Next request:  GET {{baseUrl}}/posts/{{postId}}\n\n// Login from a script and keep the token (collection Pre-request)\nif (!pm.environment.get(\"token\")) {\n  pm.sendRequest({\n    url: pm.environment.get(\"baseUrl\") + \"/login\",\n    method: \"POST\",\n    header: { \"Content-Type\": \"application/json\" },\n    body: {\n      mode: \"raw\",\n      raw: JSON.stringify({\n        username: pm.environment.get(\"username\"),\n        password: pm.environment.get(\"password\")\n      })\n    }\n  }, function (err, res) {\n    if (err) { console.log(err); return; }\n    pm.environment.set(\"token\", res.json().token);\n  });\n}\n// JSONPlaceholder has no /login; use this pattern on your project API.",
+      "practice": "In POST {{baseUrl}}/posts add a Post-response script that saves the returned id with pm.environment.set(\"postId\", pm.response.json().id). Send it and open the environment to see postId = 101. Then send GET https://postman-echo.com/get?id={{postId}} and find your id in the echoed \"args\".",
+      "quiz": [
+        {
+          "q": "How do you pass the id from a create response to the next request?",
+          "options": [
+            "Type the id again by hand before every run",
+            "Save it in the Post-response script with pm.environment.set and use {{postId}} in the next request",
+            "Put the id in the name of the request",
+            "Postman passes all response fields to the next request automatically"
+          ],
+          "answer": 1,
+          "why": "Chaining means storing the value in a variable after the first response and referring to that variable later."
+        },
+        {
+          "q": "What is a pre-request script mainly used for?",
+          "options": [
+            "Checking the status code of the response",
+            "Formatting the response body",
+            "Preparing data before the request is sent, such as a unique value or a token",
+            "Exporting the collection to a file"
+          ],
+          "answer": 2,
+          "why": "It runs before the request, so it is the place to set variables the request needs. Response checks come after."
+        },
+        {
+          "q": "Which Postman function sends an extra HTTP call from inside a script?",
+          "options": [
+            "pm.sendRequest",
+            "pm.callApi",
+            "pm.http.post",
+            "pm.response.send"
+          ],
+          "answer": 0,
+          "why": "pm.sendRequest takes a URL or a request object and a callback, and is often used to fetch a token."
+        }
+      ]
+    },
+    {
+      "id": "post-09",
+      "level": "Intermediate",
+      "title": "What to Test in an API: Test Design",
+      "intro": "Knowing the tool is half the job. The other half is deciding what to check. This lesson gives a practical checklist that turns one endpoint into a full set of positive, negative and boundary test cases.",
+      "points": [
+        "Positive tests send valid input and expect success. Check the status code, every important field and its type, and the side effect: after POST, a GET must return the same data. Also check the optional fields: a request with only the required fields must still work.",
+        "Negative tests send wrong input and expect a controlled 4xx with a clear error message. Cases: a missing required field, an empty string, null, a wrong type (text in a number field), an invalid format (email without @), an unknown id (404), a wrong method (405), broken JSON (400) and a duplicate that breaks a unique rule (409).",
+        "Boundary tests use the edges of each rule. If a name allows 3 to 50 characters, test 2, 3, 50 and 51. If quantity allows 1 to 10, test 0, 1, 10 and 11. Also try negative numbers, very large numbers, long strings, spaces only and special characters.",
+        "Auth tests: no token (401), invalid token (401), expired token (401), a valid token of a role without permission (403), and a valid token of another user trying to read data that is not theirs (must be 403 or 404, never 200).",
+        "List endpoints: test the first page, a middle page, the last page, a page beyond the end (an empty list, not an error), the page size limits, sorting in both directions, and filters with zero, one and many results. Confirm that the total count matches the data.",
+        "Idempotency and repeats: send the same PUT twice and confirm the same result. Send the same DELETE twice; the second must not give a 500. Send the same POST twice and check whether the business allows a duplicate, for example two payments for one order must not happen.",
+        "Non-functional basics: the response time is within the agreed limit, the response has the right Content-Type, error messages do not expose stack traces or SQL, and the response does not contain fields the client should not see, such as a password hash."
+      ],
+      "example": "Endpoint under test:  POST /users\nRules: name 3-50 chars (required), email valid and unique (required),\n       age 18-60 (optional)\n\nID    Case                                 Input                    Expected\nTC01  Valid, all fields                    Asha, asha@x.in, 25      201 + id\nTC02  Valid, required fields only          no age                   201\nTC03  Missing name                         no name                  400\nTC04  Name too short (boundary)            \"Al\" (2 chars)           400\nTC05  Name minimum (boundary)              \"Ali\" (3 chars)          201\nTC06  Name maximum plus one                51 chars                 400\nTC07  Invalid email format                 \"asha.x.in\"              400\nTC08  Duplicate email                      same email again         409\nTC09  Age below minimum (boundary)         17                       400\nTC10  Age wrong type                       \"twenty\"                 400\nTC11  No token                             no Authorization header  401\nTC12  Token of a read-only role            viewer token             403\nTC13  Broken JSON                          missing closing bracket  400\nTC14  Wrong method                         DELETE /users            405\n\nFor every 4xx also check: clear message, no stack trace,\nand that no user was created (GET the list and compare).",
+      "practice": "Write ten test cases in a sheet for GET https://jsonplaceholder.typicode.com/posts/{id}: positive, id 0, id 101, a text id, a negative id and a very large id. Run each in Postman and record the actual status. Note the cases where a demo API is more relaxed than a real API should be.",
+      "quiz": [
+        {
+          "q": "A field \"quantity\" accepts 1 to 10. Which set is the best boundary test data?",
+          "options": [
+            "2, 5, 7, 9",
+            "1, 5, 10, 100",
+            "5, 50, 500, 5000",
+            "0, 1, 10, 11"
+          ],
+          "answer": 3,
+          "why": "Boundary value analysis tests the edges and the values just outside them: below minimum, minimum, maximum, above maximum."
+        },
+        {
+          "q": "What is the expected result of a good negative test?",
+          "options": [
+            "A controlled 4xx status with a clear error message, and no data changed",
+            "A 200 status with an empty body",
+            "A 500 status, because the input was wrong",
+            "No response at all"
+          ],
+          "answer": 0,
+          "why": "The API must reject bad input cleanly. A 500 or a silent success on bad input are both defects."
+        },
+        {
+          "q": "User A sends a valid token and asks for GET /orders/55, which belongs to user B. Which response shows a serious defect?",
+          "options": [
+            "403 Forbidden",
+            "404 Not Found",
+            "200 OK with the order details of user B",
+            "401 Unauthorized because the token is checked again"
+          ],
+          "answer": 2,
+          "why": "Returning another user's data means the API does not check ownership. 403 or 404 would be acceptable answers."
+        }
+      ]
+    },
+    {
+      "id": "post-10",
+      "level": "Intermediate",
+      "title": "Schema Validation and Data-Driven Testing",
+      "intro": "Two techniques make a small test suite cover a lot. Schema validation checks the whole structure of a response in one test. Data-driven testing runs the same request with many rows of data from a file.",
+      "points": [
+        "A JSON Schema describes the shape of the JSON: which properties exist, the type of each one and which are required. Contract mistakes such as a missing field, a number that became a string or a renamed key are caught by one schema test instead of many small assertions.",
+        "Main schema keywords: \"type\" (object, array, string, number, integer, boolean, null), \"properties\" (the fields of an object), \"required\" (the list of fields that must be present), \"items\" (the schema of each element of an array), and limits such as \"minimum\", \"minLength\" and \"enum\".",
+        "In Postman, write the schema as a JavaScript object in the Post-response script and assert with pm.response.to.have.jsonSchema(schema). The test fails if the response does not match. Schema checks the structure; you still need value checks for the business rules.",
+        "Data-driven testing: put the test data in a CSV or JSON file and refer to the columns as variables, for example {{userId}} in the URL or body. In the Collection Runner, select the file and each row becomes one iteration. Ten rows give ten runs of the same requests.",
+        "In a CSV file the first row holds the column names and every next row is one test case. In a JSON file use an array of objects. In scripts read the current row with pm.iterationData.get(\"expectedStatus\"). Put the expected result in the file too, so that positive and negative cases can share one request.",
+        "To run: open the collection, click Run, choose the requests and their order, select the data file, check the preview, and start. The run summary shows pass and fail per iteration. The iteration count comes from the number of rows in the file."
+      ],
+      "example": "// Post-response script for  GET {{baseUrl}}/posts/{{postId}}\nconst schema = {\n  type: \"object\",\n  required: [\"userId\", \"id\", \"title\", \"body\"],\n  properties: {\n    userId: { type: \"integer\", minimum: 1 },\n    id:     { type: \"integer\" },\n    title:  { type: \"string\", minLength: 1 },\n    body:   { type: \"string\" }\n  }\n};\n\npm.test(\"Response matches the post schema\", function () {\n  pm.response.to.have.jsonSchema(schema);\n});\n\n// Data-driven: the status and owner come from the data file\npm.test(\"Status is as expected\", function () {\n  pm.response.to.have.status(pm.iterationData.get(\"expectedStatus\"));\n});\n\nFile posts.csv (first row = column names)\n  postId,expectedStatus\n  1,200\n  50,200\n  100,200\n  101,404\n\nNote: the schema test will fail on the last row (the 404 body is {}).\nWrap it in  if (pm.response.code === 200) { ... }  to run it only\nfor successful rows.",
+      "practice": "Create posts.csv with the four rows from the example. Use GET {{baseUrl}}/posts/{{postId}} with the status test and the schema test inside an if for status 200. Run the collection with the file in the Collection Runner and confirm four iterations, all passing.",
+      "quiz": [
+        {
+          "q": "What does JSON Schema validation check?",
+          "options": [
+            "Only the response time",
+            "The structure of the response: fields, their types and which ones are required",
+            "Only the status code",
+            "Whether the server has enough memory"
+          ],
+          "answer": 1,
+          "why": "A schema describes the shape of the JSON. It catches missing fields and wrong types in a single test."
+        },
+        {
+          "q": "A CSV data file has one header row and 6 data rows. How many iterations does the Collection Runner run with it?",
+          "options": [
+            "1",
+            "7",
+            "6",
+            "12"
+          ],
+          "answer": 2,
+          "why": "The header row only names the variables. Each data row is one iteration, so 6 rows give 6 iterations."
+        },
+        {
+          "q": "How do you read the value of the column \"expectedStatus\" for the current iteration in a script?",
+          "options": [
+            "pm.response.get(\"expectedStatus\")",
+            "pm.csv.read(\"expectedStatus\")",
+            "pm.test.data(\"expectedStatus\")",
+            "pm.iterationData.get(\"expectedStatus\")"
+          ],
+          "answer": 3,
+          "why": "pm.iterationData holds the current row of the data file during a collection run."
+        }
+      ]
+    },
+    {
+      "id": "post-11",
+      "level": "Advanced",
+      "title": "Newman: Running Collections from the Command Line",
+      "intro": "Tests that run only when someone clicks a button are not automation. Newman runs a Postman collection from a terminal, produces reports and returns an exit code, which is what lets a build server run your API tests.",
+      "points": [
+        "Newman is the open-source command line runner for Postman collections. It needs Node.js. Install it with npm install -g newman and check with newman -v. It runs the same requests and scripts as the Collection Runner, without the app window.",
+        "First export your work: in Postman, export the collection as a JSON file (Collection v2.1) and export the environment as a JSON file. Keep both in your Git repository beside the application code or in a test repository, so that every change is reviewed and versioned.",
+        "Basic command: newman run collection.json -e environment.json. Useful options: -d for a CSV or JSON data file, -n for the number of iterations, --folder to run only one folder, --env-var \"key=value\" to pass or override a value, --delay-request for a pause in milliseconds between requests, --timeout-request, and --bail to stop at the first failure.",
+        "Reporters decide the output. cli prints the table in the terminal and is the default. junit writes an XML file that Jenkins and other CI tools read. json writes the raw results. htmlextra is a popular community reporter that makes a readable HTML report; install it with npm install -g newman-reporter-htmlextra. Combine them: -r cli,junit,htmlextra.",
+        "Exit code: Newman exits with 0 when every test passes and with a non-zero code (1) when any test or request fails. CI tools read this code to mark the build as passed or failed. The option --suppress-exit-code forces 0 and hides failures, so use it with great care.",
+        "Postman also offers its own Postman CLI (the command postman collection run), which is signed by Postman and sends results to your Postman account. Newman remains very common in projects and interviews, and the ideas are the same."
+      ],
+      "example": "# Install once\nnpm install -g newman newman-reporter-htmlextra\n\n# Simple run\nnewman run posts.postman_collection.json -e qa.postman_environment.json\n\n# Data file, three reporters, report files in a folder\nnewman run posts.postman_collection.json \\\n  -e qa.postman_environment.json \\\n  -d posts.csv \\\n  -r cli,junit,htmlextra \\\n  --reporter-junit-export reports/results.xml \\\n  --reporter-htmlextra-export reports/report.html\n\n# Only one folder, with a value passed from outside\nnewman run posts.postman_collection.json \\\n  --folder \"Posts CRUD\" \\\n  --env-var \"baseUrl=https://jsonplaceholder.typicode.com\"\n\n# Check the exit code (Linux, macOS, Git Bash)\necho $?\n#   0 = all tests passed\n#   1 = at least one test or request failed\n\nEnd of the cli report\n  |              | executed | failed |\n  | requests     |        5 |      0 |\n  | assertions   |       14 |      0 |",
+      "practice": "Install Node.js and Newman. Export your collection and environment as JSON files into one folder and run newman run with -e. Then make one test fail on purpose, run again and print the exit code (echo $? on Linux or macOS, echo %ERRORLEVEL% on Windows CMD).",
+      "quiz": [
+        {
+          "q": "Which command runs a collection with an environment file in Newman?",
+          "options": [
+            "newman run collection.json -e environment.json",
+            "newman start collection.json --with environment.json",
+            "postman run -c collection.json",
+            "newman collection.json environment.json --go"
+          ],
+          "answer": 0,
+          "why": "The sub-command is run, followed by the collection file, and -e (or --environment) gives the environment file."
+        },
+        {
+          "q": "Why is Newman's exit code important in CI?",
+          "options": [
+            "It shows how many requests were sent",
+            "It is the HTTP status code of the last request",
+            "A non-zero code tells the pipeline that tests failed, so the build is marked as failed",
+            "It is the response time in seconds"
+          ],
+          "answer": 2,
+          "why": "CI tools decide pass or fail from the process exit code: 0 is success, anything else is failure."
+        },
+        {
+          "q": "Which reporter produces an XML file that Jenkins can show as test results?",
+          "options": [
+            "cli",
+            "junit",
+            "htmlextra",
+            "bail"
+          ],
+          "answer": 1,
+          "why": "The junit reporter writes results in JUnit XML, the format that most CI servers understand."
+        }
+      ]
+    },
+    {
+      "id": "post-12",
+      "level": "Advanced",
+      "title": "CI/CD, Mock Servers and Monitors",
+      "intro": "API tests give the most value when they run on every code change without anyone remembering to start them. This lesson puts Newman into a pipeline, handles stages and secrets, and covers Postman mock servers and monitors.",
+      "points": [
+        "CI/CD in one line: on every push or pull request a pipeline builds the application, deploys it to a test environment and runs the automated tests. If the API tests fail, the pipeline stops and the change does not go further. Your Newman command is one step of that pipeline.",
+        "GitHub Actions: a YAML file in .github/workflows describes the jobs. The steps are: check out the repository, set up Node.js, install Newman, run the collection, and upload the reports as an artifact. Use if: always() on the upload step so that reports are saved even when the tests fail.",
+        "Jenkins: in a Jenkinsfile, a stage runs sh \"newman run ...\" with the junit reporter, and the post section publishes the XML with the junit step. Jenkins then shows the trend of passed and failed tests for each build.",
+        "One environment file per stage (dev, qa, uat) with the same variable names. The pipeline chooses the file for the stage it is testing. Do not run tests that create or delete data against production without clear approval.",
+        "Secrets: never commit passwords, tokens or API keys in collection or environment files. Store them in the CI secret store (GitHub Actions secrets, Jenkins credentials) and pass them at run time with --env-var. Exported environment files in Git should contain empty values for secret variables.",
+        "A mock server returns the saved examples of your requests instead of calling the real API. Front-end developers and testers use it when the real API is not built yet or a third-party service is not available. You add examples to requests, create the mock from the collection, and call the mock URL that Postman gives.",
+        "A monitor runs a collection on a schedule, for example every hour, from Postman's cloud and alerts the team when a test fails. It is used for health checks of important flows after release. CI tests check each change; monitors check that the live system keeps working."
+      ],
+      "example": "# .github/workflows/api-tests.yml\nname: API tests\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  newman:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 20\n\n      - name: Install Newman\n        run: npm install -g newman newman-reporter-htmlextra\n\n      - name: Run API tests on QA\n        run: |\n          mkdir -p reports\n          newman run tests/posts.postman_collection.json \\\n            -e tests/qa.postman_environment.json \\\n            --env-var \"token=${{ secrets.QA_API_TOKEN }}\" \\\n            -r cli,junit,htmlextra \\\n            --reporter-junit-export reports/results.xml \\\n            --reporter-htmlextra-export reports/report.html\n\n      - name: Upload reports\n        if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: newman-reports\n          path: reports",
+      "practice": "Create a public GitHub repository, add your exported collection and environment under tests/, and add the workflow from the example without the --env-var line. Push, open the Actions tab and download the report artifact. Then break one test, push again and see the red build.",
+      "quiz": [
+        {
+          "q": "Where should the API token used by the pipeline be stored?",
+          "options": [
+            "In the exported environment file committed to Git",
+            "In the name of the collection",
+            "In a comment inside the workflow file",
+            "In the CI secret store, and passed to Newman at run time"
+          ],
+          "answer": 3,
+          "why": "Anything committed to Git can be read by everyone with access. Secret stores keep the value hidden and inject it only during the run."
+        },
+        {
+          "q": "What does a Postman mock server return?",
+          "options": [
+            "Live data from the production database",
+            "The saved example responses of your requests, without calling the real API",
+            "Only 500 errors for testing",
+            "The source code of the API"
+          ],
+          "answer": 1,
+          "why": "A mock matches the incoming request to a saved example and returns it, which lets teams work before the real API exists."
+        },
+        {
+          "q": "Interview question: what is the difference between running tests in CI and using a monitor?",
+          "options": [
+            "CI runs the tests on each code change; a monitor runs them on a schedule to watch a running system",
+            "CI is manual and a monitor is automatic",
+            "A monitor can run only GET requests",
+            "There is no difference; they are two names for one feature"
+          ],
+          "answer": 0,
+          "why": "CI is triggered by a push or pull request. Monitors are time based and check that deployed APIs stay healthy."
+        }
+      ]
+    },
+    {
+      "id": "post-13",
+      "level": "Advanced",
+      "title": "Contracts, GraphQL, SOAP, Performance and Security",
+      "intro": "A strong API tester looks beyond REST and beyond the happy path. This lesson covers API contracts with OpenAPI, how to test GraphQL and SOAP in Postman, a first look at performance, and the security checks every tester should do.",
+      "points": [
+        "An API contract is the written agreement of what the API accepts and returns. For REST it is normally an OpenAPI document (earlier called Swagger) in YAML or JSON, listing the paths, methods, parameters, schemas and status codes. You can import it in Postman to generate a collection. Test against the contract: a response that differs from it is a defect in the code or in the document.",
+        "GraphQL uses one endpoint, usually POST /graphql. The client sends a query that names exactly the fields it wants, or a mutation to change data. Important for testers: GraphQL often returns 200 OK even when the operation failed, and puts the problems in an \"errors\" array in the body. So always assert on the body, not only on the status.",
+        "SOAP is an older, XML-based protocol still common in banks, insurance and telecom. Requests are POST with an XML envelope in the body, Content-Type text/xml and often a SOAPAction header. The contract is a WSDL file. In Postman use raw body with XML and assert on pm.response.text().",
+        "Performance basics: response time (how long one call takes), throughput (requests per second) and error rate under load. The Postman desktop app can run a collection with virtual users from the Runner (Performance tab) for a quick check. For serious load tests teams use JMeter, k6 or Gatling.",
+        "Broken authentication checks: call every endpoint with no token, a wrong token and an expired token, and expect 401. Check that a token stops working after logout. Broken object level authorization (BOLA, also called IDOR): log in as user A and change the id in the URL to user B's record. If the data comes back, any user can read anyone's data.",
+        "Function level authorization: call admin endpoints with a normal user token and expect 403. Rate limiting: send many requests quickly, for example to the login or OTP endpoint, and expect 429 Too Many Requests after the limit. Without it, attackers can guess passwords or OTPs.",
+        "Sensitive data: the response must not contain passwords, password hashes, full card numbers, internal ids or secrets, even if the screen does not show them. Error responses must not show stack traces or SQL. Test only systems you are allowed to test. These checks follow the OWASP API Security Top 10."
+      ],
+      "example": "GraphQL request\n  POST https://api.example.com/graphql\n  Content-Type: application/json\n\n  { \"query\": \"query { user(id: 7) { id name email } }\" }\n\nResponse when the user does not exist\n  Status: 200 OK\n  {\n    \"data\": { \"user\": null },\n    \"errors\": [ { \"message\": \"User not found\", \"path\": [\"user\"] } ]\n  }\n\n// Post-response test for a successful GraphQL call\npm.test(\"No GraphQL errors\", function () {\n  const json = pm.response.json();\n  pm.expect(json.errors).to.be.undefined;\n  pm.expect(json.data.user.id).to.eql(7);\n});\n\nBOLA / IDOR check\n  Login as user A (id 7) and keep the token of A\n  GET /users/7/orders   Authorization: Bearer <token of A>  -> 200\n  GET /users/8/orders   Authorization: Bearer <token of A>  -> 403 or 404\n  If the second call returns 200 with the orders of user 8: critical bug\n\n// Security test: no sensitive fields in the response\npm.test(\"No password fields are exposed\", function () {\n  const text = pm.response.text().toLowerCase();\n  pm.expect(text).to.not.include(\"password\");\n});",
+      "practice": "Send GET https://postman-echo.com/status/429 and https://postman-echo.com/delay/2. For the first, write a test that the status is 429. For the second, write a test that the response time is below 1000 ms and watch it fail. Then list five security checks you would run on a login API.",
+      "quiz": [
+        {
+          "q": "A GraphQL query fails because the record does not exist. What does a tester often see?",
+          "options": [
+            "Always 404 Not Found with an empty body",
+            "A 301 redirect to the REST API",
+            "200 OK with an \"errors\" array in the response body",
+            "No response until the record is created"
+          ],
+          "answer": 2,
+          "why": "GraphQL servers commonly return 200 and report problems inside the body, so tests must check the errors field."
+        },
+        {
+          "q": "User A changes the id in the URL and receives the data of user B. What is this vulnerability called?",
+          "options": [
+            "Broken object level authorization (BOLA), also known as IDOR",
+            "Rate limiting",
+            "SQL formatting",
+            "Idempotency"
+          ],
+          "answer": 0,
+          "why": "The API checks that the user is logged in but not that the object belongs to that user. This is BOLA or IDOR."
+        },
+        {
+          "q": "Which status code should the API return when a client crosses the rate limit?",
+          "options": [
+            "200 OK",
+            "201 Created",
+            "304 Not Modified",
+            "429 Too Many Requests"
+          ],
+          "answer": 3,
+          "why": "429 tells the client it has sent too many requests in a given time and must slow down."
+        }
+      ]
+    },
+    {
+      "id": "post-14",
+      "level": "Advanced",
+      "title": "Interview Questions and a Complete Worked Project",
+      "intro": "This last lesson puts everything together: how to structure a real API test project, how to write an API bug report, and short model answers to the questions that are asked again and again in API testing interviews.",
+      "points": [
+        "Project structure. One collection per API, with folders per resource (Auth, Users, Orders) and inside each a clear order: positive flow first, then negative cases. Auth is set on the collection and inherited. Common tests, such as response time and Content-Type, go in the collection-level Post-response script. Environments: dev, qa, uat.",
+        "Test plan in short: scope (which endpoints), approach (functional, negative, boundary, auth, schema, basic security and performance), test data (created by the tests and cleaned at the end), environments, entry and exit criteria, tools (Postman, Newman, GitHub Actions or Jenkins) and reporting (HTML and JUnit reports per build).",
+        "An API bug report must let a developer repeat the call without asking you anything: title, environment, endpoint and method, headers (hide the token), request body, steps, expected result with the reason, actual result with status and body, and severity. Attach the cURL command from Postman's code snippet and any request id or timestamp for the logs.",
+        "Model answers 1. PUT replaces the whole resource and is idempotent; PATCH updates only the given fields. 401 means not authenticated; 403 means authenticated but not allowed. Idempotent methods are GET, PUT, DELETE, HEAD and OPTIONS; POST is not. 400 is for a malformed request; 422 is used when the format is right but the data breaks a validation rule.",
+        "Model answers 2. Query parameters filter a list; path parameters identify one resource. Environment variables change per stage; collection variables belong to the collection. Authentication is who you are; authorization is what you may do. REST uses many URLs and HTTP methods; SOAP uses XML envelopes and a WSDL; GraphQL uses one endpoint and a query.",
+        "\"How do you test an API when there is no UI and no document?\" Ask for the OpenAPI file or a sample request, explore with Postman, study the responses and errors, note your assumptions and confirm them with the developer or the business analyst. \"What do you validate in a response?\" Status code, body values, schema, headers, response time, and the state change in the database or by a follow-up GET.",
+        "Show your work. Publish a clean collection in a public Postman workspace or push the exported collection, environment, data files and CI workflow to GitHub, with a short README. Put the link on your resume. Being able to open your own project and explain it is stronger than any list of tools."
+      ],
+      "example": "Collection: Shop API                 (auth: Bearer {{token}}, inherited)\n  01 Auth\n     POST /login  valid                 -> 200, save token\n     POST /login  wrong password        -> 401\n  02 Users\n     POST /users  valid                 -> 201, save userId\n     GET  /users/{{userId}}             -> 200, schema, values match\n     PATCH /users/{{userId}}            -> 200, only name changed\n     POST /users  duplicate email       -> 409\n     GET  /users/{{userId}}  no token   -> 401\n  03 Orders\n     POST /orders  valid                -> 201, save orderId\n     POST /orders  quantity 0           -> 400\n     GET  /orders/{{otherUserOrderId}}  -> 403\n  99 Cleanup\n     DELETE /orders/{{orderId}}         -> 204\n     DELETE /users/{{userId}}           -> 204, then GET -> 404\n\nBug report\n  Title   : POST /orders accepts quantity 0 and returns 201\n  Env     : QA, build 2.4.1\n  Request : POST {{baseUrl}}/orders\n            { \"productId\": 12, \"quantity\": 0 }\n  Expected: 400 with a message, as quantity must be 1 to 10\n  Actual  : 201 Created, order 884 created with amount 0\n  Severity: High (invalid orders reach billing)\n  Attached: cURL command, response body, time of the call",
+      "practice": "Build the \"02 Users\" folder of the example against https://jsonplaceholder.typicode.com/users with tests, chaining and a schema check. Run it with Newman, push the files to GitHub with a README, and write one bug report for anything where the demo API is more relaxed than a real API should be.",
+      "quiz": [
+        {
+          "q": "Interview question: when should an API return 401 and when 403?",
+          "options": [
+            "401 when the URL is wrong; 403 when the body is wrong",
+            "401 when the caller is not authenticated; 403 when the caller is authenticated but lacks permission",
+            "401 for GET requests; 403 for POST requests",
+            "401 for server errors; 403 for client errors"
+          ],
+          "answer": 1,
+          "why": "401 is about identity (missing or invalid credentials). 403 is about permission for a known user."
+        },
+        {
+          "q": "Which item is essential in an API bug report so that the developer can reproduce it?",
+          "options": [
+            "A screenshot of the Postman icon",
+            "The name of the tester's college",
+            "The exact request: method, endpoint, headers and body, with the expected and actual response",
+            "Only the sentence \"API is not working\""
+          ],
+          "answer": 2,
+          "why": "An API defect is reproduced by sending the same request again, so the full request and both results are required."
+        },
+        {
+          "q": "Interview question: which statement about idempotency is correct?",
+          "options": [
+            "POST is idempotent because it always returns 201",
+            "Idempotent means the request has no body",
+            "Only GET can be idempotent",
+            "Sending the same PUT request many times leaves the resource in the same state as sending it once"
+          ],
+          "answer": 3,
+          "why": "Idempotent means repeating the request does not change the final result. PUT, GET and DELETE have this property; POST does not."
+        }
+      ]
+    }
+  ]
+}

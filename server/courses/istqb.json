@@ -1,0 +1,638 @@
+{
+  "id": "istqb",
+  "title": "ISTQB Foundation (CTFL)",
+  "about": "A complete path through the ISTQB Certified Tester Foundation Level syllabus v4.0, from the basics of testing to test techniques, test management and exam practice.",
+  "outcome": [
+    "Explain testing terms the ISTQB way: error, defect, failure, test level, test type",
+    "Design test cases with equivalence partitioning, boundary values, decision tables and state transitions",
+    "Take part in reviews, test planning, estimation, risk analysis and defect reporting",
+    "Solve K1, K2 and K3 exam questions with a clear method and manage the 60 minutes"
+  ],
+  "exam": "This course prepares you for the ISTQB Certified Tester Foundation Level (CTFL) v4.0 exam: 40 multiple-choice questions, 60 minutes, 65% (26 marks) to pass. The official certificate is given only by ISTQB through its exam boards (ITB, the Indian Testing Board, in India), not by this website.",
+  "lessons": [
+    {
+      "id": "istq-01",
+      "level": "Basic",
+      "title": "What testing is and why we need it",
+      "intro": "Start with the words every ISTQB question depends on: testing, test objectives, error, defect, failure and root cause. If these are clear, the rest of the syllabus becomes easy.",
+      "points": [
+        "Software testing is a set of activities to discover defects and evaluate the quality of software work products. It is not only running the software. Reviewing a requirement document is also testing (static testing). Running the software is dynamic testing.",
+        "Typical test objectives: evaluate work products, cause failures and find defects, ensure required coverage, reduce the level of risk, verify that requirements are fulfilled, check compliance with contracts and laws, give information to stakeholders for decisions, and build confidence in quality.",
+        "Verification asks: are we building the product right (does it meet the specified requirements)? Validation asks: are we building the right product (does it meet the needs of users in its real environment)? Testing does both.",
+        "A person makes an error (mistake). The error can produce a defect (fault, bug) in a work product such as code or a requirement. If the defective code is executed, it may cause a failure: the system does not do what it should. Not every defect causes a failure, and some failures come from the environment, for example radiation or a magnetic field.",
+        "A root cause is the basic reason why a problem happened, for example a situation that led to an error. Removing the root cause prevents similar defects in future. Root cause analysis is how we find it.",
+        "Testing and debugging are different. Testing can trigger failures caused by defects (dynamic testing) or find defects directly (static testing). Debugging is done to reproduce the failure, find its cause (diagnosis) and fix it. After the fix, confirmation testing checks that the fix worked.",
+        "Quality control (QC) is product-oriented and corrective: testing is a main form of QC. Quality assurance (QA) is process-oriented and preventive: it improves the processes so that good products come out. Test results are used by both."
+      ],
+      "example": "Case: a shopping site gives 10% discount on orders of Rs 1000 or more.\n\n1. ERROR    The developer reads the rule as \"more than Rs 1000\"\n            and types:  if (amount > 1000)\n2. DEFECT   The code now has a wrong condition. It should be\n            amount >= 1000. The defect sits silently in the code.\n3. FAILURE  A customer orders for exactly Rs 1000 and gets no\n            discount. The wrong behaviour is now visible.\n4. ROOT CAUSE  The requirement sentence was unclear and nobody\n            reviewed it. Fixing the review process prevents\n            similar defects later.\n\nWho does what:\n  Tester     runs a test with amount = 1000, sees the failure,\n             writes a defect report            (testing)\n  Developer  finds the wrong line and fixes it (debugging)\n  Tester     runs the same test again          (confirmation\n             testing)\n\nNote: for amounts 500 or 2000 the defect causes no failure.\nA defect can stay hidden until the right input comes.",
+      "practice": "Think of one bug you have seen in any app (bank, shopping, college portal). Write three lines: what was the probable error, what was the defect, and what was the failure the user saw.",
+      "quiz": [
+        {
+          "q": "A developer misunderstands a requirement and writes a wrong calculation. Later a user sees a wrong bill total. Which sequence of terms is correct?",
+          "options": [
+            "Failure, then defect, then error",
+            "Error, then defect, then failure",
+            "Defect, then error, then failure",
+            "Error, then failure, then defect"
+          ],
+          "answer": 1,
+          "why": "A human error (mistake) produces a defect in the code, and when that code runs it may cause a failure."
+        },
+        {
+          "q": "Which activity is debugging and not testing?",
+          "options": [
+            "Reviewing a requirement to find ambiguities",
+            "Running a test case and comparing actual and expected results",
+            "Re-running a failed test after a fix is delivered",
+            "Finding the cause of a failure in the code and fixing it"
+          ],
+          "answer": 3,
+          "why": "Debugging reproduces the failure, diagnoses the cause and fixes it. The other options are static testing, dynamic testing and confirmation testing."
+        },
+        {
+          "q": "Which of the following is a typical test objective?",
+          "options": [
+            "Providing information to stakeholders so that they can make informed decisions",
+            "Proving that the software has no defects",
+            "Fixing the defects found in the code",
+            "Making sure that every possible input is tested"
+          ],
+          "answer": 0,
+          "why": "Giving information for decisions is a listed test objective. Testing cannot prove absence of defects, does not fix them, and cannot test every input."
+        }
+      ]
+    },
+    {
+      "id": "istq-02",
+      "level": "Basic",
+      "title": "The seven testing principles",
+      "intro": "The seven principles are general guidelines that apply to all testing. The exam asks you to recognise each principle from a small story, so learn the exact names and the idea behind each one.",
+      "points": [
+        "Principle 1: Testing shows the presence, not the absence of defects. Testing can show that defects are present, but it cannot prove that there are none. Testing reduces the probability of undiscovered defects, but finding no defects is not proof of correctness.",
+        "Principle 2: Exhaustive testing is impossible. Testing every combination of inputs and preconditions is not feasible except in trivial cases. Instead we use test techniques, test case prioritisation and risk-based testing to focus the effort.",
+        "Principle 3: Early testing saves time and money. Defects removed early do not cause more defects in later work products, so the cost of quality goes down. Both static and dynamic testing should start as early as possible.",
+        "Principle 4: Defects cluster together. A small number of components usually contain most of the defects or cause most failures (the Pareto principle, about 80/20). Predicted and observed defect clusters are an important input for risk-based testing.",
+        "Principle 5: Tests wear out. If the same tests are repeated many times, they become less effective at finding new defects. Existing tests and test data may need to be changed and new tests written. Exception: repeating the same tests is useful in automated regression testing.",
+        "Principle 6: Testing is context dependent. There is no single universal approach to testing. A safety-critical medical device is tested differently from a mobile game, and an Agile project differently from a sequential one.",
+        "Principle 7: Absence-of-defects fallacy. It is a fallacy (wrong belief) that verifying software and fixing all found defects guarantees success. A system with no known defects can still fail to meet users' needs or be worse than competing products. So validation is needed along with verification."
+      ],
+      "example": "Match the story to the principle:\n\nStory A: A password field takes 8 to 16 characters from\n         94 symbols. Number of possible values is more than\n         94 to the power 8. Nobody can test them all.\n      -> Exhaustive testing is impossible\n\nStory B: Out of 20 modules, the Payment and Refund modules\n         have 70% of all defects. The team plans more tests\n         for these two modules.\n      -> Defects cluster together\n\nStory C: The same 300 regression tests have run for 2 years\n         and now find nothing new. The team adds new tests\n         and changes the test data.\n      -> Tests wear out\n\nStory D: All tests pass and all defects are fixed, but users\n         say the app is too slow to learn and they go back\n         to the old process.\n      -> Absence-of-defects fallacy\n\nStory E: A tester reviews the requirement document in week 1\n         and finds a missing rule before any code exists.\n      -> Early testing saves time and money\n\nStory F: After 1000 passed tests, the manager says the\n         product is defect free. The tester disagrees.\n      -> Testing shows the presence, not the absence of defects",
+      "practice": "Close the lesson and write the seven principle names from memory. Then write one example from your own project or college work for any three of them.",
+      "quiz": [
+        {
+          "q": "A team has run the same regression test suite for two years. It no longer finds new defects, though users still report failures. Which principle explains this?",
+          "options": [
+            "Defects cluster together",
+            "Testing is context dependent",
+            "Tests wear out",
+            "Exhaustive testing is impossible"
+          ],
+          "answer": 2,
+          "why": "Repeated tests become less effective at finding new defects. Tests and test data must be changed or added. This is the principle 'Tests wear out'."
+        },
+        {
+          "q": "The software passed every test and all reported defects were fixed, but customers refuse to use it because it does not support their real work. Which principle applies?",
+          "options": [
+            "Early testing saves time and money",
+            "Tests wear out",
+            "Testing shows the presence, not the absence of defects",
+            "Absence-of-defects fallacy"
+          ],
+          "answer": 3,
+          "why": "Fixing all found defects does not guarantee a successful system. It must also meet users' needs. That wrong belief is the absence-of-defects fallacy."
+        },
+        {
+          "q": "Exhaustive testing is impossible. According to the principle, what should testers use to focus the test effort instead?",
+          "options": [
+            "Test techniques, test case prioritisation and risk-based testing",
+            "Only the tests that passed in the last release",
+            "Random inputs chosen by the developer",
+            "Testing only after the whole product is complete"
+          ],
+          "answer": 0,
+          "why": "The syllabus states that test techniques, test case prioritisation and risk-based testing should be used to focus effort instead of testing everything."
+        }
+      ]
+    },
+    {
+      "id": "istq-03",
+      "level": "Basic",
+      "title": "Test activities, testware and test roles",
+      "intro": "Testing is more than test execution. This lesson explains the seven groups of test activities, the testware each one produces, traceability, and the roles and independence of testers.",
+      "points": [
+        "The test process has seven groups of activities: test planning, test monitoring and control, test analysis, test design, test implementation, test execution and test completion. They look sequential, but in practice they are often iterative or run in parallel, and they are tailored to the project.",
+        "Test analysis answers 'what to test?'. The test basis (requirements, user stories, design, code) is analysed to find testable features and to define and prioritise test conditions. Defects in the test basis are also found here. Test design answers 'how to test?'. Test conditions are turned into test cases and coverage items, and test data and test environment needs are defined.",
+        "Test implementation creates or collects the testware needed for execution: test procedures, automated test scripts, test suites, test data and a test execution schedule, and the test environment is set up and checked. Test execution runs the tests, compares actual and expected results, logs the results and reports defects for anomalies.",
+        "Test planning defines the test objectives and the approach. Test monitoring is the ongoing checking of actual progress against the plan. Test control takes the actions needed to meet the objectives. Test completion happens at milestones (release, end of iteration): testware is archived, the environment is shut down, lessons learned are collected and a test completion report is created.",
+        "Testware means the output work products of test activities. Examples: test plan and risk register (planning), test progress reports (monitoring and control), prioritised test conditions (analysis), test cases and test charters (design), test procedures and scripts (implementation), test logs and defect reports (execution), test completion report (completion).",
+        "Traceability links the test basis, test conditions, test cases, test results and defects. Good traceability supports coverage evaluation, impact analysis of changes, audits and clear test reports. Example: if a requirement changes, traceability shows which test cases must be updated.",
+        "Two roles: the test management role leads planning, monitoring and control, and completion. The testing role does analysis, design, implementation and execution. In the whole-team approach everyone is responsible for quality. Independence of testing goes from none (the author tests own work) to very high (testers from outside the organisation). Independent testers find different defects but may be isolated."
+      ],
+      "example": "Feature: \"Transfer money to a saved beneficiary\" (bank app)\n\nActivity         What the tester does          Testware produced\n---------------  ----------------------------  ------------------\nTest planning    Decide scope, approach,       Test plan, schedule,\n                 people, entry/exit criteria   risk register\nTest analysis    Read the user story. Find     Test conditions:\n                 WHAT to test                  \"daily limit check\",\n                                               \"insufficient balance\"\nTest design      Decide HOW to test, using     Test cases, coverage\n                 boundary value analysis       items, test data needs\n                 on the limit Rs 1,00,000      (99999, 100000, 100001)\nTest             Write steps, prepare          Test procedures, test\nimplementation   accounts, build suites,       scripts, test suites,\n                 set up the environment        test data, schedule\nTest execution   Run tests, compare results    Test logs, defect reports\nMonitoring and   Compare progress with plan,   Test progress reports,\ncontrol          take corrective actions       control directives\nTest completion  Archive, lessons learned      Test completion report\n\nTraceability: Story US-12 -> condition \"daily limit check\"\n  -> test cases TC-31, TC-32, TC-33 -> defect DEF-7",
+      "practice": "Take one feature you know (for example 'login with OTP'). Write one test condition (what to test) and two test cases (how to test) for it, and note which test activity each belongs to.",
+      "quiz": [
+        {
+          "q": "Which test activity answers the question 'what to test?' by identifying and prioritising test conditions from the test basis?",
+          "options": [
+            "Test design",
+            "Test analysis",
+            "Test implementation",
+            "Test completion"
+          ],
+          "answer": 1,
+          "why": "Test analysis analyses the test basis and defines test conditions (what to test). Test design then decides how to test."
+        },
+        {
+          "q": "Which testware is a typical output of test execution?",
+          "options": [
+            "Test plan and risk register",
+            "Test conditions and test charters",
+            "Test logs and defect reports",
+            "Test completion report and lessons learned"
+          ],
+          "answer": 2,
+          "why": "During test execution results are logged and anomalies are reported, so test logs and defect reports are produced."
+        },
+        {
+          "q": "What is a main benefit of traceability between the test basis and the testware?",
+          "options": [
+            "It supports coverage evaluation and impact analysis when something changes",
+            "It removes the need for test planning",
+            "It guarantees that the test object has no defects",
+            "It makes independent testing unnecessary"
+          ],
+          "answer": 0,
+          "why": "Traceability shows which requirements are covered by which tests, so coverage can be measured and the impact of changes can be analysed."
+        }
+      ]
+    },
+    {
+      "id": "istq-04",
+      "level": "Basic",
+      "title": "Testing throughout the SDLC and shift-left",
+      "intro": "Testing must fit the software development lifecycle (SDLC) model the project uses. Learn the models, the good practices that hold in every model, test-first approaches, DevOps, shift-left and retrospectives.",
+      "points": [
+        "SDLC models: sequential models (waterfall, V-model) complete one phase before the next. Iterative models (spiral, prototyping) repeat cycles. Incremental models (Unified Process) deliver the system in pieces. Agile methods such as Scrum, Kanban and XP are iterative and incremental. The model affects the scope and timing of testing, the amount of documentation, the test techniques and the amount of automation.",
+        "In sequential models, testers first take part in requirement reviews, test analysis and test design. Dynamic testing comes late because executable code arrives late. In iterative and incremental models each iteration delivers a working increment, so static and dynamic testing happen at all test levels in every iteration, and fast feedback needs a lot of regression testing and automation.",
+        "Good testing practices for every SDLC model: (1) for every development activity there is a corresponding test activity, (2) different test levels have specific and different test objectives, (3) test analysis and design for a test level begin during the corresponding development phase, (4) testers review work products as soon as drafts are available.",
+        "Test-first approaches: in TDD (test-driven development) the developer writes a test first, then code to satisfy it, then refactors. In ATDD (acceptance test-driven development) tests are derived from acceptance criteria before the code is written. In BDD (behaviour-driven development) expected behaviour is written in simple language, usually as Given/When/Then, so all stakeholders understand it.",
+        "DevOps makes development and operations work together with a delivery pipeline: continuous integration (CI) and continuous delivery (CD). Benefits for testing: fast feedback on code quality, CI pushes developers to submit good code with component tests and static analysis, and automated regression tests reduce regression risk. Challenges: the pipeline must be set up and maintained.",
+        "Shift-left means doing testing earlier in the SDLC. Examples: reviewing the specification from a testing viewpoint, writing test cases before the code, using CI with automated component tests, doing static analysis before dynamic testing, and starting non-functional testing at component level. It costs extra effort early but saves effort and cost later.",
+        "A retrospective (post-project meeting) is held at the end of a project, iteration or release. The team discusses what was successful, what was not and should be improved, and how to make the improvements. Benefits for testing: better test effectiveness and efficiency, better testware quality, team bonding and learning, better test basis quality and better cooperation between development and testing."
+      ],
+      "example": "Same feature, two lifecycles\n\nV-MODEL (sequential): each development phase has a matching\ntest level. Test analysis and design start early, on the left.\n\n  Requirements  ---------------------->  Acceptance testing\n    System design  ------------------>  System testing\n      Architecture  -------------->  Component integration\n        Component design  ------>  Component testing\n                     Coding\n\nSCRUM (iterative and incremental): 2-week sprint\n  Day 1      Sprint planning. Tester helps refine stories and\n             writes acceptance criteria with the team (ATDD)\n  Day 2-8    Developer does TDD. Tester designs and automates\n             tests, does exploratory testing on each story\n  Every push CI runs static analysis + component tests +\n             automated regression tests\n  Day 9-10   System and acceptance testing of the increment\n  Last day   Sprint review, then retrospective\n\nBDD style acceptance test:\n  Given the user has Rs 500 in the wallet\n  When the user pays a bill of Rs 200\n  Then the wallet balance is Rs 300\n\nShift-left in this sprint: the tester found a missing rule\nin the story on Day 1, before any code was written.",
+      "practice": "Write one user requirement for an app you use. Then write a Given/When/Then test for it. Next, list two shift-left actions a tester could do for this requirement before coding starts.",
+      "quiz": [
+        {
+          "q": "Which of the following is an example of the shift-left approach?",
+          "options": [
+            "Starting performance testing after the release date",
+            "Running system tests only when all coding is complete",
+            "Moving all testing to the user acceptance phase",
+            "Reviewing the specification from a tester's viewpoint before coding starts"
+          ],
+          "answer": 3,
+          "why": "Shift-left means testing earlier. Reviewing specifications from a testing perspective before code is written is a syllabus example."
+        },
+        {
+          "q": "In test-driven development (TDD), what is done first?",
+          "options": [
+            "The code is written and refactored",
+            "A test is written, and it fails because the code does not exist yet",
+            "The acceptance criteria are signed by the customer",
+            "A system test is executed on the build"
+          ],
+          "answer": 1,
+          "why": "TDD is test-first: write a test, write code to make the test pass, then refactor both."
+        },
+        {
+          "q": "Which statement is a good testing practice that applies to every SDLC model?",
+          "options": [
+            "Testers should start work only after the code is complete",
+            "All test levels have the same test objectives",
+            "For every software development activity there is a corresponding test activity",
+            "Work products should be reviewed only after they are approved"
+          ],
+          "answer": 2,
+          "why": "The syllabus lists this as a good practice in any SDLC, so that all development activities are subject to quality control."
+        }
+      ]
+    },
+    {
+      "id": "istq-05",
+      "level": "Intermediate",
+      "title": "Test levels, test types and maintenance testing",
+      "intro": "Test levels say where in the lifecycle we test. Test types say what quality characteristic we test. Many exam questions mix them up on purpose, so learn to separate them clearly.",
+      "points": [
+        "A test level is a group of test activities organised and managed together, linked to a stage of development. The five levels in CTFL v4.0: component testing, component integration testing, system testing, system integration testing and acceptance testing. Levels differ in test object, test objectives, test basis, defects and failures found, and approach and responsibilities.",
+        "Component testing (unit testing) tests components in isolation, usually by developers with unit test frameworks. Component integration testing tests the interfaces and interactions between components. System testing tests the overall behaviour of the whole system, functional and non-functional, often by an independent test team. System integration testing tests interfaces with other systems and external services.",
+        "Acceptance testing focuses on validation and readiness for deployment: does the system fulfil the user's business needs? Main forms: user acceptance testing (UAT), operational acceptance testing, contractual and regulatory acceptance testing, alpha testing (at the developer's site) and beta testing (at the users' own sites).",
+        "Test types: functional testing checks what the system does. Non-functional testing checks how well it behaves: performance efficiency, compatibility, usability, reliability, security, maintainability, portability (ISO/IEC 25010). Black-box testing is specification-based. White-box testing is structure-based and derives tests from the implementation. All test types can be done at all test levels.",
+        "Confirmation testing confirms that an original defect has been successfully fixed, for example by re-running the tests that failed. Regression testing confirms that a change (a fix or a new feature) has not caused adverse effects in unchanged parts. Regression suites run many times and grow with each release, so they are strong candidates for automation.",
+        "Maintenance testing tests changes to a system that is already in operation. Triggers: modifications (planned enhancements, corrective changes, hot fixes), upgrades or migrations of the operational environment (new platform, data migration), and retirement of the system (data archiving, testing restore and retrieval).",
+        "Before a maintenance change, impact analysis is done to find the intended consequences, the possible side effects and the areas of the system that will be affected. It helps to decide whether the change should be made and how much regression testing is needed. The scope of maintenance testing depends on the risk of the change, the size of the existing system and the size of the change."
+      ],
+      "example": "Food delivery app: where does each test belong?\n\nTest                                     Level            Type\n---------------------------------------  ---------------  --------------\nFunction calcDeliveryFee() returns       Component        Functional,\n40 for 3 km (developer, unit framework)  testing          white-box\nCart service sends the right order JSON  Component        Functional\nto the Order service                     integration\nCustomer orders food end to end on the   System testing   Functional,\ntest environment                                          black-box\n1000 users order at the same time,       System testing   Non-functional\npage must load within 2 seconds                           (performance)\nApp talks to the real UPI payment        System           Functional\ngateway sandbox                          integration\nRestaurant owners try the app in their   Acceptance       Beta testing\nown shops before public launch           testing\n\nChange-related testing after a fix to the coupon defect:\n  Re-run the failed coupon test      -> confirmation testing\n  Re-run cart, payment, order tests  -> regression testing\n\nMaintenance: the app moves from one cloud provider to\nanother. Trigger = migration. First do impact analysis,\nthen test the new environment and the changed software.",
+      "practice": "For any app you use daily, write one example test for each of the five test levels. Mark each one as functional or non-functional.",
+      "quiz": [
+        {
+          "q": "Which test level focuses on the interfaces and interactions between components?",
+          "options": [
+            "Component integration testing",
+            "Component testing",
+            "System testing",
+            "Acceptance testing"
+          ],
+          "answer": 0,
+          "why": "Component integration testing tests the interfaces and interactions between integrated components."
+        },
+        {
+          "q": "A developer has fixed a defect. The tester re-runs the test case that failed earlier to check the fix. What is this called?",
+          "options": [
+            "Regression testing",
+            "Maintenance testing",
+            "Confirmation testing",
+            "Acceptance testing"
+          ],
+          "answer": 2,
+          "why": "Confirmation testing checks that the original defect has been fixed. Regression testing would look for side effects in unchanged areas."
+        },
+        {
+          "q": "Which of the following is a trigger for maintenance testing?",
+          "options": [
+            "Writing the first draft of the requirements",
+            "Designing component tests for new code",
+            "Holding the first sprint planning meeting",
+            "Migrating the operational system to a new platform"
+          ],
+          "answer": 3,
+          "why": "Maintenance testing is triggered by modifications, upgrades or migrations, and retirement of a system that is already in operation."
+        }
+      ]
+    },
+    {
+      "id": "istq-06",
+      "level": "Intermediate",
+      "title": "Static testing and the review process",
+      "intro": "Static testing finds defects without running the software. It is the cheapest way to remove defects early. Learn what it can find, the review process, the review roles and the four review types.",
+      "points": [
+        "In static testing the software under test is not executed. A work product is examined manually (reviews) or by a tool (static analysis). Almost any work product can be reviewed: requirements, user stories, design, source code, test plans, test cases, contracts. Static analysis needs a work product with a structure, such as code or models.",
+        "Static and dynamic testing complement each other. Static testing finds defects directly. Dynamic testing causes failures, and the defects are then found by analysis. Static testing can reach code paths that are rarely executed and can be applied to non-executable work products. Dynamic testing can measure quality characteristics that depend on running code, such as performance efficiency.",
+        "Defects easier or cheaper to find with static testing: requirement defects (inconsistency, ambiguity, contradiction, omission, duplication), design defects, coding defects (undefined variables, unreachable code, duplicated code), deviations from standards, incorrect interface specifications, some security vulnerabilities, and gaps in test basis coverage (missing tests for an acceptance criterion).",
+        "The review process has five activities: planning (scope, purpose, work product, exit criteria), review initiation (everyone has access and knows their role), individual review (each reviewer studies the work product and logs anomalies and questions), communication and analysis (anomalies are discussed and decided, often in a review meeting), fixing and reporting (defects are fixed and the result is reported).",
+        "Review roles: the manager decides what is to be reviewed and provides staff and time. The author creates and fixes the work product. The moderator (facilitator) runs the review meetings effectively. The scribe (recorder) collects anomalies and records decisions. Reviewers perform the review. The review leader takes overall responsibility, such as deciding who takes part and where and when.",
+        "Review types, from least to most formal. Informal review: no defined process, no formal documented output. Walkthrough: led by the author, to educate reviewers and find anomalies. Technical review: technically qualified reviewers, led by a moderator, to decide on a technical problem. Inspection: most formal, follows the complete process, collects metrics, and the author cannot be review leader or scribe.",
+        "Success factors for reviews: clear objectives and measurable exit criteria, the right review type, small chunks so reviewers do not lose concentration, enough time to prepare, management support, training for participants, and a culture where review is about the work product and not about judging the author."
+      ],
+      "example": "Review of a user story (static testing, no code exists yet)\n\nStory: \"As a user I want to reset my password quickly.\n        The link sent by email should expire after some time.\n        The new password must be strong.\"\n\nIndividual review - anomalies logged by the reviewers:\n  1. \"quickly\" is not measurable             -> ambiguity\n  2. \"some time\": 10 minutes or 24 hours?    -> omission\n  3. \"strong\" is not defined (length? symbols?) -> ambiguity\n  4. Nothing about a wrong or unregistered email -> omission\n  5. Story 14 says login is by mobile OTP only,\n     this story assumes email               -> contradiction\n\nCommunication and analysis (review meeting, 30 minutes):\n  Moderator  keeps the discussion on the work product\n  Scribe     records: 5 anomalies, 4 accepted as defects,\n             item 5 needs a decision by the product owner\n  Author     explains the idea and notes what to fix\n  Decision   rework needed, then re-check items 1 to 4\n\nFixing and reporting:\n  Author updates the story: \"link expires in 15 minutes\",\n  \"password: minimum 8 characters, 1 digit, 1 symbol\".\n\nCost: 5 people x 1 hour. Benefit: five defects removed\nbefore design, coding and test design were built on them.",
+      "practice": "Take any requirement, assignment brief or job description. Review it for 10 minutes and log at least three anomalies. Label each as ambiguity, omission, contradiction or inconsistency.",
+      "quiz": [
+        {
+          "q": "Which review type is typically led by the author of the work product?",
+          "options": [
+            "Inspection",
+            "Walkthrough",
+            "Technical review",
+            "Audit"
+          ],
+          "answer": 1,
+          "why": "In a walkthrough the author leads the reviewers through the work product. Technical reviews and inspections are led by a moderator, not the author."
+        },
+        {
+          "q": "Which statement correctly describes a difference between static testing and dynamic testing?",
+          "options": [
+            "Static testing finds defects directly, while dynamic testing causes failures from which defects are then found",
+            "Static testing needs the code to be executed, dynamic testing does not",
+            "Static testing can only be applied to source code",
+            "Dynamic testing is always cheaper than static testing"
+          ],
+          "answer": 0,
+          "why": "Static testing examines the work product and finds defects directly. Dynamic testing executes the software and shows failures, which are then analysed."
+        },
+        {
+          "q": "In a formal review, who collects the anomalies from the reviewers and records the decisions and new anomalies found during the review meeting?",
+          "options": [
+            "Manager",
+            "Author",
+            "Moderator",
+            "Scribe"
+          ],
+          "answer": 3,
+          "why": "The scribe (recorder) collates anomalies and records review information such as decisions and new anomalies found in the meeting."
+        }
+      ]
+    },
+    {
+      "id": "istq-07",
+      "level": "Intermediate",
+      "title": "Equivalence partitioning and boundary value analysis",
+      "intro": "These two black-box techniques are the most used in real projects and the most asked as K3 questions. You will learn to find partitions, pick boundary values and calculate coverage.",
+      "points": [
+        "Equivalence partitioning (EP) divides data into partitions so that all values in one partition are expected to be processed in the same way by the test object. If one value from a partition finds a defect, any other value from it should find it too. So one test per partition is enough.",
+        "Partitions can be found for inputs, outputs, configuration items, internal values, time-related values and interface parameters. A valid partition contains values that should be processed by the test object or for which the specification defines the processing. An invalid partition contains values that should be ignored or rejected. Partitions must not overlap and must not be empty.",
+        "In EP the coverage items are the equivalence partitions. For 100% coverage, the test cases must exercise every identified partition (including invalid ones) at least once. Coverage = partitions exercised by at least one test case / total identified partitions, as a percentage. With several sets of partitions, the simplest criterion is Each Choice coverage: every partition of every set is used at least once.",
+        "Boundary value analysis (BVA) exercises the boundaries of equivalence partitions. It can be used only for ordered partitions. The minimum and maximum values of a partition are its boundary values. Developers often make mistakes exactly here, for example writing < in place of <=.",
+        "2-value BVA: for each boundary value there are two coverage items: the boundary value itself and its closest neighbour in the adjacent partition. Example: valid range 18 to 60. Boundaries are 18 and 60. Coverage items: 17, 18, 60, 61.",
+        "3-value BVA: for each boundary value there are three coverage items: the boundary value and both of its neighbours. For 18 to 60 the items are 17, 18, 19 and 59, 60, 61. 3-value BVA is more rigorous. Suppose 'if (x <= 10)' is wrongly coded as 'if (x == 10)'. The 2-value tests 10 and 11 both pass, but the 3-value test x = 9 detects the defect.",
+        "Coverage in BVA = boundary values (or coverage items) exercised / total identified, as a percentage. In an exam question, first draw a number line, mark the partitions, then write the boundaries. Invalid values should be tested one at a time so one invalid input does not hide another."
+      ],
+      "example": "Rule: a train ticket fare depends on the passenger's age\n(whole years).\n   0 to 4    free\n   5 to 11   half fare\n  12 to 59   full fare\n  60 to 120  senior concession\n  below 0 or above 120: rejected\n\nSTEP 1  Number line with partitions\n\n invalid |  free  |  half  |   full   |  senior  | invalid\n  ... -1 | 0 .. 4 | 5 .. 11| 12 .. 59 | 60 .. 120| 121 ...\n\nSTEP 2  Equivalence partitioning: 6 partitions\n        (4 valid + 2 invalid). One value from each:\n        -5, 2, 8, 30, 75, 150      -> 6 tests = 100% EP coverage\n        If we run only 2, 8, 30:   3 / 6 = 50% EP coverage\n\nSTEP 3  2-value BVA: each boundary + closest neighbour in\n        the adjacent partition\n        -1, 0 | 4, 5 | 11, 12 | 59, 60 | 120, 121\n        -> 10 coverage items, so at least 10 tests\n\nSTEP 4  3-value BVA: each boundary and both neighbours\n        boundary 0   : -1, 0, 1\n        boundary 4   :  3, 4, 5\n        boundary 5   :  4, 5, 6\n        boundary 11  : 10, 11, 12\n        boundary 12  : 11, 12, 13\n        boundary 59  : 58, 59, 60\n        boundary 60  : 59, 60, 61\n        boundary 120 : 119, 120, 121\n        Unique values: -1, 0, 1, 3, 4, 5, 6, 10, 11, 12, 13,\n        58, 59, 60, 61, 119, 120, 121  -> 18 tests",
+      "practice": "A hostel form accepts room sharing from 1 to 4 persons (whole numbers). Write the equivalence partitions, then the 2-value BVA test values, then the 3-value BVA test values.",
+      "quiz": [
+        {
+          "q": "An input field accepts whole numbers from 1 to 100. Which set of test values gives 100% coverage with 2-value boundary value analysis?",
+          "options": [
+            "0, 1, 100",
+            "1, 50, 100",
+            "0, 1, 100, 101",
+            "0, 1, 2, 99, 100, 101"
+          ],
+          "answer": 2,
+          "why": "2-value BVA needs each boundary value (1 and 100) and its closest neighbour in the adjacent partition (0 and 101)."
+        },
+        {
+          "q": "Order amount in whole rupees: below 0 is rejected, 0 to 999 gets no discount, 1000 to 4999 gets 5%, 5000 and above gets 10%. What is the minimum number of test cases for 100% equivalence partition coverage?",
+          "options": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "answer": 1,
+          "why": "There are four partitions: one invalid (below 0) and three valid (0-999, 1000-4999, 5000 and above). One test per partition gives 4 tests."
+        },
+        {
+          "q": "A valid partition is 18 to 60 (whole numbers), with invalid partitions on both sides. How many different test values does 3-value BVA need for this partition's two boundaries?",
+          "options": [
+            "2",
+            "3",
+            "4",
+            "6"
+          ],
+          "answer": 3,
+          "why": "Boundary 18 gives 17, 18, 19 and boundary 60 gives 59, 60, 61. That is six different values."
+        }
+      ]
+    },
+    {
+      "id": "istq-08",
+      "level": "Intermediate",
+      "title": "Decision table and state transition testing",
+      "intro": "Decision tables test combinations of conditions (business rules). State transition testing tests behaviour that depends on what happened before. Both are standard K3 exam topics.",
+      "points": [
+        "Decision table testing is used when different combinations of conditions give different outcomes. The table lists conditions (top rows) and actions (bottom rows). Each column is a decision rule: a unique combination of conditions with the actions for it. It records complex logic such as business rules clearly and helps to find gaps and contradictions in requirements.",
+        "Notation in a limited-entry decision table: for conditions, T means the condition is satisfied, F means not satisfied, a dash (-) means the value is irrelevant for the outcome, and N/A means the condition is infeasible for that rule. For actions, X means the action should occur and blank means it should not.",
+        "A full decision table with n Boolean conditions has 2 to the power n columns: 2 conditions give 4 rules, 3 give 8, 4 give 16. The table can be simplified by deleting infeasible columns and by merging columns where one condition does not affect the outcome (use a dash). Coverage items are the columns with feasible combinations. Coverage = columns exercised / total feasible columns.",
+        "A state transition diagram models a system as states and valid transitions. A transition is started by an event, may have a guard condition that must be true, and may cause an action. Common label: event [guard condition] / action. A state table shows every state against every event, so it also shows the invalid transitions (often written as empty cells or a dash).",
+        "Three coverage criteria. All states coverage: every state is visited. Valid transitions coverage (0-switch coverage): every valid transition is exercised. This also gives all states coverage and is the most widely used. All transitions coverage: every valid transition is exercised and every invalid transition is attempted. It is strongest and should be the minimum for mission-critical and safety-critical software.",
+        "When testing invalid transitions, put only one invalid transition in a single test case. This avoids defect masking, where one defect hides another. A test case in state transition testing is a sequence of events that moves the system through a chain of states.",
+        "To answer exam questions: for decision tables, read the rule column by column and check the action for the given combination. For state transition questions, count states (circles) and valid transitions (arrows) from the diagram or table first, then check which sequence of events covers them."
+      ],
+      "example": "DECISION TABLE: free delivery rule\n\"Delivery is free for Plus members. For others it is free\nonly if the order is Rs 499 or more. Else charge Rs 40.\"\n\nFull table: 2 conditions -> 4 rules\n                      R1   R2   R3   R4\nC1 Plus member?        T    T    F    F\nC2 Order >= 499?       T    F    T    F\nA1 Free delivery       X    X    X\nA2 Charge Rs 40                       X\n\nSimplified: for members C2 is irrelevant -> merge R1, R2\n                      R1   R2   R3\nC1 Plus member?        T    F    F\nC2 Order >= 499?       -    T    F\nA1 Free delivery       X    X\nA2 Charge Rs 40                  X\n3 tests give 100% coverage. Running only 2 gives 2/3 = 67%.\n\nSTATE TRANSITION: ATM PIN entry\nState        correct PIN     wrong PIN\nS1 Try 1     -> S4 Access    -> S2 Try 2\nS2 Try 2     -> S4 Access    -> S3 Try 3\nS3 Try 3     -> S4 Access    -> S5 Card blocked\nS4, S5 are final states: no events are accepted there.\n\n5 states, 6 valid transitions. Valid transitions coverage:\n TC1 correct                      (S1-S4)\n TC2 wrong, correct               (S1-S2, S2-S4)\n TC3 wrong, wrong, correct        (S2-S3, S3-S4)\n TC4 wrong, wrong, wrong          (S3-S5)\n4 test cases exercise all 6 valid transitions.",
+      "practice": "A loan is approved only if the applicant has a salary slip AND a credit score of 700 or more. Applicants who are existing customers skip the salary slip check. Draw the full decision table with 3 conditions, then simplify it.",
+      "quiz": [
+        {
+          "q": "A full decision table has three Boolean conditions. How many decision rules (columns) does it have before simplification?",
+          "options": [
+            "8",
+            "6",
+            "9",
+            "3"
+          ],
+          "answer": 0,
+          "why": "With n Boolean conditions a full table has 2 to the power n columns. 2 x 2 x 2 = 8."
+        },
+        {
+          "q": "Which state transition coverage criterion requires test cases to attempt invalid transitions as well as exercise all valid transitions?",
+          "options": [
+            "All states coverage",
+            "Valid transitions coverage",
+            "0-switch coverage",
+            "All transitions coverage"
+          ],
+          "answer": 3,
+          "why": "All transitions coverage needs all valid transitions exercised and all invalid transitions attempted. 0-switch is another name for valid transitions coverage."
+        },
+        {
+          "q": "A simplified decision table has 6 feasible columns. The executed test cases exercise 3 of these columns. What is the decision table coverage?",
+          "options": [
+            "30%",
+            "50%",
+            "60%",
+            "100%"
+          ],
+          "answer": 1,
+          "why": "Coverage = columns exercised / total feasible columns = 3 / 6 = 50%."
+        }
+      ]
+    },
+    {
+      "id": "istq-09",
+      "level": "Advanced",
+      "title": "White-box, experience-based and collaboration-based approaches",
+      "intro": "Now go beyond the specification: measure how much code your tests execute, use your experience to hunt defects, and write tests together with the team from user stories and acceptance criteria.",
+      "points": [
+        "White-box techniques derive tests from the internal structure of the test object. In statement testing the coverage items are executable statements. Statement coverage = statements exercised by the tests / total executable statements, as a percentage. 100% statement coverage means every statement ran at least once, but it does not mean all decision logic was tested.",
+        "A branch is a transfer of control between two nodes in the control flow graph. In branch testing the coverage items are branches. Branch coverage = branches exercised / total branches. For an IF, both the true and the false outcome must be exercised. Branch coverage subsumes statement coverage: 100% branch coverage gives 100% statement coverage, but not the other way round.",
+        "Value of white-box testing: the whole implementation is taken into account, so defects can be found even when the specification is vague, outdated or incomplete, and coverage gives an objective measure. Weakness: if a requirement was never implemented, white-box testing may not detect the omission, because there is no code for it.",
+        "Experience-based techniques use the knowledge of the tester. Error guessing anticipates errors, defects and failures from past experience, for example listing likely mistakes and designing tests to attack them (fault attacks). Checklist-based testing uses a checklist of conditions built from experience. Checklists should be updated regularly, and items should not be things that can be checked automatically.",
+        "In exploratory testing, tests are designed, executed and evaluated at the same time while the tester learns about the test object. Session-based testing gives it structure: a time-box (session), a test charter with the test objectives, and a debrief afterwards. It is useful when specifications are poor or time is short, and it complements formal techniques.",
+        "Collaborative user story writing: a user story has three parts, the 3 C's. Card: the medium describing the story. Conversation: how the software will be used is discussed. Confirmation: the acceptance criteria. Usual format: As a [role], I want [goal], so that [business value]. A good story is INVEST: Independent, Negotiable, Valuable, Estimable, Small and Testable.",
+        "Acceptance criteria are the conditions a story must meet to be accepted. Two formats: scenario-oriented (Given/When/Then, as in BDD) and rule-oriented (a bullet list or an input-output table). In ATDD the test cases are created before the story is implemented, in a specification workshop by customer, developer and tester. Positive tests come first, then negative tests, then non-functional ones."
+      ],
+      "example": "WHITE-BOX: pseudo-code of a fee calculator\n  1  read amount\n  2  fee = 10\n  3  if amount > 5000 then\n  4      fee = 0\n  5  endif\n  6  print fee\n\nTest A: amount = 6000 -> runs statements 1,2,3,4,5,6\n  Statement coverage = 6 / 6 = 100%\n  But only the TRUE outcome of the IF was exercised.\n  The FALSE branch (skip line 4) is untested, so branch\n  coverage is below 100%. If line 2 were missing, Test A\n  would never show it.\nTest B: amount = 100 -> exercises the FALSE branch.\n  A + B together = 100% branch coverage (and statement).\n\nCOLLABORATION-BASED: ATDD for one user story\nCard:\n  As a customer, I want to apply a coupon code,\n  so that I pay less for my order.\nConfirmation, rule-oriented acceptance criteria:\n  - Coupon SAVE50 gives Rs 50 off on orders above Rs 300\n  - An expired coupon shows \"Coupon expired\"\n  - Only one coupon per order\nConfirmation, scenario-oriented:\n  Given my cart total is Rs 400\n  When I apply the coupon SAVE50\n  Then the amount to pay is Rs 350\n\nTests written before coding (ATDD order):\n  1 positive : 400 + SAVE50 -> 350\n  2 negative : 250 + SAVE50 -> not applied, message shown\n  3 negative : expired coupon -> \"Coupon expired\"\n\nEXPLORATORY test charter (60-minute session):\n  Explore the coupon box with long, empty and special\n  character inputs to discover validation problems.",
+      "practice": "Write a small IF-ELSE pseudo-code of 6 to 8 lines (for example pass/fail by marks). Find the minimum tests for 100% statement coverage and for 100% branch coverage, and note if the numbers differ.",
+      "quiz": [
+        {
+          "q": "Which statement about statement coverage and branch coverage is correct?",
+          "options": [
+            "100% statement coverage guarantees 100% branch coverage",
+            "The two measures are always equal",
+            "100% branch coverage guarantees 100% statement coverage",
+            "Neither measure can ever reach 100%"
+          ],
+          "answer": 2,
+          "why": "Branch coverage subsumes statement coverage. Any test set with 100% branch coverage also has 100% statement coverage, but not vice versa."
+        },
+        {
+          "q": "A tester works in a 60-minute time-box guided by a test charter, designing and executing tests at the same time while learning about the application. Which technique is this?",
+          "options": [
+            "Exploratory testing",
+            "Checklist-based testing",
+            "Decision table testing",
+            "Statement testing"
+          ],
+          "answer": 0,
+          "why": "Simultaneous test design, execution and evaluation, structured by a charter and a time-boxed session, is session-based exploratory testing."
+        },
+        {
+          "q": "Acceptance criteria written in the Given/When/Then format are of which type?",
+          "options": [
+            "Rule-oriented",
+            "Scenario-oriented",
+            "Checklist-oriented",
+            "Structure-oriented"
+          ],
+          "answer": 1,
+          "why": "Given/When/Then is the scenario-oriented format used in BDD. Rule-oriented criteria are bullet lists or input-output tables."
+        }
+      ]
+    },
+    {
+      "id": "istq-10",
+      "level": "Advanced",
+      "title": "Test planning, estimation and prioritisation",
+      "intro": "This lesson covers the planning part of test management: the test plan, entry and exit criteria, four estimation techniques with the three-point formula, test case prioritisation, the test pyramid and the testing quadrants.",
+      "points": [
+        "A test plan describes the objectives, resources and processes for a test project. Content: context of testing (scope, objectives, test basis), assumptions and constraints, stakeholders, communication, risk register, test approach, budget and schedule. In Agile, testers contribute to release planning (testable user stories, risk analysis) and to iteration planning (task breakdown, acceptance criteria).",
+        "Entry criteria are preconditions for starting an activity, for example testware available, test environment ready, and the test object has passed a smoke test. Exit criteria define what must be achieved to declare an activity complete, for example coverage reached, number of open defects, all planned tests run. In Agile, entry criteria for a story are called Definition of Ready and exit criteria Definition of Done.",
+        "Estimation techniques. Estimation based on ratios: use figures from past projects, for example a development-to-test effort ratio of 3:2. Extrapolation: measure early in the current project and project forward, for example average effort of the last three iterations. Wideband Delphi: experts estimate in isolation, discuss the differences and repeat until consensus. Planning Poker is a variant used in Agile.",
+        "Three-point estimation: experts give the most optimistic estimate (a), the most likely (m) and the most pessimistic (b). Final estimate E = (a + 4*m + b) / 6. Measurement error SD = (b - a) / 6. Example: a = 6, m = 9, b = 18 person-hours gives E = (6 + 36 + 18) / 6 = 10 and SD = (18 - 6) / 6 = 2, so the estimate is 10 plus or minus 2 person-hours.",
+        "Test case prioritisation strategies. Risk-based: tests covering the most important risks run first. Coverage-based: tests giving the highest coverage run first. In the additional coverage variant, each next test is the one adding the most new coverage. Requirements-based: tests for the highest priority requirements run first. Dependencies between tests can override priority order.",
+        "The test pyramid shows that tests have different granularity. Bottom layer: many small, fast, isolated tests (component or unit tests). Middle: fewer service or integration tests. Top: a small number of slow, complex end-to-end or UI tests. The higher the layer, the lower the granularity and isolation and the longer the execution time. It supports test automation planning.",
+        "Testing quadrants in Agile. Q1 (technology-facing, supports the team): component and component integration tests, automated in CI. Q2 (business-facing, supports the team): functional tests, user story tests, API testing. Q3 (business-facing, critiques the product): exploratory, usability and user acceptance testing. Q4 (technology-facing, critiques the product): smoke tests and non-functional tests except usability."
+      ],
+      "example": "1. THREE-POINT ESTIMATION\n   Task: test the new \"UPI autopay\" feature.\n   a (optimistic) = 20 h, m (most likely) = 26 h,\n   b (pessimistic) = 44 h\n   E  = (a + 4m + b) / 6 = (20 + 104 + 44) / 6 = 168 / 6 = 28 h\n   SD = (b - a) / 6      = (44 - 20) / 6       = 4 h\n   Report: 28 hours, plus or minus 4 hours.\n\n2. ESTIMATION BASED ON RATIOS\n   Past projects: development : testing = 3 : 2.\n   Development is estimated at 600 person-days.\n   Test effort = 600 x 2 / 3 = 400 person-days.\n\n3. ADDITIONAL COVERAGE PRIORITISATION\n   Test  Statements covered\n   T1    1, 2, 3, 4, 5, 6        (6)\n   T2    1, 2, 7                 (3)\n   T3    5, 6, 8, 9              (4)\n   T4    7, 10                   (2)\n   First: T1 (highest coverage, 6).\n   New coverage added by the rest: T2 adds {7} = 1,\n   T3 adds {8, 9} = 2, T4 adds {7, 10} = 2.\n   T3 and T4 tie; take T3. Then T4 adds {7, 10} = 2,\n   T2 adds {7} = 1. Order: T1, T3, T4, T2.\n\n4. ENTRY AND EXIT CRITERIA for system testing\n   Entry: build deployed on the test environment,\n          smoke test passed, test data loaded.\n   Exit : 100% of planned tests executed, no open\n          critical defects, 95% requirement coverage.\n\n5. TEST PYRAMID for a web shop\n          /  UI end-to-end : 30   \\     slow, few\n         /  API / service  : 200   \\\n        /  component (unit): 1500   \\   fast, many",
+      "practice": "Estimate the testing of a login page using three-point estimation: choose your own a, m and b in hours, then calculate E and SD with the formulas and write the result as 'E plus or minus SD'.",
+      "quiz": [
+        {
+          "q": "For a test task the estimates are: optimistic a = 4 days, most likely m = 7 days, pessimistic b = 16 days. What is the three-point estimate E?",
+          "options": [
+            "7 days",
+            "9 days",
+            "10 days",
+            "8 days"
+          ],
+          "answer": 3,
+          "why": "E = (a + 4m + b) / 6 = (4 + 28 + 16) / 6 = 48 / 6 = 8 days."
+        },
+        {
+          "q": "According to the test pyramid, which tests should be the largest in number and the fastest to run?",
+          "options": [
+            "End-to-end UI tests at the top",
+            "Manual acceptance tests",
+            "Component (unit) tests at the bottom layer",
+            "System integration tests in the middle"
+          ],
+          "answer": 2,
+          "why": "The bottom layer has many small, isolated, fast tests. Higher layers have fewer, slower tests of lower granularity."
+        },
+        {
+          "q": "Which of the following is an entry criterion for system testing?",
+          "options": [
+            "The test environment is available and the build has passed the smoke test",
+            "All planned system tests have been executed",
+            "No critical defects remain open",
+            "The test completion report has been approved"
+          ],
+          "answer": 0,
+          "why": "Entry criteria are preconditions to start an activity. The other options describe what must be achieved to finish, so they are exit criteria or completion outputs."
+        }
+      ]
+    },
+    {
+      "id": "istq-11",
+      "level": "Advanced",
+      "title": "Risk, monitoring, configuration, defects and test tools",
+      "intro": "The remaining management topics and the tools chapter: risk-based testing, test metrics and reports, configuration management, how to write a good defect report, and the benefits and risks of test automation.",
+      "points": [
+        "A risk is a potential event whose occurrence causes an adverse effect. Risk level is determined by risk likelihood (the probability that it happens) and risk impact (the harm if it happens). Project risks relate to the management and control of the project: delays, staff shortage, supplier problems. Product risks relate to product quality: wrong calculations, poor response time, security vulnerabilities.",
+        "Product risk analysis has risk identification (make a full list of risks) and risk assessment (categorise, set likelihood, impact and level, prioritise). The result decides the scope, levels, techniques and order of testing. Risk control has risk mitigation (actions to reduce the risk level) and risk monitoring. Possible responses: risk mitigation by testing, risk acceptance, risk transfer, or a contingency plan.",
+        "Test monitoring gathers information about testing and checks progress against the plan and exit criteria. Test control uses that information to give control directives, for example re-prioritise tests when a risk becomes an issue. Common metrics: project progress, test progress (tests run, passed, failed), product quality, defect metrics (found, fixed, density), risk, coverage and cost metrics.",
+        "Test progress reports are produced regularly during testing: test period, progress and deviations, impediments and workarounds, metrics, new or changed risks, and the plan for the next period. A test completion report is made at the end of a project, level or iteration: test summary, evaluation against the plan and exit criteria, deviations, unmitigated risks and unfixed defects, metrics and lessons learned.",
+        "Configuration management (CM) identifies, controls and tracks work products such as test plans, test cases, scripts, test results and environments as configuration items. CM ensures that all items are uniquely identified, version controlled, tracked for changes and related to each other, so traceability is kept. A baseline is an approved version that can be changed only through a formal change control process.",
+        "Defect management handles anomalies from discovery to closure. A defect report should have: unique identifier, title, date, author, test object and test environment, context (test case, SDLC phase), description of the failure with steps to reproduce, expected and actual results, severity (degree of impact), priority to fix, status and references. A good report lets the developer reproduce the problem quickly.",
+        "Tool types: test management, static testing, test design and implementation, test execution and coverage, non-functional testing, DevOps and collaboration tools. Benefits of automation: less repetitive manual work, more consistency, faster feedback. Risks: unrealistic expectations, wrong estimates of effort and maintenance, relying on the tool too much, vendor dependency, and abandoned open-source tools."
+      ],
+      "example": "1. RISK ASSESSMENT (level = likelihood x impact, scale 1-5)\n   Product risk                      L   I   Level  Action\n   Wrong EMI calculation             4   5    20    test first,\n                                                    BVA + review\n   Slow statement download           3   3     9    performance\n                                                    test later\n   Typo on the Help page             2   1     2    accept\n   Project risk: \"test environment may come 1 week late\"\n   -> contingency plan: use a cloud environment.\n\n2. DEFECT REPORT\n   ID        : DEF-2041\n   Title     : EMI shows Rs 0 when tenure is 12 months\n   Date      : 18-Dec-2026        Author: R. Kulkarni\n   Test object: Loan app build 3.4.1, SIT, Chrome, Windows 11\n   Context   : Test case TC-88, system testing\n   Steps to reproduce:\n     1. Log in as a salaried customer\n     2. Open Loans > EMI calculator\n     3. Enter amount 100000, rate 12, tenure 12\n     4. Click Calculate\n   Expected result : EMI = Rs 8,885 (as per requirement LN-14)\n   Actual result   : EMI = Rs 0, no error message\n   Severity  : High (wrong financial value)\n   Priority  : High (blocks the loan journey)\n   Reference : screenshot emi-zero.png\n\n3. TEST PROGRESS (week 3 of 4)\n   Planned 200 tests, run 150, passed 135, failed 15.\n   2 critical defects open. Exit criteria need 0.\n   Control directive: run the EMI tests first.",
+      "practice": "Write a complete defect report for a bug you have seen in any website or app. Include title, environment, numbered steps to reproduce, expected result, actual result, severity and priority.",
+      "quiz": [
+        {
+          "q": "Which two factors determine the level of a risk?",
+          "options": [
+            "Severity and priority",
+            "Risk likelihood and risk impact",
+            "Test coverage and defect density",
+            "Entry criteria and exit criteria"
+          ],
+          "answer": 1,
+          "why": "Risk level is determined by the likelihood of the event and the impact (harm) if it occurs."
+        },
+        {
+          "q": "Which of the following is a product risk?",
+          "options": [
+            "Two testers may leave the team during the project",
+            "The test environment may be delivered late",
+            "The tool supplier may stop supporting the automation tool",
+            "The interest calculation may give wrong totals for leap years"
+          ],
+          "answer": 3,
+          "why": "Product risks concern the quality of the product, such as wrong calculations. The others affect the management and control of the project, so they are project risks."
+        },
+        {
+          "q": "Which of the following is a risk of using test automation tools?",
+          "options": [
+            "Reduction in repetitive manual work",
+            "More objective assessment of coverage",
+            "Unrealistic expectations about the benefits of the tool",
+            "Faster feedback on software quality"
+          ],
+          "answer": 2,
+          "why": "Unrealistic expectations about functionality and ease of use are a listed risk. The other three options are benefits of test automation."
+        }
+      ]
+    },
+    {
+      "id": "istq-12",
+      "level": "Advanced",
+      "title": "Exam strategy and worked sample questions",
+      "intro": "The final lesson shows how the CTFL exam is built, how to use the 60 minutes, and solves exam-style questions step by step: boundary values, a decision table, a state table and coverage.",
+      "points": [
+        "Exam structure: 40 multiple-choice questions, 1 mark each, 60 minutes, pass mark 65% which is 26 correct answers. There is no negative marking, so never leave a question blank. Candidates writing in a language that is not their native language usually get 25% extra time (75 minutes). Confirm the rules with your exam board when you register.",
+        "Questions per chapter in syllabus v4.0: Chapter 1 Fundamentals 8, Chapter 2 SDLC 6, Chapter 3 Static testing 4, Chapter 4 Test analysis and design 11, Chapter 5 Managing test activities 9, Chapter 6 Test tools 2. Chapters 4 and 5 give half of the marks, so give them half of your study time.",
+        "K-levels: K1 Remember (recall a term or definition), K2 Understand (explain, compare, classify, give examples), K3 Apply (use a technique on a small problem). The exam has about 8 K1, 24 K2 and 8 K3 questions. K3 questions take longer: plan about 1 minute for K1 and K2 and up to 3 minutes for K3.",
+        "Reading method: read the last line of the question first to see what is asked. Underline words such as NOT, BEST, MOST likely, minimum. Remove two clearly wrong options, then compare the remaining two with the syllabus wording. Answer by the syllabus, even if your company does it differently.",
+        "Calculation checklist. EP: count all partitions, valid and invalid. 2-value BVA: boundary and its closest neighbour in the adjacent partition. 3-value BVA: boundary and both neighbours. Decision table: full table has 2 to the power n columns, coverage = columns exercised / feasible columns. State transition: count states and arrows first. Three-point: E = (a + 4m + b) / 6.",
+        "Common traps: mixing confirmation testing with regression testing, test level with test type, error with defect with failure, severity with priority, test analysis (what) with test design (how), walkthrough (author leads) with inspection (most formal), product risk with project risk, and QA (process) with QC or testing (product).",
+        "Time plan: first pass, answer everything you know and mark doubtful ones (about 40 minutes). Second pass, solve the marked K3 questions carefully (about 15 minutes). Last 5 minutes, check that all 40 are answered. Before the exam, solve the official ISTQB sample exam papers for v4.0 under a 60-minute timer and read the glossary terms."
+      ],
+      "example": "WORKED QUESTION 1 (K3, BVA)\nA fitness app grades daily steps (whole numbers):\n  up to 1000 = Low, 1001 to 5000 = Fair, above 5000 = Good.\nWhich values give 100% 2-value BVA coverage?\nMethod: boundaries of the partitions are 1000 | 1001 and\n5000 | 5001. (0 is the lower boundary of Low only if the\nquestion says negatives are invalid; here it does not.)\nAnswer set: 1000, 1001, 5000, 5001.\n\nWORKED QUESTION 2 (K3, decision table)\n                      R1   R2   R3   R4\nAge >= 18?             T    T    F    F\nHas licence?           T    F    T    F\nCan rent a car         X\nShow \"not eligible\"         X    X    X\nTests run: (age 25, licence yes), (age 30, licence no).\nCoverage? R1 and R2 exercised = 2 / 4 = 50%.\nWhich extra tests reach 100%? (age 16, licence yes) for R3\nand (age 16, licence no) for R4.\n\nWORKED QUESTION 3 (K3, state table)\nState     Play       Pause      Stop\nStopped   Playing    -          -\nPlaying   -          Paused     Stopped\nPaused    Playing    -          Stopped\nHow many valid transitions? Count the filled cells = 5.\nHow many invalid transitions? 9 cells - 5 = 4.\nSequence Play, Pause, Play, Stop covers 4 of 5 valid\ntransitions = 80%. Paused + Stop is still not covered.\n\nWORKED QUESTION 4 (K2)\n\"A fix is deployed. Testers re-run 200 old tests to check\nnothing else is broken.\" -> regression testing.\n(Confirmation testing = re-run the test that failed.)",
+      "practice": "Download the official CTFL v4.0 sample exam from the ISTQB website, set a 60-minute timer and attempt all 40 questions in one sitting. Then review every wrong answer against the syllabus section it comes from.",
+      "quiz": [
+        {
+          "q": "How many questions must a candidate answer correctly to pass the CTFL exam of 40 questions with a 65% pass mark?",
+          "options": [
+            "26",
+            "24",
+            "28",
+            "30"
+          ],
+          "answer": 0,
+          "why": "65% of 40 is 26. Each question carries one mark and there is no negative marking."
+        },
+        {
+          "q": "Speed in whole km/h: up to 50 = no alert, 51 to 80 = warning, above 80 = fine. Which set of values gives 100% coverage with 2-value boundary value analysis?",
+          "options": [
+            "50, 80",
+            "49, 50, 79, 80",
+            "50, 51, 80, 81",
+            "25, 65, 100"
+          ],
+          "answer": 2,
+          "why": "The boundaries between partitions are 50|51 and 80|81. 2-value BVA takes each boundary value and its closest neighbour in the adjacent partition."
+        },
+        {
+          "q": "A question asks you to derive test cases from a given specification using a test technique. Which cognitive level (K-level) is it testing?",
+          "options": [
+            "K1 Remember",
+            "K3 Apply",
+            "K2 Understand",
+            "K0 Recognise"
+          ],
+          "answer": 1,
+          "why": "Applying a technique or procedure to a given problem is K3 (Apply). K1 is recall and K2 is explain, compare or classify."
+        }
+      ]
+    }
+  ]
+}

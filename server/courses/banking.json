@@ -1,0 +1,950 @@
+{
+  "id": "banking",
+  "title": "Banking Domain: Payments, LOS and LMS",
+  "about": "Learn how Indian banking works from the ground up: accounts and KYC, every major payment system, and the full loan life cycle through LOS and LMS, with worked calculations and interview questions.",
+  "outcome": [
+    "Explain how NEFT, RTGS, IMPS, UPI, cards and NACH work, and how they differ",
+    "Trace a payment end to end, including failures, reversals and reconciliation",
+    "Calculate an EMI, build an amortisation schedule and work out a foreclosure amount",
+    "Describe every stage of a loan in the LOS and the LMS, from lead to closure",
+    "Answer common banking domain interview questions and write test scenarios"
+  ],
+  "exam": "Limits, charges, timings and rules in banking are set by RBI and NPCI and change from time to time, so always check the current circulars for exact figures. Recognised certificates in this field, for example JAIIB and CAIIB from IIBF, are given only by those bodies, not by this website.",
+  "lessons": [
+    {
+      "id": "bank-01",
+      "level": "Basic",
+      "title": "How banking works: banks, NBFCs, fintechs and RBI",
+      "intro": "This lesson explains what a bank does, how it differs from an NBFC (Non-Banking Financial Company) and a fintech, what the RBI (Reserve Bank of India) does, and how a bank earns money. Every later lesson builds on these ideas.",
+      "points": [
+        "A bank takes deposits from the public and gives loans. It also moves money for customers through payment systems. In India a bank needs a licence from the RBI. Deposits are a liability for the bank (it owes them to customers). Loans are an asset (customers owe them to the bank).",
+        "A bank earns mainly from the spread: the gap between the interest it charges on loans and the interest it pays on deposits. Example: it pays 6% on deposits and lends at 10%, so the spread is 4%. It also earns fee income, such as loan processing fees and card fees.",
+        "An NBFC also gives loans, but it cannot accept demand deposits such as savings and current accounts, and it cannot issue cheques drawn on itself. Many NBFCs focus on one area, for example vehicle loans, gold loans, personal loans or small business loans.",
+        "A fintech is a technology company that offers financial services through apps. Most fintechs have no banking licence. They partner with a bank or an NBFC, which is the regulated entity that actually holds the money or gives the loan.",
+        "The RBI is the central bank and the regulator. It issues currency, licenses and supervises banks and NBFCs, sets the repo rate (the rate at which it lends to banks) and makes rules that protect customers. Bank deposits are insured by DICGC (Deposit Insurance and Credit Guarantee Corporation), up to Rs 5 lakh per depositor per bank at the time of writing.",
+        "NPCI (National Payments Corporation of India) is a separate organisation that runs retail payment systems such as UPI (Unified Payments Interface) and the RuPay card network. A simple way to remember: RBI regulates, NPCI operates.",
+        "The CBS (Core Banking System) is the central software that holds every customer, account, balance and transaction of the bank. All branches and channels use the same CBS, so a customer can use any branch, cash machine or app. Known CBS products include Finacle, Flexcube and TCS BaNCS."
+      ],
+      "example": "How a small bank earns in one year (simple illustration)\n\nDeposits from customers   Rs 100 crore at  6%  -> pays   Rs 6.0 crore\nLoans to borrowers        Rs  80 crore at 10%  -> earns  Rs 8.0 crore\nReserves and investments  Rs  20 crore at  7%  -> earns  Rs 1.4 crore\n\nNet interest income = 8.0 + 1.4 - 6.0 = Rs 3.4 crore\nFrom this the bank pays salaries, technology costs and\nlosses on bad loans. What is left is profit.\n\nWho does what\nRBI      makes the rules, licenses and supervises\nNPCI     runs UPI, RuPay and other retail payment systems\nBank     takes deposits, gives loans, moves money\nNBFC     gives loans, no savings or current accounts\nFintech  app and technology, works with a bank or NBFC",
+      "practice": "Pick any payment or loan app on your phone. Find out from its website which bank or NBFC stands behind it. Write three lines: who holds the licence, who built the app, and who the regulator is.",
+      "quiz": [
+        {
+          "q": "What is the main way a bank earns money?",
+          "options": [
+            "Printing currency notes and coins and supplying them to the public through its branches",
+            "Charging customers for opening a savings account",
+            "The spread between interest earned on loans and interest paid on deposits",
+            "Selling customer data to fintech companies"
+          ],
+          "answer": 2,
+          "why": "A bank pays a lower rate on deposits and charges a higher rate on loans. The difference, called the spread, is its main income."
+        },
+        {
+          "q": "Which of these can a bank do but an NBFC cannot?",
+          "options": [
+            "Open savings and current accounts for the public",
+            "Give a personal loan",
+            "Give a gold loan against jewellery and charge interest on the amount outstanding",
+            "Charge a processing fee on a loan"
+          ],
+          "answer": 0,
+          "why": "An NBFC can lend, but it cannot accept demand deposits such as savings and current accounts."
+        },
+        {
+          "q": "Interview question: what is a Core Banking System (CBS)?",
+          "options": [
+            "A payment network run by NPCI",
+            "A credit bureau that gives credit scores",
+            "A rule book issued by RBI that every bank and NBFC in the country has to follow",
+            "The central software that holds all customers, accounts, balances and transactions of a bank"
+          ],
+          "answer": 3,
+          "why": "The CBS is the bank's main system of record. Every branch and channel reads and updates the same data in it."
+        }
+      ]
+    },
+    {
+      "id": "bank-02",
+      "level": "Basic",
+      "title": "Accounts and customers: CASA, CIF and KYC",
+      "intro": "A bank must know who its customer is before it opens an account. This lesson covers the main account types, the customer record, and KYC (Know Your Customer) rules, which appear in almost every banking and lending project.",
+      "points": [
+        "Savings account: for individuals, earns interest. Current account: for businesses, usually earns no interest and allows many transactions. Together they are called CASA (Current Account Savings Account). CASA is low-cost money for a bank, because it pays little or no interest on it.",
+        "Term deposits lock money for a fixed time. FD (Fixed Deposit): one lump sum for a fixed period at a fixed rate. RD (Recurring Deposit): a fixed amount paid in every month. The bank pays a higher rate on these than on a savings account.",
+        "Each customer gets one customer ID, often called CIF (Customer Information File). All accounts, cards and loans of that person are linked to it. One customer, one CIF, many accounts. Checking for an existing CIF before creating a new one is called de-duplication.",
+        "KYC means verifying identity and address. The customer gives a PAN (Permanent Account Number, the income tax ID) and an officially valid document, such as a passport, driving licence, voter ID or proof of Aadhaar. The bank also takes a photo and rates the customer's risk as low, medium or high.",
+        "KYC can be done with paper documents at a branch, or digitally. In Aadhaar eKYC (electronic KYC) the customer consents and proves identity with an OTP (One Time Password) or fingerprint, and Aadhaar returns the name, address and photo. In video KYC, a bank official checks the customer and the documents on a live video call.",
+        "CKYC (Central KYC) is a central registry of KYC records. After KYC is done once, the record is uploaded and the customer gets a 14-digit CKYC number. Another bank or NBFC (Non-Banking Financial Company) can then fetch the record with the customer's consent, instead of collecting the documents again.",
+        "AML (Anti-Money Laundering) means stopping criminals from passing illegal money through the bank. Banks screen names against sanction lists, watch transactions for unusual patterns, and report suspicious ones to the government's Financial Intelligence Unit. KYC is also refreshed from time to time; this is called re-KYC."
+      ],
+      "example": "Digital savings account opening - step by step\n\n 1. Customer enters name, mobile number and PAN in the app\n 2. PAN is verified with the income tax database; name is matched\n 3. Aadhaar eKYC: OTP goes to the Aadhaar-linked mobile\n    -> name, address and photo come back\n 4. De-duplication: does this PAN or Aadhaar already have a CIF?\n    If yes, reuse that CIF. If no, continue\n 5. Name is screened against sanction and negative lists (AML)\n 6. Risk category is set: low / medium / high\n 7. Video KYC: official sees the customer live, checks the\n    PAN card, captures photo and location\n 8. A second official (checker) approves\n 9. CIF 100234567 is created\n10. Savings account 501000123456 is opened under that CIF\n11. KYC record is uploaded to CKYC -> 14-digit CKYC number\n\nLater the same customer takes a debit card and a loan.\nBoth are linked to CIF 100234567. No new CIF is created.",
+      "practice": "Write five test cases for the account opening flow above. Include at least: an invalid PAN, a wrong OTP, a customer who already has a CIF, and a name that matches a sanction list.",
+      "quiz": [
+        {
+          "q": "What does CASA stand for, and why do banks like it?",
+          "options": [
+            "Central Account Settlement Agency; it settles payments",
+            "Current Account Savings Account; it is low-cost money for the bank",
+            "Customer Account Security Audit; it prevents fraud",
+            "Cash And Securities Account; it holds shares"
+          ],
+          "answer": 1,
+          "why": "CASA deposits earn little or no interest, so the bank can lend this money at a higher rate and keep a better spread."
+        },
+        {
+          "q": "A customer already has a savings account and now applies for a loan in the same bank. What should happen to the CIF?",
+          "options": [
+            "A new CIF is created for every new product, so that loans and deposits stay separate",
+            "The old CIF is deleted and a new one is created",
+            "The existing CIF is reused and the loan is linked to it",
+            "Loans do not need any CIF"
+          ],
+          "answer": 2,
+          "why": "One customer has one CIF. De-duplication finds the existing record so that all products sit under the same customer ID."
+        },
+        {
+          "q": "What is the benefit of CKYC?",
+          "options": [
+            "A KYC record created once can be fetched by another bank or NBFC with the customer's consent",
+            "It gives the customer a credit score",
+            "It removes the need for any KYC",
+            "It lets every bank and NBFC see the customer's account balances and transactions at any time"
+          ],
+          "answer": 0,
+          "why": "CKYC is a central KYC registry. The 14-digit CKYC number lets other regulated entities reuse the verified record."
+        }
+      ]
+    },
+    {
+      "id": "bank-03",
+      "level": "Basic",
+      "title": "Payments overview: parties, clearing and settlement",
+      "intro": "Every payment system, from a cheque to UPI (Unified Payments Interface), has the same building blocks. Learn them once here and each system in the next lessons becomes easy to understand and to test.",
+      "points": [
+        "Parties in a payment: the payer (also called remitter) sends money. The payee (beneficiary) receives it. The remitter bank debits the payer's account. The beneficiary bank credits the payee's account. In the middle sits an operator, either RBI (Reserve Bank of India) or NPCI (National Payments Corporation of India), which connects all banks.",
+        "Push and pull. In a push payment the payer starts it: 'send Rs 500 to this account'. Bank transfers and most UPI payments are push. In a pull payment the payee starts it, using permission given by the payer. A loan instalment collected by mandate and a card payment at a shop are pull payments.",
+        "Real-time and batch. A real-time system processes each payment within seconds, at any hour. A batch system collects payments for a period and processes them together as a file. Batch is cheaper for bulk work such as paying salaries to 10,000 staff.",
+        "Clearing means exchanging payment instructions between banks and working out who owes how much to whom. Settlement means actually moving the money between banks, through the accounts that banks keep with RBI. A customer may see an instant credit while the two banks settle with each other some hours later.",
+        "Gross settlement: every payment is settled one by one, for its full amount. Net settlement: all payments in a cycle are added up, and each bank pays or receives only the difference. Netting needs far less money to move, but settlement happens later.",
+        "Identifiers. A bank account is found by account number plus IFSC (Indian Financial System Code): 11 characters, where the first 4 letters are the bank, the 5th is zero and the last 6 are the branch. Cheques carry a 9-digit MICR (Magnetic Ink Character Recognition) code. UPI uses a VPA (Virtual Payment Address) such as ravi@okbank.",
+        "Every payment gets a unique reference number. Bank transfers get a UTR (Unique Transaction Reference). Instant and card payments get an RRN (Retrieval Reference Number). Support and operations teams use this number to trace a payment across all the systems it passed through."
+      ],
+      "example": "Net settlement among three banks in one cycle\n\nPayments in the cycle (Rs crore)\n  Bank A -> Bank B   100\n  Bank B -> Bank A    70\n  Bank A -> Bank C    50\n  Bank C -> Bank B    20\n  Bank B -> Bank C    40\n\nBank   Pays out   Receives   Net position\nA        150         70      -80  (A must pay 80)\nB        110        120      +10  (B receives 10)\nC         20         90      +70  (C receives 70)\n                             ---\n                               0  (net positions always add up to zero)\n\nGross settlement would move 100+70+50+20+40 = Rs 280 crore\nin 5 separate payments.\nNet settlement moves only Rs 80 crore: A pays 80,\nB receives 10 and C receives 70.",
+      "practice": "Add a sixth payment to the example: Bank C pays Bank A Rs 30 crore. Recalculate the net position of each bank and check that the three positions still add up to zero.",
+      "quiz": [
+        {
+          "q": "What is the difference between clearing and settlement?",
+          "options": [
+            "Clearing is for cheques only; settlement is for cards only",
+            "Clearing moves the money; settlement sends the SMS",
+            "They are two names for the same step, used by RBI and NPCI for their own payment systems",
+            "Clearing works out who owes whom; settlement actually moves the money between banks"
+          ],
+          "answer": 3,
+          "why": "Clearing is the exchange and calculation of payment instructions. Settlement is the final transfer of funds between banks' accounts."
+        },
+        {
+          "q": "A lender collects a monthly instalment from the customer's account using a mandate. What type of payment is this?",
+          "options": [
+            "Push payment, because money leaves the customer's account and the customer has agreed to it",
+            "Pull payment, because the payee starts it with the payer's permission",
+            "Gross payment, because the full instalment is taken",
+            "Cash payment"
+          ],
+          "answer": 1,
+          "why": "In a pull payment the receiver initiates the debit, based on permission (a mandate) given earlier by the payer."
+        },
+        {
+          "q": "In the IFSC 'HDFC0001234', what do the first four characters show?",
+          "options": [
+            "The branch",
+            "The city where the account was opened",
+            "The bank",
+            "The account type"
+          ],
+          "answer": 2,
+          "why": "An IFSC has 11 characters: the first 4 letters identify the bank, the 5th is zero and the last 6 identify the branch."
+        }
+      ]
+    },
+    {
+      "id": "bank-04",
+      "level": "Basic",
+      "title": "NEFT, RTGS and IMPS",
+      "intro": "These three systems move money from one bank account to another. Interviewers almost always ask how they differ. This lesson explains how each works, when it is used, and what happens when a transfer fails.",
+      "points": [
+        "NEFT (National Electronic Funds Transfer) is run by RBI (Reserve Bank of India). Payments are collected and settled in half-hourly batches, on a net basis. It works 24x7 on all days. There is no minimum amount. The beneficiary normally gets the money within about two hours of the batch.",
+        "RTGS (Real Time Gross Settlement) is also run by RBI. Each payment is settled one by one, immediately, in the books of RBI, and once settled it is final. It is meant for high-value transfers: the minimum is Rs 2 lakh. It also works 24x7.",
+        "IMPS (Immediate Payment Service) is run by NPCI (National Payments Corporation of India). The beneficiary is credited within seconds, 24x7. The payer gives the account number and IFSC (Indian Financial System Code). Banks set a per-transaction limit, typically Rs 5 lakh at the time of writing. The banks settle with each other later, on a net basis.",
+        "Reference numbers. Each NEFT and RTGS payment gets a UTR (Unique Transaction Reference). Each IMPS payment gets a 12-digit RRN (Retrieval Reference Number). The customer sees it in the SMS and the statement. If a customer says 'money not received', the first thing support asks for is this number.",
+        "The credit is given on the basis of the account number. So a wrong account number that happens to exist sends money to a stranger, and getting it back needs that person's consent. This is why apps make the user add and confirm a beneficiary first, and why banks now show the registered name before payment.",
+        "Returns. If the beneficiary bank cannot credit the account (wrong number, closed or frozen account), it must send the money back. In NEFT the return comes in a later batch. In RTGS it comes back as a separate return payment. The sender's account is credited again and the statement shows the reason.",
+        "IMPS timeout. Sometimes the payer is debited but no reply comes from the other bank in time. The result is unknown: the money may or may not have reached. The bank must not guess. It checks the status, and if the credit did not happen, it reverses the debit, normally by the next working day."
+      ],
+      "example": "NEFT             RTGS               IMPS\nRun by        RBI              RBI                NPCI\nSpeed         half-hourly      real time          real time\n              batches\nSettlement    net, per batch   gross, one by one  net, in cycles\nMinimum       none             Rs 2 lakh          none\nHours         24x7             24x7               24x7\nReference     UTR              UTR                RRN (12 digits)\nTypical use   any amount,      large, urgent      small and medium,\n              not urgent       payments           instant\n\nNEFT flow for Rs 40,000 sent at 10:10\n1. Payer enters beneficiary account, IFSC, amount\n2. Remitter bank debits the payer, creates the NEFT message with a UTR\n3. Message goes in the 10:30 batch to the NEFT clearing centre\n4. Centre works out net positions; RBI settles between the banks\n5. Beneficiary bank receives the message and credits the account\n6. If credit is not possible -> return message -> payer credited back",
+      "practice": "Decide which system you would use and write one line of reason for each: (a) Rs 15 lakh to buy a flat, needed in minutes; (b) Rs 800 to a friend at midnight; (c) Rs 30,000 rent, any time today.",
+      "quiz": [
+        {
+          "q": "Which statement about RTGS is correct?",
+          "options": [
+            "Each payment is settled individually in real time, and the minimum amount is Rs 2 lakh",
+            "Payments are settled in half-hourly batches with no minimum",
+            "It is run by NPCI and limited to small amounts",
+            "It works only on bank working days from 9 am to 5 pm, and each payment waits for the next batch"
+          ],
+          "answer": 0,
+          "why": "RTGS stands for Real Time Gross Settlement: one-by-one, immediate and final. It is meant for high-value payments of Rs 2 lakh and above."
+        },
+        {
+          "q": "A customer sends money by NEFT to a closed account. What should happen?",
+          "options": [
+            "The money is kept by the beneficiary bank",
+            "RBI credits the money to a different account with a similar number in the same branch and informs the sender",
+            "The money is lost and cannot be recovered",
+            "The beneficiary bank returns the payment and the sender's account is credited back"
+          ],
+          "answer": 3,
+          "why": "When the credit cannot be applied, the beneficiary bank must send a return, and the remitter bank credits the sender again."
+        },
+        {
+          "q": "Interview question: a customer needs to send Rs 20,000 so that it reaches within seconds at 11 pm on a Sunday. Which of these fits best?",
+          "options": [
+            "RTGS",
+            "IMPS",
+            "NEFT",
+            "A cheque"
+          ],
+          "answer": 1,
+          "why": "IMPS credits within seconds, 24x7. RTGS needs at least Rs 2 lakh, NEFT goes in batches, and a cheque takes much longer."
+        }
+      ]
+    },
+    {
+      "id": "bank-05",
+      "level": "Basic",
+      "title": "UPI in depth",
+      "intro": "UPI (Unified Payments Interface) is India's most used payment system and the most common topic in payment interviews. This lesson explains the parties, the full transaction flow, mandates, and what happens when a payment times out.",
+      "points": [
+        "UPI is run by NPCI (National Payments Corporation of India). It moves money between bank accounts instantly, 24x7, from a mobile app. The customer links a bank account to a VPA (Virtual Payment Address) such as ravi@okbank. The payer needs only the VPA or a QR (Quick Response) code, not the account number.",
+        "Parties: the payer's PSP (Payment Service Provider, the bank behind the payer's app), the payee's PSP, the remitter bank (holds the payer's account), the beneficiary bank (holds the payee's account) and the NPCI switch in the middle. Apps such as PhonePe and Google Pay are third-party apps that work through partner PSP banks.",
+        "Registration: the app sends an SMS from the phone to prove the mobile number and bind the device. It then fetches the bank accounts linked to that number. The customer sets a UPI PIN (Personal Identification Number) using debit card details or an Aadhaar OTP (One Time Password). The PIN is typed on a secure NPCI screen and encrypted, so the app never sees it.",
+        "Pay is a push: the payer scans a QR code or enters a VPA, enters the amount and the PIN. Collect is a pull: the payee sends a request and the payer approves it with the PIN. Because fraudsters misused collect requests, NPCI has restricted them over time. Golden rule: a PIN is needed only to send money, never to receive it.",
+        "A mandate (UPI AutoPay) is a standing permission. The customer approves it once with the PIN, with a maximum amount, a frequency and an end date. Later debits happen automatically after a prior notice. UPI Lite is a small balance kept for low-value payments that need no PIN and do not hit the bank's main system each time.",
+        "Timeouts. If the payer is debited but the beneficiary bank does not answer in time, NPCI marks the payment as deemed approved: it is treated as a success and the beneficiary bank must credit it. If the bank credits later, it confirms with a TCC (Transaction Credit Confirmation). If it cannot credit, it raises an RET (return) and the money goes back to the payer.",
+        "A UPI payment ends as success, failure or pending. On pending, the app must check the status using the transaction ID or the 12-digit RRN (Retrieval Reference Number). It must not simply retry, or the customer may pay twice. Limits are set by NPCI and banks, typically Rs 1 lakh per payment at the time of writing, with higher limits for some categories."
+      ],
+      "example": "UPI pay flow: Ravi (ravi@okbank, account in Bank A) pays\nRs 500 to a shop (shop@okshop, account in Bank B)\n\n 1. Ravi scans the shop QR, enters Rs 500, enters UPI PIN\n 2. App -> payer PSP: pay request with encrypted PIN\n 3. Payer PSP -> NPCI switch\n 4. NPCI -> payee PSP: resolve shop@okshop\n    <- payee PSP returns the shop's account and IFSC (Bank B)\n 5. NPCI -> remitter bank (Bank A): debit Ravi Rs 500\n    Bank A checks PIN and balance -> debits -> replies success\n 6. NPCI -> beneficiary bank (Bank B): credit shop Rs 500\n    Bank B credits -> replies success\n 7. NPCI -> both PSPs: final status SUCCESS with RRN\n 8. Both apps show success; both banks send SMS\n\nWhat can go wrong\n Step 5 wrong PIN or low balance -> FAILURE, no debit\n Step 6 clear failure (account closed) -> NPCI asks Bank A\n        to reverse the debit -> Ravi gets Rs 500 back\n Step 6 no reply in time -> deemed approved -> Bank B\n        credits later (TCC) or returns the money (RET)\nBanks settle net amounts later, in cycles, at the central bank.",
+      "practice": "Draw the eight-step flow above as boxes and arrows on paper, with five boxes: app/payer PSP, NPCI, payee PSP, remitter bank, beneficiary bank. Mark in red the two places where a timeout can leave the payment pending.",
+      "quiz": [
+        {
+          "q": "In a UPI payment, who actually debits the payer's account?",
+          "options": [
+            "The NPCI switch, which holds a copy of every customer's balance and UPI PIN",
+            "The payee's PSP",
+            "The remitter bank, after checking the UPI PIN and balance",
+            "The mobile app itself"
+          ],
+          "answer": 2,
+          "why": "NPCI only routes messages. The payer's own bank (remitter bank) verifies the PIN and balance and makes the debit."
+        },
+        {
+          "q": "The payer is debited, but the beneficiary bank does not reply in time. How is the payment treated?",
+          "options": [
+            "As deemed approved: treated as success, and the beneficiary bank must credit it or return the money",
+            "As failed: the debit is cancelled at once, and the payer has to make the payment again from the start",
+            "As cancelled, and NPCI keeps the money",
+            "As a chargeback raised by the merchant"
+          ],
+          "answer": 0,
+          "why": "Deemed approved covers a timeout on the credit leg. The beneficiary bank then confirms the credit (TCC) or sends a return (RET)."
+        },
+        {
+          "q": "A stranger says: 'I am sending you Rs 2,000, just enter your UPI PIN to receive it.' What is true?",
+          "options": [
+            "It is normal; a PIN is needed for every credit",
+            "It is safe if the amount is below Rs 5,000",
+            "It is safe as long as the request comes inside the official UPI app and shows the sender's name",
+            "It is a fraud attempt, because a UPI PIN is never needed to receive money"
+          ],
+          "answer": 3,
+          "why": "The PIN authorises a debit only. Entering it on a request means you are approving a payment out of your account."
+        }
+      ]
+    },
+    {
+      "id": "bank-06",
+      "level": "Basic",
+      "title": "Cards: issuer, acquirer, network and chargebacks",
+      "intro": "Card payments involve more parties and more steps than a bank transfer. This lesson explains who they are, the three stages of a card transaction, the fees, the security controls and how disputes work.",
+      "points": [
+        "Card types. A debit card spends money from the customer's own bank account. A credit card spends from a credit limit given by the bank; the customer gets a monthly bill and pays interest on what is not repaid by the due date. A prepaid card spends money that was loaded on it earlier.",
+        "Parties. The issuer is the bank that gave the card to the cardholder. The acquirer is the merchant's bank; it provides the POS (Point of Sale) machine or online gateway. The card network (RuPay, run by NPCI (National Payments Corporation of India); Visa and Mastercard globally) connects issuers and acquirers and sets the rules.",
+        "Stage 1, authorisation: in real time the issuer checks the card, the balance or limit and its fraud rules, then approves or declines. On approval the amount is blocked. Stage 2, clearing: the acquirer sends the final transaction records, usually in a daily batch. Stage 3, settlement: money moves from issuer to acquirer through the network, and then to the merchant.",
+        "MDR (Merchant Discount Rate) is the fee a merchant pays on each card sale. It is shared: interchange goes to the issuer, a small fee goes to the network, and the rest stays with the acquirer. At the time of writing, government rules set MDR at zero for RuPay debit cards and UPI (Unified Payments Interface).",
+        "Online payments: a payment gateway captures the card details securely and sends them to the acquirer. A payment aggregator signs up many merchants and settles money to them. The first 6 to 8 digits of a card number are the BIN (Bank Identification Number), which tells which bank issued the card.",
+        "Security. India requires a second factor: an OTP (One Time Password) online, through the 3-D Secure protocol, or a PIN (Personal Identification Number) with the chip at a shop. Small contactless 'tap' payments are exempt up to a limit. In tokenisation the real card number is replaced by a token, and merchants in India may not store the real number.",
+        "A chargeback is a dispute raised by the cardholder through the issuer, for example for goods not received, a double charge or fraud. The network sends it to the acquirer. The merchant either accepts it or defends it with proof (representment). A refund is different: the merchant itself chooses to return the money."
+      ],
+      "example": "Customer pays Rs 1,000 by credit card at a shop.\nMDR is taken as 1.8% for illustration. Tax on MDR is ignored.\n\n1. Card is tapped or inserted on the POS; PIN is entered\n2. POS -> acquirer -> network -> issuer: authorisation request\n3. Issuer checks card status, limit and fraud rules\n   -> approves and blocks Rs 1,000 of the credit limit\n4. Approval code comes back the same way; slip is printed\n   (steps 2 to 4 take about two seconds)\n5. End of day: acquirer sends the transactions for clearing\n6. Settlement, usually next working day:\n\n   Sale amount                       Rs 1,000.00\n   MDR 1.8% of 1,000                 Rs    18.00\n      issuer interchange   Rs 12.00\n      network fee          Rs  2.00\n      acquirer margin      Rs  4.00\n   Merchant receives                 Rs   982.00\n\n7. Cardholder sees Rs 1,000 in the monthly card statement\n\nGlobal note: Visa and Mastercard work the same way across\ncountries, with currency conversion added for foreign cards.",
+      "practice": "A merchant sells goods for Rs 25,000 on a card with an MDR of 2%. Calculate the MDR amount and what the merchant receives. Then list which party gets a share of the MDR.",
+      "quiz": [
+        {
+          "q": "In a card payment, who is the acquirer?",
+          "options": [
+            "The bank that issued the card to the customer and sends the monthly statement",
+            "The merchant's bank, which provides the POS machine or gateway",
+            "The card network such as RuPay or Visa",
+            "The customer who acquires the goods"
+          ],
+          "answer": 1,
+          "why": "The acquirer signs up the merchant and acquires the transaction. The issuer is the cardholder's bank."
+        },
+        {
+          "q": "Put the three stages of a card transaction in the correct order.",
+          "options": [
+            "Settlement, clearing, authorisation",
+            "Clearing, authorisation, settlement",
+            "Authorisation, clearing, settlement",
+            "Authorisation, settlement, clearing"
+          ],
+          "answer": 2,
+          "why": "First the issuer approves in real time, then the records are exchanged in clearing, and finally the money moves in settlement."
+        },
+        {
+          "q": "What does card tokenisation do?",
+          "options": [
+            "Replaces the real card number with a token, so the merchant does not store the real number",
+            "Converts a debit card into a credit card",
+            "Removes the need for an OTP or PIN in every online and in-store payment made with that card",
+            "Increases the credit limit of the card"
+          ],
+          "answer": 0,
+          "why": "A token stands in for the card number. If a merchant's data leaks, the tokens are of no use elsewhere."
+        }
+      ]
+    },
+    {
+      "id": "bank-07",
+      "level": "Intermediate",
+      "title": "Other payment systems: NACH, cheques, BBPS, AePS, SWIFT",
+      "intro": "Loan instalments, salaries, bills and foreign payments each use their own system. Lending software depends heavily on NACH (National Automated Clearing House), so learn its mandate and presentation cycle well.",
+      "points": [
+        "NACH is run by NPCI (National Payments Corporation of India) and handles bulk, repeated payments in files. NACH Credit: one company pays many people, for example salary, pension or dividend. NACH Debit: one company collects from many people, for example a loan EMI (Equated Monthly Instalment) or an insurance premium.",
+        "A NACH debit needs a mandate: the customer's standing permission, with a maximum amount, a frequency, and a start and end date. Its life cycle is: create, send to the customer's bank, accepted or rejected, active, amended, cancelled. An accepted mandate gets a UMRN (Unique Mandate Reference Number). An e-mandate (e-NACH) is approved online with net banking, a debit card or Aadhaar.",
+        "Presentation: before the due date, the company's bank (the sponsor bank) sends a debit file through NPCI to the customers' banks (destination banks). Each record comes back as success or as a return with a reason, such as insufficient balance, account closed or mandate cancelled. A return is called a bounce.",
+        "Cheques are cleared through CTS (Cheque Truncation System). The paper cheque stops at the collecting bank. Only its image and its MICR (Magnetic Ink Character Recognition) data travel to the paying bank, which passes or returns it. A cheque is valid for three months from its date. Dishonour for lack of funds can lead to a legal case.",
+        "BBPS (Bharat Bill Payment System) is one platform for bills such as electricity, gas, water, mobile and loan instalments. A biller joins once and customers can pay from any bank app or agent. AePS (Aadhaar Enabled Payment System) lets a customer withdraw cash or check a balance at a local agent's micro-ATM using Aadhaar, the bank name and a fingerprint.",
+        "A PPI (Prepaid Payment Instrument) is a wallet or prepaid card: money is loaded first and spent later. The limits depend on how much KYC (Know Your Customer) checking was done. Wallet money is not a bank deposit and earns no interest.",
+        "SWIFT (Society for Worldwide Interbank Financial Telecommunication) is the secure messaging network for cross-border payments. It carries the instruction only. The money moves through correspondent banks, using a nostro account (our account with a bank abroad). Banks are identified by a BIC (Bank Identifier Code). Older MT messages such as MT103 are being replaced by ISO 20022 messages."
+      ],
+      "example": "NACH debit cycle for a loan EMI of Rs 16,607 due on the 5th\n\nOnce, at loan sanction\n 1. Customer approves an e-mandate: max Rs 20,000, monthly,\n    valid till the loan ends\n 2. Customer's bank accepts it -> UMRN is issued -> mandate ACTIVE\n\nEvery month\n 3. Day 3: lender creates the presentation file\n    (UMRN, account, amount 16,607, due date)\n 4. Lender -> sponsor bank -> NPCI -> destination bank\n 5. Day 5: destination bank tries to debit the customer\n 6a. Success -> money reaches the lender through the sponsor\n     bank -> lender posts the receipt -> EMI paid\n 6b. Return 'insufficient balance' -> EMI stays unpaid\n     -> bounce charge is applied -> lender may present again\n\nCross-border payment in short (India to USA)\n Sender's bank in India checks purpose and limits under\n foreign exchange rules -> sends a SWIFT message to its\n correspondent bank in the USA -> that bank pays the\n beneficiary's bank -> beneficiary is credited in dollars",
+      "practice": "List the fields you would expect in a NACH mandate (at least six). Then write three reasons why a mandate registration may be rejected by the customer's bank.",
+      "quiz": [
+        {
+          "q": "What is a UMRN?",
+          "options": [
+            "A reference number that a bank gives to every high-value transfer between two banks",
+            "The customer's ID in the core banking system",
+            "A code that identifies a bank branch",
+            "A unique reference number given to a NACH mandate when it is registered"
+          ],
+          "answer": 3,
+          "why": "UMRN means Unique Mandate Reference Number. Every later debit presented under that mandate quotes it."
+        },
+        {
+          "q": "Interview question: what does SWIFT actually do in a cross-border payment?",
+          "options": [
+            "It holds the customer's money until delivery",
+            "It carries the payment message between banks; the money moves through correspondent bank accounts",
+            "It converts rupees to dollars at a fixed rate",
+            "It is the world's central bank, which holds every country's money and settles all foreign payments itself"
+          ],
+          "answer": 1,
+          "why": "SWIFT is a messaging network. Funds move separately through nostro accounts held with correspondent banks."
+        },
+        {
+          "q": "An EMI presented through NACH comes back with the reason 'insufficient balance'. What is this called and what follows?",
+          "options": [
+            "A chargeback; the customer's bank pays the lender",
+            "A refund; the customer gets the EMI back",
+            "A bounce; the EMI stays unpaid and the lender applies a bounce charge",
+            "A mandate cancellation; the mandate ends and no further EMI can ever be presented on this loan"
+          ],
+          "answer": 2,
+          "why": "A returned NACH debit is a bounce. The instalment remains due, a charge is applied, and the lender can present again."
+        }
+      ]
+    },
+    {
+      "id": "bank-08",
+      "level": "Intermediate",
+      "title": "Payment operations: reconciliation, reversals, disputes",
+      "intro": "Sending a payment is only half the job. Behind the scenes an operations team matches records, settles money and fixes broken transactions every day. Many support, testing and analyst jobs sit exactly here.",
+      "points": [
+        "Reconciliation (recon) means comparing two or more sets of records of the same transactions to find differences. It is needed because every party keeps its own record, and a timeout or a system error can leave them disagreeing. Recon is normally run every day, for every payment system.",
+        "Two-way recon compares two sources, for example the bank's payment switch against the settlement file from NPCI (National Payments Corporation of India). Three-way recon adds a third, for example the CBS (Core Banking System), where the customer's account was actually debited or credited.",
+        "Records are matched on a key such as the RRN (Retrieval Reference Number) or UTR (Unique Transaction Reference), plus amount, date and status. Four results are possible: matched; present in ours but not theirs; present in theirs but not ours; present in both but with a different amount or status. The last three are exceptions.",
+        "After each settlement cycle the operator sends every bank a settlement report. It lists the transactions, the fees and the net amount the bank must pay or receive. That net amount is then moved in the bank's account with RBI (Reserve Bank of India). The bank checks that the total of its own records equals this net amount.",
+        "Failed and pending are different. Failed means a clear decline: either no money moved, or the debit was reversed. Pending means the final result is not yet known, usually after a timeout. A pending payment must be resolved by a status check or by recon. It must never be assumed to be a success or a failure.",
+        "A reversal undoes a transaction that technically failed after a debit; it is usually automatic. A refund is a merchant returning money for a successful payment, by its own choice; it is a new transaction linked to the original. A chargeback is a dispute forced through the network by the customer's bank.",
+        "TAT (Turn Around Time) is the time allowed to resolve a case. RBI has fixed a TAT for reversing each type of failed transaction, with compensation to the customer for delay (Rs 100 per day at the time of writing). For example, a failed instant transfer where the payer was debited should be reversed by the next working day (T+1)."
+      ],
+      "example": "Two-way recon for 3 June. We are the remitter (payer's) bank.\nOur switch log is compared with the NPCI settlement file.\n\nRRN           Switch            NPCI file        Result\n415512340001  500.00 SUCCESS    500.00 SUCCESS   Matched\n415512340002  1200.00 SUCCESS   1200.00 SUCCESS  Matched\n415512340003  750.00 TIMEOUT    750.00 SUCCESS   Status mismatch\n415512340004  300.00 SUCCESS    not found        Only in switch\n415512340005  not found         999.00 SUCCESS   Only in NPCI\n\nAction on each exception\n ...0003  NPCI says the payee was credited. Check the CBS:\n          the customer's debit of Rs 750 must stand. If it was\n          auto-reversed, debit again as per process.\n ...0004  Customer was debited but the payment never reached\n          NPCI. Reverse Rs 300 to the customer.\n ...0005  We must pay Rs 999 in settlement but have no record.\n          Investigate logs, find the customer, post the debit.\n\nSummary: 5 records, 2 matched, 3 exceptions.\nEach exception gets an owner and a TAT, and is tracked by age.",
+      "practice": "Make a small sheet with two lists of ten transactions each (RRN, amount, status). Change three records in the second list. Reconcile them by hand and write the action for each exception.",
+      "quiz": [
+        {
+          "q": "In recon, a transaction is found in the bank's own records but not in the operator's settlement file. What is it?",
+          "options": [
+            "An exception that must be investigated and corrected",
+            "A matched record",
+            "A chargeback",
+            "A successful settlement that needs no further action from the operations team"
+          ],
+          "answer": 0,
+          "why": "A record present on only one side is an exception. It may mean the customer was debited for a payment that never went through."
+        },
+        {
+          "q": "What is the difference between a refund and a reversal?",
+          "options": [
+            "A refund is automatic and instant; a reversal always needs a court order and the customer's signature",
+            "They are the same thing with different names",
+            "A reversal is given by the merchant; a refund by the network",
+            "A reversal undoes a technically failed transaction; a refund returns money for a successful one"
+          ],
+          "answer": 3,
+          "why": "Reversals correct failures, usually automatically. Refunds are a business decision by the merchant on a completed payment."
+        },
+        {
+          "q": "A payment shows 'pending' after a timeout. What should the system do?",
+          "options": [
+            "Mark it as failed straight away, show an error and ask the customer to make the payment again",
+            "Check the status using the reference number before taking any further action",
+            "Mark it as success and deliver the goods",
+            "Delete the record so that recon is clean"
+          ],
+          "answer": 1,
+          "why": "Pending means the outcome is unknown. Only a status check or recon can confirm it; guessing causes double debits or losses."
+        }
+      ]
+    },
+    {
+      "id": "bank-09",
+      "level": "Intermediate",
+      "title": "Lending basics: products, interest and EMI",
+      "intro": "Before learning loan software you must be able to calculate a loan by hand. This lesson covers loan types, the terms on a loan offer, and the EMI (Equated Monthly Instalment) formula with a fully worked example.",
+      "points": [
+        "A secured loan is backed by an asset (collateral) that the lender can take and sell if the borrower does not pay: home loan, vehicle loan, gold loan. An unsecured loan has no collateral: personal loan, credit card. Unsecured loans carry more risk for the lender, so their interest rates are higher.",
+        "A term loan gives a fixed amount once, repaid in instalments over a fixed period. A credit line or overdraft gives a limit: the customer draws and repays as needed and pays interest only on the amount used. BNPL (Buy Now Pay Later) is a small, short loan given at the time of a purchase.",
+        "Key terms. Principal: the amount borrowed. Interest rate: the yearly price of the loan, fixed or floating (linked to a benchmark). Tenure: the repayment period. EMI: the equal amount paid each month, which covers the interest for that month plus a part of the principal.",
+        "Flat rate charges interest on the full original principal for the whole tenure. Reducing balance charges interest only on the principal still outstanding. For Rs 1,00,000 at 12% for 12 months: flat interest is Rs 12,000 (EMI Rs 9,333.33); reducing-balance interest is only Rs 6,618.55 (EMI Rs 8,884.88). A 12% flat rate here equals about 21.5% on a reducing basis.",
+        "EMI formula (reducing balance): EMI = P x r x (1+r)^n / ((1+r)^n - 1). P is the principal, r is the monthly rate (yearly rate divided by 12, as a decimal) and n is the number of months. Lenders usually round the EMI to the nearest rupee and adjust the difference in the last instalment.",
+        "Fees add to the cost. A processing fee is usually deducted from the amount disbursed. APR (Annual Percentage Rate) is the yearly cost including interest and fees. Example: Rs 1,00,000 at 12% for 12 months with a fee of Rs 2,360 means the borrower gets Rs 97,640 but repays on Rs 1,00,000, so the APR is about 16.6%, not 12%.",
+        "An amortisation schedule is the table of all instalments. Each row shows opening principal, EMI, interest part, principal part and closing principal. Interest for a month = opening principal x monthly rate. In the early months most of the EMI is interest; later most of it is principal."
+      ],
+      "example": "EMI for Rs 5,00,000 at 12% a year for 36 months\n\nP = 5,00,000   r = 12% / 12 = 1% = 0.01   n = 36\n(1+r)^n = 1.01^36 = 1.430769\nEMI = 5,00,000 x 0.01 x 1.430769 / (1.430769 - 1)\n    = 7,153.84 / 0.430769\n    = 16,607.15  -> rounded to Rs 16,607\n\nSchedule (interest rounded to the nearest rupee)\nNo  Opening    EMI     Interest  Principal  Closing\n 1  5,00,000  16,607    5,000     11,607    4,88,393\n 2  4,88,393  16,607    4,884     11,723    4,76,670\n 3  4,76,670  16,607    4,767     11,840    4,64,830\n ...\n12  3,65,745  16,607    3,657     12,950    3,52,795\n ...\n36    16,450  16,615      165     16,450           0\n\nMonth 1 interest = 5,00,000 x 0.01 = 5,000\nMonth 1 principal = 16,607 - 5,000 = 11,607\nLast EMI is Rs 16,615 to absorb the rounding.\nTotal interest = Rs 97,860. Total repaid = Rs 5,97,860.",
+      "practice": "Calculate by hand or in a spreadsheet the EMI for Rs 2,00,000 at 15% a year for 24 months, and the first three rows of its schedule. Expected: EMI Rs 9,697; first-month interest Rs 2,500; first-month principal Rs 7,197.",
+      "quiz": [
+        {
+          "q": "For a loan of Rs 5,00,000 at 12% a year on reducing balance, what is the interest part of the first EMI?",
+          "options": [
+            "Rs 60,000",
+            "Rs 16,607",
+            "Rs 5,000",
+            "Rs 11,607"
+          ],
+          "answer": 2,
+          "why": "Monthly rate is 12% / 12 = 1%. Interest for month 1 = 5,00,000 x 1% = Rs 5,000."
+        },
+        {
+          "q": "Two loans both say '12% interest', one flat and one reducing balance, same amount and tenure. Which costs the borrower more?",
+          "options": [
+            "The flat rate loan, because interest is charged on the full original principal throughout",
+            "The reducing balance loan, because its interest rate keeps rising every month as the balance falls",
+            "Both cost exactly the same",
+            "It cannot be compared without the credit score"
+          ],
+          "answer": 0,
+          "why": "Flat interest ignores the principal already repaid, so the total interest is much higher than on a reducing balance."
+        },
+        {
+          "q": "Why is the APR of a loan usually higher than its interest rate?",
+          "options": [
+            "APR is always calculated for two years instead of one, so it is double the yearly rate",
+            "APR includes the principal amount",
+            "APR is the rate before any discount",
+            "APR also includes fees and charges, such as the processing fee"
+          ],
+          "answer": 3,
+          "why": "APR is the all-in yearly cost. Fees reduce the money actually received, which raises the effective cost above the stated rate."
+        }
+      ]
+    },
+    {
+      "id": "bank-10",
+      "level": "Intermediate",
+      "title": "Credit assessment: bureau, FOIR, LTV and income",
+      "intro": "A lender must decide whether the applicant can repay and is likely to repay. This lesson explains the tools used for that decision: the credit bureau, income ratios, bank statement analysis and fraud checks.",
+      "points": [
+        "Credit bureaus collect loan and card repayment data from all lenders. India has four: TransUnion CIBIL, Experian, Equifax and CRIF High Mark. A credit report lists each loan and card, its balance, the repayment history month by month, and every enquiry made by lenders.",
+        "A credit score is a three-digit summary of the report. The CIBIL score ranges from 300 to 900; higher is better. On-time payments raise it. Late payments, defaults, high card usage and many recent enquiries lower it. Each lender sets its own cut-off. An applicant with no credit history is called new to credit.",
+        "A hard enquiry is made when a customer applies for credit; it is recorded in the report and too many of them hurt the score. A soft enquiry, such as a customer checking their own score, does not affect it. The lender must have the applicant's consent before pulling a report.",
+        "FOIR (Fixed Obligation to Income Ratio) = (existing instalments + proposed instalment) / net monthly income. An instalment here is an EMI (Equated Monthly Instalment). If policy allows a FOIR of 50% and income is Rs 60,000 with existing EMIs of Rs 12,000, the new EMI can be at most Rs 18,000. DTI (Debt To Income) is a similar ratio used by many lenders.",
+        "LTV (Loan To Value) = loan amount / value of the asset. A loan of Rs 37.5 lakh on a flat valued at Rs 50 lakh has an LTV of 75%. A lower LTV means the borrower has put in more of their own money, so the lender's risk is lower. RBI (Reserve Bank of India) sets maximum LTVs for home and gold loans.",
+        "Income is checked from salary slips, tax returns and bank statements. Bank statement analysis looks at salary credits, average balance, existing instalment debits and bounced payments. An Account Aggregator is an RBI-licensed service that moves a customer's financial data from one institution to another, only with consent, and cannot read the data itself.",
+        "Fraud checks look for a fake identity, edited documents, a match in negative lists, or several applications with the same phone or address. A deviation is an approval of a case that falls outside the credit policy, for example a slightly higher FOIR. It needs a higher authority and a recorded reason."
+      ],
+      "example": "Applicant: net monthly income Rs 60,000\nExisting EMIs: Rs 12,000. Policy: FOIR up to 50%.\nAsks for: Rs 5,00,000 for 36 months at 12%.\n\nStep 1  Maximum total EMIs allowed = 50% x 60,000 = Rs 30,000\nStep 2  Room for a new EMI = 30,000 - 12,000      = Rs 18,000\nStep 3  EMI per Rs 1 lakh at 12% for 36 months    = Rs 3,321.43\nStep 4  Maximum loan = 18,000 / 3,321.43 x 1,00,000\n                     = Rs 5,41,935 (about Rs 5.4 lakh)\nStep 5  Asked loan of Rs 5,00,000 has EMI Rs 16,607\n        FOIR = (12,000 + 16,607) / 60,000\n             = 28,607 / 60,000 = 47.68%  -> within 50%, passes\n\nLTV example (home loan)\n Property value by valuer   Rs 50,00,000\n Loan asked                 Rs 37,50,000\n LTV = 37,50,000 / 50,00,000 = 75%\n Borrower's own money       Rs 12,50,000",
+      "practice": "An applicant earns Rs 45,000 a month and pays EMIs of Rs 9,000. The policy FOIR is 40%. Work out the largest new EMI allowed, and say whether a new EMI of Rs 10,500 passes.",
+      "quiz": [
+        {
+          "q": "Income is Rs 60,000, existing EMIs are Rs 12,000 and the FOIR limit is 50%. What is the largest new EMI allowed?",
+          "options": [
+            "Rs 30,000",
+            "Rs 18,000",
+            "Rs 24,000",
+            "Rs 12,000"
+          ],
+          "answer": 1,
+          "why": "50% of 60,000 is Rs 30,000 for all EMIs together. Subtract the existing Rs 12,000 and Rs 18,000 remains."
+        },
+        {
+          "q": "A flat is valued at Rs 50 lakh and the loan is Rs 37.5 lakh. What is the LTV?",
+          "options": [
+            "133%",
+            "25%",
+            "75%",
+            "37.5%"
+          ],
+          "answer": 2,
+          "why": "LTV = loan / asset value = 37.5 / 50 = 75%."
+        },
+        {
+          "q": "Interview question: what is the difference between a hard and a soft bureau enquiry?",
+          "options": [
+            "A hard enquiry is made for a credit application and can affect the score; a soft enquiry does not",
+            "A hard enquiry is done on paper at a branch; a soft enquiry is done online through an app or website",
+            "A soft enquiry is made only for home loans",
+            "Both lower the score by the same amount"
+          ],
+          "answer": 0,
+          "why": "Hard enquiries are recorded when a lender checks the report for a new application. Checking your own score is a soft enquiry."
+        }
+      ]
+    },
+    {
+      "id": "bank-11",
+      "level": "Intermediate",
+      "title": "LOS part 1: from lead to eligibility",
+      "intro": "An LOS (Loan Origination System) handles a loan from the first enquiry until the money is disbursed. This lesson follows the first half of that journey, stage by stage, as you would see it in a real project.",
+      "points": [
+        "The LOS covers everything before the loan starts: capture the application, verify the customer, assess credit, approve and disburse. After disbursement the loan moves to the LMS (Loan Management System), which runs it until closure. An LOS is a workflow system: each application moves through stages, queues and user roles.",
+        "Lead: a person who has shown interest, with basic details such as name, mobile number, product and amount. Leads come from branches, agents, the website or app, and partner systems through an API (Application Programming Interface). Not every lead becomes an application.",
+        "Login: the application is formally entered and gets an application number. Many systems have a quick data entry stage for the basic fields and a detailed data entry stage for the full form: personal details, address, employment, income, loan asked, co-applicant and references.",
+        "KYC (Know Your Customer) and documents: the PAN (Permanent Account Number) is validated online, and identity and address are verified through Aadhaar or the central KYC registry. Documents are uploaded against a checklist that depends on the product. A 'penny drop' sends Re 1 to the applicant's bank account to confirm that the account exists and whose name it is in.",
+        "De-duplication (dedupe) checks whether the applicant already exists: as a customer, as an earlier applicant who was rejected, or in a negative list. It matches on PAN, Aadhaar, mobile number, and name with date of birth. It prevents duplicate customer records, repeated applications and fraud.",
+        "Bureau pull: with the applicant's consent, the LOS calls a credit bureau and receives the score and the report. The response is stored with the application. Rules then read values from it, such as the score, the number of running loans, overdue amounts and recent enquiries.",
+        "Eligibility: the LOS calculates the largest loan the applicant can get, from income, existing instalments, the allowed income ratio, the tenure, the rate and the product limits. The result may be lower than the amount asked for. The applicant can then be offered the lower amount or a longer tenure."
+      ],
+      "example": "Personal loan application APP-2025-000481 in the LOS\n\nStage                 What happens                      Status after\n1 Lead                Name, mobile, amount 5,00,000     Lead created\n2 Login               Application number generated      Logged in\n3 Data entry          Personal, job, income captured    Data complete\n4 KYC                 PAN valid, Aadhaar eKYC done      KYC verified\n5 Documents           Salary slips, bank statement      Docs received\n6 Penny drop          Re 1 credited, name matched       Bank verified\n7 Dedupe              No existing customer, no          Dedupe clear\n                      earlier rejection\n8 Bureau pull         Score 768, 1 running loan,        Bureau fetched\n                      no overdue\n9 Eligibility         Income 60,000, instalments        Eligible for\n                      12,000 -> room for 18,000         5,00,000\n\nNext (part 2): rule engine -> credit decision -> sanction\n-> agreement -> mandate -> disbursement -> LMS\n\nAt any stage the application can be: moved forward,\nsent back for correction, put on hold, rejected or\ncancelled by the customer. Every move is time-stamped.",
+      "practice": "Write the fields you would capture at the detailed data entry stage of a personal loan (at least fifteen). Mark which are mandatory, and write one validation rule for five of them.",
+      "quiz": [
+        {
+          "q": "Interview question: what is the difference between an LOS and an LMS?",
+          "options": [
+            "The LOS is for banks and the LMS is for NBFCs",
+            "The LOS handles payments between bank accounts; the LMS handles deposits such as savings and fixed deposits",
+            "They are two names for the same system",
+            "The LOS handles the loan from application to disbursement; the LMS manages it from disbursement to closure"
+          ],
+          "answer": 3,
+          "why": "Origination (LOS) ends when the money is disbursed. Servicing (LMS) covers schedule, collections, changes and closure."
+        },
+        {
+          "q": "What is the purpose of de-duplication in an LOS?",
+          "options": [
+            "To delete duplicate copies of uploaded documents, so that the system saves storage space and runs faster",
+            "To find whether the applicant already exists as a customer, an earlier applicant or in a negative list",
+            "To calculate the instalment twice for accuracy",
+            "To send the same SMS only once"
+          ],
+          "answer": 1,
+          "why": "Dedupe matches on keys such as PAN, Aadhaar and mobile number to avoid duplicate records, repeat applications and fraud."
+        },
+        {
+          "q": "What does a 'penny drop' check confirm?",
+          "options": [
+            "That the applicant has a good credit score and has no overdue loans",
+            "That the applicant's salary is correct",
+            "That the applicant's bank account exists and the account holder's name",
+            "That the loan agreement is signed"
+          ],
+          "answer": 2,
+          "why": "A small credit of Re 1 is sent to the account. A successful credit and the returned name confirm the account before disbursement."
+        }
+      ]
+    },
+    {
+      "id": "bank-12",
+      "level": "Intermediate",
+      "title": "LOS part 2: decision, sanction and disbursement",
+      "intro": "This lesson completes the LOS (Loan Origination System) journey: how rules and people take the credit decision, what the customer signs, and how the money is paid out and the loan handed over for servicing.",
+      "points": [
+        "A BRE (Business Rule Engine) holds the credit policy as rules that can be changed without changing code. Example rules: age 21 to 60, minimum income, minimum bureau score, maximum income ratio, blocked pin codes. It returns approve, reject or refer, with reason codes. A scorecard gives points to attributes, and the total decides the risk band and sometimes the interest rate.",
+        "Underwriting is the credit review. Clear cases can be approved automatically. Referred cases go to a credit officer, who may ask for a phone or address verification or a personal discussion. Secured loans also need a legal check and a valuation of the asset. Each officer can approve only up to a set amount; larger cases go to a higher authority.",
+        "The sanction letter states the approved amount, rate, tenure and conditions. With it comes the KFS (Key Fact Statement), a standard summary of the loan: amount, rate, APR (Annual Percentage Rate), every fee, the EMI (Equated Monthly Instalment), penal charges and the complaint contact. The customer must accept it before signing.",
+        "The loan agreement is signed digitally with e-sign, usually an Aadhaar OTP (One Time Password) based signature. Stamp duty, which differs by state, is paid digitally through e-stamp. The signed, stamped document is stored against the application.",
+        "Mandate registration: the customer sets up a repayment mandate through NACH (National Automated Clearing House) or UPI (Unified Payments Interface), so that the EMIs can be collected automatically. The LOS stores the mandate reference number and its status.",
+        "Before disbursement, a checker confirms that documents are complete, conditions are met, the bank account is verified and the mandate is active. The net amount, after fees and GST (Goods and Services Tax), is then paid to the borrower's own bank account, or to the dealer or builder for an asset loan. The LOS then sends the loan details to the LMS (Loan Management System), which creates the loan account.",
+        "An LOS connects to many outside services: PAN (Permanent Account Number) and Aadhaar verification, the central identity registry, credit bureaus, bank statement analysers, fraud checks, the rule engine, e-sign and e-stamp, mandate registration, the payout bank, SMS and email, document storage, and the LMS. Each one is an integration to test, including its failure and timeout cases."
+      ],
+      "example": "BRE run for applicant: age 29, salaried, income Rs 60,000,\nscore 768, existing EMI Rs 12,000, asks Rs 5,00,000 / 36 months\n\nRule                               Value        Result\nR1 Age between 21 and 60           29           PASS\nR2 Net income >= 25,000            60,000       PASS\nR3 Bureau score >= 700             768          PASS\nR4 No overdue in last 12 months    0 overdue    PASS\nR5 Income ratio (FOIR) <= 50%      47.68%       PASS\nR6 Pin code not in blocked list    411001       PASS\nDecision: APPROVE   Risk band: A   Rate: 12%\n\nSame applicant with score 640 -> R3 FAIL -> REJECT (reason R3)\nSame applicant with FOIR 53%  -> R5 FAIL -> REFER to credit officer\n\nDisbursement\n Sanctioned amount                  5,00,000\n Less processing fee                   5,000\n Less GST 18% on fee                     900\n Net paid to borrower's account     4,94,100  (bank transfer)\nHandoff to LMS: customer ID, amount 5,00,000, rate 12%,\ntenure 36, disbursement date, first EMI date, mandate reference",
+      "practice": "Write a rule table like the one above for a gold loan or a two-wheeler loan, with at least six rules. For each rule, write one test case that passes and one that fails.",
+      "quiz": [
+        {
+          "q": "What is the main advantage of a Business Rule Engine in an LOS?",
+          "options": [
+            "Credit policy rules can be changed through configuration, without changing the program code",
+            "It removes the need for a credit bureau, because the engine already knows every applicant's history",
+            "It collects the instalments from customers",
+            "It prints the loan agreement on stamp paper"
+          ],
+          "answer": 0,
+          "why": "A BRE keeps policy separate from code, so the business can change cut-offs and rules quickly and decisions stay consistent."
+        },
+        {
+          "q": "What is a Key Fact Statement (KFS)?",
+          "options": [
+            "A statement of all the borrower's bank transactions for the last six months, used to check income and spending",
+            "A report from the credit bureau",
+            "A certificate issued after the loan is closed",
+            "A standard summary of the loan's amount, rate, APR, fees and charges given to the borrower before signing"
+          ],
+          "answer": 3,
+          "why": "The KFS shows the true cost and key terms in a fixed format, so the borrower can understand and compare before accepting."
+        },
+        {
+          "q": "A loan of Rs 5,00,000 is sanctioned. The processing fee is Rs 5,000 plus 18% GST, deducted up front. How much reaches the borrower's account?",
+          "options": [
+            "Rs 5,00,000",
+            "Rs 4,94,100",
+            "Rs 4,95,000",
+            "Rs 5,05,900"
+          ],
+          "answer": 1,
+          "why": "GST is 18% of 5,000 = Rs 900. Net amount = 5,00,000 - 5,000 - 900 = Rs 4,94,100."
+        }
+      ]
+    },
+    {
+      "id": "bank-13",
+      "level": "Advanced",
+      "title": "LMS part 1: booking, schedule, accrual and receipts",
+      "intro": "An LMS (Loan Management System) runs the loan after disbursement: it knows what is due, what is paid and what is outstanding on every day of the loan's life. This lesson covers the daily core of an LMS.",
+      "points": [
+        "Loan booking: the LMS receives the loan from the LOS (Loan Origination System) and creates a loan account number. It stores the principal, rate, tenure, disbursement date, instalment date, repayment mode and charges. From then on the LMS is the system of record for that loan.",
+        "Schedule generation: the LMS builds the repayment schedule from the principal, rate, tenure and first EMI (Equated Monthly Instalment) date. If the gap between disbursement and the first cycle is not a full month, interest for the extra days (broken period interest) is charged separately. Example: 10 days on Rs 5,00,000 at 12% = 5,00,000 x 12% x 10 / 365 = Rs 1,643.84.",
+        "Interest can be computed monthly (principal x yearly rate / 12) or daily (principal x yearly rate x days / 365). Accrual means recording interest as earned every day, even though the customer pays it only on the EMI date. On Rs 5,00,000 at 12% the daily accrual is 5,00,000 x 12% / 365 = Rs 164.38.",
+        "Presentation: a few days before each due date, the LMS creates a file of all EMIs due on loans with an active mandate. The file goes through NACH (National Automated Clearing House) to the customers' banks. The response file marks each EMI as collected or bounced, and the LMS updates each loan.",
+        "A receipt is any money received: by mandate, UPI (Unified Payments Interface), bank transfer, cheque or cash. Appropriation is the order in which a receipt is applied to dues. A common order is charges first, then interest, then principal. The order is written in the loan agreement and configured in the LMS.",
+        "Due means an amount whose date has arrived. Overdue means it is still unpaid after the due date. DPD (Days Past Due) counts the days since the oldest unpaid due date. If a customer pays more than what is due, the extra is held as excess and adjusted against the next instalment or refunded."
+      ],
+      "example": "Loan Rs 5,00,000 | 12% a year, reducing | 36 months\nEMI Rs 16,607 (EMI and interest rounded to nearest rupee)\n\nNo  Opening    EMI     Interest  Principal  Closing\n 1  5,00,000  16,607    5,000     11,607    4,88,393\n 2  4,88,393  16,607    4,884     11,723    4,76,670\n 3  4,76,670  16,607    4,767     11,840    4,64,830\n ...\n36    16,450  16,615      165     16,450           0\nCheck row 2: 4,88,393 x 12% / 12 = 4,883.93 -> 4,884\nTotal interest Rs 97,860. Total repaid Rs 5,97,860.\n\nAppropriation example\nEMI 1 bounced. Bounce charge with tax = Rs 590.\nDues now: charges 590 + interest 5,000 + principal 11,607\n        = Rs 17,197\nCustomer pays Rs 10,000 by UPI.\nOrder: charges -> interest -> principal\n  Charges     590   fully paid\n  Interest  5,000   fully paid\n  Principal 4,410   part paid (out of 11,607)\nStill overdue: principal 11,607 - 4,410 = Rs 7,197\nThe loan stays overdue until this Rs 7,197 is also paid.",
+      "practice": "Using the same loan, assume EMI 2 also falls due before the customer pays anything more. List every due amount on the loan at that point (charges, interest, principal) and show how a payment of Rs 20,000 would be appropriated.",
+      "quiz": [
+        {
+          "q": "What is interest accrual in an LMS?",
+          "options": [
+            "Collecting the interest for the whole tenure in advance, at the time of disbursement",
+            "Waiving interest for good customers",
+            "Recording interest as earned day by day, even before the customer pays it",
+            "Charging interest on unpaid charges"
+          ],
+          "answer": 2,
+          "why": "Accrual recognises income as time passes. The cash arrives later, on the EMI date."
+        },
+        {
+          "q": "Dues are: charges Rs 590, interest Rs 5,000, principal Rs 11,607. The order is charges, interest, principal. The customer pays Rs 10,000. How much goes to principal?",
+          "options": [
+            "Rs 4,410",
+            "Rs 10,000",
+            "Rs 5,000",
+            "Rs 11,607"
+          ],
+          "answer": 0,
+          "why": "10,000 - 590 (charges) - 5,000 (interest) = Rs 4,410 left for principal."
+        },
+        {
+          "q": "What is 'broken period interest'?",
+          "options": [
+            "Extra interest charged as a penalty when the customer breaks any term of the loan agreement",
+            "Interest lost when the system is down",
+            "Interest on a broken fixed deposit",
+            "Interest for the extra days between disbursement and the start of the first full instalment cycle"
+          ],
+          "answer": 3,
+          "why": "When the first cycle is longer than a month, interest for the extra days is calculated on a daily basis and collected separately."
+        }
+      ]
+    },
+    {
+      "id": "bank-14",
+      "level": "Advanced",
+      "title": "LMS part 2: prepayment, foreclosure, changes and closure",
+      "intro": "A loan rarely runs exactly as planned. Customers pay early, miss payments, or ask for changes, and rates move. This lesson covers the servicing events an LMS (Loan Management System) must handle and how each one is calculated.",
+      "points": [
+        "Part-prepayment: the customer pays a lump sum over and above the EMI (Equated Monthly Instalment). It reduces the principal directly. The schedule is then rebuilt in one of two ways: keep the tenure and lower the EMI, or keep the EMI and shorten the tenure. Shortening the tenure saves more interest.",
+        "Foreclosure means closing the loan early by paying everything at once. The foreclosure amount = principal outstanding + interest accrued up to the payment date + any overdue amounts and charges + foreclosure charge and tax on it, minus any excess money held. RBI (Reserve Bank of India) does not allow foreclosure charges on floating-rate loans given to individuals for non-business purposes.",
+        "Rescheduling changes the due date, EMI or tenure without any sign of financial trouble, for example a new salary date. Restructuring gives relief to a borrower in financial difficulty, such as a longer tenure or a lower rate. Restructuring affects how the loan is classified and how it is reported to credit bureaus.",
+        "A moratorium is a period in which the borrower need not pay instalments, for example while a student is studying or a house is being built. Interest keeps accruing during the moratorium. It is collected later or added to the principal, so the total cost of the loan goes up.",
+        "Floating-rate loans are linked to a benchmark such as the repo rate. When the benchmark changes, the LMS applies the new rate from the reset date and rebuilds the schedule: either the EMI changes or the tenure changes. The borrower must be informed. For example, with Rs 3,52,795 outstanding and 24 months left, a rise from 12% to 13% lifts the EMI from Rs 16,607 to Rs 16,773.",
+        "When an EMI bounces, the LMS adds a bounce charge plus GST (Goods and Services Tax), and penal charges for the delay. Under RBI rules these are charged as penal charges, not as extra interest added to the loan rate, and no further interest is charged on them.",
+        "Closure: when every due is zero, the loan is marked closed. The lender issues an NOC (No Objection Certificate), cancels the mandate, releases the security (returns property papers, removes its claim on the vehicle) and reports the loan as closed to the bureaus. Customers can also ask for a statement of account and a yearly interest certificate."
+      ],
+      "example": "Loan Rs 5,00,000, 12%, 36 months, EMI Rs 16,607 (fixed rate).\n12 EMIs paid on time. Principal outstanding = Rs 3,52,795.\nForeclosure charge taken as 4% for illustration.\n\nA. Foreclosure 15 days after the 12th EMI date\n Principal outstanding                       3,52,795.00\n Interest for 15 days\n   3,52,795 x 12% x 15 / 365                    1,739.81\n Foreclosure charge 4% of 3,52,795             14,111.80\n GST 18% on the foreclosure charge              2,540.12\n Overdue charges                                    0.00\n Amount to pay                               3,71,186.73\n\nB. Part-prepayment of Rs 1,00,000 on the 12th EMI date\n New principal = 3,52,795 - 1,00,000 = 2,52,795\n Option 1: keep 24 months  -> new EMI Rs 11,900\n Option 2: keep EMI 16,607 -> 17 more instalments\n           (the 17th is smaller)\n\nC. Rate rises from 12% to 13%, 24 months left, no prepayment\n Option 1: keep 24 months  -> new EMI Rs 16,773\n Option 2: keep EMI 16,607 -> 25 instalments\n           (the 25th is smaller)",
+      "practice": "For the loan above, calculate the foreclosure amount if the customer forecloses 20 days after the 12th EMI date, with a foreclosure charge of 3% plus 18% GST. Show each line.",
+      "quiz": [
+        {
+          "q": "After a part-prepayment, which option saves the borrower more interest?",
+          "options": [
+            "Keeping the tenure the same and reducing the EMI, because a smaller EMI always means less interest",
+            "Keeping the EMI the same and reducing the tenure",
+            "Both save exactly the same interest",
+            "Neither; part-prepayment does not reduce interest"
+          ],
+          "answer": 1,
+          "why": "With the same EMI the principal is repaid faster, so interest is charged for fewer months."
+        },
+        {
+          "q": "Which items make up a foreclosure amount?",
+          "options": [
+            "All the remaining EMIs added together, including the interest for every future month until the end of the tenure",
+            "Only the principal outstanding",
+            "Principal outstanding, interest accrued to date, overdue amounts and charges, and the foreclosure charge with tax",
+            "The original loan amount minus the processing fee"
+          ],
+          "answer": 2,
+          "why": "Future interest is not charged. The borrower pays the principal, interest up to the payment date, pending dues and applicable charges."
+        },
+        {
+          "q": "What happens to interest during a moratorium?",
+          "options": [
+            "It keeps accruing and is collected later or added to the principal",
+            "It is waived completely",
+            "It stops fully during the moratorium and restarts afterwards at half the original rate",
+            "It is paid by the credit bureau"
+          ],
+          "answer": 0,
+          "why": "A moratorium defers payment, not interest. The loan costs more in total because interest builds up in that period."
+        }
+      ]
+    },
+    {
+      "id": "bank-15",
+      "level": "Advanced",
+      "title": "Delinquency and collections: DPD, SMA and NPA",
+      "intro": "When a borrower stops paying, the loan becomes delinquent. Rules decide how it is classified, how much the lender must set aside, and how recovery is done. These terms come up in every lending interview.",
+      "points": [
+        "DPD (Days Past Due) is the number of days since the oldest unpaid due date. If the EMI (Equated Monthly Instalment) due on 5 January is unpaid, DPD is 15 on 20 January. If the customer clears the oldest due, DPD is recounted from the next unpaid due date. DPD is updated every day in the day-end process.",
+        "Lenders group loans into buckets by DPD: current (0), 1 to 30, 31 to 60, 61 to 90, and above 90. A loan 'rolls forward' when it moves to a worse bucket and 'rolls back' when the customer pays. Collection teams and their targets are organised bucket by bucket.",
+        "An overdue loan that is not yet bad is called an SMA (Special Mention Account). SMA-0: overdue up to 30 days. SMA-1: more than 30 and up to 60 days. SMA-2: more than 60 and up to 90 days. These are early warning stages.",
+        "A loan becomes an NPA (Non-Performing Asset) when it is overdue for more than 90 days. After that the lender stops counting unpaid interest as income. The loan becomes standard again only when all overdue amounts are fully paid. NPAs are further graded as substandard, doubtful and loss, by how long they have been NPA and how recoverable they are.",
+        "Provisioning means setting aside part of profit to cover expected loan losses. The percentage rises as the loan gets worse: small for standard loans, higher for substandard, and up to 100% for loss assets. Illustration: a 15% provision on a substandard loan of Rs 3,00,000 is Rs 45,000. The exact rates are set by RBI (Reserve Bank of India).",
+        "Collections work in steps: reminders before the due date, then calls and messages in the early buckets, field visits, a legal notice, and finally action on the security for secured loans. Agents record each contact and any promise to pay. RBI rules require polite conduct, contact only at reasonable hours and no harassment.",
+        "A write-off removes a long-unpaid loan from the lender's books, but the borrower still owes the money and recovery can continue. In a settlement the lender accepts less than the full dues to close the matter. Both are reported to the credit bureaus as 'written off' or 'settled' and damage the borrower's score for years."
+      ],
+      "example": "EMI due on 5 January 2025 is not paid. No payment follows.\n\nDate     DPD  Status\n05 Jan     0  Due today\n06 Jan     1  SMA-0, bucket 1-30\n04 Feb    30  SMA-0 (last day)\n05 Feb    31  SMA-1, bucket 31-60 (second EMI also due)\n06 Mar    60  SMA-1 (last day)\n07 Mar    61  SMA-2, bucket 61-90\n05 Apr    90  SMA-2 (last day)\n06 Apr    91  NPA: overdue for more than 90 days\n\nCount check: 26 days left in January + 28 in February\n+ 31 in March + 5 in April = 90 days on 5 April.\n\nRoll back example\nOn 10 March the customer pays only the January EMI.\nOldest unpaid due is now 5 February.\nDPD on 10 March = 23 days of February + 10 = 33 -> SMA-1.\n\nAfter NPA (6 April)\nTo become standard again, the customer must clear ALL\noverdue EMIs and charges, not just one EMI.",
+      "practice": "An EMI due on 10 March 2025 is unpaid. Work out the DPD on 31 March, 15 April and 20 June 2025, and name the stage (SMA-0, SMA-1, SMA-2 or NPA) on each date.",
+      "quiz": [
+        {
+          "q": "When is a loan account classified as an NPA?",
+          "options": [
+            "As soon as one EMI bounces",
+            "When it is overdue for more than 30 days",
+            "Only after the lender writes it off",
+            "When it is overdue for more than 90 days"
+          ],
+          "answer": 3,
+          "why": "The standard rule is overdue for more than 90 days. Before that the account passes through SMA-0, SMA-1 and SMA-2."
+        },
+        {
+          "q": "An EMI due on 5 January is unpaid. What is the DPD on 20 January, and what is the stage?",
+          "options": [
+            "DPD 20, SMA-1",
+            "DPD 15, SMA-0",
+            "DPD 15, NPA",
+            "DPD 5, SMA-2"
+          ],
+          "answer": 1,
+          "why": "20 minus 5 is 15 days past due. Up to 30 days overdue is SMA-0."
+        },
+        {
+          "q": "A loan is written off by the lender. What does this mean for the borrower?",
+          "options": [
+            "The borrower's debt is cancelled in full, and the credit score improves because the loan is closed",
+            "The borrower gets a refund of all EMIs paid",
+            "The borrower still owes the money, and the write-off is reported to credit bureaus",
+            "The loan becomes a new loan at a lower rate"
+          ],
+          "answer": 2,
+          "why": "A write-off is an accounting step for the lender. The legal dues remain, recovery can continue, and the bureau record is damaged."
+        }
+      ]
+    },
+    {
+      "id": "bank-16",
+      "level": "Advanced",
+      "title": "Accounting and control: GL, EOD, maker-checker",
+      "intro": "Every loan event must also be correct in the lender's accounts. This lesson explains the ledger postings behind a loan, the daily batch process, and the controls that auditors and regulators expect in any banking system.",
+      "points": [
+        "The GL (General Ledger) is the lender's book of accounts. Banking uses double-entry accounting: every transaction has a debit (Dr) and a credit (Cr) of equal amount. A loan is an asset of the lender. A debit increases an asset; a credit reduces it. Income, such as interest and fees, is recorded with a credit.",
+        "Disbursement: debit the loan principal account (the asset grows) and credit the bank account (money goes out). If a fee is deducted, credit fee income and GST (Goods and Services Tax) payable. Receipt of an EMI (Equated Monthly Instalment): debit the bank account (money comes in), credit interest receivable for the interest part and credit loan principal for the principal part.",
+        "Accrual posting: debit interest receivable and credit interest income, for the interest earned in the period. When the customer pays, the receivable is cleared. This is why income appears in the accounts when it is earned, not when the cash arrives.",
+        "EOD (End of Day) is a set of batch jobs run after business closes: accrue interest, update days past due, classify overdue loans, apply charges, post entries to the GL and produce reports. BOD (Beginning of Day) then opens the next business date and marks the instalments falling due. Users cannot post transactions while the date is changing.",
+        "Maker-checker (the four-eyes principle): one user, the maker, enters a transaction or a change. A different user, the checker, approves it before it takes effect. The same user can never do both. It applies to things like disbursements, waivers, refunds, rate changes and changes to master data.",
+        "An audit trail records who did what and when, with the old value and the new value. It cannot be edited or deleted. Auditors use it to trace any balance back to the action and the person behind it.",
+        "Reconciliation between the LMS (Loan Management System) and the bank: every disbursement and every receipt in the LMS must match a line in the bank statement, usually by reference number and amount. Money received that cannot be linked to a loan is held in a suspense account until identified. The total of all loan balances in the LMS must equal the loan balance in the GL."
+      ],
+      "example": "Postings for a loan of Rs 5,00,000 at 12% (amounts in Rs)\n\n1. Disbursement. Processing fee 5,000 + GST 18% = 900\n   Dr Loan principal (asset)        5,00,000\n      Cr Processing fee income                    5,000\n      Cr GST payable                                900\n      Cr Bank account                          4,94,100\n\n2. Interest accrued for month 1 (5,00,000 x 12% / 12)\n   Dr Interest receivable              5,000\n      Cr Interest income                          5,000\n\n3. EMI 1 received, Rs 16,607\n   Dr Bank account                    16,607\n      Cr Interest receivable                      5,000\n      Cr Loan principal                          11,607\n\n4. EMI bounce charge Rs 500 + GST Rs 90\n   Dr Charges receivable                 590\n      Cr Bounce charge income                       500\n      Cr GST payable                                 90\n\nCheck: in every entry, total Dr = total Cr.\nLoan principal after entry 3 = 5,00,000 - 11,607 = 4,88,393,\nthe same as the closing balance of row 1 in the schedule.",
+      "practice": "Write the debit and credit entries for: (a) EMI 2 of the same loan received (interest Rs 4,884, principal Rs 11,723); (b) a part-prepayment of Rs 1,00,000. Check that debits equal credits in each.",
+      "quiz": [
+        {
+          "q": "Which entry is correct when a lender disburses a loan with no fees?",
+          "options": [
+            "Debit loan principal (asset), credit bank account",
+            "Debit bank account, credit loan principal",
+            "Debit interest income, credit bank account",
+            "Debit bank account, credit interest income"
+          ],
+          "answer": 0,
+          "why": "The loan asset increases (debit) and money leaves the lender's bank account (credit)."
+        },
+        {
+          "q": "What does the maker-checker control require?",
+          "options": [
+            "The same user enters the transaction twice",
+            "The customer approves every entry in the ledger before it is posted",
+            "The system approves all transactions automatically at night",
+            "One user enters a transaction and a different user approves it"
+          ],
+          "answer": 3,
+          "why": "Two different people are needed, so a single person cannot make an error or commit fraud unnoticed."
+        },
+        {
+          "q": "Interview question: name three things that an end-of-day batch does in a loan system.",
+          "options": [
+            "Pulls bureau reports, signs loan agreements and registers repayment mandates",
+            "Accrues interest, updates days past due and posts accounting entries",
+            "Designs new loan products, sets rates and hires agents",
+            "Prints cheques, counts cash and opens the branch"
+          ],
+          "answer": 1,
+          "why": "EOD is the daily batch that brings every loan up to date: accrual, overdue status, charges, ledger postings and reports."
+        }
+      ]
+    },
+    {
+      "id": "bank-17",
+      "level": "Advanced",
+      "title": "Regulation and risk: digital lending, fair practice, fraud",
+      "intro": "Banking software must follow the rules of RBI (Reserve Bank of India). A tester or analyst who knows the main rules can spot a non-compliant flow before it reaches customers. This lesson covers the rules asked about most often.",
+      "points": [
+        "Digital lending rules name three roles. The regulated entity is the bank or NBFC (Non-Banking Financial Company) that gives the loan. The lending service provider is a partner that sources or services loans. The digital lending app is what the customer uses. The regulated entity stays responsible for everything its partners do.",
+        "Direct fund flow: the loan must go from the regulated entity's bank account straight to the borrower's own bank account, and repayments must go straight back. The money must not pass through an account of the app or the service provider. Any fee for the service provider is paid by the lender, not charged to the borrower.",
+        "Transparency: before the agreement the borrower gets a KFS (Key Fact Statement) showing the APR (Annual Percentage Rate) and every charge. Nothing outside the KFS can be charged. A cooling-off period lets the borrower exit a digital loan by repaying the principal and the proportionate cost, with no penalty. A credit limit cannot be raised without the borrower's explicit consent.",
+        "The Fair Practices Code requires lenders to give clear terms in a language the borrower understands, written notice of changes, no hidden charges, and no harassment in recovery. Every lender must name a grievance officer. If a complaint is not resolved within the set time, the customer can go to the RBI Ombudsman.",
+        "Data and consent: collect only the data that is needed, for a stated purpose, with the customer's explicit consent, which can be withdrawn. Lending apps must not read contacts, call logs or media files. Aadhaar numbers are masked and card numbers are not stored. India's Digital Personal Data Protection Act, 2023 adds duties for anyone handling personal data.",
+        "In co-lending, a bank and an NBFC fund the same loan in an agreed ratio, for example 80:20, and share its risk and income; the borrower deals with one of them. In an FLDG (First Loss Default Guarantee), called default loss guarantee by RBI, a partner promises to cover losses up to a cap, limited by RBI to 5% of the loan portfolio at the time of writing.",
+        "Common frauds: phishing and fake calls to steal passwords or OTPs (One Time Passwords), SIM swap, mule accounts used to move stolen money, fake or stolen identities, forged documents and insider fraud. A key defence is two-factor authentication: two different proofs out of something you know (PIN), something you have (phone or card) and something you are (fingerprint)."
+      ],
+      "example": "Checking a digital loan flow against the rules\n\nFlow A (compliant)\n 1. App shows KFS: loan 50,000, APR 24%, fee 1,000,\n    cooling-off 3 days\n 2. Customer accepts KFS, e-signs the agreement\n 3. NBFC account -> borrower's own bank account: Rs 49,000\n    (fee deducted, as shown in the KFS)\n 4. Each instalment is debited from the borrower's account\n    straight to the NBFC's account\n 5. Borrower repays in full on day 2: pays principal and\n    2 days' proportionate cost, no penalty\n\nFlow B (find the violations)\n 1. App asks permission to read contacts and photos\n 2. No KFS; only 'interest 2% per month' is shown\n 3. NBFC -> app company's account -> borrower\n 4. A 'platform fee' not shown earlier is deducted\n 5. Limit is raised automatically after 3 instalments\n\nViolations in B: 1 data access not allowed; 2 no KFS and\nno APR; 3 pass-through account; 4 charge outside the KFS;\n5 limit increase without explicit consent.",
+      "practice": "Take any loan app screen flow you know (or imagine one) and write a ten-point compliance checklist from this lesson. For each point, write what evidence a tester would capture (screen, SMS, bank entry, log).",
+      "quiz": [
+        {
+          "q": "Under the digital lending rules, how must the loan amount reach the borrower?",
+          "options": [
+            "Through the lending app company's own bank account, which then passes the money on to the borrower within a day",
+            "In cash through a collection agent",
+            "Directly from the regulated entity's account to the borrower's own bank account",
+            "Into a wallet owned by the service provider"
+          ],
+          "answer": 2,
+          "why": "Direct fund flow keeps third-party accounts out of the path, so the lender and the borrower can always trace the money."
+        },
+        {
+          "q": "What does the cooling-off period allow a digital loan borrower to do?",
+          "options": [
+            "Exit the loan by repaying the principal and proportionate cost, without a penalty",
+            "Skip the first three instalments without paying any interest or any penalty on them",
+            "Get a higher loan amount without new checks",
+            "Cancel the loan and keep the money"
+          ],
+          "answer": 0,
+          "why": "It is a short window to change one's mind. The borrower returns the principal with the cost for the days used, and no penalty applies."
+        },
+        {
+          "q": "Which of these is two-factor authentication?",
+          "options": [
+            "A password plus a second, longer password that is changed every month",
+            "Two fingerprints from the same hand",
+            "A user name plus an email address",
+            "A card (something you have) plus a PIN (something you know)"
+          ],
+          "answer": 3,
+          "why": "The two factors must be of different kinds. Two passwords are both 'something you know', so they count as one factor."
+        }
+      ]
+    },
+    {
+      "id": "bank-18",
+      "level": "Advanced",
+      "title": "Testing and interview guide for payments and loans",
+      "intro": "This last lesson turns the course into job skills: how to test a payment and a loan end to end, the abbreviations you must know, and model answers to common domain interview questions.",
+      "points": [
+        "Payment terms to revise: NEFT (National Electronic Funds Transfer), RTGS (Real Time Gross Settlement), IMPS (Immediate Payment Service), UPI (Unified Payments Interface), VPA (Virtual Payment Address), PIN (Personal Identification Number), RRN (Retrieval Reference Number), NPCI (National Payments Corporation of India), MDR (Merchant Discount Rate).",
+        "Lending terms to revise: LOS (Loan Origination System), LMS (Loan Management System), EMI (Equated Monthly Instalment), APR (Annual Percentage Rate), FOIR (Fixed Obligation to Income Ratio), LTV (Loan To Value), BRE (Business Rule Engine), KFS (Key Fact Statement), DPD (Days Past Due), NPA (Non-Performing Asset), PAN (Permanent Account Number), GST (Goods and Services Tax).",
+        "Test thinking for banking: money must always balance. For every test, check four things: the status shown to the user, the debit and credit entries in the accounts, the message sent to the customer, and the record in reports. Cover the positive case, the negative cases, the boundary values and the timeout.",
+        "Payment scenarios: success; wrong PIN; low balance; invalid or closed beneficiary; amount at, just below and just above the limit; timeout after debit; duplicate request with the same reference (must not debit twice); reversal and its SMS; the next day's reconciliation picking up every exception.",
+        "Origination scenarios: mandatory fields and formats; invalid PAN; duplicate applicant; bureau down or slow; each rule passing and failing at its boundary (age 20, 21, 60, 61); refer and deviation flow; fee and net disbursement amount; agreement not signed or mandate not active must block disbursement; maker cannot approve own entry.",
+        "Servicing scenarios: EMI and schedule against a hand calculation; the principal parts add up to the loan amount; receipt appropriation order; bounce with charge and tax; DPD on each date and the move to NPA on day 91; part-prepayment with both options; foreclosure on different days; rate change; closure with zero dues and the certificate.",
+        "Model answers. LOS and LMS: origination up to disbursement; servicing after that. NEFT, RTGS, IMPS: half-hourly batches; one by one in real time from Rs 2 lakh; instant, 24x7. Clearing works out who owes whom; settlement moves the money. Issuer is the cardholder's bank; acquirer is the merchant's bank. NPA: overdue for more than 90 days. Flat rate: interest on the full principal; reducing: only on the balance."
+      ],
+      "example": "Sample end-to-end test cases (expected results)\n\nTC01 UPI pay, valid VPA, right PIN, enough balance\n     -> SUCCESS; payer debited once, payee credited once,\n        same RRN on both sides, SMS to both\nTC02 UPI pay with wrong PIN\n     -> FAILURE; no debit; attempt counted\nTC03 UPI timeout from beneficiary bank after debit\n     -> PENDING; retry does not debit again;\n        final state is success or reversal\nTC04 NEFT to a closed account\n     -> returned; sender credited back; reason shown\nTC05 Loan 5,00,000 at 12% for 36 months\n     -> EMI 16,607; month 1 interest 5,000, principal 11,607\nTC06 Schedule totals\n     -> principal parts add up to 5,00,000; last closing = 0;\n        total interest 97,860\nTC07 EMI 1 bounces\n     -> no receipt; bounce charge 500 + GST 90 = 590;\n        DPD = 1 on the next day\nTC08 Foreclosure 15 days after EMI 12, charge 4% + GST\n     -> 3,52,795 + 1,739.81 + 14,111.80 + 2,540.12\n        = 3,71,186.73\nTC09 Applicant with score below the cut-off\n     -> REJECT with reason code; no sanction letter\nTC10 Same PAN applies again -> dedupe match is shown",
+      "practice": "Pick one flow, either a UPI payment or a personal loan from application to closure, and write fifteen test cases in the format above. Include at least three negative cases, two boundary cases and one timeout or failure-recovery case.",
+      "quiz": [
+        {
+          "q": "A tester retries a UPI payment after a timeout, using the same transaction reference. What is the correct expected result?",
+          "options": [
+            "The customer is debited again for the same amount and gets two receipts, one for each attempt made",
+            "The customer is not debited a second time; the original payment's final status is returned",
+            "The system crashes, because retries are not allowed",
+            "The first debit is lost and only the second one counts"
+          ],
+          "answer": 1,
+          "why": "Payments must be idempotent: the same reference can never cause a second debit. This is one of the most important payment tests."
+        },
+        {
+          "q": "Which check proves that an amortisation schedule is internally correct?",
+          "options": [
+            "The first EMI is larger than the last EMI by exactly 10% and the interest part never changes from month to month",
+            "The interest part is the same in every instalment",
+            "The principal parts of all instalments add up to the loan amount and the last closing balance is zero",
+            "The total interest equals the processing fee"
+          ],
+          "answer": 2,
+          "why": "If the principal parts total the loan amount and the balance ends at zero, the schedule fully repays the loan."
+        },
+        {
+          "q": "Interview question: a customer says a UPI payment was debited but the shop did not receive it. What do you ask for first, and why?",
+          "options": [
+            "The transaction reference number (RRN), to trace the payment's status at each party",
+            "The customer's UPI PIN, to log in and check",
+            "The customer's full card number, expiry date and the security code on the back",
+            "Nothing; ask the customer to simply pay again"
+          ],
+          "answer": 0,
+          "why": "The RRN identifies the payment in the app, both banks and NPCI. A PIN or card secret must never be asked for."
+        }
+      ]
+    }
+  ]
+}

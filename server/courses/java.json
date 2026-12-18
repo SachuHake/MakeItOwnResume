@@ -1,0 +1,736 @@
+{
+  "id": "java",
+  "title": "Java: Basic to Advanced",
+  "about": "A complete Java course for freshers and working professionals: from your first program to collections, streams, multithreading and JVM internals, with interview questions in every lesson.",
+  "outcome": [
+    "Write, compile and run Java programs and explain how the JVM runs them",
+    "Design classes using OOP, exceptions, collections and generics correctly",
+    "Use lambdas, the Stream API and Optional the way modern Java projects do",
+    "Explain multithreading, JVM memory and garbage collection in an interview",
+    "Solve common coding-round problems and start learning JDBC and Spring Boot"
+  ],
+  "exam": "The official certificate is Oracle Certified Professional (OCP): Java SE Developer. Only Oracle conducts this exam and gives this certificate. This course prepares you for the topics; check the Oracle University website for the current exam version, syllabus and fee.",
+  "lessons": [
+    {
+      "id": "java-01",
+      "level": "Basic",
+      "title": "How Java Works: JDK, JRE, JVM and Your First Program",
+      "intro": "Before writing code, you must know what happens when a Java program runs. This lesson explains the compiler, bytecode, JVM, JRE and JDK, and every word of the main method. Interviewers ask this in almost every fresher interview.",
+      "points": [
+        "You write Java source code in a file ending with .java. The compiler, a tool named javac, converts it into bytecode and saves it in a .class file. Bytecode is not machine code for your CPU. It is a set of instructions for the JVM.",
+        "JVM means Java Virtual Machine. It is the program that loads and runs bytecode. Every operating system has its own JVM, so the same .class file runs on Windows, Linux and Mac without change. This is the meaning of \"write once, run anywhere\". Java code is platform independent, but the JVM itself is platform dependent.",
+        "JRE (Java Runtime Environment) = JVM + standard class libraries. It is enough to run a Java program. JDK (Java Development Kit) = JRE + development tools such as javac, jar and the debugger. You need the JDK to write programs. Easy memory line: JDK contains JRE, and JRE contains JVM. From Java 11, Oracle gives only a JDK download, so you install the JDK.",
+        "The JVM first interprets bytecode line by line. Code that runs many times is called hot code. The JIT (Just In Time) compiler inside the JVM converts hot code into native machine code while the program is running. That is why Java is fast even though it uses bytecode.",
+        "Every program starts from: public static void main(String[] args). public: the JVM can call it from outside the class. static: the JVM can call it without creating an object. void: it returns nothing. String[] args: it receives command line arguments as an array of strings.",
+        "A public class must be saved in a file with the same name, so class Hello goes in Hello.java. Compile with: javac Hello.java. Run with: java Hello (do not type .class). Java is case sensitive, so Main and main are different. Every statement ends with a semicolon."
+      ],
+      "example": "// File name: Hello.java\npublic class Hello {\n    public static void main(String[] args) {\n        System.out.println(\"Hello, Java!\");\n        System.out.println(\"Arguments received: \" + args.length);\n        if (args.length > 0) {\n            System.out.println(\"First argument: \" + args[0]);\n        }\n    }\n}\n\n// Step 1 - compile:  javac Hello.java      (creates Hello.class)\n// Step 2 - run:      java Hello Pune\n//\n// Output:\n// Hello, Java!\n// Arguments received: 1\n// First argument: Pune\n//\n// Flow: Hello.java -> javac -> Hello.class (bytecode) -> JVM -> machine code",
+      "practice": "Install a JDK (version 17 or 21). Run java -version and javac -version in the terminal. Then write a class MyIntro that prints your name, your city and your target job role on three lines. Compile and run it from the command line, not from an IDE.",
+      "quiz": [
+        {
+          "q": "Which tool converts Hello.java into Hello.class bytecode?",
+          "options": [
+            "The JVM",
+            "javac, the Java compiler",
+            "The JIT compiler",
+            "The JRE"
+          ],
+          "answer": 1,
+          "why": "javac compiles source code to bytecode. The JVM runs the bytecode, and the JIT works later, inside the JVM, at run time."
+        },
+        {
+          "q": "Why is the main method declared static?",
+          "options": [
+            "So that it runs faster than other methods",
+            "So that it can return a value to the operating system",
+            "So that the JVM can call it without creating an object of the class",
+            "So that other classes cannot call it"
+          ],
+          "answer": 2,
+          "why": "A static method belongs to the class, so the JVM can start the program with no object."
+        },
+        {
+          "q": "Which statement about JDK, JRE and JVM is correct?",
+          "options": [
+            "JDK contains the JRE, and the JRE contains the JVM",
+            "JVM contains the JRE, and the JRE contains the JDK",
+            "JRE and JDK are two names for the same thing",
+            "The JVM compiles .java files into .class files"
+          ],
+          "answer": 0,
+          "why": "JDK = JRE + development tools, and JRE = JVM + libraries. Compiling is done by javac, which is part of the JDK."
+        }
+      ]
+    },
+    {
+      "id": "java-02",
+      "level": "Basic",
+      "title": "Variables, Data Types and Operators",
+      "intro": "Every program stores and calculates data. This lesson covers the eight primitive types, type casting, and the operators that produce the most \"predict the output\" interview questions.",
+      "points": [
+        "Java has 8 primitive types: byte (1 byte), short (2), int (4), long (8), float (4), double (8), char (2 bytes, one Unicode character) and boolean (true or false). Everything else, such as String, arrays and your own classes, is a reference type. A whole number literal is an int by default, and a decimal literal is a double. Write 3000000000L for a long and 2.5f for a float.",
+        "Widening is automatic because no data is lost: byte -> short -> int -> long -> float -> double. Narrowing needs a cast and can lose data. (int) 9.99 gives 9 because the decimal part is cut, not rounded. (byte) 130 gives -126 because a byte holds only -128 to 127 and the value wraps around.",
+        "When both sides are int, division is integer division: 7 / 2 gives 3, not 3.5. If one side is double, the result is double: 7 / 2.0 gives 3.5. The % operator gives the remainder: 7 % 2 gives 1. Use n % 2 == 0 to check an even number.",
+        "x++ (post-increment) uses the old value first and then adds 1. ++x (pre-increment) adds 1 first and then uses the new value. With int a = 5; the line int b = a++; gives b = 5 and a = 6. After that, int c = ++a; gives c = 7 and a = 7.",
+        "The + operator joins text if one side is a String, and Java works from left to right. 1 + 2 + \"3\" gives \"33\" because 1 + 2 is done first. \"1\" + 2 + 3 gives \"123\". A char in arithmetic becomes its number: 'A' + 1 gives 66, and (char) ('A' + 1) gives B.",
+        "Comparison operators (==, !=, <, >, <=, >=) return a boolean. Logical && and || are short-circuit: in a && b, if a is false then b is never checked. The ternary operator is a short if-else: String r = (age >= 18) ? \"adult\" : \"minor\";",
+        "A local variable has no default value. You must give it a value before use, or the code does not compile. Fields of a class get defaults: 0 for numbers, false for boolean, null for references. The keyword final makes a constant: final int MAX = 100; cannot be changed later."
+      ],
+      "example": "public class Basics {\n    public static void main(String[] args) {\n        int a = 7, b = 2;\n        System.out.println(a / b);  // 3\n        System.out.println(a / 2.0);  // 3.5\n        System.out.println(a % b);  // 1\n\n        double price = 9.99;\n        int rupees = (int) price;  // narrowing cast\n        System.out.println(rupees);  // 9\n        byte small = (byte) 130;\n        System.out.println(small);  // -126\n\n        int x = 5;\n        int y = x++ + ++x;  // 5 + 7\n        System.out.println(x + \" \" + y);  // 7 12\n\n        char c = 'A';\n        System.out.println(c + 1);  // 66\n        System.out.println((char) (c + 1));  // B\n        System.out.println(1 + 2 + \"3\");  // 33\n        System.out.println(\"1\" + 2 + 3);  // 123\n\n        long big = 3_000_000_000L;  // underscores make it readable\n        System.out.println(big);  // 3000000000\n\n        String result = (a > b) ? \"a is bigger\" : \"b is bigger\";\n        System.out.println(result);  // a is bigger\n    }\n}",
+      "practice": "Write a program that stores marks of three subjects as int values, then prints the total, the average as a decimal number (for example 78.33, not 78) and \"PASS\" or \"FAIL\" using the ternary operator (pass means average of 40 or more).",
+      "quiz": [
+        {
+          "q": "What is the output of: System.out.println(10 / 4 * 4);",
+          "options": [
+            "10",
+            "10.0",
+            "2",
+            "8"
+          ],
+          "answer": 3,
+          "why": "Both numbers are int, so 10 / 4 is integer division and gives 2. Then 2 * 4 gives 8."
+        },
+        {
+          "q": "What does this print? System.out.println(1 + 2 + \"3\" + 4 + 5);",
+          "options": [
+            "12345",
+            "3345",
+            "339",
+            "15"
+          ],
+          "answer": 1,
+          "why": "Java works left to right. 1 + 2 is 3, then 3 + \"3\" becomes the text \"33\". After that, 4 and 5 are joined as text: 3345."
+        },
+        {
+          "q": "int a = 5; int b = a++ + a; What is the value of b?",
+          "options": [
+            "10",
+            "12",
+            "11",
+            "The code does not compile"
+          ],
+          "answer": 2,
+          "why": "a++ uses 5 and then a becomes 6. The second a is read as 6. So b = 5 + 6 = 11."
+        }
+      ]
+    },
+    {
+      "id": "java-03",
+      "level": "Basic",
+      "title": "Control Flow: if, switch and Loops",
+      "intro": "Control flow decides which lines run and how many times. You will learn if-else, switch, the three loops, and break and continue. Fall-through in switch and do-while are common interview traps.",
+      "points": [
+        "if (condition) runs a block only when the condition is true. Add else if for more cases and else for \"everything else\". Java checks the conditions from top to bottom and runs only the first block that matches. The condition must be a boolean; if (x = 5) does not compile for an int x.",
+        "switch compares one value with many cases. It works with int, char, String and enum. In the classic form, each case needs a break. Without break, execution falls through and also runs the next cases. default runs when no case matches.",
+        "The for loop is best when you know the count: for (int i = 0; i < 5; i++) runs with i = 0, 1, 2, 3, 4. It has three parts: start, condition and update. The condition is checked before every round.",
+        "The while loop checks the condition first, so the body may run zero times. The do-while loop checks the condition after the body, so the body always runs at least one time. Use while when you do not know the count, for example when reading input until the user types 0.",
+        "The for-each loop reads every item of an array or collection: for (int n : numbers) { ... }. It is short and safe because there is no index to get wrong. Use the normal for loop when you need the index or want to change array elements.",
+        "break stops the nearest loop or switch immediately. continue skips the rest of the current round and moves to the next round. A loop whose condition never becomes false is an infinite loop, for example while (true) with no break."
+      ],
+      "example": "public class Flow {\n    public static void main(String[] args) {\n        int marks = 72;\n        if (marks >= 75) System.out.println(\"Distinction\");\n        else if (marks >= 60) System.out.println(\"First class\");\n        else System.out.println(\"Pass\");  // First class\n\n        int day = 2;\n        switch (day) {\n            case 1: System.out.println(\"Mon\");\n            case 2: System.out.println(\"Tue\");  // Tue\n            case 3: System.out.println(\"Wed\");  // Wed (fall-through, no break)\n                    break;\n            default: System.out.println(\"Other\");\n        }\n\n        int sum = 0;\n        for (int i = 1; i <= 10; i++) {\n            if (i % 2 == 0) continue;  // skip even numbers\n            if (i > 7) break;  // stop the loop at 9\n            sum += i;  // 1 + 3 + 5 + 7\n        }\n        System.out.println(sum);  // 16\n\n        int n = 4829, digits = 0;\n        while (n > 0) {  // count the digits\n            digits++;\n            n /= 10;\n        }\n        System.out.println(digits);  // 4\n\n        int k = 10;\n        do {\n            System.out.println(\"runs once\");  // runs once\n        } while (k < 5);\n\n        String[] cities = {\"Pune\", \"Delhi\"};\n        for (String city : cities) System.out.println(city);  // Pune, then Delhi\n    }\n}",
+      "practice": "Write a program that prints the numbers 1 to 30. For multiples of 3 print \"Fizz\", for multiples of 5 print \"Buzz\", and for multiples of both print \"FizzBuzz\". Then, in a second loop, print the sum of the digits of 98765 (answer: 35).",
+      "quiz": [
+        {
+          "q": "int x = 1; switch (x) { case 1: System.out.print(\"A\"); case 2: System.out.print(\"B\"); break; case 3: System.out.print(\"C\"); } What is printed?",
+          "options": [
+            "AB",
+            "A",
+            "ABC",
+            "B"
+          ],
+          "answer": 0,
+          "why": "Case 1 matches and prints A. It has no break, so execution falls into case 2 and prints B. The break then stops the switch."
+        },
+        {
+          "q": "How many times does the loop body run? int i = 10; do { i++; } while (i < 5);",
+          "options": [
+            "0 times",
+            "5 times",
+            "It never stops",
+            "1 time"
+          ],
+          "answer": 3,
+          "why": "do-while runs the body first and checks the condition after it. The body runs once, then 11 < 5 is false."
+        },
+        {
+          "q": "What is printed? for (int i = 0; i < 5; i++) { if (i == 3) continue; System.out.print(i); }",
+          "options": [
+            "012",
+            "0124",
+            "01234",
+            "0123"
+          ],
+          "answer": 1,
+          "why": "continue skips only the round where i is 3. The loop goes on and prints 4. break would have stopped at 012."
+        }
+      ]
+    },
+    {
+      "id": "java-04",
+      "level": "Basic",
+      "title": "Methods and Arrays",
+      "intro": "Methods let you write logic once and reuse it. Arrays store many values of the same type. This lesson also explains \"pass by value\", one of the most asked Java interview questions.",
+      "points": [
+        "A method has a return type, a name, parameters and a body: static int add(int a, int b) { return a + b; }. Use void when the method returns nothing. A method should do one job, and its name should say what it does.",
+        "Java is always pass by value. For a primitive, the method gets a copy of the value, so changes inside the method do not affect the caller. For an object or array, the method gets a copy of the reference. Both references point to the same object, so the method can change the content of the object, but it cannot make the caller's variable point to a different object.",
+        "Method overloading means many methods with the same name but different parameter lists (different number, type or order of parameters). Example: add(int, int) and add(double, double). Changing only the return type or only the parameter names is not overloading and gives a compile error.",
+        "An array has a fixed size and holds values of one type. int[] a = new int[5]; creates 5 elements with the default value 0. int[] b = {10, 20, 30}; creates and fills the array. The index starts at 0, so the last index is length - 1. length is a field, not a method: b.length gives 3.",
+        "Reading or writing an index outside 0 to length - 1 throws ArrayIndexOutOfBoundsException at run time. The compiler does not catch it. Default values are 0 for number arrays, false for boolean arrays and null for arrays of objects such as String[].",
+        "Varargs lets a method take any number of arguments: static int sum(int... nums). Inside the method, nums is an int array. A 2D array is an array of arrays: int[][] grid = new int[2][3]; has 2 rows and 3 columns. The class java.util.Arrays has helpers such as Arrays.sort(a) and Arrays.toString(a)."
+      ],
+      "example": "import java.util.Arrays;\n\npublic class MethodsArrays {\n    static int max(int[] nums) {\n        int best = nums[0];\n        for (int n : nums) {\n            if (n > best) best = n;\n        }\n        return best;\n    }\n    static int sum(int... nums) {  // varargs\n        int total = 0;\n        for (int n : nums) total += n;\n        return total;\n    }\n    static void change(int value, int[] arr) {\n        value = 99;  // changes only the local copy\n        arr[0] = 99;  // changes the same array object\n        arr = new int[] {0, 0};  // only the local reference moves\n    }\n    public static void main(String[] args) {\n        int[] marks = {67, 91, 45, 78};\n        System.out.println(marks.length);  // 4\n        System.out.println(max(marks));  // 91\n        System.out.println(sum(1, 2, 3));  // 6\n        System.out.println(sum());  // 0\n\n        int v = 1;\n        change(v, marks);\n        System.out.println(v + \" \" + marks[0]);  // 1 99\n        System.out.println(marks.length);  // 4 (still the old array)\n\n        Arrays.sort(marks);\n        System.out.println(Arrays.toString(marks));  // [45, 78, 91, 99]\n\n        int[][] grid = new int[2][3];\n        grid[1][2] = 7;\n        System.out.println(grid[0][0] + \" \" + grid[1][2]);  // 0 7\n    }\n}",
+      "practice": "Write three methods without using library helpers: reverse(int[] a) that reverses the array in place, secondLargest(int[] a) that returns the second largest value, and isSorted(int[] a) that returns true if the array is in ascending order. Test each with {4, 9, 1, 7}.",
+      "quiz": [
+        {
+          "q": "static void update(int n) { n = n + 10; }  In main: int x = 5; update(x); System.out.println(x);  What is printed?",
+          "options": [
+            "15",
+            "10",
+            "5",
+            "The code does not compile"
+          ],
+          "answer": 2,
+          "why": "Java passes a copy of the value. The method changes only its own copy n, so x in main is still 5."
+        },
+        {
+          "q": "What happens here? int[] a = new int[3]; System.out.println(a[3]);",
+          "options": [
+            "ArrayIndexOutOfBoundsException at run time",
+            "It prints 0",
+            "Compile error",
+            "It prints null"
+          ],
+          "answer": 0,
+          "why": "An array of size 3 has indexes 0, 1 and 2. Index 3 is outside, and Java checks this only at run time."
+        },
+        {
+          "q": "Which pair of methods is a valid overload?",
+          "options": [
+            "int add(int a, int b) and double add(int a, int b)",
+            "int add(int a, int b) and int add(int x, int y)",
+            "void add(int a) and int add(int a)",
+            "int add(int a, int b) and double add(double a, double b)"
+          ],
+          "answer": 3,
+          "why": "Overloading needs a different parameter list. The other pairs differ only in return type or parameter names."
+        }
+      ]
+    },
+    {
+      "id": "java-05",
+      "level": "Basic",
+      "title": "Strings, Immutability and StringBuilder",
+      "intro": "String is the most used class in Java and the most asked topic in interviews. Learn why strings cannot change, how the string pool works, == versus equals, and when to use StringBuilder.",
+      "points": [
+        "A String is immutable: once created, its characters can never change. Methods such as toUpperCase(), concat(), trim() and replace() do not change the original. They return a new String. If you do not store the result, it is lost. So s.toUpperCase(); alone does nothing useful; write s = s.toUpperCase();",
+        "String literals are kept in a special memory area called the string pool. String a = \"java\"; String b = \"java\"; creates only one object, and both variables point to it. new String(\"java\") always creates a separate new object in the heap. The method intern() returns the pool copy of a string.",
+        "== compares references: do both variables point to the same object? equals() compares the characters. Always compare text with equals(). With a = \"java\" and c = new String(\"java\"), a == c is false but a.equals(c) is true. Use equalsIgnoreCase() to ignore capital and small letters.",
+        "Why is String immutable? 1) The pool can safely share one object between many variables. 2) It is thread safe without locks. 3) Its hash code can be cached, which makes it a fast and safe HashMap key. 4) Security: values such as file paths and database URLs cannot be changed after they are checked.",
+        "Joining strings with + inside a loop creates a new object in every round, which is slow. StringBuilder is mutable: append(), insert(), reverse() and deleteCharAt() change the same object. StringBuffer has the same methods but is synchronized, so it is thread safe and slower. Use StringBuilder in normal single-thread code.",
+        "Common methods: length(), charAt(i), substring(begin, end) where end is not included, indexOf(text) which returns -1 if not found, contains(), startsWith(), split(\",\"), trim(), replace(a, b), toCharArray() and isEmpty(). Convert with Integer.parseInt(\"42\") and String.valueOf(42)."
+      ],
+      "example": "public class Strings {\n    public static void main(String[] args) {\n        String a = \"java\";\n        String b = \"java\";\n        String c = new String(\"java\");\n        System.out.println(a == b);  // true  (same pool object)\n        System.out.println(a == c);  // false (different objects)\n        System.out.println(a.equals(c));  // true  (same characters)\n        System.out.println(a == c.intern());  // true\n\n        String s = \"hello\";\n        s.toUpperCase();  // result is thrown away\n        System.out.println(s);  // hello\n        s = s.concat(\" world\");  // s now points to a new object\n        System.out.println(s);  // hello world\n        System.out.println(s.length());  // 11\n        System.out.println(s.substring(6));  // world\n        System.out.println(s.substring(0, 5));  // hello\n        System.out.println(s.indexOf(\"o\"));  // 4\n        System.out.println(s.charAt(1));  // e\n\n        StringBuilder sb = new StringBuilder(\"abc\");\n        sb.append(\"d\").reverse();  // same object is changed\n        System.out.println(sb);  // dcba\n\n        String csv = \"Pune,Mumbai,Delhi\";\n        String[] cities = csv.split(\",\");\n        System.out.println(cities.length + \" \" + cities[1]);  // 3 Mumbai\n\n        int n = Integer.parseInt(\"42\") + 1;\n        System.out.println(n);  // 43\n    }\n}",
+      "practice": "Without using the reverse() method, write a method that reverses a String using a loop and StringBuilder. Then write a method that counts the vowels in a sentence, and a method that checks if a word is a palindrome (for example \"madam\").",
+      "quiz": [
+        {
+          "q": "What is printed? String s = \"abc\"; s.concat(\"def\"); System.out.println(s);",
+          "options": [
+            "abcdef",
+            "abc",
+            "def",
+            "The code does not compile"
+          ],
+          "answer": 1,
+          "why": "Strings are immutable. concat returns a new String, but the result is not stored, so s still points to \"abc\"."
+        },
+        {
+          "q": "String a = \"hi\"; String b = new String(\"hi\"); What do a == b and a.equals(b) give?",
+          "options": [
+            "true and true",
+            "false and false",
+            "false and true",
+            "true and false"
+          ],
+          "answer": 2,
+          "why": "new String creates a separate object, so the references differ. equals compares the characters, which are the same."
+        },
+        {
+          "q": "You must join 10,000 small strings in a loop in single-thread code. Which is the best choice?",
+          "options": [
+            "StringBuilder with append()",
+            "The + operator on a String variable",
+            "StringBuffer, because it is always the fastest",
+            "String.concat() in every round"
+          ],
+          "answer": 0,
+          "why": "StringBuilder changes one object in place. + and concat create a new String every round, and StringBuffer pays for locking you do not need."
+        }
+      ]
+    },
+    {
+      "id": "java-06",
+      "level": "Intermediate",
+      "title": "Classes, Objects, Constructors and static",
+      "intro": "Java programs are built from classes. This lesson shows how to design a class, create objects, write constructors, and use the keywords this and static correctly.",
+      "points": [
+        "A class is a blueprint. An object is a real instance created from it with new. The object lives in heap memory. The variable holds only a reference (the address) to it. So Employee e3 = e2; does not copy the object; both variables now point to the same object.",
+        "Fields (instance variables) store the state of each object. Methods define its behaviour. Every object has its own copy of instance fields. Mark fields private and give public methods to work with them, so that no outside code can put the object in a wrong state.",
+        "A constructor has the same name as the class and no return type. It runs once when new is called and sets the starting values. If you write no constructor at all, Java adds a default no-argument constructor. If you write any constructor, Java does not add the default one.",
+        "this means the current object. this.name = name; separates the field from a parameter with the same name. this(...) calls another constructor of the same class and must be the first statement. This is called constructor chaining and avoids repeating code.",
+        "static means \"belongs to the class, not to an object\". A static field has only one copy, shared by all objects, which is good for counters and constants. Call static members with the class name: Employee.getCount(), Math.max(2, 5).",
+        "A static method can run with no object, so it has no this and cannot directly use instance fields or instance methods. An instance method can use both static and instance members. A static block runs only once, when the class is loaded, before any object is created.",
+        "Order when you create an object: static fields and static blocks first (only one time per class), then instance field initial values, then the constructor body. Override toString() so that printing an object shows useful text instead of something like Employee@1b6d3586."
+      ],
+      "example": "public class Employee {\n    private static int count = 0;  // one copy shared by all objects\n    private final int id;\n    private String name;\n    private double salary;\n\n    static { System.out.println(\"Class loaded\"); }\n\n    public Employee(String name) {\n        this(name, 25000);  // calls the other constructor\n    }\n    public Employee(String name, double salary) {\n        count++;\n        this.id = count;\n        this.name = name;\n        this.salary = salary;\n    }\n    public void raise(double percent) {\n        salary = salary + salary * percent / 100;\n    }\n    public static int getCount() {\n        return count;  // cannot use name or salary here\n    }\n    @Override\n    public String toString() {\n        return id + \":\" + name + \":\" + salary;\n    }\n\n    public static void main(String[] args) {\n        Employee e1 = new Employee(\"Asha\");\n        Employee e2 = new Employee(\"Ravi\", 40000);\n        e2.raise(10);\n        Employee e3 = e2;  // two references, one object\n        e3.raise(10);\n        System.out.println(e1);  // 1:Asha:25000.0\n        System.out.println(e2);  // 2:Ravi:48400.0\n        System.out.println(e2 == e3);  // true\n        System.out.println(Employee.getCount());  // 2\n    }\n}\n// The first line of output is: Class loaded",
+      "practice": "Create a class Book with private fields title, author and price, two constructors (one sets price to 0 using this(...)), a static field totalBooks, a method applyDiscount(double percent) and toString(). In main, create three books and print them and Book.totalBooks.",
+      "quiz": [
+        {
+          "q": "class A { static int n = 0; A() { n++; } }  After new A(); new A(); new A(); what is the value of A.n?",
+          "options": [
+            "0",
+            "1",
+            "The code does not compile",
+            "3"
+          ],
+          "answer": 3,
+          "why": "n is static, so all objects share one copy. The constructor runs three times and adds 1 each time."
+        },
+        {
+          "q": "A class has only one constructor: Book(String title). What happens when you write new Book()?",
+          "options": [
+            "An object is created with title set to null",
+            "Compile error, because Java adds the default constructor only when the class has no constructor",
+            "A run time exception is thrown",
+            "Java calls Book(String) with an empty string"
+          ],
+          "answer": 1,
+          "why": "Once you write any constructor, the compiler does not create the no-argument one. You must write it yourself if you need it."
+        },
+        {
+          "q": "Why can a static method not use the keyword this?",
+          "options": [
+            "Because this is allowed only inside constructors",
+            "Because static methods are always private",
+            "Because a static method belongs to the class and can run with no object, so there is no current object",
+            "Because static methods run in a different thread"
+          ],
+          "answer": 2,
+          "why": "this refers to the current object. A static method is called on the class, so no current object exists."
+        }
+      ]
+    },
+    {
+      "id": "java-07",
+      "level": "Intermediate",
+      "title": "Inheritance, Polymorphism, Abstract Classes and Interfaces",
+      "intro": "These ideas let you reuse code and write flexible programs. This is a short, practical tour; the separate OOPs Concepts course goes deeper into each one.",
+      "points": [
+        "Inheritance: class Circle extends Shape means Circle IS-A Shape and gets its non-private fields and methods. A Java class can extend only one class. The child constructor must call the parent constructor first, with super(...). If you do not write it, Java inserts super() with no arguments.",
+        "Overriding: the child gives its own version of a parent method with the same name and parameters. Add @Override so the compiler checks it for you. The child cannot make the method less visible, and it cannot override final, static or private methods.",
+        "Polymorphism: a parent reference can point to a child object, as in Shape s = new Circle(1);. When you call s.area(), Java runs the version of the real object (Circle), decided at run time. One loop over Shape[] can therefore work with every kind of shape, even kinds added later.",
+        "An abstract class is declared with the keyword abstract and cannot be created with new. It can have abstract methods (no body, the child must implement them) and also normal methods, fields and constructors. Use it when related classes share some code and state.",
+        "An interface is a contract: it lists what a class can do. Its methods are public and abstract by default. Since Java 8 it can also have default methods (with a body) and static methods. A class can implement many interfaces: class A extends B implements C, D.",
+        "final has three uses. A final variable cannot be given a new value. A final method cannot be overridden. A final class cannot be extended; String is a final class."
+      ],
+      "example": "interface Printable {\n    void print();  // public abstract by default\n    default void printTwice() { print(); print(); }\n}\nabstract class Shape implements Printable {\n    protected final String name;\n    Shape(String name) { this.name = name; }\n    abstract double area();  // each child must implement\n    public void print() {\n        System.out.printf(\"%s area = %.2f%n\", name, area());\n    }\n}\nclass Circle extends Shape {\n    private final double r;\n    Circle(double r) { super(\"Circle\"); this.r = r; }\n    @Override double area() { return Math.PI * r * r; }\n}\nclass Rectangle extends Shape {\n    private final double w, h;\n    Rectangle(double w, double h) { super(\"Rectangle\"); this.w = w; this.h = h; }\n    @Override double area() { return w * h; }\n}\npublic class ShapeDemo {\n    public static void main(String[] args) {\n        Shape[] shapes = { new Circle(1), new Rectangle(4, 5) };\n        for (Shape s : shapes) s.print();  // run time decides which area()\n        // Circle area = 3.14\n        // Rectangle area = 20.00\n\n        Printable p = new Rectangle(2, 3);\n        p.printTwice();\n        // Rectangle area = 6.00\n        // Rectangle area = 6.00\n\n        // Shape s = new Shape(\"x\");  // compile error: Shape is abstract\n    }\n}",
+      "practice": "Create an abstract class Employee with a name and an abstract method monthlyPay(). Add two children: SalariedEmployee (fixed salary) and HourlyEmployee (hours x rate). Add an interface Taxable with double tax(). Store both kinds in one Employee[] and print each pay in a loop.",
+      "quiz": [
+        {
+          "q": "class A { void show() { System.out.print(\"A\"); } }  class B extends A { void show() { System.out.print(\"B\"); } }  What does this print? A obj = new B(); obj.show();",
+          "options": [
+            "B",
+            "A",
+            "AB",
+            "The code does not compile"
+          ],
+          "answer": 0,
+          "why": "The object is a B. For overridden methods, Java picks the version of the real object at run time, not of the reference type."
+        },
+        {
+          "q": "Which statement is true in Java?",
+          "options": [
+            "A class can extend many classes",
+            "An interface can be created with new",
+            "An abstract class cannot have a constructor",
+            "A class can extend only one class but can implement many interfaces"
+          ],
+          "answer": 3,
+          "why": "Java allows single inheritance of classes and multiple implementation of interfaces."
+        },
+        {
+          "q": "Shape is an abstract class. What happens when you write new Shape(\"x\")?",
+          "options": [
+            "An empty Shape object is created",
+            "Compile error, because an abstract class cannot be instantiated",
+            "It throws an exception at run time",
+            "Java creates an object of the first child class"
+          ],
+          "answer": 1,
+          "why": "An abstract class may be incomplete, so the compiler does not allow new on it. You create objects of its concrete children."
+        }
+      ]
+    },
+    {
+      "id": "java-08",
+      "level": "Intermediate",
+      "title": "Exception Handling",
+      "intro": "Real programs meet bad input, missing files and failed networks. Exception handling lets your program react in a clean way instead of crashing. Checked versus unchecked is a standard interview question.",
+      "points": [
+        "An exception is an object that reports a problem at run time. The family tree is: Throwable -> Error and Exception. An Error, such as OutOfMemoryError, is a serious JVM problem that you normally do not catch. Exception is what your code handles.",
+        "Checked exceptions are checked by the compiler. You must catch them or declare them with throws. Examples: IOException, SQLException, FileNotFoundException. Unchecked exceptions extend RuntimeException and the compiler does not force you to handle them. Examples: NullPointerException, ArithmeticException, ArrayIndexOutOfBoundsException, NumberFormatException. They usually mean a bug in the code.",
+        "Risky code goes in try. catch handles one type of exception. finally always runs, with or without an exception, even if try has a return statement; it is used for cleanup. With many catch blocks, put the child type before the parent type, or the code does not compile. One block can catch two types: catch (IOException | SQLException e).",
+        "throw creates and throws one exception object: throw new IllegalArgumentException(\"Age cannot be negative\");. throws is written in the method signature and warns the caller: void read() throws IOException. Remember: throw is an action, throws is a declaration.",
+        "try-with-resources closes resources for you: try (FileReader r = new FileReader(\"a.txt\")) { ... }. Any class that implements AutoCloseable can be used. close() is called automatically at the end of the try block, even when an exception happens, and before any catch or finally block runs. Many resources are closed in reverse order.",
+        "Create a custom exception for business rules by extending Exception (checked) or RuntimeException (unchecked): class InsufficientBalanceException extends Exception. Good habits: catch the most specific type, never leave a catch block empty, and add a clear message."
+      ],
+      "example": "class InsufficientBalanceException extends Exception {  // custom checked exception\n    InsufficientBalanceException(String message) { super(message); }\n}\nclass Connection implements AutoCloseable {\n    Connection() { System.out.println(\"open\"); }\n    @Override public void close() { System.out.println(\"closed\"); }\n}\npublic class ExceptionDemo {\n    static void withdraw(double balance, double amount)\n            throws InsufficientBalanceException {\n        if (amount > balance) {\n            throw new InsufficientBalanceException(\"Need \" + (amount - balance) + \" more\");\n        }\n        System.out.println(\"Withdrawn \" + amount);\n    }\n    static int test() {\n        try {\n            return 10 / 0;  // ArithmeticException\n        } catch (ArithmeticException e) {\n            return -1;\n        } finally {\n            System.out.println(\"finally runs\");\n        }\n    }\n    public static void main(String[] args) {\n        try (Connection c = new Connection()) {\n            withdraw(1000, 1500);\n        } catch (InsufficientBalanceException e) {\n            System.out.println(\"Error: \" + e.getMessage());\n        }\n        System.out.println(test());\n    }\n}\n// open\n// closed\n// Error: Need 500.0 more\n// finally runs\n// -1",
+      "practice": "Write a method int parseAge(String text) that throws your own unchecked InvalidAgeException when the text is not a number or the age is not between 18 and 60. Call it from main with \"25\", \"abc\" and \"75\", catch the exception and print a friendly message each time.",
+      "quiz": [
+        {
+          "q": "Which of these is a checked exception?",
+          "options": [
+            "NullPointerException",
+            "ArithmeticException",
+            "IOException",
+            "ArrayIndexOutOfBoundsException"
+          ],
+          "answer": 2,
+          "why": "IOException does not extend RuntimeException, so the compiler forces you to catch or declare it. The other three are unchecked."
+        },
+        {
+          "q": "static int f() { try { return 1; } finally { System.out.print(\"F\"); } }  What does System.out.print(f()); print?",
+          "options": [
+            "F1",
+            "1F",
+            "1",
+            "F"
+          ],
+          "answer": 0,
+          "why": "finally runs before the method actually returns, so F is printed first. Then the returned value 1 is printed by the caller."
+        },
+        {
+          "q": "In try-with-resources, when is the resource closed if the try block throws an exception?",
+          "options": [
+            "Never; you must call close() in the catch block",
+            "Only after the finally block finishes",
+            "Only when the garbage collector runs",
+            "Automatically, before the catch block runs"
+          ],
+          "answer": 3,
+          "why": "close() is called automatically as soon as the try block ends, in every case. Only then does a matching catch block run."
+        }
+      ]
+    },
+    {
+      "id": "java-09",
+      "level": "Intermediate",
+      "title": "Collections Framework: List, Set and Map",
+      "intro": "Arrays have a fixed size. Collections grow as needed and give you ready data structures. Choosing the right one, and knowing how HashMap works inside, is a must for every Java interview.",
+      "points": [
+        "A List keeps order and allows duplicates. ArrayList uses a growing array inside: get(i) is very fast, O(1), but inserting or removing in the middle shifts elements, O(n). LinkedList is a chain of nodes: adding or removing at the two ends is fast, but get(i) is slow, O(n). In most cases choose ArrayList.",
+        "A Set does not allow duplicates. HashSet is the fastest, O(1) add and contains, but has no fixed order. LinkedHashSet remembers insertion order. TreeSet keeps elements sorted and takes O(log n) per operation. To remove duplicates from a list: new HashSet<>(list).",
+        "A Map stores key-value pairs with unique keys. HashMap is the fastest and has no order; it allows one null key. LinkedHashMap keeps insertion order. TreeMap keeps keys sorted. Useful methods: put, get, getOrDefault, containsKey, remove, keySet, values and entrySet.",
+        "How HashMap works: it has an array of buckets. put(key, value) calls key.hashCode() to choose the bucket. If the bucket already has entries, it uses equals() to find the same key. If found, the value is replaced; if not, a new entry is added. When one bucket gets too many entries (more than 8), Java 8 changes it from a linked list to a balanced tree.",
+        "The equals-hashCode contract: if two objects are equal by equals(), they must return the same hashCode(). If you override only equals(), two \"equal\" objects go to different buckets, so HashSet stores both and HashMap cannot find your key. Always override both together, using the same fields.",
+        "Removing from a collection inside a for-each loop over it throws ConcurrentModificationException. Use list.removeIf(condition) or an Iterator with its remove() method. Collections store objects, not primitives, so write List<Integer>, not List<int>; Java converts int to Integer automatically (autoboxing).",
+        "Quick guide. Need order and index access: ArrayList. Need unique values: HashSet. Need unique and sorted: TreeSet. Need lookup by key: HashMap. Need sorted keys: TreeMap. Need a stack or queue: ArrayDeque. Need thread safety: ConcurrentHashMap."
+      ],
+      "example": "import java.util.*;\n\npublic class CollectionsDemo {\n    static class Student {\n        final int roll;\n        final String name;\n        Student(int roll, String name) { this.roll = roll; this.name = name; }\n        @Override public boolean equals(Object o) {\n            if (!(o instanceof Student)) return false;\n            Student other = (Student) o;\n            return roll == other.roll && name.equals(other.name);\n        }\n        @Override public int hashCode() { return Objects.hash(roll, name); }\n    }\n    public static void main(String[] args) {\n        List<String> list = new ArrayList<>(List.of(\"B\", \"A\", \"B\"));\n        System.out.println(list);  // [B, A, B]\n        Set<String> sorted = new TreeSet<>(list);\n        System.out.println(sorted);  // [A, B]\n\n        Map<String, Integer> count = new HashMap<>();\n        for (String word : \"to be or not to be\".split(\" \")) {\n            count.put(word, count.getOrDefault(word, 0) + 1);\n        }\n        System.out.println(count.get(\"to\") + \" \" + count.get(\"or\"));  // 2 1\n\n        Set<Student> students = new HashSet<>();\n        students.add(new Student(1, \"Asha\"));\n        students.add(new Student(1, \"Asha\"));\n        System.out.println(students.size());  // 1 (it is 2 if hashCode is missing)\n\n        list.removeIf(s -> s.equals(\"B\"));  // safe way to remove in bulk\n        System.out.println(list);  // [A]\n    }\n}",
+      "practice": "Read the sentence \"the quick brown fox jumps over the lazy dog the end\". Using a Map, print how many times each word appears. Then print the unique words in sorted order using a TreeSet, and print the word that appears the most.",
+      "quiz": [
+        {
+          "q": "A class Point overrides equals() but not hashCode(). Two equal Point objects are added to a HashSet. What is the most likely size of the set?",
+          "options": [
+            "1",
+            "2",
+            "0",
+            "The code throws an exception"
+          ],
+          "answer": 1,
+          "why": "Without hashCode(), the two objects get different default hash codes and go to different buckets, so equals() is never compared."
+        },
+        {
+          "q": "You need to store unique customer names and always read them in alphabetical order. Which collection fits best?",
+          "options": [
+            "ArrayList",
+            "HashSet",
+            "TreeSet",
+            "LinkedList"
+          ],
+          "answer": 2,
+          "why": "TreeSet removes duplicates and keeps elements sorted. HashSet is unique but has no order, and the lists allow duplicates."
+        },
+        {
+          "q": "for (String s : list) { if (s.isEmpty()) list.remove(s); }  What can go wrong with this code on an ArrayList?",
+          "options": [
+            "It can throw ConcurrentModificationException",
+            "It does not compile",
+            "It removes every element of the list",
+            "Nothing; it is the recommended way"
+          ],
+          "answer": 0,
+          "why": "You must not change a list while a for-each loop is reading it. Use removeIf or Iterator.remove() instead."
+        }
+      ]
+    },
+    {
+      "id": "java-10",
+      "level": "Intermediate",
+      "title": "Generics",
+      "intro": "Generics let one class or method work with many types and let the compiler catch type mistakes. You use them daily in List<String> and Map<K, V>. Wildcards and type erasure are favourite questions for experienced roles.",
+      "points": [
+        "Without generics, a list holds Object. You need a cast on every read, and a wrong type fails only at run time with ClassCastException. With List<String>, the compiler rejects list.add(10) and no cast is needed. Generics move errors from run time to compile time.",
+        "A generic class has a type parameter: class Box<T> { private T value; }. T is replaced when you use it: Box<String>, Box<Integer>. The diamond <> lets the compiler fill the type: Box<String> b = new Box<>(\"Java\");. Common names: T type, E element, K key, V value.",
+        "A generic method declares its own type parameter before the return type: static <T> void printAll(List<T> items). A bounded type limits what T can be: <T extends Comparable<T>> means T must be comparable, so you can call compareTo() on it. <T extends Number> gives you methods such as doubleValue().",
+        "Generics are invariant: List<Integer> is NOT a List<Number>, even though Integer is a Number. If it were allowed, you could add a Double into a list of Integer. Wildcards solve this. List<? extends Number> accepts List<Integer> or List<Double>; you can read Number values from it but cannot add. List<? super Integer> accepts List<Integer>, List<Number> or List<Object>; you can add Integer values to it.",
+        "Remember PECS: Producer Extends, Consumer Super. If the method only reads from the collection (it produces values for you), use ? extends T. If the method only writes into it (it consumes values), use ? super T. If it does both, use the exact type.",
+        "Type erasure: generic types exist only at compile time. The compiler checks them and then removes them, so at run time List<String> and List<Integer> are the same class, ArrayList. Because of this you cannot write new T(), cannot write new T[10], cannot use primitives such as List<int>, and cannot check obj instanceof List<String>."
+      ],
+      "example": "import java.util.*;\n\npublic class GenericsDemo {\n    static class Box<T> {\n        private final T value;\n        Box(T value) { this.value = value; }\n        T get() { return value; }\n    }\n    static <T extends Comparable<T>> T max(List<T> items) {  // bounded type\n        T best = items.get(0);\n        for (T item : items) {\n            if (item.compareTo(best) > 0) best = item;\n        }\n        return best;\n    }\n    static double sum(List<? extends Number> nums) {  // producer: read only\n        double total = 0;\n        for (Number n : nums) total += n.doubleValue();\n        return total;\n    }\n    static void fill(List<? super Integer> target) {  // consumer: write only\n        target.add(1);\n        target.add(2);\n    }\n    public static void main(String[] args) {\n        Box<String> box = new Box<>(\"Java\");\n        System.out.println(box.get().length());  // 4 (no cast needed)\n        System.out.println(max(List.of(3, 9, 4)));  // 9\n        System.out.println(max(List.of(\"pune\", \"agra\")));  // pune\n        System.out.println(sum(List.of(1, 2, 3)));  // 6.0\n\n        List<Number> numbers = new ArrayList<>();\n        fill(numbers);\n        System.out.println(numbers);  // [1, 2]\n\n        List<String> a = new ArrayList<>();\n        List<Integer> b = new ArrayList<>();\n        System.out.println(a.getClass() == b.getClass());  // true (type erasure)\n    }\n}",
+      "practice": "Write a generic class Pair<K, V> with getKey() and getValue(). Then write a generic method static <T> void swap(T[] arr, int i, int j), and a method static <T extends Comparable<T>> T min(List<T> list). Test them with Integer and String values.",
+      "quiz": [
+        {
+          "q": "List<String> a = new ArrayList<>(); List<Integer> b = new ArrayList<>(); What does a.getClass() == b.getClass() give?",
+          "options": [
+            "false",
+            "Compile error",
+            "ClassCastException",
+            "true"
+          ],
+          "answer": 3,
+          "why": "Because of type erasure, both are plain ArrayList objects at run time. The type arguments exist only at compile time."
+        },
+        {
+          "q": "Which line compiles?",
+          "options": [
+            "List<Number> n = new ArrayList<Integer>();",
+            "List<? extends Number> n = new ArrayList<Integer>();",
+            "List<int> n = new ArrayList<>();",
+            "List<Integer> n = new ArrayList<Number>();"
+          ],
+          "answer": 1,
+          "why": "Generics are invariant, so only the wildcard ? extends Number accepts a list of Integer. Primitives such as int are not allowed."
+        },
+        {
+          "q": "A method only adds Integer values into a list that is passed to it. Which parameter type accepts the most kinds of lists?",
+          "options": [
+            "List<? extends Integer>",
+            "List<Integer>",
+            "List<? super Integer>",
+            "List<Object>"
+          ],
+          "answer": 2,
+          "why": "PECS: the list consumes values, so use super. It accepts List<Integer>, List<Number> and List<Object>."
+        }
+      ]
+    },
+    {
+      "id": "java-11",
+      "level": "Advanced",
+      "title": "Java 8+: Lambdas, Functional Interfaces, Streams and Optional",
+      "intro": "Java 8 changed how Java is written. Modern projects and interviews expect you to read and write lambdas and stream pipelines with confidence. This lesson gives you the core that you will use every day.",
+      "points": [
+        "A lambda is a short way to write a function without a name: (a, b) -> a + b. Left of the arrow are the parameters, right is the body. For one parameter the brackets are optional: n -> n * 2. A body with many statements uses braces and return. A lambda can read local variables only if they are effectively final, meaning never changed after the first assignment.",
+        "A functional interface has exactly one abstract method; it may also have default and static methods. A lambda is an implementation of that one method. Runnable and Comparator are older examples. The annotation @FunctionalInterface asks the compiler to check the rule.",
+        "The four you must know, from java.util.function: Predicate<T> takes T and returns boolean (test). Function<T, R> takes T and returns R (apply). Consumer<T> takes T and returns nothing (accept). Supplier<T> takes nothing and returns T (get). A method reference is a shorter lambda: String::length means s -> s.length(), and System.out::println means x -> System.out.println(x).",
+        "A stream is a pipeline for processing data: source -> intermediate operations -> one terminal operation. Intermediate operations return a new stream: filter, map, sorted, distinct, limit. Terminal operations produce a result: collect, forEach, count, reduce, findFirst, anyMatch. A stream does not change the source collection and cannot be used twice.",
+        "Streams are lazy. Intermediate operations do no work until a terminal operation is called. So a stream with only filter and map prints nothing and calculates nothing. Laziness also lets findFirst() stop early without processing every element.",
+        "Collectors build the result: Collectors.toList(), toSet(), joining(\", \"), groupingBy(function), counting(). Example: names.stream().collect(Collectors.groupingBy(String::length)) gives a Map from length to the list of names. Use mapToInt(...).sum() or average() for number work.",
+        "Optional<T> is a box that may hold a value or be empty. It is a return type that says \"there may be no result\", so the caller cannot forget the null check. Use orElse(defaultValue), map(function), ifPresent(consumer) and isPresent(). Avoid calling get() without a check; on an empty Optional it throws NoSuchElementException."
+      ],
+      "example": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class StreamDemo {\n    public static void main(String[] args) {\n        List<String> names = List.of(\"Ravi\", \"Asha\", \"Kiran\", \"Anil\", \"Raj\");\n\n        Predicate<String> startsWithA = n -> n.startsWith(\"A\");\n        Function<String, Integer> length = String::length;\n        System.out.println(startsWithA.test(\"Asha\") + \" \" + length.apply(\"Asha\"));  // true 4\n\n        List<String> result = names.stream()\n                .filter(n -> n.length() == 4)\n                .map(String::toUpperCase)\n                .sorted()\n                .collect(Collectors.toList());\n        System.out.println(result);  // [ANIL, ASHA, RAVI]\n\n        int total = Stream.of(1, 2, 3, 4, 5)\n                .filter(n -> n % 2 == 1)\n                .mapToInt(n -> n * n)\n                .sum();\n        System.out.println(total);  // 35  (1 + 9 + 25)\n\n        Map<Character, Long> byLetter = names.stream()\n                .collect(Collectors.groupingBy(n -> n.charAt(0), TreeMap::new, Collectors.counting()));\n        System.out.println(byLetter);  // {A=2, K=1, R=2}\n\n        Optional<String> first = names.stream().filter(n -> n.startsWith(\"Z\")).findFirst();\n        System.out.println(first.orElse(\"no match\"));  // no match\n        System.out.println(first.map(String::length).orElse(0));  // 0\n    }\n}",
+      "practice": "Create a list of 6 employees (name, department, salary) using a small class or record. With streams: 1) print the names of employees earning above 50000, sorted; 2) find the highest salary; 3) group names by department; 4) calculate the average salary of one department.",
+      "quiz": [
+        {
+          "q": "What is printed? Stream.of(1, 2, 3).filter(n -> { System.out.print(n); return true; });",
+          "options": [
+            "Nothing, because there is no terminal operation",
+            "123",
+            "1",
+            "The code does not compile"
+          ],
+          "answer": 0,
+          "why": "Streams are lazy. filter is an intermediate operation and does not run until a terminal operation such as count() or forEach() is called."
+        },
+        {
+          "q": "Which of these is a valid functional interface?",
+          "options": [
+            "An interface with no methods at all",
+            "An interface with two abstract methods",
+            "Any abstract class with one method",
+            "An interface with exactly one abstract method; it may also have default methods"
+          ],
+          "answer": 3,
+          "why": "The rule is exactly one abstract method. Default and static methods do not count, and only interfaces qualify."
+        },
+        {
+          "q": "Optional<String> o = Optional.empty(); What does System.out.println(o.map(String::length).orElse(-1)); print?",
+          "options": [
+            "0",
+            "-1",
+            "null",
+            "It throws NoSuchElementException"
+          ],
+          "answer": 1,
+          "why": "map on an empty Optional does nothing and stays empty. orElse then returns the default value -1."
+        }
+      ]
+    },
+    {
+      "id": "java-12",
+      "level": "Advanced",
+      "title": "Multithreading and Concurrency",
+      "intro": "Servers handle thousands of users at the same time using threads. This lesson covers creating threads, race conditions, synchronized, thread pools with ExecutorService, and the basics of CompletableFuture.",
+      "points": [
+        "A thread is a separate path of execution inside one program. Threads of one process share the same heap memory, but each thread has its own stack. Create a thread by extending Thread or, better, by giving a Runnable to it: new Thread(() -> work()). Runnable is preferred because your class stays free to extend another class.",
+        "start() creates a new thread and that new thread calls run(). Calling run() directly is only a normal method call on the current thread; no new thread is created. t.join() makes the current thread wait until thread t finishes. A thread cannot be started twice.",
+        "A race condition happens when two threads change shared data at the same time. count++ looks like one step but it is three: read, add 1, write back. Two threads can read the same old value, and one update is lost. The result is wrong and different on each run.",
+        "synchronized allows only one thread at a time to enter the method or block, using the lock of the object. It fixes race conditions but makes other threads wait. For simple counters use AtomicInteger, which is thread safe without locks. volatile guarantees that all threads see the latest value of a variable, but it does not make count++ atomic.",
+        "Creating a new thread for every task is costly. ExecutorService manages a pool of reusable threads: Executors.newFixedThreadPool(4). submit() takes a Runnable or a Callable (a task that returns a value) and gives back a Future. future.get() blocks until the result is ready. Always call shutdown() when finished.",
+        "CompletableFuture runs tasks asynchronously and chains the next steps without blocking: supplyAsync(() -> fetch()) starts the work, thenApply(x -> change(x)) transforms the result, thenCombine joins two independent futures, and exceptionally handles errors. join() waits for the final result.",
+        "A deadlock happens when thread 1 holds lock A and waits for lock B, while thread 2 holds lock B and waits for lock A. Both wait forever. Avoid it by always taking locks in the same order and by keeping synchronized blocks small. For shared maps use ConcurrentHashMap instead of HashMap."
+      ],
+      "example": "import java.util.concurrent.*;\n\npublic class ConcurrencyDemo {\n    private int safeCount = 0;\n    private int unsafeCount = 0;\n\n    synchronized void safeIncrement() { safeCount++; }\n\n    public static void main(String[] args) throws Exception {\n        ConcurrencyDemo demo = new ConcurrencyDemo();\n        Runnable task = () -> {\n            for (int i = 0; i < 100000; i++) {\n                demo.safeIncrement();\n                demo.unsafeCount++;  // race condition\n            }\n        };\n        Thread t1 = new Thread(task);\n        Thread t2 = new Thread(task);\n        t1.start();\n        t2.start();\n        t1.join();  // wait for both threads\n        t2.join();\n        System.out.println(demo.safeCount);  // 200000\n        System.out.println(demo.unsafeCount);  // usually less than 200000\n\n        ExecutorService pool = Executors.newFixedThreadPool(2);\n        Future<Integer> future = pool.submit(() -> 6 * 7);  // Callable\n        System.out.println(future.get());  // 42\n        pool.shutdown();\n\n        CompletableFuture<String> cf = CompletableFuture\n                .supplyAsync(() -> \"order\")\n                .thenApply(s -> s + \" packed\")\n                .thenCombine(CompletableFuture.supplyAsync(() -> \" and paid\"),\n                             (a, b) -> a + b);\n        System.out.println(cf.join());  // order packed and paid\n    }\n}",
+      "practice": "Write a program with a fixed thread pool of 3 threads. Submit 5 Callable tasks, where task i returns the sum of numbers from 1 to i x 1000. Collect the Future objects in a list, print every result with get(), then shut down the pool. Print the thread name inside each task.",
+      "quiz": [
+        {
+          "q": "Thread t = new Thread(() -> System.out.println(Thread.currentThread().getName())); t.run();  This code is inside main. What happens?",
+          "options": [
+            "A new thread starts and prints Thread-0",
+            "It throws IllegalThreadStateException",
+            "It prints main, because run() is a normal method call on the current thread",
+            "Nothing is printed"
+          ],
+          "answer": 2,
+          "why": "Only start() creates a new thread. run() called directly executes on the caller, which is the main thread."
+        },
+        {
+          "q": "Two threads each run count++ 1000 times on a shared int field with no synchronization. What is the final value of count?",
+          "options": [
+            "2000 or less, and it can change on every run",
+            "Always exactly 2000",
+            "Always exactly 1000",
+            "The program always ends in a deadlock"
+          ],
+          "answer": 0,
+          "why": "count++ is read, add and write. Without a lock, updates can be lost, so the total may be below 2000."
+        },
+        {
+          "q": "What does future.get() do when the submitted task has not finished yet?",
+          "options": [
+            "It returns null immediately",
+            "It cancels the task",
+            "It throws an exception immediately",
+            "It blocks the calling thread until the result is ready"
+          ],
+          "answer": 3,
+          "why": "get() waits for the task to complete and then returns its result. This is why it is called a blocking call."
+        }
+      ]
+    },
+    {
+      "id": "java-13",
+      "level": "Advanced",
+      "title": "JVM Memory, Garbage Collection and Modern Java Features",
+      "intro": "Senior interviews test what happens inside the JVM. This lesson explains stack, heap and garbage collection, and then the modern language features you will meet in Java 17 and 21 projects: var, records, switch expressions and text blocks.",
+      "points": [
+        "Heap: all objects live here, and it is shared by all threads. Stack: each thread has its own stack. Every method call adds a frame that holds local variables and references, and the frame is removed when the method returns. Metaspace stores class information; it replaced PermGen in Java 8. In Point p = new Point(1, 2); the object is in the heap and the reference p is on the stack.",
+        "StackOverflowError: the stack is full, usually from recursion with no base condition. OutOfMemoryError: Java heap space means the heap is full of objects that are still referenced. A memory leak in Java means objects are no longer needed but are still reachable, for example from a static list or a cache that only grows, so they can never be collected.",
+        "Garbage collection (GC) frees memory automatically. An object can be collected when no live thread can reach it through any chain of references. The starting points are called GC roots: local variables on stacks, static fields and active threads. System.gc() is only a request; the JVM may ignore it.",
+        "The heap is generational because most objects die young. New objects go to the young generation (Eden and two survivor spaces). A fast minor GC cleans it often. Objects that survive several rounds move to the old generation, which is cleaned less often by a slower major GC. G1 is the default collector since Java 9. Heap size is set with -Xms (start) and -Xmx (maximum).",
+        "var (Java 10) lets the compiler infer the type of a local variable: var list = new ArrayList<String>();. Java is still statically typed; the type is fixed at compile time. var works only for local variables with an initial value, not for fields or parameters. Text blocks (Java 15) are multi-line strings inside triple quotes, good for JSON and SQL.",
+        "Switch expressions (Java 14) return a value and use the arrow: case 6, 7 -> \"Weekend\";. There is no fall-through and no break. Use yield to return a value from a block. Pattern matching for instanceof (Java 16) tests and casts in one step: if (o instanceof String s) { s.length(); }.",
+        "A record (Java 16) is a short, immutable data class: record Point(int x, int y) { }. The compiler creates private final fields, a constructor, accessor methods x() and y() (not getX), equals, hashCode and toString. Records cannot extend a class but can implement interfaces. They are ideal for DTOs. Long-term support versions today are Java 17 and 21."
+      ],
+      "example": "import java.util.*;\n\npublic class ModernJava {\n    record Point(int x, int y) {\n        Point {  // compact constructor: validation\n            if (x < 0) throw new IllegalArgumentException(\"x must be >= 0\");\n        }\n    }\n    static String type(int day) {\n        return switch (day) {  // switch expression\n            case 6, 7 -> \"Weekend\";\n            case 1, 2, 3, 4, 5 -> \"Weekday\";\n            default -> \"Invalid\";\n        };\n    }\n    static int depth(int n) { return depth(n + 1); }  // recursion with no end\n\n    public static void main(String[] args) {\n        var list = new ArrayList<String>();  // type is ArrayList<String>\n        // list.add(10);  // compile error\n\n        Point p = new Point(2, 3);\n        System.out.println(p);  // Point[x=2, y=3]\n        System.out.println(p.x() + \" \" + p.y());  // 2 3\n        System.out.println(p.equals(new Point(2, 3)));  // true\n        System.out.println(type(7));  // Weekend\n\n        String json = \"\"\"\n            {\"name\": \"Asha\", \"city\": \"Pune\"}\n            \"\"\";\n        System.out.print(json);  // {\"name\": \"Asha\", \"city\": \"Pune\"}\n\n        Object o = \"hello\";\n        if (o instanceof String s) System.out.println(s.length());  // 5\n\n        try {\n            depth(1);\n        } catch (StackOverflowError e) {\n            System.out.println(\"stack is full\");  // stack is full\n        }\n    }\n}",
+      "practice": "Create a record Product(String name, double price) that rejects a negative price in its compact constructor. Write a method using a switch expression that returns the GST percent for a category String. Then run a small program with -Xmx16m that keeps adding to a static list and note the error you get.",
+      "quiz": [
+        {
+          "q": "Inside a method you write: Point p = new Point(1, 2);  Where are the object and the variable p stored?",
+          "options": [
+            "Both are on the stack",
+            "The object is in the heap; the reference p is on the stack",
+            "Both are in the heap",
+            "The object is on the stack; p is in Metaspace"
+          ],
+          "answer": 1,
+          "why": "Objects are always created in the heap. A local variable holds only the reference and lives in the stack frame of the method."
+        },
+        {
+          "q": "record User(String name, int age) { }  Which statement is true?",
+          "options": [
+            "You read the name with user.getName()",
+            "A record can extend another class",
+            "Its fields are final, and equals, hashCode and toString are generated",
+            "You can change the age with user.setAge(30)"
+          ],
+          "answer": 2,
+          "why": "A record is an immutable data carrier. The accessor is name(), there are no setters, and it cannot extend a class."
+        },
+        {
+          "q": "A method calls itself forever because it has no base condition. What happens?",
+          "options": [
+            "StackOverflowError",
+            "OutOfMemoryError: Java heap space",
+            "The garbage collector removes the extra calls",
+            "A compile error"
+          ],
+          "answer": 0,
+          "why": "Every call adds a new frame to the thread stack. With no end to the recursion, the stack fills up."
+        }
+      ]
+    },
+    {
+      "id": "java-14",
+      "level": "Advanced",
+      "title": "Top Interview Questions, Coding Patterns and What to Build Next",
+      "intro": "You now know core Java. This lesson packs the most asked interview questions, the coding patterns that solve most fresher coding rounds, and a clear path to become job ready with JDBC and Spring Boot.",
+      "points": [
+        "Pattern 1, two pointers: keep one index at the start and one at the end and move them towards each other. It solves reverse, palindrome and pair problems in sorted arrays in O(n) time with no extra memory. Pattern 2, frequency map: count items with a HashMap. It solves first non-repeating character, duplicates, anagrams and most-frequent-word problems.",
+        "Pattern 3, \"seen\" map or set: store what you have already visited so you can look it up in O(1). Two Sum is the classic example: for each number, check if (target - number) is already in the map. This changes an O(n^2) double loop into one O(n) pass. In the interview, say your approach and its time complexity before you write code, and test with an empty input.",
+        "Wrapper trap: Integer a = 127, b = 127; a == b is true, but with 128 it is false. Java caches Integer objects from -128 to 127, so small values share one object and bigger values are separate objects. Always compare wrapper objects with equals().",
+        "Quick answers. final is a keyword (constant, no override, no extend); finally is the cleanup block; finalize() is an old, deprecated method that GC called. Comparable gives a class one natural order with compareTo() inside the class; Comparator is a separate object, so you can have many orders. HashMap is not thread safe; Hashtable locks the whole map; ConcurrentHashMap locks only a small part and is preferred.",
+        "How to make an immutable class: declare the class final, make all fields private and final, give no setters, set everything in the constructor, and return copies of mutable fields such as lists and dates. String and records follow this idea. Immutable objects are thread safe and safe as HashMap keys.",
+        "Next step 1, JDBC: Java talks to a database through Connection, PreparedStatement and ResultSet. A PreparedStatement uses ? placeholders, so user input is sent as data and not as SQL text. This prevents SQL injection, and the query can be reused. Learn SQL joins along with it.",
+        "Next step 2, Spring Boot: the most used Java framework in Indian companies. Learn REST controllers, dependency injection, Spring Data JPA, validation and exception handling. Add Maven, Git and JUnit. Build one full project, for example an employee or library management REST API with MySQL, put it on GitHub and write it on your resume."
+      ],
+      "example": "import java.util.*;\n\npublic class InterviewPatterns {\n    static boolean isPalindrome(String s) {  // two pointers, O(n)\n        int i = 0, j = s.length() - 1;\n        while (i < j) if (s.charAt(i++) != s.charAt(j--)) return false;\n        return true;\n    }\n    static char firstNonRepeating(String s) {  // frequency map, O(n)\n        Map<Character, Integer> count = new LinkedHashMap<>();\n        for (char c : s.toCharArray()) count.merge(c, 1, Integer::sum);\n        for (Map.Entry<Character, Integer> e : count.entrySet()) {\n            if (e.getValue() == 1) return e.getKey();\n        }\n        return '-';\n    }\n    static int[] twoSum(int[] nums, int target) {  // seen map, O(n)\n        Map<Integer, Integer> seen = new HashMap<>();\n        for (int i = 0; i < nums.length; i++) {\n            Integer j = seen.get(target - nums[i]);\n            if (j != null) return new int[] { j, i };\n            seen.put(nums[i], i);\n        }\n        return new int[0];\n    }\n    public static void main(String[] args) {\n        System.out.println(isPalindrome(\"madam\"));  // true\n        System.out.println(firstNonRepeating(\"swiss\"));  // w\n        System.out.println(Arrays.toString(twoSum(new int[] {2, 7, 11, 15}, 9)));  // [0, 1]\n\n        Integer a = 127, b = 127, c = 128, d = 128;\n        System.out.println((a == b) + \" \" + (c == d) + \" \" + c.equals(d));  // true false true\n\n    }\n}",
+      "practice": "Solve these without help and say the time complexity of each: 1) check if two strings are anagrams using a frequency map; 2) find all duplicate numbers in an int array using a HashSet; 3) reverse the words of a sentence (\"I love Java\" becomes \"Java love I\"). Then write a 5-line plan for your Spring Boot project.",
+      "quiz": [
+        {
+          "q": "Integer a = 127, b = 127; Integer c = 128, d = 128; What does System.out.println((a == b) + \" \" + (c == d)); print?",
+          "options": [
+            "true true",
+            "false false",
+            "false true",
+            "true false"
+          ],
+          "answer": 3,
+          "why": "Integer values from -128 to 127 are cached, so a and b are the same object. 128 is outside the cache, so c and d are different objects."
+        },
+        {
+          "q": "What is the time complexity of Two Sum when you use a HashMap of already seen numbers?",
+          "options": [
+            "O(n^2)",
+            "O(n)",
+            "O(log n)",
+            "O(n log n)"
+          ],
+          "answer": 1,
+          "why": "The array is read once, and each HashMap lookup and insert takes O(1) on average. So the total is O(n)."
+        },
+        {
+          "q": "Why is PreparedStatement preferred over building SQL by joining strings with user input?",
+          "options": [
+            "It makes the database bigger",
+            "It works without a database connection",
+            "It sends user input as data through ? placeholders, which prevents SQL injection",
+            "It converts SQL into Java bytecode"
+          ],
+          "answer": 2,
+          "why": "With placeholders, input can never change the structure of the query. Joined strings let an attacker inject SQL."
+        }
+      ]
+    }
+  ]
+}

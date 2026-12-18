@@ -1,0 +1,309 @@
+{
+  "id": "html",
+  "title": "HTML",
+  "about": "Learn HTML from the first tag to semantic, accessible and fast pages, with real code, practice tasks and interview questions in every lesson.",
+  "outcome": [
+    "Build a complete, valid web page from an empty file",
+    "Create forms with the right input types and built-in validation",
+    "Use semantic HTML5 tags that help users, SEO and test automation",
+    "Make pages accessible with alt text, labels, ARIA and keyboard support",
+    "Explain defer vs async, srcset, data attributes and web storage in interviews"
+  ],
+  "lessons": [
+    {
+      "id": "html-01",
+      "level": "Basic",
+      "title": "How the Web Works and the Structure of an HTML Page",
+      "intro": "Before writing tags, you should know what happens when you open a website. This lesson explains browsers, servers and HTTP in simple words, then builds the basic skeleton that every HTML page uses.",
+      "points": [
+        "When you type a URL, the browser finds the server's address using DNS, sends an HTTP request, and the server sends back a response, usually an HTML file. The browser reads the HTML and draws the page. HTTPS is the same with encryption.",
+        "HTML means HyperText Markup Language. It is not a programming language. It describes the structure and meaning of content. CSS adds the look and JavaScript adds behaviour.",
+        "An element is usually an opening tag, content and a closing tag: <p>Hello</p>. Some elements have no content and no closing tag, like <br>, <img>, <input> and <meta>. These are called void elements.",
+        "Attributes give extra information and are written in the opening tag as name=\"value\": <a href=\"about.html\">About</a>. Here href is the attribute.",
+        "Every page starts with <!DOCTYPE html>, which tells the browser to use modern standards mode. Then comes <html lang=\"en\">, which holds two parts: <head> and <body>.",
+        "<head> holds information about the page that is not shown in the page area: <title> (text on the browser tab), <meta charset=\"UTF-8\"> (so all languages and symbols display correctly) and the viewport meta tag (so the page fits mobile screens). <body> holds everything the user sees.",
+        "Elements must be nested properly: close the inner tag before the outer one. <p><strong>Hi</strong></p> is right, <p><strong>Hi</p></strong> is wrong. Comments are written as <!-- note --> and are not shown on the page."
+      ],
+      "example": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>My First Page</title>\n  </head>\n  <body>\n    <!-- This comment is not shown in the browser -->\n    <h1>Hello, I am Asha</h1>\n    <p>I am learning <strong>HTML</strong> to become a web developer.</p>\n  </body>\n</html>\n\nSave this as index.html and open it in a browser.\nResult: a big heading, a paragraph with the word HTML in bold,\nand the text 'My First Page' on the browser tab.",
+      "practice": "Create a file index.html with the full skeleton. Set the title to your name, add one <h1> with your name and two <p> paragraphs about yourself. Open it in the browser, then right-click and choose View Page Source.",
+      "quiz": [
+        {
+          "q": "What is the purpose of <!DOCTYPE html> on the first line?",
+          "options": ["It links the CSS file", "It sets the page title", "It tells the browser to render the page in modern standards mode", "It is a comment and has no effect"],
+          "answer": 2,
+          "why": "The doctype tells the browser this is modern HTML. Without it, browsers switch to an old 'quirks mode' with different layout rules."
+        },
+        {
+          "q": "Which content belongs inside <head> and not inside <body>?",
+          "options": ["<title> and <meta> tags", "<h1> headings", "<p> paragraphs", "<img> images"],
+          "answer": 0,
+          "why": "The head holds information about the page, such as title, charset and viewport. Visible content like headings, text and images goes in the body."
+        },
+        {
+          "q": "Which of these is a void element, written without a closing tag?",
+          "options": ["<p>", "<title>", "<body>", "<br>"],
+          "answer": 3,
+          "why": "<br> has no content, so it has no closing tag. Other void elements are <img>, <input>, <meta> and <link>."
+        }
+      ]
+    },
+    {
+      "id": "html-02",
+      "level": "Basic",
+      "title": "Text, Links, Images and Lists",
+      "intro": "Most web content is text, links, pictures and lists. This lesson teaches the tags for each of them and the small details, such as alt text and safe external links, that interviewers like to check.",
+      "points": [
+        "Headings go from <h1> (most important) to <h6>. Use one <h1> for the main title of the page and do not skip levels. Choose headings by meaning, not by size; size is changed with CSS. <p> is a paragraph.",
+        "<strong> marks important text (shown bold) and <em> marks emphasis (shown italic). Both carry meaning for screen readers. <br> breaks a line and <hr> draws a line between topics.",
+        "A link is <a href=\"URL\">text</a>. An absolute URL has the full address: https://example.com/jobs. A relative URL points to a file on the same site: about.html or images/logo.png. href=\"#contact\" jumps to the element with id=\"contact\" on the same page.",
+        "target=\"_blank\" opens a link in a new tab. Add rel=\"noopener noreferrer\" with it for safety, so the new page cannot control your page. mailto: and tel: links open the mail app or dialler.",
+        "An image is <img src=\"photo.jpg\" alt=\"description\">. src is the file path. alt is the text shown when the image fails to load and read aloud by screen readers. Add width and height so the browser can reserve space before the image loads.",
+        "<ul> is an unordered (bullet) list, <ol> is an ordered (numbered) list, and each item is an <li>. Lists can be nested by placing a new list inside an <li>.",
+        "Block elements such as <h1>, <p>, <ul> and <div> start on a new line and take the full width. Inline elements such as <a>, <strong>, <em> and <span> stay inside the line of text."
+      ],
+      "example": "<h1>Asha Patil</h1>\n<h2>About me</h2>\n<p>I am a <strong>QA engineer</strong> from Pune. I <em>really</em> enjoy testing.</p>\n\n<img src=\"images/asha.jpg\" alt=\"Asha smiling at her desk\" width=\"200\" height=\"200\">\n\n<h2>My skills</h2>\n<ul>\n  <li>HTML</li>\n  <li>SQL\n    <ul>\n      <li>Joins</li>\n      <li>Window functions</li>\n    </ul>\n  </li>\n</ul>\n\n<h2>Steps to contact me</h2>\n<ol>\n  <li>Read my <a href=\"resume.html\">resume</a> (relative link)</li>\n  <li>See my <a href=\"https://github.com/\" target=\"_blank\"\n         rel=\"noopener noreferrer\">GitHub profile</a> (opens in a new tab)</li>\n  <li>Mail me at <a href=\"mailto:asha@example.com\">asha@example.com</a></li>\n</ol>\n\n<a href=\"#top\">Back to top</a>",
+      "practice": "Extend your page: add an 'About me' section with a photo that has good alt text, a bullet list of 5 skills, a numbered list of your education, one link to another page of yours and one external link that opens in a new tab safely.",
+      "quiz": [
+        {
+          "q": "Why is the alt attribute on an image important?",
+          "options": ["It makes the image load faster", "It gives text for screen readers and is shown when the image cannot load", "It sets the image size", "It adds a border to the image"],
+          "answer": 1,
+          "why": "alt is the text alternative. Blind users hear it, search engines read it, and everyone sees it when the image is missing."
+        },
+        {
+          "q": "Which of these is a relative URL?",
+          "options": ["https://example.com/about.html", "mailto:hr@example.com", "http://localhost:3000/index.html", "images/logo.png"],
+          "answer": 3,
+          "why": "A relative URL has no protocol or domain. It is resolved from the location of the current page."
+        },
+        {
+          "q": "Interview question: why add rel=\"noopener noreferrer\" to a link with target=\"_blank\"?",
+          "options": ["So the new tab cannot access and redirect the page that opened it", "So the link opens faster", "So the link is shown in blue", "So search engines rank the link higher"],
+          "answer": 0,
+          "why": "Without noopener, the opened page can reach the original page through window.opener and redirect it. noopener blocks this, and noreferrer also hides the referrer."
+        }
+      ]
+    },
+    {
+      "id": "html-03",
+      "level": "Basic",
+      "title": "Tables",
+      "intro": "Tables show data in rows and columns, such as marksheets, price lists and reports. This lesson teaches correct table structure, merging cells, and why tables must not be used for page layout.",
+      "points": [
+        "A table is built with <table>. Each row is a <tr> (table row). Inside a row, <th> is a header cell and <td> is a data cell. Header cells are bold and centred by default and tell what a row or column is about.",
+        "Group rows for meaning: <thead> for the header rows, <tbody> for the data rows and <tfoot> for totals. <caption>, placed directly after <table>, gives the table a title that screen readers announce.",
+        "colspan makes a cell cover several columns: <td colspan=\"2\">. rowspan makes a cell cover several rows: <td rowspan=\"3\">. When you merge, remove the cells that the merged cell now covers, or the row will be too long.",
+        "The scope attribute connects a header to its cells: <th scope=\"col\"> is a header for a column and <th scope=\"row\"> is a header for a row. Screen readers then read the right header with every data cell.",
+        "Borders, spacing and colours are done with CSS, not with old attributes like border or bgcolor. Example: td, th { border: 1px solid #999; padding: 8px; } and table { border-collapse: collapse; }.",
+        "Use tables only for real tabular data. Do not use them for page layout: it confuses screen readers, breaks on mobile and is hard to maintain. Layout is done with CSS Flexbox and Grid."
+      ],
+      "example": "<table>\n  <caption>Team salaries, March 2024</caption>\n  <thead>\n    <tr>\n      <th scope=\"col\">Name</th>\n      <th scope=\"col\">Department</th>\n      <th scope=\"col\">Salary</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <th scope=\"row\">Asha</th>\n      <td rowspan=\"2\">Engineering</td>\n      <td>90000</td>\n    </tr>\n    <tr>\n      <th scope=\"row\">Ravi</th>\n      <!-- no Department cell here: the rowspan above covers it -->\n      <td>75000</td>\n    </tr>\n  </tbody>\n  <tfoot>\n    <tr>\n      <th scope=\"row\" colspan=\"2\">Total</th>\n      <td>165000</td>\n    </tr>\n  </tfoot>\n</table>\n\n<style>\n  table { border-collapse: collapse; }\n  th, td { border: 1px solid #999; padding: 8px; }\n</style>",
+      "practice": "Build a weekly timetable: days as column headers, three time slots as row headers. Use colspan for a 'Lunch' row that covers all days, add a caption, use thead and tbody, and add scope to every header cell.",
+      "quiz": [
+        {
+          "q": "Which tag creates a header cell in a table?",
+          "options": ["<td>", "<thead>", "<th>", "<tr>"],
+          "answer": 2,
+          "why": "<th> is a header cell. <td> is a data cell, <tr> is a row and <thead> groups the header rows."
+        },
+        {
+          "q": "A row has 3 columns. The first cell is written as <td colspan=\"2\">. How many more cells does this row need?",
+          "options": ["0", "1", "2", "3"],
+          "answer": 1,
+          "why": "The merged cell takes 2 of the 3 columns, so only 1 more cell is needed to complete the row."
+        },
+        {
+          "q": "Interview question: why should tables not be used for page layout?",
+          "options": ["Tables are removed from HTML5", "Tables cannot contain images", "Tables always load slower than any other tag", "Tables are for data; layout tables confuse screen readers and do not adapt well to mobile screens"],
+          "answer": 3,
+          "why": "A table tells assistive tools 'this is data in rows and columns'. For layout, CSS Flexbox and Grid are correct and responsive."
+        }
+      ]
+    },
+    {
+      "id": "html-04",
+      "level": "Intermediate",
+      "title": "Forms, Input Types and Validation Attributes",
+      "intro": "Forms are how users send data: login, registration, search, job applications. This lesson covers form structure, the important input types and the built-in validation attributes. Testers and developers both use this daily.",
+      "points": [
+        "<form> wraps the fields. action is the URL that receives the data and method is how it is sent. GET puts the data in the URL (good for search, never for passwords). POST sends it in the request body (use it for login and anything that changes data).",
+        "Each field needs a name attribute. The data is sent as name=value pairs, and a field without a name is not sent at all. The id is used by labels, CSS and JavaScript, not for sending.",
+        "Every field needs a <label>. Connect it with for=\"id-of-input\", or wrap the input inside the label. Clicking the label then focuses the field, and screen readers read the label. A placeholder is only a hint and does not replace a label.",
+        "Input types give the right keyboard and checks: text, email, password, number, tel, url, date, checkbox, radio, file, search and hidden. Radio buttons with the same name form one group where only one can be selected. Checkboxes allow many.",
+        "Other controls: <textarea> for long text, <select> with <option> for a dropdown, and <button>. A button inside a form has type=\"submit\" by default. Write type=\"button\" for buttons that must not submit the form.",
+        "Validation attributes work without JavaScript: required (must be filled), minlength and maxlength (text length), min and max (number or date range), pattern (a regular expression the whole value must match). type=\"email\" checks the format automatically.",
+        "Browser validation helps the user but is not security. Anyone can remove it with developer tools or send the request directly. The server must always validate again. Add autocomplete values such as email and new-password so browsers can fill forms correctly."
+      ],
+      "example": "<form action=\"/apply\" method=\"post\">\n  <label for=\"fullname\">Full name</label>\n  <input type=\"text\" id=\"fullname\" name=\"fullname\"\n         required minlength=\"3\" maxlength=\"50\" autocomplete=\"name\">\n\n  <label for=\"email\">Email</label>\n  <input type=\"email\" id=\"email\" name=\"email\" required\n         placeholder=\"you@example.com\" autocomplete=\"email\">\n\n  <label for=\"mobile\">Mobile (10 digits)</label>\n  <input type=\"tel\" id=\"mobile\" name=\"mobile\" required\n         pattern=\"[6-9][0-9]{9}\" title=\"10 digits, starting with 6 to 9\">\n\n  <label for=\"exp\">Experience in years</label>\n  <input type=\"number\" id=\"exp\" name=\"experience\" min=\"0\" max=\"40\">\n\n  <fieldset>\n    <legend>Job type</legend>\n    <label><input type=\"radio\" name=\"jobtype\" value=\"full\" checked> Full time</label>\n    <label><input type=\"radio\" name=\"jobtype\" value=\"part\"> Part time</label>\n  </fieldset>\n\n  <label for=\"city\">City</label>\n  <select id=\"city\" name=\"city\">\n    <option value=\"pune\">Pune</option>\n    <option value=\"mumbai\">Mumbai</option>\n  </select>\n\n  <label><input type=\"checkbox\" name=\"terms\" required> I accept the terms</label>\n\n  <button type=\"submit\">Apply</button>\n  <button type=\"reset\">Clear</button>\n</form>",
+      "practice": "Build a registration form with name, email, password (minimum 8 characters), date of birth, gender (radio), skills (checkboxes), a resume file upload and a submit button. Try to submit wrong data and read each browser message.",
+      "quiz": [
+        {
+          "q": "A form field has an id but no name attribute. What happens when the form is submitted?",
+          "options": ["The value of that field is not sent to the server", "The id is used as the name automatically", "The form cannot be submitted", "The browser shows a validation error"],
+          "answer": 0,
+          "why": "Form data is sent as name=value pairs. A field without a name is skipped, even if it has an id and a value."
+        },
+        {
+          "q": "Interview question: for a login form, which method should be used and why?",
+          "options": ["GET, because it is faster", "GET, because the data can be bookmarked", "POST, because the data goes in the request body and not in the URL, history or server logs", "POST, because it encrypts the password by itself"],
+          "answer": 2,
+          "why": "GET puts the values in the URL, where they are saved in history and logs. POST keeps them in the body. Encryption comes from HTTPS, not from POST."
+        },
+        {
+          "q": "Is HTML validation such as required and pattern enough to protect the server from bad data?",
+          "options": ["Yes, the browser blocks all bad data", "No, it can be bypassed easily, so the server must validate again", "Yes, if the pattern attribute is used", "No, because validation works only in Chrome"],
+          "answer": 1,
+          "why": "Client-side validation is only for user convenience. A user can edit the HTML or send a request with another tool, so server-side validation is always needed."
+        }
+      ]
+    },
+    {
+      "id": "html-05",
+      "level": "Intermediate",
+      "title": "Semantic HTML5: header, nav, main, article, section, footer",
+      "intro": "Semantic tags describe what a part of the page is, not how it looks. They make pages easier to read for people, search engines, screen readers and automation tools. Modern interviews always ask about them.",
+      "points": [
+        "A semantic element tells its meaning by its name. <nav> clearly means navigation, while <div> and <span> say nothing about their content. Before HTML5, pages were full of <div id=\"header\"> and <div id=\"nav\">.",
+        "<header> is the introduction of a page or section: logo, title, top menu. <nav> holds the main navigation links. <footer> is the closing part: copyright, contact, related links. A page can have several headers and footers, for example one inside each article.",
+        "<main> holds the main, unique content of the page. Use only one visible <main> per page, and do not place it inside header, nav, article, aside or footer. It lets screen reader users skip straight to the content.",
+        "<article> is a self-contained piece that makes sense on its own and could be reused elsewhere: a blog post, a news story, a job listing, a product card. <section> is a thematic group of content, normally with its own heading.",
+        "Simple test: if you could publish the content alone on another site, use <article>. If it is one topic within a larger piece, use <section>. If you only need a box for styling, use <div>.",
+        "<aside> is for side content related to the main content, like a sidebar or tips. <figure> with <figcaption> is for an image, chart or code with a caption. <time datetime=\"2024-03-15\"> marks a date that machines can read.",
+        "Benefits: better accessibility (screen readers offer landmarks to jump between), better SEO (search engines understand the structure), cleaner code, and more stable locators in test tools, for example getByRole('navigation') in Playwright."
+      ],
+      "example": "<body>\n  <header>\n    <h1>OWNOVA Jobs</h1>\n    <nav aria-label=\"Main\">\n      <ul>\n        <li><a href=\"/\">Home</a></li>\n        <li><a href=\"/jobs\">Jobs</a></li>\n        <li><a href=\"/courses\">Courses</a></li>\n      </ul>\n    </nav>\n  </header>\n\n  <main>\n    <section>\n      <h2>Latest jobs</h2>\n\n      <article>\n        <h3>QA Engineer, Pune</h3>\n        <p>Posted on <time datetime=\"2024-03-15\">15 March 2024</time></p>\n        <p>Manual and automation testing with Playwright.</p>\n      </article>\n\n      <article>\n        <h3>Java Developer, Mumbai</h3>\n        <p>Posted on <time datetime=\"2024-03-14\">14 March 2024</time></p>\n        <p>Spring Boot and SQL, 2 years of experience.</p>\n      </article>\n    </section>\n\n    <aside>\n      <h2>Interview tip</h2>\n      <p>Read the job description twice before you apply.</p>\n    </aside>\n  </main>\n\n  <footer>\n    <p>&copy; 2024 OWNOVA. All rights reserved.</p>\n  </footer>\n</body>",
+      "practice": "Take the page you built in earlier lessons and replace every layout <div> with the right semantic tag. The page must have one header with nav, one main, at least two sections with headings, one aside and one footer.",
+      "quiz": [
+        {
+          "q": "How many visible <main> elements should one page have?",
+          "options": ["One for every section", "As many as needed", "None, it is deprecated", "Only one"],
+          "answer": 3,
+          "why": "<main> marks the single main content area of the page, so only one may be visible. It helps assistive tools skip repeated headers and menus."
+        },
+        {
+          "q": "Interview question: what is the difference between <article> and <section>?",
+          "options": ["<article> is self-contained and makes sense alone; <section> groups related content by theme inside a page or article", "<section> is only for images", "<article> is only for news websites", "They are the same; only the name differs"],
+          "answer": 0,
+          "why": "An article can stand alone, like a blog post or job card. A section is a thematic part of something bigger and normally has a heading."
+        },
+        {
+          "q": "Which of these is NOT a semantic element?",
+          "options": ["<nav>", "<footer>", "<div>", "<aside>"],
+          "answer": 2,
+          "why": "<div> is a generic container with no meaning. Use it only when no semantic element fits and you just need a box for styling."
+        }
+      ]
+    },
+    {
+      "id": "html-06",
+      "level": "Intermediate",
+      "title": "Accessibility and SEO Meta Tags",
+      "intro": "A good page works for everyone, including people who use a screen reader or only a keyboard, and it can be found on Google. This lesson teaches practical accessibility (a11y) rules and the meta tags that matter for SEO.",
+      "points": [
+        "Accessibility means people with disabilities can use your page: blind users with screen readers, users who cannot use a mouse, users with low vision. It is also a legal requirement in many projects, usually measured against the WCAG guidelines.",
+        "Alt text rules: describe what the image shows or does in a short sentence. Do not start with 'image of'. For decorative images use an empty alt=\"\" so screen readers skip them. Never leave alt out: the reader may then read the file name.",
+        "Every form field needs a label, and every button and link needs clear text. 'Click here' says nothing out of context; 'Download resume' does. A button with only an icon needs an accessible name, for example aria-label=\"Close\".",
+        "Keyboard: everything must work with Tab, Shift+Tab, Enter and Space. Native <button>, <a href> and <input> already do. A clickable <div> does not get focus and does not react to Enter, so use a real <button>. Never remove the focus outline without giving another visible focus style.",
+        "ARIA attributes add meaning when HTML alone is not enough: aria-label (a name), aria-expanded (open or closed), aria-live (announce changes), and role. First rule of ARIA: do not use ARIA if a native element can do the job. Wrong ARIA is worse than no ARIA.",
+        "SEO tags in <head>: <title> is the blue link in search results (keep it unique, about 50 to 60 characters). <meta name=\"description\"> is the summary below it (about 150 to 160 characters). One <h1> and a clear heading order help search engines.",
+        "More head tags: <link rel=\"canonical\"> gives the preferred URL when pages are duplicated. meta robots with noindex keeps a page out of search. Open Graph tags (og:title, og:description, og:image) control the preview card when the link is shared on WhatsApp or LinkedIn. lang on <html> helps both screen readers and search engines."
+      ],
+      "example": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Free Resume Builder for Freshers | OWNOVA</title>\n  <meta name=\"description\" content=\"Create a professional resume in minutes. Free templates, career tools and courses for freshers and professionals.\">\n  <link rel=\"canonical\" href=\"https://www.example.com/resume-builder\">\n  <meta property=\"og:title\" content=\"Free Resume Builder for Freshers\">\n  <meta property=\"og:image\" content=\"https://www.example.com/preview.png\">\n</head>\n<body>\n  <a href=\"#content\">Skip to main content</a>\n\n  <img src=\"chart.png\" alt=\"Bar chart: placements grew from 40 to 75 percent\">\n  <img src=\"divider.png\" alt=\"\">   <!-- decorative: skipped by screen readers -->\n\n  <!-- Bad: no keyboard support, no role -->\n  <div onclick=\"openMenu()\">Menu</div>\n\n  <!-- Good: focusable, works with Enter and Space -->\n  <button type=\"button\" aria-expanded=\"false\" aria-controls=\"menu\">Menu</button>\n\n  <button type=\"button\" aria-label=\"Close dialog\">X</button>\n\n  <main id=\"content\">\n    <h1>Build your resume</h1>\n    <p aria-live=\"polite\">Saved successfully.</p>\n  </main>\n</body>\n</html>",
+      "practice": "Open your page and use it with the keyboard only: Tab through every link and field and check that focus is always visible. Then add a unique title, a meta description, good alt text on every image and a 'Skip to main content' link.",
+      "quiz": [
+        {
+          "q": "What is the correct alt text for a purely decorative image, such as a divider line?",
+          "options": ["alt=\"image\"", "alt=\"\" (empty), so screen readers skip it", "No alt attribute at all", "alt=\"decorative divider line picture\""],
+          "answer": 1,
+          "why": "An empty alt tells screen readers to ignore the image. With no alt attribute at all, some readers announce the file name instead."
+        },
+        {
+          "q": "Interview question: what is the 'first rule of ARIA'?",
+          "options": ["Add a role to every element", "Use aria-label on all text", "If a native HTML element already gives the meaning and behaviour you need, use it instead of ARIA", "ARIA must be used only inside forms"],
+          "answer": 2,
+          "why": "Native elements like <button> come with focus, keyboard support and the right role built in. ARIA only changes how things are announced; it adds no behaviour."
+        },
+        {
+          "q": "Which tag provides the summary text that search engines often show below the page title in results?",
+          "options": ["<meta name=\"description\">", "<meta charset=\"UTF-8\">", "<link rel=\"stylesheet\">", "<meta name=\"viewport\">"],
+          "answer": 0,
+          "why": "The meta description is the short summary of the page. Search engines often use it as the snippet under the title link."
+        }
+      ]
+    },
+    {
+      "id": "html-07",
+      "level": "Advanced",
+      "title": "Media, Iframes and Connecting HTML to CSS and JavaScript",
+      "intro": "This lesson adds audio, video and embedded pages, then shows the correct ways to attach CSS and JavaScript. How a script is loaded changes page speed, and defer vs async is one of the most asked front-end questions.",
+      "points": [
+        "<video> and <audio> play media without plugins. The controls attribute shows play buttons. Give several <source> files; the browser uses the first format it supports. Text between the tags is shown only by browsers that cannot play it. Add poster for a preview image and a <track> for subtitles.",
+        "Browsers block autoplay with sound. A video may autoplay only when it is muted: <video autoplay muted playsinline>. Add loop for background videos. Always give users controls.",
+        "<iframe> embeds another page, such as a map or a YouTube video. Always add a title for screen readers. Use loading=\"lazy\" so it loads only when near the screen, and sandbox to restrict what the embedded page may do. A site can refuse to be embedded by sending security headers.",
+        "CSS can be attached in three ways. External file: <link rel=\"stylesheet\" href=\"style.css\"> in the head (best: cached and reusable). Internal: a <style> block in the head. Inline: a style attribute on one element (avoid it: hard to maintain and overrides other rules).",
+        "A plain <script src> stops HTML parsing while the file downloads and runs. That is why scripts were traditionally placed just before </body>. The modern way is a script in the head with defer.",
+        "defer: the script downloads in parallel while HTML is parsed, and runs after parsing is complete, in the order written. async: it also downloads in parallel, but runs as soon as it arrives, pausing the parser, in no fixed order. Both work only on external scripts with src.",
+        "Use defer for your application scripts that need the DOM or depend on each other. Use async for independent scripts such as analytics or ads. <script type=\"module\"> is deferred by default. <noscript> holds content shown when JavaScript is disabled."
+      ],
+      "example": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Course video</title>\n  <link rel=\"stylesheet\" href=\"css/style.css\">\n\n  <!-- Runs after the HTML is parsed, in this order -->\n  <script src=\"js/library.js\" defer></script>\n  <script src=\"js/app.js\" defer></script>\n\n  <!-- Independent: runs as soon as it is downloaded -->\n  <script src=\"https://stats.example.com/track.js\" async></script>\n</head>\n<body>\n  <video controls width=\"640\" height=\"360\" poster=\"intro.jpg\" preload=\"metadata\">\n    <source src=\"intro.webm\" type=\"video/webm\">\n    <source src=\"intro.mp4\" type=\"video/mp4\">\n    <track kind=\"subtitles\" src=\"intro-en.vtt\" srclang=\"en\" label=\"English\">\n    Your browser cannot play this video.\n    <a href=\"intro.mp4\">Download it here</a>.\n  </video>\n\n  <audio controls src=\"welcome.mp3\"></audio>\n\n  <iframe src=\"https://www.youtube.com/embed/VIDEO_ID\"\n          title=\"SQL joins explained\" width=\"560\" height=\"315\"\n          loading=\"lazy\" allowfullscreen></iframe>\n\n  <noscript>Please enable JavaScript to use the quiz.</noscript>\n</body>\n</html>",
+      "practice": "Create a page with an external style.css and an external app.js that changes the <h1> text. Load app.js in the head first with no attribute, then with defer, and see in which case the script fails to find the <h1>. Explain why.",
+      "quiz": [
+        {
+          "q": "Two scripts are loaded in the head with defer. In what order do they run?",
+          "options": ["Whichever downloads first runs first", "In random order", "The smaller file runs first", "In the order they appear in the HTML, after the document is parsed"],
+          "answer": 3,
+          "why": "Deferred scripts keep their document order and run only after parsing is finished. With async, the order depends on download time."
+        },
+        {
+          "q": "Interview question: when is async a better choice than defer?",
+          "options": ["For scripts that must run in a fixed order", "For independent scripts, such as analytics, that do not depend on the DOM or on other scripts", "For inline scripts without src", "For scripts that change the page before it is parsed"],
+          "answer": 1,
+          "why": "async runs a script as soon as it is ready, with no order guarantee. That is fine only for scripts that stand alone."
+        },
+        {
+          "q": "What does a plain <script src=\"app.js\"></script> in the head, with no defer or async, do to HTML parsing?",
+          "options": ["Nothing, parsing continues normally", "It delays only the images", "It blocks parsing until the script is downloaded and executed", "It runs after the page has fully loaded"],
+          "answer": 2,
+          "why": "A classic script without defer or async is parser-blocking. The browser stops building the page until the file is fetched and run."
+        }
+      ]
+    },
+    {
+      "id": "html-08",
+      "level": "Advanced",
+      "title": "Responsive Images, Data Attributes, Storage and Performance",
+      "intro": "This final lesson covers features used in professional projects: serving the right image to each screen, custom data attributes, saving data in the browser and making pages load fast. It ends with the HTML questions asked most in interviews.",
+      "points": [
+        "srcset gives the browser several versions of one image, and the browser picks the best one. With width descriptors: srcset=\"small.jpg 480w, large.jpg 1200w\" plus sizes, which tells how wide the image will be shown. A phone downloads the small file and saves data.",
+        "<picture> is for art direction or new formats. Each <source> has a media or type condition and the browser uses the first one that matches. The <img> inside is required: it is the fallback and carries the alt text. Use it to serve WebP or AVIF with a JPEG fallback.",
+        "data-* attributes store custom data on any element: <li data-job-id=\"42\">. JavaScript reads them through dataset, where names become camelCase: element.dataset.jobId. Test tools also use them as stable locators, for example data-testid. Do not store secrets in them; they are visible in the page source.",
+        "Web storage keeps key-value strings in the browser. localStorage stays until it is cleared and is shared by all tabs of the same origin. sessionStorage lasts only for one tab and is removed when the tab closes. Both hold about 5 MB and are never sent to the server.",
+        "Cookies are small (about 4 KB), can have an expiry date and are sent to the server with every request. That is why login sessions use cookies, ideally with the HttpOnly and Secure flags. Never keep passwords or sensitive tokens in localStorage, because any script on the page can read it.",
+        "Performance: add loading=\"lazy\" to images and iframes below the first screen. Always set width and height on images to stop layout shift. Load scripts with defer, compress images and use modern formats. Hint important resources early with <link rel=\"preload\"> and <link rel=\"preconnect\">.",
+        "Interview answers to remember: id is unique on a page and class can repeat. <div> is block and <span> is inline. <strong> has meaning and <b> is only visual. <button> performs an action and <a> navigates. HTML5 added semantic tags, audio and video, new input types, canvas and web storage."
+      ],
+      "example": "<!-- The browser picks the best file for the screen width -->\n<img src=\"team-800.jpg\"\n     srcset=\"team-480.jpg 480w, team-800.jpg 800w, team-1600.jpg 1600w\"\n     sizes=\"(max-width: 600px) 100vw, 800px\"\n     alt=\"Our team at the Pune office\"\n     width=\"800\" height=\"450\" loading=\"lazy\">\n\n<!-- First matching source wins; img is the fallback -->\n<picture>\n  <source media=\"(max-width: 600px)\" srcset=\"banner-mobile.jpg\">\n  <source srcset=\"banner.avif\" type=\"image/avif\">\n  <source srcset=\"banner.webp\" type=\"image/webp\">\n  <img src=\"banner.jpg\" alt=\"Career fair 2024 banner\" width=\"1200\" height=\"400\">\n</picture>\n\n<ul id=\"jobs\">\n  <li data-job-id=\"42\" data-city=\"Pune\" data-testid=\"job-card\">QA Engineer</li>\n</ul>\n\n<link rel=\"preconnect\" href=\"https://fonts.example.com\">\n\n<script>\n  const job = document.querySelector('#jobs li');\n  console.log(job.dataset.jobId);      // '42'  (data-job-id)\n  console.log(job.dataset.city);       // 'Pune'\n\n  localStorage.setItem('theme', 'dark');          // stays after restart\n  console.log(localStorage.getItem('theme'));     // 'dark'\n\n  sessionStorage.setItem('step', '2');            // gone when tab closes\n\n  const user = { name: 'Asha', saved: [42] };     // objects: use JSON\n  localStorage.setItem('user', JSON.stringify(user));\n  console.log(JSON.parse(localStorage.getItem('user')).name);  // 'Asha'\n</script>",
+      "practice": "Add a responsive image with srcset and sizes to your page and check in DevTools (Network tab, mobile view) which file is downloaded. Then add a dark-mode button that saves the choice in localStorage and applies it again on reload.",
+      "quiz": [
+        {
+          "q": "What is the main difference between localStorage and sessionStorage?",
+          "options": ["localStorage stays until cleared; sessionStorage is removed when the tab is closed", "sessionStorage is sent to the server, localStorage is not", "localStorage can store only numbers", "sessionStorage is shared between all browsers on the computer"],
+          "answer": 0,
+          "why": "Both store strings in the browser and are not sent to the server. They differ in lifetime: localStorage is persistent, sessionStorage lives for one tab session."
+        },
+        {
+          "q": "An element is written as <div data-user-id=\"7\">. How does JavaScript read the value?",
+          "options": ["element.data.userId", "element.dataset['user-id']", "element.getData('user-id')", "element.dataset.userId"],
+          "answer": 3,
+          "why": "The dataset property exposes data-* attributes without the data- prefix, and the dashes are converted to camelCase: data-user-id becomes userId."
+        },
+        {
+          "q": "Interview question: why should images have width and height attributes?",
+          "options": ["They compress the image file", "The browser reserves the space before the image loads, which prevents layout shift", "They are required for the alt text to work", "They make the image responsive automatically"],
+          "answer": 1,
+          "why": "With known dimensions the browser keeps the right space free. Without them, content jumps when the image arrives, which hurts user experience and the CLS score."
+        }
+      ]
+    }
+  ]
+}

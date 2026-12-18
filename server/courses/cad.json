@@ -1,0 +1,936 @@
+{
+  "id": "cad",
+  "title": "CAD and Engineering Graphics",
+  "about": "Learn to read and make engineering drawings and to design in 2D and 3D CAD, from line types and projections to GD&T, design for manufacturing, FEA, CNC and interview preparation.",
+  "outcome": [
+    "Read and draw orthographic, sectional and isometric views to BIS/ISO practice",
+    "Make accurate 2D drawings in AutoCAD-style software and plot them to scale",
+    "Build parametric 3D parts and assemblies and produce production drawings with a BOM",
+    "Apply limits, fits, GD&T and design-for-manufacturing rules to real parts",
+    "Explain FEA, CNC, 3D printing and file formats, and answer CAD interview questions"
+  ],
+  "exam": "This course gives practice quizzes only. Vendor certificates such as Autodesk Certified User or Professional and CSWA or CSWP are given only by Autodesk and Dassault Systemes after their own exams, not by this website. Free tools such as FreeCAD, or free student editions of commercial software, are enough to practise everything here.",
+  "lessons": [
+    {
+      "id": "cad-01",
+      "level": "Basic",
+      "title": "Drawings: The Language of Engineers",
+      "intro": "A drawing tells the shop floor exactly what to make, without a long explanation. This lesson covers sheet sizes, the title block, scales and the meaning of each line type as used in India (BIS SP 46, which follows ISO standards).",
+      "points": [
+        "An engineering drawing is a precise graphical description of a part: its shape, size, material and finish. A designer in Pune and a machinist in Chennai read it the same way because both follow one standard. In India that standard is SP 46 \"Engineering Drawing Practice for Schools and Colleges\" from the Bureau of Indian Standards (BIS), which is aligned with ISO.",
+        "Drawing sheets use the A series. A0 is 841 x 1189 mm and has an area of 1 square metre. Each smaller size is the bigger one cut in half: A1 594 x 841, A2 420 x 594, A3 297 x 420, A4 210 x 297 mm. The long side is always 1.414 (root 2) times the short side, so a drawing keeps its proportions when reduced.",
+        "The title block sits at the bottom right corner of the sheet, so it is visible when the sheet is folded. It carries the part name, drawing number, scale, projection symbol, material, the names and dates for drawn, checked and approved, the company name and the revision.",
+        "Scale is drawing size : real size. 1:1 is full size. Reducing scales such as 1:2, 1:5, 1:10, 1:20, 1:50 are for large objects. Enlarging scales such as 2:1, 5:1, 10:1 are for small parts. The dimension written is always the real size, whatever the scale.",
+        "Line types carry meaning. Continuous thick: visible edges and outlines. Continuous thin: dimension lines, extension lines, leaders and hatching. Dashed: hidden edges. Long-dash-dot thin (chain line): centre lines and axes of symmetry. Chain thin line that is thick at the ends: cutting plane. Thin freehand line: break line.",
+        "Thick lines are about twice as wide as thin lines, for example 0.5 mm and 0.25 mm. When two lines fall on the same place, the more important one is drawn: visible outline first, then hidden line, then cutting plane, then centre line."
+      ],
+      "example": "SHEET SIZES (trimmed, in mm)\nA0  841 x 1189    A3  297 x 420\nA1  594 x 841     A4  210 x 297\nA2  420 x 594\n\nLINE TYPES AND THEIR USE\nLine                      Looks like    Used for\nContinuous thick          ________      visible edges\nContinuous thin           ________      dimensions, hatching\nDashed                    _ _ _ _ _     hidden edges\nChain thin                __ . __ .     centre lines, axes\nChain thin, thick ends    =_ . __ ._=   cutting plane\nThin freehand             ~~~~~~~~      break line\nChain thin double-dash    __ . . __     adjacent part,\n                                        other position\n\nSCALE EXAMPLE\nReal length 600 mm, scale 1:5\nLength drawn on paper = 600 / 5 = 120 mm\nDimension written on the drawing = 600",
+      "practice": "Take an A4 sheet. Draw a border and a title block at the bottom right with boxes for title, drawing number, scale, material, drawn by and date. Above it, draw each of the line types from the table 80 mm long and write its use next to it.",
+      "quiz": [
+        {
+          "q": "Which line type shows a hidden edge of a part?",
+          "options": [
+            "A continuous thick line",
+            "A dashed line",
+            "A long-dash-dot thin line",
+            "A thin freehand line"
+          ],
+          "answer": 1,
+          "why": "Hidden edges are shown with dashed lines. Continuous thick lines are for visible edges and chain lines are for centre lines."
+        },
+        {
+          "q": "A shaft 600 mm long is drawn to a scale of 1:5. What length is drawn on paper and what dimension is written?",
+          "options": [
+            "Drawn 120 mm, written 120",
+            "Drawn 600 mm, written 120",
+            "Drawn 3000 mm, written 600",
+            "Drawn 120 mm, written 600"
+          ],
+          "answer": 3,
+          "why": "1:5 means the drawing is one fifth of real size, so 600 / 5 = 120 mm on paper. The written dimension is always the real size."
+        },
+        {
+          "q": "Interview question: what is the size of an A3 sheet and how is it related to A4?",
+          "options": [
+            "297 x 420 mm, which is two A4 sheets side by side",
+            "210 x 297 mm, which is half of an A4 sheet",
+            "420 x 594 mm, which is four A4 sheets",
+            "297 x 420 mm, which is three A4 sheets"
+          ],
+          "answer": 0,
+          "why": "Each A size is the next smaller size doubled. A4 is 210 x 297 mm, so A3 is 297 x 420 mm."
+        }
+      ]
+    },
+    {
+      "id": "cad-02",
+      "level": "Basic",
+      "title": "Lettering and Dimensioning Rules",
+      "intro": "A drawing with a correct shape but poor dimensions cannot be manufactured. This lesson teaches standard lettering, the parts of a dimension, the two systems of placing dimension text and the rules that checkers look for.",
+      "points": [
+        "Lettering on drawings is plain single-stroke capital letters, vertical or inclined at 75 degrees, so that it stays readable after printing and copying. Standard heights are 2.5, 3.5, 5, 7, 10 and 14 mm. Typical use: 3.5 mm for dimensions and notes, 5 or 7 mm for titles.",
+        "A dimension has four parts. Extension lines are thin lines that carry the feature out of the view. The dimension line is a thin line between them. Arrowheads end the dimension line; they are slim and filled, about three times as long as they are wide. The dimension text gives the size.",
+        "In the aligned system the text sits above the dimension line and is read from the bottom or from the right side of the sheet. In the unidirectional system all text is horizontal and read from the bottom, and the dimension line is broken for the text. Use one system on a drawing, never both.",
+        "Symbols come before the number: the diameter symbol (a circle with a slash, typed as %%C in AutoCAD) for diameters, R for radius, SR for a spherical radius and a small square for a square section. Full circles and holes get a diameter; arcs such as fillets get a radius. Mechanical drawings are in millimetres and the unit is not written after each number.",
+        "Main rules: give every dimension once only; place dimensions outside the view where possible; keep smaller dimensions nearer the view so lines do not cross; do not dimension to hidden lines; never use an outline or a centre line as a dimension line; show each feature in the view where its shape is clearest.",
+        "Chain dimensioning places dimensions end to end; errors add up along the chain. Parallel (baseline) dimensioning measures every feature from one common edge called the datum, so errors do not add up. Use baseline dimensions when positions from one edge matter, and leave one dimension of a chain out so the part is not over-dimensioned."
+      ],
+      "example": "CHAIN vs BASELINE DIMENSIONING (plate 100 long, 3 steps)\n\nChain:     |--30--|--40--|--30--|\n  Each step +/-0.1, so the far end can be\n  out by 0.1 + 0.1 + 0.1 = +/-0.3\n\nBaseline:  |--30--|\n           |-----70-----|\n           |--------100--------|\n  Each position is +/-0.1 from the left edge.\n\nCHECKLIST BEFORE YOU SUBMIT A DRAWING\n1. Can the part be made using only these dimensions?\n2. Is any dimension repeated in two views? Remove one.\n3. Is overall length, width and height given?\n4. Do holes have diameter and position from a datum edge?\n5. Are dimension lines about 10 mm from the outline and\n   evenly spaced from each other?\n6. Do any dimension lines cross? Re-arrange them.\n7. Is any dimension taken from a hidden line? Move it\n   to a view (or a section) where the edge is visible.",
+      "practice": "Draw a 100 x 60 mm plate with two 12 mm holes, 25 mm from the left and right edges and on the horizontal centre line. Dimension it fully in the aligned system using baseline dimensions from the left edge. Then check it against the 7-point checklist.",
+      "quiz": [
+        {
+          "q": "In the unidirectional system of dimensioning, how is the dimension text placed?",
+          "options": [
+            "Text is above the dimension line and read from the bottom or the right",
+            "Text is always written vertically",
+            "All text is horizontal and read from the bottom of the sheet",
+            "Text is written inside the view near the feature"
+          ],
+          "answer": 2,
+          "why": "Unidirectional means one reading direction: every dimension is read from the bottom. Text along the line, read from bottom or right, is the aligned system."
+        },
+        {
+          "q": "Why is baseline (parallel) dimensioning often preferred to chain dimensioning for hole positions?",
+          "options": [
+            "It uses fewer dimension lines",
+            "It lets you repeat each dimension in two views",
+            "Tolerances do not add up, because each position is measured from one datum edge",
+            "It removes the need for tolerances"
+          ],
+          "answer": 2,
+          "why": "In a chain each tolerance adds to the next. From a common datum each feature has only its own tolerance."
+        },
+        {
+          "q": "Which of these is a dimensioning mistake?",
+          "options": [
+            "Giving the same dimension in both the front view and the top view",
+            "Placing dimensions outside the view",
+            "Writing the diameter symbol before the value",
+            "Keeping the smaller dimension nearer to the view"
+          ],
+          "answer": 0,
+          "why": "Each dimension is given once. A repeated dimension can be changed in one place and forgotten in the other, which causes wrong parts."
+        }
+      ]
+    },
+    {
+      "id": "cad-03",
+      "level": "Basic",
+      "title": "Orthographic Projection: First and Third Angle",
+      "intro": "Orthographic projection shows a 3D object as flat views, each seen from one direction. You will learn the principal views, the difference between first-angle and third-angle projection, their symbols and how to choose the front view.",
+      "points": [
+        "In orthographic projection the observer looks straight at the object from far away, so the lines of sight (projectors) are parallel to each other and perpendicular to the plane of projection. Each view shows only two of the three sizes: front view shows length and height, top view shows length and depth, side view shows depth and height.",
+        "There are six principal views: front, top, bottom, left side, right side and rear. Most parts need only two or three. Use the smallest number of views that fully describes the part; a turned shaft often needs one view with diameter symbols.",
+        "First-angle projection: the object is between the observer and the plane. The view is placed on the far side. So the top view is drawn BELOW the front view, and the view seen from the left is drawn on the RIGHT of the front view. India (BIS) and Europe (ISO) use first angle.",
+        "Third-angle projection: the plane is between the observer and the object, like looking through glass. The view is placed on the near side. So the top view is ABOVE the front view and the view seen from the right is drawn on the RIGHT. The USA and Canada use third angle.",
+        "The projection symbol in the title block shows a cone with its tip cut off (a frustum), drawn as a side view next to an end view of two concentric circles. In the first-angle symbol the circles are on the right of the side view. In the third-angle symbol the circles are on the left. Always check the symbol before reading a drawing.",
+        "Choose as the front view the view that shows the shape of the part best, with the most detail and the fewest hidden lines, and with the part in its working or machining position. Views must be aligned: the same feature has the same height in the front and side views and the same length in the front and top views."
+      ],
+      "example": "L-shaped block. F = front, T = top, L = view from left,\nR = view from right.\n\nFIRST ANGLE (India, ISO)        THIRD ANGLE (USA)\n\n   +-----+   +-----+                +-----+\n   |  F  |   |  L  |                |  T  |\n   +-----+   +-----+                +-----+\n   +-----+                          +-----+   +-----+\n   |  T  |                          |  F  |   |  R  |\n   +-----+                          +-----+   +-----+\n\nTop view BELOW front            Top view ABOVE front\nLeft view on the RIGHT          Right view on the RIGHT\n\nWHAT EACH VIEW SHOWS\nFront view   length and height\nTop view     length and depth (width)\nSide view    depth (width) and height\n\nMEMORY AID\nFirst angle: the view goes to the opposite side.\nThird angle: the view stays on the side you look from.",
+      "practice": "Take a matchbox with the tray pushed half out, or any small bracket. Sketch its front, top and left side views in first-angle projection, aligned with each other. Then redraw the same three views in third-angle layout and note which views changed position.",
+      "quiz": [
+        {
+          "q": "In first-angle projection, where is the top view placed?",
+          "options": [
+            "Above the front view",
+            "To the right of the front view",
+            "To the left of the front view",
+            "Below the front view"
+          ],
+          "answer": 3,
+          "why": "In first angle the object is between the observer and the plane, so each view is placed on the opposite side. Looking from the top puts the view below."
+        },
+        {
+          "q": "Interview question: which projection method is standard in India, and how do you know which one a drawing uses?",
+          "options": [
+            "Third angle; the scale in the title block shows it",
+            "First angle; the projection symbol in the title block shows it",
+            "First angle; the sheet size shows it",
+            "Third angle; the hatching angle shows it"
+          ],
+          "answer": 1,
+          "why": "BIS follows first-angle projection. The cone-and-circles symbol in the title block tells the reader which method was used."
+        },
+        {
+          "q": "Which view should be chosen as the front view?",
+          "options": [
+            "The view that shows the shape best with the fewest hidden lines",
+            "The view with the smallest area",
+            "Always the view seen from the left",
+            "The view that needs the most hidden lines"
+          ],
+          "answer": 0,
+          "why": "The front view is the main view. It should give the most information about the shape and avoid hidden lines where possible."
+        }
+      ]
+    },
+    {
+      "id": "cad-04",
+      "level": "Basic",
+      "title": "Sectional Views and Auxiliary Views",
+      "intro": "Hidden lines become confusing when a part has many internal features. A section cuts the part open in imagination so that the inside is shown with visible lines. Auxiliary views show the true shape of inclined faces.",
+      "points": [
+        "A sectional view shows the part as if it were cut by an imaginary cutting plane and the piece in front removed. The cutting plane is shown in another view as a chain thin line, thick at its ends and at changes of direction, with arrows for the viewing direction and letters. The section is then titled, for example SECTION A-A.",
+        "The cut material is marked with hatching (section lines): thin continuous lines, usually at 45 degrees, evenly spaced. One part keeps the same hatch angle and spacing in every view. Neighbouring parts in an assembly are hatched in opposite directions or with different spacing so you can tell them apart.",
+        "Full section: the plane cuts right through the part. Half section: used for symmetrical parts; one half is shown in section and the other half as an outside view, separated by the centre line. Offset section: the cutting plane is stepped so that it passes through features that are not in one line.",
+        "Revolved section: a thin slice of an arm, spoke or rib is turned 90 degrees and drawn on the view itself to show its cross-section. Removed section: the same slice drawn away from the view. Local (broken-out) section: only a small region is cut, bounded by a thin freehand break line.",
+        "By convention some items are NOT hatched even when the cutting plane passes along their length: shafts, bolts, nuts, screws, rivets, keys, pins, balls and rollers of bearings, and thin ribs, webs and spokes. They are shown as outside views because sectioning them gives no useful information and can mislead.",
+        "An auxiliary view is drawn on a plane parallel to an inclined face. In the normal views an inclined face looks shortened, and a circle on it looks like an ellipse. In the auxiliary view the face appears in its true shape and size, so it can be dimensioned correctly."
+      ],
+      "example": "WHICH SECTION SHOULD I USE?\n\nSituation                           Section type\nInside detail along one plane       Full section\nSymmetrical part, show in and out   Half section\nHoles not in one straight line      Offset section\nShape of an arm, rib or spoke       Revolved or removed\nOne small hidden detail             Local (broken-out)\n\nHOW TO DRAW A FULL SECTION (flanged bush)\n1. In the top view draw the cutting plane line through\n   the centre. Add arrows and letters A, A.\n2. Imagine the half in front of the plane removed.\n3. In the front view draw every edge now visible,\n   with continuous thick lines.\n4. Hatch only the areas where the plane cuts solid\n   material: thin lines at 45 degrees, even spacing.\n5. Leave the bore and the bolt holes unhatched;\n   they are empty space.\n6. Leave out hidden lines behind the plane unless\n   they are needed.\n7. Write SECTION A-A under the view.",
+      "practice": "Sketch a hollow cylinder (outer diameter 60, bore 30, length 50) with a 100 mm flange 10 mm thick at one end. Draw the top view with a cutting plane A-A and the front view first as a full section, then as a half section. Hatch correctly.",
+      "quiz": [
+        {
+          "q": "A symmetrical pulley must show both its outside shape and its inside details in one view. Which section is best?",
+          "options": [
+            "Full section",
+            "Revolved section",
+            "Half section",
+            "Offset section"
+          ],
+          "answer": 2,
+          "why": "A half section shows one half cut and the other half as an outside view, divided by the centre line. It works for symmetrical parts."
+        },
+        {
+          "q": "A cutting plane passes along the axis of a shaft with a key in an assembly section. How are the shaft and key shown?",
+          "options": [
+            "Hatched at 45 degrees like the other parts",
+            "Not hatched; they are drawn as outside views",
+            "Hatched at 30 degrees to mark them as steel",
+            "Removed from the drawing completely"
+          ],
+          "answer": 1,
+          "why": "By convention shafts, keys, bolts, nuts, rivets, pins and ribs are not sectioned lengthwise, because hatching them adds no information."
+        },
+        {
+          "q": "Why is an auxiliary view drawn?",
+          "options": [
+            "To show the inside of a part",
+            "To show the part in three dimensions",
+            "To enlarge a small detail",
+            "To show the true shape and size of an inclined face"
+          ],
+          "answer": 3,
+          "why": "An inclined face is shortened in the principal views. A view on a plane parallel to that face shows it in true shape."
+        }
+      ]
+    },
+    {
+      "id": "cad-05",
+      "level": "Basic",
+      "title": "Isometric and Pictorial Views",
+      "intro": "Pictorial views show three faces of an object in one picture, so even a non-engineer can understand the shape. You will learn isometric drawing, oblique views and a reliable method to convert between isometric and orthographic views.",
+      "points": [
+        "In an isometric view the three axes (length, width, height) make equal angles of 120 degrees with each other. On paper the height axis is vertical and the other two are drawn at 30 degrees to the horizontal, one going left and one going right. Lines parallel to these axes are called isometric lines.",
+        "In a true isometric projection every length along the axes is shortened to about 0.816 of its real length (the isometric scale, about 82%). To save time we usually draw with full true lengths. That is called an isometric drawing (or isometric view); it has the same shape but is about 22.5% larger than the true projection.",
+        "You can measure only along isometric lines. An inclined edge is a non-isometric line: its length on the drawing is not true. Draw it by locating its two end points with measurements along the axes, then join the points. Angles also do not appear in true size.",
+        "A circle on any face of an isometric view appears as an ellipse. It is drawn inside an isometric square (a rhombus) by the four-centre method: two centres at the obtuse corners of the rhombus for the big arcs and two centres on the long diagonal for the small arcs.",
+        "Oblique view: the front face is drawn in true shape and the depth goes back at an angle, usually 45 degrees. With full depth it is a cavalier view; with half depth it is a cabinet view, which looks more natural. Perspective views have depth lines meeting at vanishing points and are used for presentation, not for manufacturing.",
+        "To read orthographic views and build the isometric view, use the box method: draw an isometric box of the overall length, width and height, mark the front view on the front face, the top view on the top face and the side view on the side face, then remove the unwanted material and darken the visible edges. Hidden lines are normally left out of pictorial views."
+      ],
+      "example": "ISOMETRIC AXES            height\n                            |\n                            |\n                 width \\    |    / length\n                        \\   |   /\n                   30 deg\\  |  /30 deg\n             ------------ \\ | / ------------ horizontal\n\nISOMETRIC SCALE\nIsometric length = true length x 0.816\nTrue 50 mm  ->  50 x 0.816 = 40.8 mm\n\nORTHOGRAPHIC TO ISOMETRIC (box method)\n1. Read overall sizes: length L, width W, height H.\n2. Draw the three axes from one corner point.\n3. Mark L and W on the 30 degree axes, H on the vertical.\n4. Complete the box with lines parallel to the axes.\n5. Copy the front view shape onto the front face,\n   measuring only along the axes.\n6. Do the same with the top view and the side view.\n7. Join the points, darken visible edges, erase the box.\n\nISOMETRIC TO ORTHOGRAPHIC\n1. Pick the front direction (usually marked by an arrow).\n2. Draw the front view, then project the top view\n   below it and the left view on the right (first angle).",
+      "practice": "Draw the isometric drawing of a step block: base 60 x 40 x 15 mm with a second block 30 x 40 x 20 mm on its left half. Use true lengths. Then draw its front, top and left side views in first-angle projection.",
+      "quiz": [
+        {
+          "q": "In an isometric drawing, at what angle to the horizontal are the length and width axes drawn?",
+          "options": [
+            "45 degrees",
+            "60 degrees",
+            "120 degrees",
+            "30 degrees"
+          ],
+          "answer": 3,
+          "why": "The height axis is vertical and the two receding axes are at 30 degrees to the horizontal. The axes are 120 degrees apart from each other."
+        },
+        {
+          "q": "What is the difference between an isometric projection and an isometric drawing?",
+          "options": [
+            "The projection uses true lengths; the drawing uses half lengths",
+            "The projection uses the isometric scale (about 0.816); the drawing uses true lengths and is larger",
+            "The projection has axes at 45 degrees; the drawing at 30 degrees",
+            "There is no difference in size"
+          ],
+          "answer": 1,
+          "why": "True isometric projection shortens axis lengths to about 82%. An isometric drawing ignores the scale for speed, so it is about 22.5% bigger."
+        },
+        {
+          "q": "How does a circular hole on the top face appear in an isometric view?",
+          "options": [
+            "As a true circle",
+            "As a straight line",
+            "As an ellipse",
+            "As a rhombus"
+          ],
+          "answer": 2,
+          "why": "The faces are tilted to the viewer, so a circle appears as an ellipse. It is usually drawn with the four-centre method."
+        }
+      ]
+    },
+    {
+      "id": "cad-06",
+      "level": "Basic",
+      "title": "CAD Basics and 2D Drafting Commands",
+      "intro": "Computer-aided design (CAD) replaces the drawing board with software. This lesson introduces the common CAD packages, the three ways to enter coordinates and the AutoCAD draw and modify commands that every draughtsman is expected to know.",
+      "points": [
+        "CAD means using software to create, change and document a design. 2D CAD makes drawings; 3D CAD makes solid models from which drawings are generated. Benefits: accuracy, easy editing, reuse of standard parts and direct links to analysis and manufacturing.",
+        "Common software: AutoCAD (2D drafting), SolidWorks, Autodesk Inventor and Fusion 360 (general machine design), CATIA and Siemens NX (automotive and aerospace), Creo (heavy engineering). FreeCAD is free and open source and good for practice at home. Skills move easily between packages because the ideas are the same.",
+        "AutoCAD accepts points in three ways. Absolute: X,Y measured from the origin, for example 50,30. Relative: @dX,dY measured from the last point, for example @100,0. Polar: @distance<angle from the last point, for example @60<90. Angles are measured anticlockwise from the positive X axis (0 degrees points right).",
+        "Draw commands and aliases: LINE (L), CIRCLE (C), ARC (A), RECTANG (REC), POLYLINE (PL), POLYGON (POL). Modify commands: TRIM (TR), EXTEND (EX), OFFSET (O), FILLET (F), CHAMFER (CHA), MIRROR (MI), ARRAY (AR), COPY (CO), MOVE (M), ROTATE (RO), SCALE (SC), ERASE (E). Type the alias and press Enter.",
+        "What the main modify commands do: TRIM cuts an object back to a cutting edge; EXTEND lengthens it up to a boundary; OFFSET makes a parallel copy at a set distance; FILLET rounds a corner with a radius; CHAMFER cuts a corner at an angle; MIRROR makes a mirror copy about a line; ARRAY makes copies in rows and columns or around a centre.",
+        "Object snaps (OSNAP, toggled with F3) lock the cursor to exact points: Endpoint, Midpoint, Center, Quadrant, Intersection, Perpendicular, Tangent. Never place points by eye. F8 toggles Ortho mode, which keeps lines horizontal or vertical. Layers (LAYER, alias LA) group objects by type, each with its own colour, linetype and lineweight."
+      ],
+      "example": "DRAW A 100 x 60 RECTANGLE THREE WAYS\n\n1) Absolute coordinates\nCommand: LINE\nSpecify first point: 0,0\nSpecify next point: 100,0\nSpecify next point: 100,60\nSpecify next point: 0,60\nSpecify next point: C        (C closes the shape)\n\n2) Relative coordinates\nCommand: L\nSpecify first point: 0,0\nSpecify next point: @100,0\nSpecify next point: @0,60\nSpecify next point: @-100,0\nSpecify next point: C\n\n3) Polar coordinates\nCommand: L\nSpecify first point: 0,0\nSpecify next point: @100<0\nSpecify next point: @60<90\nSpecify next point: @100<180\nSpecify next point: C\n\nNote: with Dynamic Input on (F12), later points are\nrelative by default; type # before X,Y for absolute.\n\nThen round a corner:\nCommand: F   -> R -> 10 -> pick the two corner lines",
+      "practice": "In AutoCAD (student edition) or the FreeCAD Draft workbench, draw a 120 x 80 plate using relative coordinates. Add a 10 mm fillet on all four corners, a 30 mm circle at the centre using object snaps, and offset the outer profile 5 mm inwards.",
+      "quiz": [
+        {
+          "q": "In AutoCAD, what does typing @60<90 do during the LINE command?",
+          "options": [
+            "Draws a line 60 units long straight up from the last point",
+            "Draws a line to the absolute point X=60, Y=90",
+            "Draws a line 90 units long at 60 degrees",
+            "Draws a line 60 units to the right and 90 units up"
+          ],
+          "answer": 0,
+          "why": "@ means relative to the last point and < gives the angle. So it is 60 units at 90 degrees, which is vertically up."
+        },
+        {
+          "q": "Which command creates a parallel copy of a line or profile at a given distance?",
+          "options": [
+            "EXTEND",
+            "OFFSET",
+            "MIRROR",
+            "SCALE"
+          ],
+          "answer": 1,
+          "why": "OFFSET (alias O) copies an object parallel to itself at the distance you enter, for example to make a wall thickness."
+        },
+        {
+          "q": "Interview question: why should you use object snaps instead of picking points by eye?",
+          "options": [
+            "They make the drawing file smaller",
+            "They change the lineweight of the objects",
+            "They automatically add dimensions",
+            "They lock to exact points such as endpoints and centres, so the geometry is accurate"
+          ],
+          "answer": 3,
+          "why": "A point picked by eye is slightly off, so lines do not really meet. This later breaks hatching, dimensions and laser cutting. Snaps give exact geometry."
+        }
+      ]
+    },
+    {
+      "id": "cad-07",
+      "level": "Intermediate",
+      "title": "From 2D Drafting to a Finished, Plotted Drawing",
+      "intro": "Drawing geometry is half the job. A professional drawing also has organised layers, correct linetypes, consistent dimensions and is plotted to an exact scale. This lesson covers the AutoCAD workflow from model space to paper.",
+      "points": [
+        "Create one layer per kind of information: OUTLINE (continuous, 0.5 mm), HIDDEN (linetype HIDDEN, 0.25 mm), CENTRE (linetype CENTER, 0.25 mm), DIMENSIONS, HATCH and TEXT. Set colour, linetype and lineweight to ByLayer so that changing the layer changes every object on it. If dashes look like a solid line, adjust the linetype scale with LTSCALE.",
+        "A block is a group of objects saved under a name and inserted many times, such as a bolt head, a surface finish symbol or a title block. Create with BLOCK (B), place with INSERT (I), save as a separate file with WBLOCK (W). Editing the block definition updates every copy, and the file stays small.",
+        "A dimension style (DIMSTYLE, alias D) stores text height, arrow size, precision and tolerance format so that all dimensions look the same. Main dimension commands: DIMLINEAR (DLI), DIMALIGNED (DAL), DIMRADIUS (DRA), DIMDIAMETER (DDI), DIMANGULAR (DAN). Dimensions are associative: they update when the geometry is stretched.",
+        "HATCH (H) fills a closed area with a pattern. For general section lining use pattern ANSI31 (lines at 45 degrees). The boundary must be fully closed, which is one more reason to use object snaps. Put hatches on their own layer.",
+        "Always draw the object at full size (1:1) in model space, however big it is. Scaling is done only when plotting. A layout (paper space) represents the sheet: it holds the border and title block at paper size and one or more viewports that look at the model at a set scale, such as 1:10.",
+        "Text and dimensions must come out at a standard height on paper, usually 3.5 mm. If they are placed in model space, their model height = paper height x scale factor. For a 1:10 plot, 3.5 mm text is made 35 units high. Annotative styles, or dimensioning in paper space, do this automatically.",
+        "Plot with PLOT (Ctrl+P): choose the printer or PDF, the paper size, the plot area (Layout or Window), scale 1:1 for a layout and a plot style table (CTB file) that maps colours to line widths. Always use Preview and check the line widths before you print."
+      ],
+      "example": "PLOT A 2.4 m LONG FRAME ON AN A3 SHEET\n\n1. Draw the frame at 1:1 in model space (2400 units).\n2. Choose a scale: A3 is 420 mm wide.\n   At 1:5  the frame is 2400 / 5  = 480 mm  too big\n   At 1:10 the frame is 2400 / 10 = 240 mm  fits\n3. Open a layout tab. PAGESETUP -> paper A3, scale 1:1.\n4. INSERT the A3 title block at 0,0 (paper units).\n5. MVIEW -> draw a viewport inside the border.\n6. Double-click in the viewport, then:\n   Command: ZOOM\n   Enter scale factor: 1/10xp\n   (or pick 1:10 from the viewport scale list)\n7. Lock the viewport so the scale cannot change.\n8. Text height: 3.5 mm on paper.\n   In model space: 3.5 x 10 = 35 units high.\n   In paper space: 3.5 units high.\n9. Write SCALE 1:10 in the title block.\n10. PLOT -> Preview -> OK.\n\nTEXT HEIGHT IN MODEL SPACE FOR 3.5 mm ON PAPER\nScale 1:1 -> 3.5    Scale 1:10 -> 35\nScale 1:2 -> 7      Scale 1:20 -> 70",
+      "practice": "Set up a template: create the six layers listed with correct linetypes and lineweights, a dimension style with 3.5 mm text and 3 mm arrows, and an A3 layout with a border and title block. Save it as a .dwt file and use it for your next three drawings.",
+      "quiz": [
+        {
+          "q": "A drawing will be plotted at 1:20 and text must be 3.5 mm high on paper. What text height is needed in model space?",
+          "options": [
+            "70 units",
+            "3.5 units",
+            "0.175 units",
+            "35 units"
+          ],
+          "answer": 0,
+          "why": "Model height = paper height x scale factor = 3.5 x 20 = 70. The plot then reduces it by 20 back to 3.5 mm."
+        },
+        {
+          "q": "At what size should a 6 metre long structure be drawn in AutoCAD model space?",
+          "options": [
+            "At 600 units, because the plot will be 1:10",
+            "At whatever size fits the screen",
+            "At full size, 6000 units long; the scale is applied in the layout viewport or plot",
+            "At 60 units, so it fits on an A4 sheet"
+          ],
+          "answer": 2,
+          "why": "Model space is always 1:1. This keeps dimensions true and lets the same model be plotted at different scales."
+        },
+        {
+          "q": "What is the main advantage of using a block for a repeated symbol?",
+          "options": [
+            "A block cannot be moved by mistake",
+            "A block is always plotted thicker",
+            "Editing the block definition updates every inserted copy and keeps the file small",
+            "A block converts the drawing to 3D"
+          ],
+          "answer": 2,
+          "why": "A block is defined once and referenced many times. One change to the definition changes all copies."
+        }
+      ]
+    },
+    {
+      "id": "cad-08",
+      "level": "Intermediate",
+      "title": "Parametric 3D Modelling: Sketches and Constraints",
+      "intro": "Modern 3D CAD is parametric: sizes are stored as dimensions and rules, so the model updates when a value changes. Everything begins with a well-constrained sketch. This lesson explains constraints, fully defined sketches and design intent.",
+      "points": [
+        "A parametric model is built from features, and most features start from a 2D sketch drawn on a plane or flat face. You sketch the rough shape first, then add constraints to make it exact. Change a dimension later and the model rebuilds itself. This is the big difference from plain 2D drafting.",
+        "Geometric constraints (called relations in SolidWorks) fix shape without numbers: horizontal, vertical, coincident, parallel, perpendicular, tangent, concentric, equal, symmetric, collinear and midpoint. Dimensional constraints fix size with numbers: length, distance, angle, radius, diameter.",
+        "A sketch is under-defined when some geometry can still be dragged, fully defined when nothing can move, and over-defined when constraints conflict or repeat. SolidWorks shows under-defined geometry in blue and fully defined in black. FreeCAD shows the remaining degrees of freedom and turns the sketch green when fully constrained. Always fully define sketches.",
+        "Design intent is your plan for how the model must behave when it changes. Example: if a hole must stay in the middle of a plate, do not dimension it 50 mm from the edge of a 100 mm plate. Use a midpoint or symmetric constraint instead; then it stays central when the plate becomes 140 mm.",
+        "Tie the sketch to the origin, prefer geometric constraints over extra dimensions, and keep sketches simple: several simple features are easier to edit than one complicated sketch. Add fillets and chamfers as features, not in the sketch, so they can be suppressed or changed later.",
+        "Every feature is recorded in order in the feature tree (FeatureManager design tree in SolidWorks, Model Tree in Creo and FreeCAD, Browser in Inventor and Fusion 360, Specification Tree in CATIA). Later features depend on earlier ones: this is the parent-child relationship. Deleting or changing a parent can break its children, so build the main shape first."
+      ],
+      "example": "FULLY DEFINING A RECTANGLE: COUNT THE FREEDOMS\n\nA rectangle with horizontal and vertical sides can\nstill change in 4 ways (4 degrees of freedom):\n  move in X, move in Y, change width, change height\n\nConstraint added                    Freedoms left\nStart                                     4\nOne corner coincident with origin         2\nWidth dimension = 80                      1\nHeight dimension = 50                     0  fully defined\n\nDESIGN INTENT: HOLE AT THE CENTRE OF THE PLATE\n\nPoor: hole dimensioned 40 from left, 25 from bottom.\n  Plate changed to 120 x 50 -> hole is still at 40.\n  It is no longer in the centre.\n\nGood: draw a diagonal construction line, add a\n  midpoint constraint between hole centre and line.\n  Plate changed to 120 x 50 -> hole moves to 60.\n  It stays in the centre without any edit.\n\nBest start: draw a centre rectangle on the origin.\n  The origin is then the middle of the plate.",
+      "practice": "In FreeCAD (Sketcher workbench) or any 3D CAD, sketch an 80 x 50 rectangle centred on the origin with a 20 mm circle at the origin. Add constraints until the sketch is fully defined. Change 80 to 120 and confirm that the circle is still at the centre.",
+      "quiz": [
+        {
+          "q": "What does \"fully defined\" (fully constrained) mean for a sketch?",
+          "options": [
+            "Every size and position is fixed, so nothing can be dragged",
+            "The sketch has more constraints than needed",
+            "The sketch has only dimensions and no geometric constraints",
+            "The sketch has been extruded into a solid"
+          ],
+          "answer": 0,
+          "why": "A fully defined sketch has zero degrees of freedom. It cannot change by accident, and it changes only when you edit a dimension."
+        },
+        {
+          "q": "Interview question: what is design intent?",
+          "options": [
+            "Choosing the colour and material of the part",
+            "Drawing the part as fast as possible",
+            "Keeping the number of features as high as possible",
+            "Planning constraints and dimensions so the model updates correctly when sizes change"
+          ],
+          "answer": 3,
+          "why": "Design intent is how the model should behave on a change. Good constraints, such as symmetry, keep the design correct after edits."
+        },
+        {
+          "q": "A hole must always stay at the centre of a plate whose length may change. Which is the best method?",
+          "options": [
+            "Dimension the hole from the left edge with a fixed value",
+            "Use a midpoint or symmetric constraint to the plate edges or origin",
+            "Leave the hole under-defined and drag it when needed",
+            "Fix the hole in place with a Fix (Lock) constraint"
+          ],
+          "answer": 1,
+          "why": "A symmetric or midpoint constraint recalculates the position when the plate changes. A fixed dimension or Fix constraint does not."
+        }
+      ]
+    },
+    {
+      "id": "cad-09",
+      "level": "Intermediate",
+      "title": "Part Modelling Features",
+      "intro": "Parts are built like in a workshop: start with a base block or bar, then add and remove material. This lesson explains every common feature, what it needs as input, its name in different software and the best order of work.",
+      "points": [
+        "Extrude pushes a closed sketch straight along a direction to add material (Extruded Boss/Base in SolidWorks, Pad in FreeCAD) or to remove it (Extruded Cut, Pocket). End conditions: a set distance (blind), through all, up to a face, or mid-plane, which extrudes equally on both sides.",
+        "Revolve turns a sketch around an axis to make turned parts such as shafts, pulleys and bushes. It needs a closed profile and a centre line, and the profile must not cross the axis. Sketch only half of the cross-section.",
+        "Sweep moves a profile along a path, for example a pipe or a spring; it needs two sketches, profile and path. Loft blends between two or more profiles on different planes, for example a square duct changing to a round one. Both usually need reference planes (datum planes) created at an offset or angle to hold the extra sketches.",
+        "The hole tool (Hole Wizard in SolidWorks, Hole in FreeCAD and Inventor) makes standard holes from tables: simple, counterbore (flat-bottomed recess for a socket head screw), countersink (cone for a flat head screw) and tapped. Example for an M10 bolt: clearance hole 11 mm (medium fit); tapping drill for M10 x 1.5 is 8.5 mm.",
+        "Finishing features: Fillet rounds an edge and Chamfer bevels it. Shell hollows a solid, leaving a wall of given thickness with chosen faces open (Thickness in FreeCAD). Rib adds a thin support wall from an open sketch. Draft tapers faces so a moulded or cast part can leave the mould.",
+        "Do not repeat work. Linear Pattern copies a feature in rows; Circular Pattern (Polar Pattern in FreeCAD) copies it around an axis, such as 6 bolt holes on a flange; Mirror copies across a plane. Model one half of a symmetrical part and mirror it.",
+        "A good order: base feature, main bosses and cuts, holes, patterns, then draft, then fillets and chamfers last. Small cosmetic fillets early in the tree become parents of later features and cause rebuild errors. If a part will be shelled, fillet the outside corners before the shell so that the wall stays uniform."
+      ],
+      "example": "MODEL A FLANGE: 120 dia x 12 thick, hub 60 dia x 40 long,\nbore 30 dia, six 11 dia holes on a 90 pitch circle\n\nMethod A (revolve - best for turned parts)\n1. Sketch on the Front plane: half cross-section,\n   an L shape, with a centre line on the axis.\n   Inner edge at radius 15, hub at 30, flange at 60.\n2. Revolve 360 degrees about the centre line.\n3. Sketch on the flange face: one 11 dia circle,\n   45 from the centre (pitch circle dia 90).\n4. Extruded Cut (Pocket), Through All.\n5. Circular Pattern: 6 instances, 360 degrees,\n   equal spacing -> one hole every 60 degrees.\n6. Fillet 3 mm where hub meets flange.\n7. Chamfer 1 x 45 degrees on the bore edges.\n\nMethod B (extrude)\n1. Circle 120 -> Extrude 12.\n2. Circle 60 on the face -> Extrude 40.\n3. Circle 30 -> Cut, Through All.\n4. Steps 3 to 7 as above.\n\nFEATURE NAMES\nSolidWorks        FreeCAD (Part Design)\nExtruded Boss     Pad\nExtruded Cut      Pocket\nRevolved Boss     Revolution\nRevolved Cut      Groove\nShell             Thickness",
+      "practice": "Model the flange from the example in FreeCAD (Part Design workbench) or a student edition, using Method A. Then edit the pattern from 6 holes to 8 and the bore from 30 to 35 and check that the model rebuilds without errors.",
+      "quiz": [
+        {
+          "q": "Which feature is the most suitable to model a stepped shaft?",
+          "options": [
+            "Revolve of a half cross-section about a centre line",
+            "Loft between two rectangles",
+            "Shell of a solid block",
+            "Sweep of a circle along a spiral"
+          ],
+          "answer": 0,
+          "why": "A shaft is a body of revolution. One sketch of half the section revolved about the axis gives all steps in a single feature."
+        },
+        {
+          "q": "What is the difference between a sweep and a loft?",
+          "options": [
+            "A sweep removes material; a loft adds material",
+            "A sweep needs no sketch; a loft needs one sketch",
+            "A sweep moves one profile along a path; a loft blends between two or more different profiles",
+            "A sweep is only for sheet metal; a loft is only for plastics"
+          ],
+          "answer": 2,
+          "why": "Sweep = profile + path (a pipe). Loft = several profiles on different planes joined smoothly (a square-to-round duct)."
+        },
+        {
+          "q": "Why are small fillets and chamfers normally added at the end of the feature tree?",
+          "options": [
+            "Because the software does not allow fillets earlier",
+            "So later features do not depend on them, which avoids rebuild errors and makes them easy to suppress",
+            "Because fillets make the part weaker if added early",
+            "Because fillets can only be applied after a shell"
+          ],
+          "answer": 1,
+          "why": "Features that reference fillet edges become their children. Keeping cosmetic features last keeps the tree stable and easy to edit."
+        }
+      ]
+    },
+    {
+      "id": "cad-10",
+      "level": "Intermediate",
+      "title": "Assembly Modelling",
+      "intro": "Real products are assemblies of many parts. An assembly file positions parts relative to each other, checks that they fit and move correctly, and produces the bill of materials. This lesson covers mates, degrees of freedom and the two design approaches.",
+      "points": [
+        "An assembly file does not copy the parts; it links to the part files and stores how they are positioned. If a part file changes, the assembly updates. For this reason part files must not be renamed or moved carelessly: the links will break.",
+        "A free rigid body has 6 degrees of freedom (DOF): it can move along X, Y and Z and rotate about X, Y and Z. Mates (SolidWorks), constraints (Inventor, CATIA, Creo) or joints (Fusion 360, FreeCAD Assembly) remove these freedoms. The first part is fixed (grounded) and the others are mated to it.",
+        "Common mates: Coincident puts two faces or edges in the same plane or line. Concentric lines up two cylindrical axes. Parallel, Perpendicular, Tangent, Distance and Angle do what their names say. Remove only the freedoms that should be removed: a wheel must keep its rotation, a bolt can be fully fixed.",
+        "Bottom-up design: model every part separately, then bring them into the assembly and mate them. It is simple and suits standard and bought-out parts. Top-down design: start in the assembly with a layout or skeleton sketch, and create parts in context so that they take sizes from each other. It suits new products where parts must match.",
+        "A sub-assembly is a group of parts treated as one unit inside a bigger assembly, such as a gearbox inside a machine. Sub-assemblies match how the product is built on the shop floor, keep the tree short and let several engineers work at the same time.",
+        "Checks before release: interference detection finds places where solid parts overlap; clearance check finds gaps that are too small; moving the mechanism by dragging checks for collisions. An exploded view pulls the parts apart along their assembly direction to show the order of assembly.",
+        "The bill of materials (BOM) is the table of everything in the assembly: item number, part number, description, material and quantity. It is generated from the model, so it is correct only if each part file has its properties filled in. Purchase and stores work from the BOM."
+      ],
+      "example": "DEGREES OF FREEDOM: SHAFT IN A BEARING BLOCK\n\nStep                                  DOF left on shaft\nShaft inserted, no mates                      6\nConcentric: shaft dia to bore                 2\n  (removes 2 translations, 2 rotations;\n   shaft can still slide and spin)\nCoincident: shaft shoulder to block face      1\n  (removes the slide along the axis)\nResult: only rotation about the axis is left.\nThat is correct for a rotating shaft: 6 - 4 - 1 = 1\n\nBOTTOM-UP ASSEMBLY PROCEDURE\n1. New assembly. Insert the base part first.\n   It is fixed (grounded) at the origin.\n2. Insert the next part near its final place.\n3. Add mates in the order of real assembly.\n4. Drag the part to see which freedoms remain.\n5. Add fasteners from the standard library\n   (Toolbox in SolidWorks, Fasteners in FreeCAD).\n6. Run interference detection. Fix every clash.\n7. Create an exploded view and the BOM.\n\nSAMPLE BOM\nItem  Part No.   Description       Material   Qty\n1     BB-001     Bearing block     FG 200     1\n2     SH-002     Shaft 25 dia      EN8        1\n3     STD-M8     Hex bolt M8 x 30  8.8        4",
+      "practice": "Model three simple parts: a base plate with a 20 mm hole, a 20 mm pin with a head, and a washer. Assemble them bottom-up in FreeCAD (Assembly workbench) or a student edition so that the pin can only rotate. Run an interference check and make an exploded view.",
+      "quiz": [
+        {
+          "q": "How many degrees of freedom does an unconstrained part have in an assembly?",
+          "options": [
+            "3: translations along X, Y and Z only",
+            "4: two translations and two rotations",
+            "12: six for each end of the part",
+            "6: three translations and three rotations"
+          ],
+          "answer": 3,
+          "why": "A rigid body in space can move along three axes and rotate about three axes, giving six degrees of freedom."
+        },
+        {
+          "q": "Interview question: what is the difference between bottom-up and top-down assembly design?",
+          "options": [
+            "Bottom-up starts from the largest part; top-down from the smallest",
+            "Bottom-up is for 2D drawings; top-down is for 3D models",
+            "Bottom-up uses mates; top-down uses no mates at all",
+            "Bottom-up: parts are modelled separately and then mated. Top-down: parts are created in the assembly from a shared layout"
+          ],
+          "answer": 3,
+          "why": "Bottom-up assembles existing parts. Top-down drives part geometry from the assembly or a skeleton sketch so that parts always match."
+        },
+        {
+          "q": "A concentric mate is applied between a shaft and a hole. Which freedoms does the shaft still have?",
+          "options": [
+            "None; it is fully fixed",
+            "Sliding along the axis and rotating about the axis",
+            "Only sliding sideways",
+            "All six freedoms"
+          ],
+          "answer": 1,
+          "why": "Concentric removes two translations and two rotations. Movement along the common axis and spin about it remain until another mate is added."
+        }
+      ]
+    },
+    {
+      "id": "cad-11",
+      "level": "Intermediate",
+      "title": "Production Drawings from 3D Models",
+      "intro": "The shop floor, the vendor and the quality inspector still work from a 2D drawing. This lesson shows how to turn a 3D model into a complete production drawing and how revisions are controlled.",
+      "points": [
+        "A detail (part) drawing has everything needed to make and inspect one part. An assembly drawing shows how parts go together, with balloons and a BOM, and only the overall and fitting dimensions. Views are generated from the model and are associative: when the model changes, the views and dimensions update.",
+        "Start with the base (front) view, then add projected views by dragging from it: the software places them by first-angle or third-angle rules according to the sheet setting. Set this to first angle for Indian customers. Add an isometric view in a corner to help the reader, and keep the number of views to the minimum needed.",
+        "Extra views: a section view is made by drawing a cutting line across a view. A detail view enlarges a small area, marked by a circle and a letter and titled for example DETAIL B, SCALE 5:1. A broken view shortens a long uniform part such as a shaft. An auxiliary view shows an inclined face in true shape.",
+        "A complete part drawing gives: all size and position dimensions, tolerances on functional dimensions, a general tolerance note for the rest (for example ISO 2768-m), surface roughness, material and its grade, heat treatment or coating, thread details, a note to remove sharp edges, and the quantity.",
+        "In an assembly drawing each part gets a balloon: a circle with an item number and a leader to the part. The number matches the item number in the BOM table, which is usually placed above the title block. Balloons are arranged in neat rows or columns and their leaders must not cross.",
+        "Revision control: a released drawing is never changed silently. Each change goes through an engineering change request or note (ECR or ECN), the revision is raised (A, B, C or 00, 01, 02), and the revision table records what changed, the date and who approved it. The shop floor must use only the latest revision; old prints are withdrawn."
+      ],
+      "example": "STEPS TO MAKE A PART DRAWING\n1. New drawing -> choose template (A3, first angle).\n2. Place the base view. Choose the scale (1:1, 1:2).\n3. Add projected views: top below, left on the right.\n4. Add a section view if there are internal features.\n5. Add a detail view for small grooves or radii.\n6. Add centre lines and centre marks.\n7. Dimension: overall sizes, then features, then holes.\n8. Add tolerances, fits and surface roughness.\n9. Add notes. Fill in the title block. Check. Save PDF.\n\nTYPICAL NOTES\n1. ALL DIMENSIONS ARE IN MM.\n2. GENERAL TOLERANCES AS PER ISO 2768-m.\n3. REMOVE ALL SHARP EDGES AND BURRS.\n4. MATERIAL: EN8. HARDEN AND TEMPER.\n\nISO 2768-m (MEDIUM) LINEAR TOLERANCES\nSize range (mm)        Tolerance\n0.5 up to 6            +/-0.1\nover 6 up to 30        +/-0.2\nover 30 up to 120      +/-0.3\nover 120 up to 400     +/-0.5\n\nREVISION TABLE\nRev  Description                 Date        Appd\nA    First release               02-01-2026  RK\nB    Bore 30 changed to 30 H7    15-02-2026  RK",
+      "practice": "Make a production drawing of the flange from the part modelling lesson (FreeCAD TechDraw workbench or a student edition): front view as a full section, top view, an isometric view, all dimensions, the four typical notes, a filled title block and a revision table at revision A.",
+      "quiz": [
+        {
+          "q": "A drawing has the note \"General tolerances as per ISO 2768-m\". What is the tolerance on an untoleranced dimension of 50 mm?",
+          "options": [
+            "+/-0.1 mm",
+            "+/-0.5 mm",
+            "+/-0.3 mm",
+            "+/-0.05 mm"
+          ],
+          "answer": 2,
+          "why": "In the medium class, sizes over 30 up to 120 mm have a general tolerance of +/-0.3 mm. 50 mm falls in that range."
+        },
+        {
+          "q": "What is the purpose of a detail view?",
+          "options": [
+            "To show a small area of a view at a larger scale so it can be dimensioned clearly",
+            "To show the inside of the part by cutting it",
+            "To show how parts are assembled",
+            "To show the true shape of an inclined face"
+          ],
+          "answer": 0,
+          "why": "A detail view enlarges a circled region, for example a groove, and is labelled with a letter and its own scale."
+        },
+        {
+          "q": "Interview question: a dimension on a released drawing must be changed. What is the correct procedure?",
+          "options": [
+            "Edit the PDF and send it to the vendor quickly",
+            "Raise a change request, update the model and drawing, raise the revision and record it in the revision table",
+            "Correct the old print by hand on the shop floor",
+            "Create a new drawing with a new number and keep both active"
+          ],
+          "answer": 1,
+          "why": "Released drawings change only through revision control, so that everyone works to the same latest revision and the change is traceable."
+        }
+      ]
+    },
+    {
+      "id": "cad-12",
+      "level": "Intermediate",
+      "title": "Limits, Fits and Tolerances",
+      "intro": "No machine can make a part to an exact size, so the designer states how much variation is allowed. This lesson explains tolerance, the hole-basis system, the three kinds of fit and how to read a callout such as 25 H7/g6 (IS 919 / ISO 286).",
+      "points": [
+        "Basic (nominal) size is the design size, for example 25 mm. The limits are the largest and smallest sizes allowed. Tolerance = upper limit - lower limit. It is always positive. Upper deviation = upper limit - basic size; lower deviation = lower limit - basic size. A tighter tolerance costs more to make, so give only what the function needs.",
+        "A fit is the relation between a hole and a shaft before assembly. Clearance fit: the shaft is always smaller than the hole, so it can slide or rotate. Interference fit: the shaft is always bigger, so it is pressed or shrunk in. Transition fit: either a small clearance or a small interference can result; used for accurate location.",
+        "In a callout such as 25 H7, the letter is the fundamental deviation: the position of the tolerance zone relative to the basic size. Capital letters are for holes, small letters for shafts. The number is the tolerance grade (IT grade): a smaller number means a tighter tolerance. H holes have lower deviation zero; h shafts have upper deviation zero.",
+        "Hole-basis system: the hole is kept as H and the shaft letter is changed to get the fit, for example H7/g6, H7/k6, H7/p6. It is preferred because holes are made with fixed-size tools such as drills and reamers, while a shaft can be turned or ground to any size. Shaft-basis (h shaft) is used when one bright bar carries many different fits.",
+        "Allowance is the intentional difference between the hole and shaft at their maximum material limits: smallest hole minus largest shaft. It is the minimum clearance (positive) or the maximum interference (negative). Do not confuse it with tolerance, which is the permitted variation of one part.",
+        "Surface roughness is given as Ra, the average height of the surface irregularities in micrometres. The basic symbol looks like a tick mark. A tick with a bar closing its top means the surface must be machined; a tick with a small circle means no material may be removed. Typical Ra: about 3.2 for general turning, 0.8 for fine turning or grinding, 0.2 or less for lapped surfaces."
+      ],
+      "example": "WORKED EXAMPLE: 25 H7/g6  (IS 919 / ISO 286)\nFrom the tables for sizes over 18 up to 30 mm:\n  H7 hole : +0.021 / 0\n  g6 shaft: -0.007 / -0.020\n\nHole  max = 25 + 0.021 = 25.021\nHole  min = 25 + 0     = 25.000\nShaft max = 25 - 0.007 = 24.993\nShaft min = 25 - 0.020 = 24.980\n\nHole tolerance  = 25.021 - 25.000 = 0.021\nShaft tolerance = 24.993 - 24.980 = 0.013\nMin clearance = hole min - shaft max\n              = 25.000 - 24.993 = 0.007\nMax clearance = hole max - shaft min\n              = 25.021 - 24.980 = 0.041\nBoth are positive -> CLEARANCE fit (close running).\nAllowance = 0.007 mm\n\nSAME HOLE, OTHER SHAFTS (25 mm)\nShaft  Deviations       Result            Fit\ng6     -0.007/-0.020    clear 0.007-0.041 clearance\nk6     +0.015/+0.002    clear 0.019 to    transition\n                        interf 0.015\np6     +0.035/+0.022    interf 0.001-0.035 interference\n\nTYPICAL USES\nH7/g6 sliding and running parts, spigots\nH7/k6 gears and pulleys located on shafts with a key\nH7/p6 bushes pressed into housings",
+      "practice": "For 50 H7/g6 use these table values for sizes over 30 up to 50 mm: H7 = +0.025 / 0 and g6 = -0.009 / -0.025. Calculate the four limits, both tolerances, the minimum and maximum clearance, and name the type of fit. (Answers: 0.009 and 0.050, clearance.)",
+      "quiz": [
+        {
+          "q": "For 25 H7/g6 the hole is 25.000 to 25.021 and the shaft is 24.980 to 24.993. What is the maximum clearance?",
+          "options": [
+            "0.007 mm",
+            "0.021 mm",
+            "0.028 mm",
+            "0.041 mm"
+          ],
+          "answer": 3,
+          "why": "Maximum clearance = largest hole - smallest shaft = 25.021 - 24.980 = 0.041 mm."
+        },
+        {
+          "q": "Interview question: why is the hole-basis system preferred over the shaft-basis system?",
+          "options": [
+            "Holes are made with fixed-size tools like reamers, and it is easier to adjust the shaft size by turning or grinding",
+            "Holes are always more accurate than shafts",
+            "Shafts cannot be given a tolerance",
+            "The shaft-basis system is not allowed by BIS"
+          ],
+          "answer": 0,
+          "why": "Keeping the hole standard means fewer reamers and plug gauges are needed. The shaft is easy to machine to any size to get the required fit."
+        },
+        {
+          "q": "In a fit, the smallest shaft is still larger than the largest hole. What type of fit is it?",
+          "options": [
+            "Clearance fit",
+            "Transition fit",
+            "Interference fit",
+            "Running fit"
+          ],
+          "answer": 2,
+          "why": "If the shaft is always bigger than the hole, there is always interference, so the parts must be pressed or shrunk together."
+        }
+      ]
+    },
+    {
+      "id": "cad-13",
+      "level": "Advanced",
+      "title": "Geometric Dimensioning and Tolerancing (GD&T)",
+      "intro": "Size tolerances cannot say how flat, straight or accurately positioned a feature must be. GD&T is the symbol language that does this (ASME Y14.5 and ISO 1101). It is one of the most asked topics in design engineer interviews.",
+      "points": [
+        "A datum is a theoretically exact plane, axis or point from which measurements are made. The real surface used to set it up is the datum feature, marked with a letter in a box. Three datums at right angles fix a part completely, following the 3-2-1 rule: the primary datum touches at 3 points, the secondary at 2 and the tertiary at 1.",
+        "The feature control frame is a box read from left to right: first the characteristic symbol, then the tolerance value (with a diameter symbol if the zone is cylindrical, and any modifier), then the datum letters in order: primary, secondary, tertiary. A basic dimension, written in a box, is a theoretically exact size with no tolerance of its own.",
+        "The 14 traditional characteristics fall in 5 groups. Form: straightness, flatness, circularity, cylindricity. Orientation: parallelism, perpendicularity, angularity. Location: position, concentricity, symmetry. Profile: profile of a line, profile of a surface. Runout: circular runout, total runout. Form tolerances never refer to a datum.",
+        "Maximum material condition (MMC, letter M in a circle) is the size at which the part has the most material: the largest shaft or the smallest hole. Least material condition (LMC, letter L in a circle) is the opposite: the smallest shaft or the largest hole.",
+        "When a position tolerance is given at MMC, the feature gets a bonus tolerance as it departs from MMC. Bonus = actual size - MMC size for a hole. A bigger hole can be further out of place and the bolt will still pass. This accepts more good parts and allows checking with a simple fixed pin gauge.",
+        "Position tolerance defines a zone, usually a cylinder, around the true position given by basic dimensions. The axis of the hole must lie inside it. If the measured centre is off by dx and dy, the diametral position error is 2 x square root of (dx squared + dy squared). The part passes if this is not more than the allowed tolerance."
+      ],
+      "example": "THE 14 CHARACTERISTICS (symbol described in words)\nGroup        Characteristic     Symbol          Datum?\nForm         Straightness       one line          no\n             Flatness           parallelogram     no\n             Circularity        circle            no\n             Cylindricity       circle + 2 lines  no\nOrientation  Parallelism        2 slanted lines   yes\n             Perpendicularity   upside-down T     yes\n             Angularity         angle sign        yes\nLocation     Position           circle + cross    yes\n             Concentricity      2 circles         yes\n             Symmetry           3 short lines     yes\nProfile      Profile of line    open arc          opt\n             Profile of surface closed half-disc  opt\nRunout       Circular runout    one arrow         yes\n             Total runout       two arrows        yes\n\nWORKED EXAMPLE: POSITION AT MMC\nHole: dia 10.0 to 10.2\nFrame: | position | dia 0.1 (M) | A | B | C |\nMMC of hole = 10.0 (smallest hole)\n\nMeasured: hole dia 10.15, centre off by\n          dx = 0.06, dy = 0.08\nPosition error = 2 x sqrt(0.06^2 + 0.08^2)\n               = 2 x 0.10 = dia 0.20\nBonus   = 10.15 - 10.0 = 0.15\nAllowed = 0.1 + 0.15 = dia 0.25\n0.20 is less than 0.25 -> ACCEPT\n(At dia 10.0 only 0.1 is allowed -> it would be rejected)",
+      "practice": "A hole is dia 12.0 to 12.3 with position dia 0.2 at MMC to datums A, B, C. A part measures dia 12.1 with centre errors dx = 0.09 and dy = 0.12. Calculate the position error, the bonus and the allowed tolerance, and decide accept or reject. (Error dia 0.30, allowed dia 0.30: accept.)",
+      "quiz": [
+        {
+          "q": "A hole is dia 10.0 to 10.2 with a position tolerance of dia 0.1 at MMC. What position tolerance is allowed when the hole measures dia 10.2?",
+          "options": [
+            "Dia 0.1",
+            "Dia 0.2",
+            "Dia 0.3",
+            "Dia 10.3"
+          ],
+          "answer": 2,
+          "why": "MMC of the hole is 10.0. At 10.2 the bonus is 10.2 - 10.0 = 0.2, so the allowed tolerance is 0.1 + 0.2 = 0.3."
+        },
+        {
+          "q": "Which group of geometric tolerances never needs a datum reference?",
+          "options": [
+            "Form tolerances: straightness, flatness, circularity, cylindricity",
+            "Location tolerances: position, concentricity, symmetry",
+            "Orientation tolerances: parallelism, perpendicularity, angularity",
+            "Runout tolerances: circular runout and total runout"
+          ],
+          "answer": 0,
+          "why": "Form tolerances control the shape of a single feature by itself, so they are not related to any datum."
+        },
+        {
+          "q": "Interview question: what is the maximum material condition (MMC) of a shaft dimensioned dia 20.0 to 20.1?",
+          "options": [
+            "Dia 20.0, the smallest shaft",
+            "Dia 20.05, the middle size",
+            "Dia 0.1, the tolerance",
+            "Dia 20.1, the largest shaft"
+          ],
+          "answer": 3,
+          "why": "MMC is the size with the most material. For a shaft that is its largest size; for a hole it is the smallest size."
+        }
+      ]
+    },
+    {
+      "id": "cad-14",
+      "level": "Advanced",
+      "title": "Design for Manufacturing: Sheet Metal, Plastics, Casting, Welding",
+      "intro": "A model that looks right on screen may be impossible or costly to make. Design for manufacturing (DFM) means shaping the part to suit the process. This lesson gives the working rules for the processes a design engineer meets most.",
+      "points": [
+        "Sheet metal parts are cut flat and then bent, so the CAD model must unfold into a flat pattern. Metal on the inside of a bend is compressed and on the outside is stretched. The layer that keeps its length is the neutral axis. The K-factor is its position as a fraction of thickness from the inside face, typically 0.3 to 0.5.",
+        "Bend allowance (BA) is the length of the neutral axis in the bend: BA = (pi / 180) x bend angle x (inside radius R + K x thickness T). Flat length = the straight lengths + BA. Rules of thumb: inside bend radius at least equal to the thickness, holes at least 2.5 T + R away from a bend, and bend reliefs where a bend meets an edge.",
+        "Injection-moulded plastic parts need: draft of about 1 to 2 degrees on walls so the part comes out of the mould; uniform wall thickness, because thick sections shrink more and cause sink marks and warping; ribs instead of thick walls for stiffness, with rib thickness about 50 to 60% of the wall; rounded inside corners; and no undercuts unless a side core is justified.",
+        "Castings need draft for pattern removal, generous fillets at inside corners, sections as uniform as possible to avoid shrinkage cavities, and a machining allowance of extra material on surfaces to be machined. The pattern is made larger than the part by the shrinkage allowance. Decide the parting line early.",
+        "For machined parts: an end mill leaves a radius in inside corners, so never ask for sharp internal corners; avoid deep narrow pockets and very small deep holes; use standard drill and thread sizes; give the tool room to reach; and design so the part is finished in as few set-ups as possible.",
+        "A weldment is a structure of plates and sections joined by welding. The weld symbol has an arrow, a reference line and the weld sign; a fillet weld sign is a right-angle triangle. In the AWS system a sign below the reference line means weld on the arrow side and above means the other side. ISO 2553 adds a dashed line: a sign on the solid line means arrow side."
+      ],
+      "example": "WORKED EXAMPLE: FLAT LENGTH OF AN L-BRACKET\nGiven: thickness T = 2, inside radius R = 2,\n       bend angle = 90 deg, K-factor = 0.4,\n       outside leg lengths 50 and 30\n\n1. Bend allowance\n   BA = (pi/180) x 90 x (R + K x T)\n      = 1.5708 x (2 + 0.4 x 2)\n      = 1.5708 x 2.8 = 4.398 mm\n\n2. Straight part of each leg\n   (outside length minus radius and thickness)\n   Leg 1 = 50 - 2 - 2 = 46\n   Leg 2 = 30 - 2 - 2 = 26\n\n3. Flat length = 46 + 26 + 4.398 = 76.398 mm\n   (Simply adding 50 + 30 = 80 would be wrong.)\n\nPLASTIC RIB EXAMPLE\nWall 2.5 mm -> rib about 0.6 x 2.5 = 1.5 mm thick\n\nFILLET WELD EXAMPLE\nLeg length z = 6 mm\nThroat a = 0.707 x 6 = 4.24 mm\n\nIN CAD\nSolidWorks: Sheet Metal -> Base Flange, Edge Flange,\n            Flatten\nFreeCAD:    SheetMetal workbench (add-on) -> Unfold\nSet T, R and K-factor to the values your shop uses.",
+      "practice": "Calculate the flat length of an L-bracket with outside legs 40 and 25 mm, thickness 1.5, inside radius 1.5, bend 90 degrees and K-factor 0.4. Then model it with sheet metal tools in FreeCAD (SheetMetal add-on) or a student edition and compare with the flat pattern. (Answer: 62.299 mm.)",
+      "quiz": [
+        {
+          "q": "What does the K-factor describe in sheet metal design?",
+          "options": [
+            "The ratio of bend radius to bend angle",
+            "The position of the neutral axis as a fraction of the sheet thickness",
+            "The hardness of the sheet material",
+            "The number of bends in the part"
+          ],
+          "answer": 1,
+          "why": "The neutral axis does not change length in bending. K = its distance from the inside face divided by the thickness, usually 0.3 to 0.5."
+        },
+        {
+          "q": "Why should the wall thickness of an injection-moulded plastic part be uniform?",
+          "options": [
+            "Thick sections cool and shrink more, which causes sink marks and warping",
+            "Uniform walls make the part heavier and stronger",
+            "The mould cannot be machined for varying thickness",
+            "Uniform walls remove the need for draft"
+          ],
+          "answer": 0,
+          "why": "Uneven cooling gives uneven shrinkage. That shows up as sink marks, voids and warped parts, so walls are kept even and ribs add stiffness."
+        },
+        {
+          "q": "Interview question: why can a milled pocket not have perfectly sharp internal corners?",
+          "options": [
+            "Sharp corners are not allowed by ISO standards",
+            "CAD software cannot model sharp corners",
+            "The rotating end mill is round, so it always leaves a corner radius equal to the cutter radius",
+            "Sharp corners make the part too heavy"
+          ],
+          "answer": 2,
+          "why": "A round cutter cannot reach into a sharp inside corner. The designer should show a radius, ideally slightly larger than the cutter radius."
+        }
+      ]
+    },
+    {
+      "id": "cad-15",
+      "level": "Advanced",
+      "title": "Surfaces, Configurations, Equations and Automation",
+      "intro": "Senior CAD work is about handling complex shapes and avoiding repeated work. This lesson covers surface modelling, part families through configurations and design tables, equations that link dimensions, and the first steps in design automation.",
+      "points": [
+        "A solid has volume; a surface is a skin with zero thickness. Surface modelling is used when shapes are too free-form for simple solid features: car body panels, bottles, helmets, mouse bodies. You build the faces one by one, trim them, join them into a closed skin and then convert the skin to a solid.",
+        "Main surface tools: extruded, revolved, swept and lofted surfaces, boundary and fill surfaces to close gaps, Trim and Extend to cut and lengthen, Offset to copy at a distance, Knit (Sew or Join in other software) to stitch surfaces together, and Thicken to give a surface a wall thickness.",
+        "Continuity describes how smoothly two surfaces meet. G0 (position): they touch, with a visible sharp edge. G1 (tangent): no sharp edge, but the curvature jumps. G2 (curvature): the curvature also matches, giving a smooth reflection. Visible styled surfaces need G2. Zebra stripes are the usual check: stripes that flow smoothly across the joint indicate G2.",
+        "A configuration is a variation of one part stored in the same file: different sizes, or features suppressed. A design table is a spreadsheet where each row is a configuration and each column a dimension. One model can cover a whole family of bolts or flanges. Other names: family table (Creo), iPart (Inventor), design table (CATIA), Spreadsheet workbench (FreeCAD).",
+        "Equations link dimensions so that one input drives many, for example bore = outside diameter / 2, or number of holes calculated from the length. Named values are called global variables (SolidWorks), user parameters (Inventor, Fusion 360) or spreadsheet cells and expressions (FreeCAD). Name them clearly: Length, Pitch, Wall.",
+        "Design automation is the next step: a program builds the model and drawing from inputs. Options: macros and the VBA or C# API in SolidWorks, AutoLISP in AutoCAD, iLogic in Inventor, Python scripts in FreeCAD. Start by recording a macro for a repeated task, read the recorded code and then add inputs. Scripting plus CAD is a strong combination on a resume."
+      ],
+      "example": "DESIGN TABLE: ONE FLANGE MODEL, FOUR SIZES\nConfig   OD    Bore   Thick   PCD   Holes   HoleDia\nDN25     115   34     16      85    4       14\nDN50     165   61     18      125   4       18\nDN80     200   90     20      160   8       18\nDN100    220   115    20      180   8       18\n(Sample values. Always take real sizes from the\n flange standard you are designing to.)\n\nEQUATIONS: HOLES ALONG A PLATE\nInputs:   Length = 200, Pitch = 40, Edge = 20\nEquation: Holes = (Length - 2 x Edge) / Pitch + 1\n                = (200 - 40) / 40 + 1 = 5\nChange Length to 280:\n          Holes = (280 - 40) / 40 + 1 = 7\nThe linear pattern count is linked to Holes,\nso the model adds two holes by itself.\n\nHOW IT IS TYPED\nSolidWorks: \"Holes\" = (\"Length\" - 2 * \"Edge\")\n                      / \"Pitch\" + 1\nFreeCAD:    (Spreadsheet.Length - 2 *\n            Spreadsheet.Edge) / Spreadsheet.Pitch + 1\n\nFREECAD PYTHON (type in the Python console)\nimport Part\nbox = Part.makeBox(200, 50, 10)\nhole = Part.makeCylinder(5, 10)\nhole.translate(App.Vector(20, 25, 0))\nPart.show(box.cut(hole))",
+      "practice": "In FreeCAD, add a Spreadsheet with cells named Length, Pitch and Edge. Model a plate whose length and hole pattern are driven by these cells using the equation from the example. Change Length from 200 to 280 and check that the hole count changes from 5 to 7.",
+      "quiz": [
+        {
+          "q": "What is the main difference between a surface body and a solid body?",
+          "options": [
+            "A surface can only be flat; a solid can be curved",
+            "A surface has zero thickness and no volume; a solid encloses a volume",
+            "A surface cannot be trimmed; a solid can",
+            "A surface is 2D drafting; a solid is 3D modelling"
+          ],
+          "answer": 1,
+          "why": "A surface is only a skin. It becomes a solid when it is thickened or when a closed set of knitted surfaces is filled."
+        },
+        {
+          "q": "A plate uses the equation Holes = (Length - 2 x Edge) / Pitch + 1 with Edge = 20 and Pitch = 40. How many holes are there when Length = 280?",
+          "options": [
+            "5",
+            "6",
+            "8",
+            "7"
+          ],
+          "answer": 3,
+          "why": "(280 - 2 x 20) / 40 + 1 = 240 / 40 + 1 = 6 + 1 = 7 holes."
+        },
+        {
+          "q": "Interview question: when would you use configurations or a design table?",
+          "options": [
+            "When a part has only one size and will never change",
+            "When you want to convert a solid into a surface",
+            "When you need to run a stress analysis",
+            "When one part comes in many sizes or variants, so a single model covers the whole family"
+          ],
+          "answer": 3,
+          "why": "A design table stores each variant as a row of dimensions. This avoids making and maintaining a separate file for each size."
+        }
+      ]
+    },
+    {
+      "id": "cad-16",
+      "level": "Advanced",
+      "title": "CAE Introduction: Finite Element Analysis for Designers",
+      "intro": "Computer-aided engineering (CAE) tests a design on the computer before metal is cut. The most common tool is finite element analysis (FEA). This lesson explains the steps, how to read the results and where a quick simulation can mislead you.",
+      "points": [
+        "FEA divides the part into many small pieces called elements, joined at points called nodes. This network is the mesh. The software solves simple equations for each element and combines them to get the displacement, strain and stress everywhere. Solid parts usually use tetrahedral elements; thin sheet parts use shell elements; frames use beam elements.",
+        "The steps of a static analysis: 1 prepare the geometry and remove tiny features that do not matter; 2 assign the material (Young's modulus, Poisson's ratio, yield strength); 3 apply constraints (fixtures) where the part is held; 4 apply loads (force, pressure, torque); 5 mesh; 6 solve; 7 study the results and check them.",
+        "Von Mises stress combines the stresses in all directions into one equivalent value. A ductile material such as steel or aluminium is predicted to start yielding when the von Mises stress reaches its yield strength. Factor of safety (FOS) = yield strength / maximum von Mises stress. Brittle materials such as cast iron are checked with the maximum principal stress instead.",
+        "Mesh convergence: a coarse mesh gives an approximate answer. Refine the mesh, especially near fillets and holes, and solve again. When the stress changes by only a few percent between refinements, the result has converged and can be trusted more. Always report the result of the converged mesh.",
+        "Beware of singularities. At a perfectly sharp inside corner, a point load or the edge of a rigid fixture, the stress keeps rising each time the mesh is refined and never converges. That peak is not real. Add the real fillet radius, spread the load over an area and judge the stress a little away from the fixture.",
+        "A quick linear static study assumes small deflections, material that stays elastic and loads applied slowly. A designer may use it to compare design options, find weak areas and remove extra material. Do not use it alone to sign off fatigue life, buckling, impact, large deformation, bolted or welded joint strength or safety-critical parts. Check with a hand calculation and ask an analyst."
+      ],
+      "example": "HAND CHECK FOR AN FEA RESULT: CANTILEVER BRACKET\nFlat bar fixed at one end, load at the free end.\nLength L = 200 mm, width b = 20, thickness h = 10\nLoad F = 200 N. Steel: E = 200000 MPa,\nyield strength = 250 MPa.\n\n1. Bending moment at the fixed end\n   M = F x L = 200 x 200 = 40000 N mm\n2. Second moment of area\n   I = b x h^3 / 12 = 20 x 1000 / 12 = 1666.67 mm^4\n3. Maximum bending stress (y = h / 2 = 5)\n   stress = M x y / I = 40000 x 5 / 1666.67\n          = 120 MPa\n4. Factor of safety = 250 / 120 = 2.08\n5. Tip deflection = F x L^3 / (3 x E x I)\n   = 200 x 8000000 / (3 x 200000 x 1666.67)\n   = 1.6 mm\n\nThe FEA of this bar should show about 120 MPa near\nthe fixed end and about 1.6 mm at the tip. If it\nshows 12 MPa or 1200 MPa, check units, load and\nfixtures before believing it.\n\nUNITS THAT WORK TOGETHER\nmm, N, MPa (N per mm^2), tonne for mass\n\nFREE TOOLS: FreeCAD FEM workbench (CalculiX solver),\nFusion 360 Simulation in the education licence.",
+      "practice": "Model the 200 x 20 x 10 mm steel bar in FreeCAD (FEM workbench) or a student edition. Fix one end face, apply 200 N downward on the other end, mesh and solve. Compare the stress and tip deflection with the hand values. Halve the mesh size and note how much the results change.",
+      "quiz": [
+        {
+          "q": "A steel part has a yield strength of 250 MPa. The FEA shows a maximum von Mises stress of 100 MPa. What is the factor of safety against yielding?",
+          "options": [
+            "0.4",
+            "2.5",
+            "150",
+            "25000"
+          ],
+          "answer": 1,
+          "why": "Factor of safety = yield strength / maximum von Mises stress = 250 / 100 = 2.5."
+        },
+        {
+          "q": "The peak stress at a sharp inside corner keeps increasing every time you refine the mesh. What does this mean?",
+          "options": [
+            "The part will certainly fail at that corner",
+            "The mesh is still too fine and should be made coarser",
+            "It is a stress singularity, not a real value; model the actual fillet radius",
+            "The material properties are wrong"
+          ],
+          "answer": 2,
+          "why": "A perfectly sharp corner has theoretically infinite stress, so the result never converges. Real parts have a radius, which gives a finite stress."
+        },
+        {
+          "q": "Interview question: what is mesh convergence and why is it checked?",
+          "options": [
+            "Refining the mesh until the result stops changing much, to confirm the answer does not depend on mesh size",
+            "Making all elements the same colour in the result plot",
+            "Joining two meshes from different parts into one",
+            "Reducing the number of elements to save time"
+          ],
+          "answer": 0,
+          "why": "A result that still changes a lot with a finer mesh is not reliable. Convergence shows that the numerical error is small."
+        }
+      ]
+    },
+    {
+      "id": "cad-17",
+      "level": "Advanced",
+      "title": "CAM, 3D Printing, File Formats and Data Management",
+      "intro": "A design becomes a product through manufacturing data. This lesson introduces computer-aided manufacturing (CAM) and G-code, 3D printing from STL files, the neutral file formats used to exchange models, and how companies control CAD data with PDM and PLM.",
+      "points": [
+        "A CNC (computer numerical control) machine moves its tool according to a program. CAM software takes the 3D model, lets you choose tools and operations (facing, roughing, finishing, drilling), creates toolpaths, simulates them and a post-processor converts them into G-code for the specific machine controller, such as Fanuc or Siemens.",
+        "Essential G-codes: G00 rapid move (no cutting), G01 straight cut at feed rate, G02 clockwise arc, G03 anticlockwise arc, G21 millimetre units, G90 absolute coordinates, G91 incremental coordinates. Essential M-codes: M03 spindle on clockwise, M05 spindle stop, M06 tool change, M08 coolant on, M09 coolant off, M30 end of program and rewind.",
+        "Other words in a block: X, Y, Z are positions, F is feed rate, S is spindle speed in rev/min, T is tool number. Spindle speed N = 1000 x V / (pi x D), where V is the cutting speed in m/min and D is the cutter or work diameter in mm.",
+        "3D printing (additive manufacturing) builds the part layer by layer. Export the model as STL, which describes the surface with triangles and carries no units or features. A slicer program cuts it into layers and creates the printer G-code. Settings: layer height, infill percentage, supports for overhangs and print orientation. Common processes: FDM (melted filament), SLA (resin), SLS (powder).",
+        "File formats: STEP (.stp, .step) is the standard neutral format for 3D solids and assemblies; use it to send models to other companies. IGES (.igs) is an older neutral format, mostly for surfaces. Parasolid (.x_t) is the kernel format of SolidWorks, NX and Solid Edge. DWG is the AutoCAD native format and DXF is its exchange form, used for laser cutting. Neutral files carry geometry but not the feature tree.",
+        "Product data management (PDM) software keeps CAD files in a central vault. Users check a file out to edit it and check it in again, so two people cannot overwrite each other. It keeps every version and manages revisions and approvals. Product lifecycle management (PLM) is wider: BOMs, change requests, documents and processes for the whole product life. Examples: SOLIDWORKS PDM, Teamcenter, Windchill."
+      ],
+      "example": "TINY CNC MILLING PROGRAM\nCut a 50 x 30 rectangular path, 2 mm deep.\n(Tool centre follows the line; no cutter compensation.)\n\nO1001             (program number)\nG21 G90 G17       (mm, absolute, XY plane)\nT1 M06            (load tool 1: 10 mm end mill)\nS950 M03          (spindle 950 rev/min, clockwise)\nG00 X0 Y0 Z5      (rapid to start, 5 mm above work)\nM08               (coolant on)\nG01 Z-2 F100      (feed down to 2 mm depth)\nG01 X50 F200      (cut along X)\nG01 Y30           (cut along Y)\nG01 X0            (cut back along X)\nG01 Y0            (cut back to the start)\nG00 Z50           (rapid up, clear of the work)\nM09               (coolant off)\nM05               (spindle stop)\nM30               (end of program)\n\nWHERE S950 CAME FROM\nCutting speed V = 30 m/min, cutter D = 10 mm\nN = 1000 x V / (pi x D)\n  = 1000 x 30 / (3.1416 x 10) = 955 -> use 950\n\n3D PRINT LAYERS\nPart height 30 mm, layer height 0.2 mm\nLayers = 30 / 0.2 = 150",
+      "practice": "Write a G-code program on paper to cut a 40 x 40 square path 1 mm deep, starting at X0 Y0, with spindle start, coolant and program end. Then export any part from FreeCAD as STEP and as STL, open both again and note what information each file kept.",
+      "quiz": [
+        {
+          "q": "What is the difference between G00 and G01?",
+          "options": [
+            "G00 starts the spindle; G01 stops it",
+            "G00 is a rapid positioning move without cutting; G01 is a straight cutting move at the programmed feed rate",
+            "G00 cuts an arc; G01 cuts a straight line",
+            "G00 is for millimetres; G01 is for inches"
+          ],
+          "answer": 1,
+          "why": "G00 moves the tool as fast as the machine allows and is never used in the material. G01 moves in a straight line at feed rate F."
+        },
+        {
+          "q": "Interview question: which file format should you use to send a 3D solid model to a vendor who uses different CAD software?",
+          "options": [
+            "STL",
+            "DWG",
+            "PDF",
+            "STEP (.stp or .step)"
+          ],
+          "answer": 3,
+          "why": "STEP is the standard neutral format for exact 3D solids and assemblies. STL is only triangles and DWG is mainly for 2D drawings."
+        },
+        {
+          "q": "A 10 mm end mill must cut at a cutting speed of 30 m/min. What spindle speed is needed, approximately?",
+          "options": [
+            "955 rev/min",
+            "95 rev/min",
+            "300 rev/min",
+            "9550 rev/min"
+          ],
+          "answer": 0,
+          "why": "N = 1000 x V / (pi x D) = 1000 x 30 / (3.1416 x 10) = about 955 rev/min."
+        }
+      ]
+    },
+    {
+      "id": "cad-18",
+      "level": "Advanced",
+      "title": "Portfolio, Certifications and Interview Guide",
+      "intro": "Companies hire design engineers on proof of skill: a portfolio, a CAD test and clear answers on drawing basics. This lesson shows what to put in a portfolio, which certificates have value and how to answer the most common interview questions.",
+      "points": [
+        "A portfolio is a short PDF (8 to 12 pages) or an online folder with 4 to 6 projects. For each project show a rendered view of the model, an exploded assembly view, one complete production drawing with tolerances and GD&T, and three lines on the problem, your decisions and the result. One fully detailed assembly is worth more than twenty simple parts.",
+        "Good fresher projects: a machine vice, screw jack, gear pump, plummer block or a small gearbox with a BOM; a sheet-metal enclosure with a flat pattern; a plastic part with draft and ribs; a part you analysed with FEA and then improved; and one reverse-engineered real object measured with a vernier caliper.",
+        "Vendor certificates: Autodesk Certified User (entry level) and Autodesk Certified Professional for AutoCAD, Inventor and Fusion 360; from Dassault Systemes, CSWA (Certified SOLIDWORKS Associate) and CSWP (Certified SOLIDWORKS Professional). They are issued only by the vendor after its own online exam. They support a resume but do not replace a portfolio.",
+        "On the resume list software with a level and proof: \"SolidWorks: part, assembly, sheet metal, drawings; 6 projects\". Add drawing standards you know (first-angle projection, limits and fits, GD&T basics), and manufacturing exposure (internship, workshop practice). Never list software you cannot use in a test.",
+        "The CAD test is usually a 2D drawing to be modelled in 30 to 60 minutes, sometimes with a mass check. Read all views first, plan the base feature, fully define every sketch, save often and check overall dimensions at the end. Accuracy first, speed second. Practise with timed exercises.",
+        "In the interview, answer with a definition, a reason and an example. If you do not know, say so and explain how you would find out. Expect: first-angle versus third-angle, types of fits, H7/g6, what MMC means, why sketches are fully defined, bottom-up versus top-down, STEP versus IGES, and a walk-through of one portfolio project."
+      ],
+      "example": "TOP INTERVIEW QUESTIONS WITH MODEL ANSWERS\n\nQ1. First angle or third angle?\nA.  First angle: object between observer and plane,\n    top view below the front view. Used in India.\n    Third angle: plane in between, top view above.\n\nQ2. What is tolerance and why give it?\nA.  The permitted variation in size: upper limit minus\n    lower limit. It makes parts interchangeable at\n    a reasonable cost.\n\nQ3. Explain 25 H7/g6.\nA.  Basic size 25 mm, hole-basis clearance fit. Hole\n    25.000 to 25.021, shaft 24.980 to 24.993.\n    Clearance 0.007 to 0.041 mm. For sliding parts.\n\nQ4. What is a fully defined sketch?\nA.  All sizes and positions are fixed by dimensions\n    and constraints. It cannot change by accident.\n\nQ5. What is GD&T and why use it?\nA.  Symbols that control form, orientation, location,\n    profile and runout relative to datums. It states\n    function clearly and allows bonus tolerance.\n\nQ6. How do you reduce the cost of a part?\nA.  Loosen tolerances that are not functional, use\n    standard sizes and tools, fewer set-ups, simpler\n    shape, common material.\n\nQ7. Tell me about a design you made.\nA.  State the need, your concept, key calculations,\n    the CAD work, one mistake and what you learned.",
+      "practice": "Choose one object near you (a table vice, a tap or a mixer jar). Measure it, model it as an assembly of at least 5 parts, make an exploded view, a BOM and one full production drawing with a fit and one GD&T control. Export a 3-page PDF. That is your first portfolio project.",
+      "quiz": [
+        {
+          "q": "Who issues the CSWA and CSWP certificates?",
+          "options": [
+            "Autodesk, the maker of AutoCAD",
+            "The Bureau of Indian Standards",
+            "Dassault Systemes, the maker of SOLIDWORKS, after its own exam",
+            "Any training institute or website that teaches CAD"
+          ],
+          "answer": 2,
+          "why": "CSWA and CSWP are SOLIDWORKS certifications from Dassault Systemes. Only the vendor can issue them; training centres can only prepare you."
+        },
+        {
+          "q": "What makes the strongest portfolio for a fresher design engineer?",
+          "options": [
+            "Fifty simple parts copied from tutorials without drawings",
+            "Only rendered images with no drawings",
+            "A few complete projects, each with a model, an assembly and a production drawing with tolerances",
+            "A list of software names with no project work"
+          ],
+          "answer": 2,
+          "why": "Recruiters look for proof that you can take a design through to a manufacturable drawing. Depth on a few projects shows that."
+        },
+        {
+          "q": "In a timed CAD test, what should you do first?",
+          "options": [
+            "Read all the views and dimensions and plan the base feature before modelling",
+            "Start extruding immediately to save time",
+            "Add fillets and chamfers first",
+            "Skip constraints so that sketching is faster"
+          ],
+          "answer": 0,
+          "why": "Planning avoids rework. A wrong base feature or an under-defined sketch costs far more time than two minutes of reading the drawing."
+        }
+      ]
+    }
+  ]
+}

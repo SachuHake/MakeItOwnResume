@@ -1,0 +1,457 @@
+{
+  "id": "javascript",
+  "title": "JavaScript",
+  "about": "Learn JavaScript from your first variable to closures, async code and the event loop, with real code and interview-style questions in every lesson.",
+  "outcome": [
+    "Write clean JavaScript using variables, functions, arrays and objects",
+    "Make a web page interactive with the DOM and events",
+    "Explain scope, hoisting, closures, this and prototypes in an interview",
+    "Call APIs with fetch and async/await, and handle errors properly",
+    "Solve common interview tasks like debounce, currying and output prediction"
+  ],
+  "lessons": [
+    {
+      "id": "js-01",
+      "level": "Basic",
+      "title": "What JavaScript Is, Variables and Data Types",
+      "intro": "JavaScript is the programming language of the web. In this lesson you learn where it runs, how to store values in variables with let, const and var, and which data types exist. Everything else in the course is built on this.",
+      "points": [
+        "JavaScript runs in every browser and makes pages interactive. With Node.js it also runs outside the browser, on servers. HTML gives structure, CSS gives style, JavaScript gives behaviour.",
+        "A variable is a name that holds a value. Use const when the variable will not be assigned again, and let when it will change. Example: const name = 'Asha'; let age = 22; age = 23;",
+        "var is the old way. It is function-scoped, can be declared twice and causes hidden bugs. let and const are block-scoped: they exist only inside the nearest { }. In modern code use const by default, let when needed, and avoid var.",
+        "There are 7 primitive types: string, number, boolean, undefined, null, bigint and symbol. Everything else (arrays, functions, dates) is an object.",
+        "undefined means a variable was declared but no value was given. null means you set 'no value' on purpose. Example: let x; gives undefined. let y = null; is your own choice.",
+        "typeof tells you the type: typeof 'hi' is 'string', typeof 10 is 'number'. Two famous surprises: typeof null is 'object' (an old bug kept forever) and typeof [] is 'object'. Use Array.isArray(value) to check for an array.",
+        "const stops re-assignment, not change inside an object. const user = { name: 'Ravi' }; user.name = 'Raj'; works. user = {}; gives a TypeError."
+      ],
+      "example": "const company = 'OWNOVA';\nlet experience = 0;\nexperience = 1;              // allowed, let can change\n// company = 'Other';        // TypeError: Assignment to constant variable\n\nlet city;                    // declared, no value\nconsole.log(city);           // undefined\n\nconsole.log(typeof company); // 'string'\nconsole.log(typeof 42);      // 'number'\nconsole.log(typeof 3.5);     // 'number' (no separate float type)\nconsole.log(typeof true);    // 'boolean'\nconsole.log(typeof null);    // 'object'  (famous old bug)\nconsole.log(typeof [1, 2]);  // 'object'\nconsole.log(Array.isArray([1, 2])); // true\n\nconst skills = ['HTML'];\nskills.push('JavaScript');   // allowed: the array is changed, not re-assigned\nconsole.log(skills);         // ['HTML', 'JavaScript']",
+      "practice": "Open the browser console (F12, then Console). Create a const for your name and a let for your age. Change the age, then try to change the name and read the error. Print typeof for five different values.",
+      "quiz": [
+        {
+          "q": "What does typeof null return?",
+          "options": ["'null'", "'object'", "'undefined'", "'number'"],
+          "answer": 1,
+          "why": "typeof null returns 'object'. It is a well-known bug from the first version of JavaScript that was never fixed, to avoid breaking old websites."
+        },
+        {
+          "q": "const list = [1, 2]; list.push(3); What happens?",
+          "options": ["TypeError, because list is const", "The push is ignored silently", "list becomes [1, 2, 3]", "list becomes undefined"],
+          "answer": 2,
+          "why": "const only blocks re-assignment of the variable. The array itself can still be changed, so push works."
+        },
+        {
+          "q": "Which statement about let and var is correct?",
+          "options": ["let is block-scoped, var is function-scoped", "var is block-scoped, let is function-scoped", "Both are block-scoped", "let can be declared twice in the same scope, var cannot"],
+          "answer": 0,
+          "why": "let (and const) live only inside the nearest block { }. var ignores blocks and belongs to the whole function."
+        }
+      ]
+    },
+    {
+      "id": "js-02",
+      "level": "Basic",
+      "title": "Operators, Conditions and Loops",
+      "intro": "Programs make decisions and repeat work. This lesson covers operators, the difference between == and ===, truthy and falsy values, if/else, switch, and the loops you will use every day.",
+      "points": [
+        "Arithmetic operators: + - * / % (remainder) and ** (power). 7 % 2 is 1, so n % 2 === 0 checks for an even number. With a string, + joins text: '5' + 2 is '52', but '5' - 2 is 3 because minus only works on numbers.",
+        "=== compares value and type with no conversion. == converts types first, which gives surprises: '5' == 5 is true, 0 == '' is true, null == undefined is true. Always use === and !== in real code.",
+        "There are 8 falsy values: false, 0, -0, 0n, '' (empty string), null, undefined and NaN. Everything else is truthy, including '0', 'false', [] and {}.",
+        "Logical operators: && (and), || (or), ! (not). They return one of the values, not always true/false. 'a' || 'b' gives 'a'. null || 'guest' gives 'guest'. This is used for default values.",
+        "if / else if / else runs code based on a condition. The ternary is a short if for values: const result = marks >= 35 ? 'Pass' : 'Fail'; Use switch when one value is compared with many fixed cases, and remember break after each case.",
+        "for (let i = 0; i < 5; i++) repeats a known number of times. while repeats until a condition becomes false. for...of gives the values of an array. for...in gives the keys of an object. break stops the loop, continue skips to the next round."
+      ],
+      "example": "console.log('5' + 2);    // '52'  (string join)\nconsole.log('5' - 2);    // 3     (converted to number)\nconsole.log('5' == 5);   // true  (loose, converts type)\nconsole.log('5' === 5);  // false (strict)\n\nconst marks = 72;\nif (marks >= 75) {\n  console.log('Distinction');\n} else if (marks >= 35) {\n  console.log('Pass');       // this line runs\n} else {\n  console.log('Fail');\n}\n\nconst name = '';\nconsole.log(name || 'Guest');   // 'Guest' because '' is falsy\n\nlet sum = 0;\nfor (let i = 1; i <= 5; i++) {\n  if (i === 3) continue;        // skip 3\n  sum += i;\n}\nconsole.log(sum);               // 12  (1 + 2 + 4 + 5)\n\nfor (const skill of ['SQL', 'Java']) {\n  console.log(skill);           // 'SQL' then 'Java'\n}",
+      "practice": "Write a loop from 1 to 30. Print 'Fizz' for multiples of 3, 'Buzz' for multiples of 5, 'FizzBuzz' for multiples of both, and the number otherwise. This is a real interview warm-up question.",
+      "quiz": [
+        {
+          "q": "What is the output of console.log('10' - 5 + '5')?",
+          "options": ["10", "'1055'", "NaN", "'55'"],
+          "answer": 3,
+          "why": "'10' - 5 is the number 5 because minus converts to number. Then 5 + '5' joins as text, giving the string '55'."
+        },
+        {
+          "q": "Which of these values is truthy?",
+          "options": ["[] (an empty array)", "0", "'' (an empty string)", "NaN"],
+          "answer": 0,
+          "why": "Only 8 values are falsy. An empty array is an object, and all objects are truthy, even when empty."
+        },
+        {
+          "q": "Why should you prefer === over == ?",
+          "options": ["=== is faster to type", "== does not work with numbers", "=== compares without type conversion, so there are no surprise results", "== is removed from modern JavaScript"],
+          "answer": 2,
+          "why": "== converts types before comparing, so '5' == 5 and 0 == '' are both true. === checks type and value exactly."
+        }
+      ]
+    },
+    {
+      "id": "js-03",
+      "level": "Basic",
+      "title": "Functions: Declarations, Arrows and Default Parameters",
+      "intro": "A function is a reusable block of code with a name. You will write functions in every program and every interview. This lesson shows the three ways to write them and how parameters and return values work.",
+      "points": [
+        "A function takes inputs (parameters), does work and gives back one result with return. Without return, the result is undefined. Code after return does not run.",
+        "Function declaration: function add(a, b) { return a + b; } Declarations are hoisted, so you can call them before the line where they are written.",
+        "Function expression: const add = function (a, b) { return a + b; }; The function is stored in a variable. It cannot be called before this line.",
+        "Arrow function: const add = (a, b) => a + b; With one expression and no { }, the value is returned automatically. With { } you must write return. One parameter needs no brackets: x => x * 2.",
+        "Default parameters give a value when the argument is missing or undefined: function greet(name = 'Guest') { ... } greet() uses 'Guest'. Note: passing null does not trigger the default, only undefined does.",
+        "Functions are values. You can store them in variables, pass them to other functions and return them. A function passed to another function is called a callback. Example: setTimeout(sayHi, 1000) passes sayHi without calling it.",
+        "A common mistake: sayHi is the function itself, sayHi() calls it. button.addEventListener('click', sayHi()) is wrong because it calls the function immediately and passes its result."
+      ],
+      "example": "console.log(square(4));          // 16 - works: declarations are hoisted\nfunction square(n) {\n  return n * n;\n}\n\nconst double = (n) => n * 2;     // arrow with implicit return\nconsole.log(double(5));          // 10\n\nconst getUser = () => ({ name: 'Asha' });  // wrap an object in ( )\nconsole.log(getUser().name);     // 'Asha'\n\nfunction greet(name = 'Guest', time = 'morning') {\n  return `Good ${time}, ${name}!`;\n}\nconsole.log(greet());                    // 'Good morning, Guest!'\nconsole.log(greet('Ravi', 'evening'));   // 'Good evening, Ravi!'\n\nfunction noReturn() {\n  const x = 5;\n}\nconsole.log(noReturn());         // undefined\n\nfunction runTwice(callback) {    // a function that takes a function\n  callback();\n  callback();\n}\nrunTwice(() => console.log('Hi'));   // 'Hi' printed two times",
+      "practice": "Write a function calculateTotal(price, quantity = 1, taxPercent = 18) that returns the final amount with tax. Write it once as a declaration and once as an arrow function. Test it with 1, 2 and 3 arguments.",
+      "quiz": [
+        {
+          "q": "What does this print?  const f = (a, b = 2) => a * b;  console.log(f(5));",
+          "options": ["NaN", "10", "5", "undefined"],
+          "answer": 1,
+          "why": "b is not passed, so the default value 2 is used. 5 * 2 is 10."
+        },
+        {
+          "q": "sayHi(); const sayHi = function () { console.log('Hi'); };  What happens?",
+          "options": ["Prints 'Hi'", "Prints undefined", "Nothing happens", "ReferenceError: cannot access sayHi before initialization"],
+          "answer": 3,
+          "why": "Only function declarations can be called before their line. A const variable cannot be used before it is initialised, so a ReferenceError is thrown."
+        },
+        {
+          "q": "What does a function return when it has no return statement?",
+          "options": ["undefined", "null", "0", "An empty string"],
+          "answer": 0,
+          "why": "Every function returns something. If you do not return a value, JavaScript returns undefined."
+        }
+      ]
+    },
+    {
+      "id": "js-04",
+      "level": "Basic",
+      "title": "Arrays and Array Methods: map, filter, reduce, find",
+      "intro": "An array is an ordered list of values. Real applications are full of lists: users, products, orders. The methods map, filter, reduce and find are used daily and asked in almost every JavaScript interview.",
+      "points": [
+        "Create an array with [ ]. Indexes start at 0: const a = ['x', 'y']; a[0] is 'x'. a.length gives the count. The last item is a[a.length - 1] or a.at(-1).",
+        "Add and remove: push adds at the end, pop removes from the end, unshift adds at the start, shift removes from the start. These four change the original array.",
+        "map creates a new array of the same length by changing every item: [1, 2, 3].map(n => n * 2) gives [2, 4, 6]. filter creates a new array with only the items that pass a test: [1, 2, 3, 4].filter(n => n % 2 === 0) gives [2, 4].",
+        "find returns the first item that passes the test, or undefined if none does. filter always returns an array, find returns one item. includes checks if a value exists: ['a', 'b'].includes('b') is true.",
+        "reduce turns an array into one value. It takes a function (total, item) and a starting value: [10, 20, 30].reduce((total, n) => total + n, 0) gives 60. The total moves from item to item.",
+        "forEach runs a function for every item but returns undefined, so use it only for side effects like printing. Use map when you need a new array.",
+        "slice(start, end) returns a copy of a part and does not change the array. splice(start, count) removes items and changes the array. sort() compares as text by default, so [10, 9, 1].sort() gives [1, 10, 9]. For numbers use sort((a, b) => a - b)."
+      ],
+      "example": "const employees = [\n  { name: 'Asha',  dept: 'IT',    salary: 90000 },\n  { name: 'Ravi',  dept: 'IT',    salary: 75000 },\n  { name: 'Meena', dept: 'Sales', salary: 60000 }\n];\n\nconst names = employees.map(e => e.name);\nconsole.log(names);              // ['Asha', 'Ravi', 'Meena']\n\nconst itTeam = employees.filter(e => e.dept === 'IT');\nconsole.log(itTeam.length);      // 2\n\nconst meena = employees.find(e => e.name === 'Meena');\nconsole.log(meena.salary);       // 60000\n\nconst total = employees.reduce((sum, e) => sum + e.salary, 0);\nconsole.log(total);              // 225000\n\n// chaining: total salary of the IT team\nconst itTotal = employees\n  .filter(e => e.dept === 'IT')\n  .reduce((sum, e) => sum + e.salary, 0);\nconsole.log(itTotal);            // 165000\n\nconsole.log([10, 9, 1].sort());                  // [1, 10, 9]  text order\nconsole.log([10, 9, 1].sort((a, b) => a - b));   // [1, 9, 10]  number order",
+      "practice": "Make an array of 5 products with name and price. Use filter to get products above 500, map to get only their names, and reduce to get the total price of all products.",
+      "quiz": [
+        {
+          "q": "What is the output of [1, 2, 3, 4].filter(n => n > 2).map(n => n * 10)?",
+          "options": ["[10, 20, 30, 40]", "[3, 4]", "[30, 40]", "[true, true]"],
+          "answer": 2,
+          "why": "filter keeps the items greater than 2, which gives [3, 4]. Then map multiplies each by 10, giving [30, 40]."
+        },
+        {
+          "q": "What is the main difference between map and forEach?",
+          "options": ["forEach is only for objects", "map returns a new array, forEach returns undefined", "map changes the original array, forEach does not", "forEach is faster and returns a new array"],
+          "answer": 1,
+          "why": "map builds and returns a new array from the returned values. forEach only runs the function and returns undefined."
+        },
+        {
+          "q": "What does [5, 1, 10].sort() return?",
+          "options": ["[1, 5, 10]", "[10, 5, 1]", "[5, 1, 10]", "[1, 10, 5]"],
+          "answer": 3,
+          "why": "Without a compare function, sort converts items to text. As text, '1' comes first, then '10', then '5'."
+        }
+      ]
+    },
+    {
+      "id": "js-05",
+      "level": "Intermediate",
+      "title": "Objects, Destructuring, Spread/Rest and JSON",
+      "intro": "Objects group related data as key-value pairs. Modern JavaScript code uses destructuring and the spread operator everywhere, and JSON is the format used by almost every API. This lesson makes you fluent in all of them.",
+      "points": [
+        "An object stores properties: const user = { name: 'Asha', age: 24 }; Read with user.name or user['name']. Use square brackets when the key is in a variable. Add with user.city = 'Pune'; remove with delete user.age;",
+        "Objects and arrays are stored by reference. const b = a; does not copy the object, both names point to the same object. Changing b.name also changes a.name. Also { } === { } is false because they are two different objects.",
+        "Destructuring pulls values into variables: const { name, age } = user; For arrays: const [first, second] = list; You can rename and give defaults: const { name: fullName, city = 'Unknown' } = user;",
+        "Spread (...) expands an array or object. Copy: const copy = { ...user }; Merge: const all = [...a, ...b]; Update without changing the original: const updated = { ...user, age: 25 }; Later keys win.",
+        "Rest (...) collects the remaining items. In parameters: function sum(...nums) { } collects all arguments into an array. In destructuring: const { name, ...others } = user;",
+        "Spread makes a shallow copy. Only the first level is copied. Nested objects are still shared between the copy and the original.",
+        "JSON is a text format for data. JSON.stringify(obj) converts an object to a string. JSON.parse(text) converts a string back to an object. In JSON, keys must be in double quotes, and functions and undefined values are dropped by stringify."
+      ],
+      "example": "const user = { name: 'Asha', age: 24, address: { city: 'Pune' } };\n\nconst { name, age, role = 'Tester' } = user;\nconsole.log(name, age, role);        // 'Asha' 24 'Tester'\n\nconst same = user;                   // same reference, not a copy\nsame.age = 25;\nconsole.log(user.age);               // 25\n\nconst copy = { ...user, age: 30 };   // shallow copy with one change\nconsole.log(user.age, copy.age);     // 25 30\ncopy.address.city = 'Mumbai';        // nested object is shared!\nconsole.log(user.address.city);      // 'Mumbai'\n\nfunction sum(...nums) {              // rest parameter\n  return nums.reduce((t, n) => t + n, 0);\n}\nconsole.log(sum(1, 2, 3));           // 6\n\nconst text = JSON.stringify({ id: 1, ok: true, f: undefined });\nconsole.log(text);                   // '{\"id\":1,\"ok\":true}'\nconst back = JSON.parse(text);\nconsole.log(back.id);                // 1\n\nconsole.log(Object.keys(user));      // ['name', 'age', 'address']",
+      "practice": "Create an object for your resume with name, skills (array) and address (object). Use destructuring to read name and the first skill. Make an updated copy with spread that adds one new skill without changing the original.",
+      "quiz": [
+        {
+          "q": "const a = { x: 1 }; const b = a; b.x = 5; console.log(a.x);  What is printed?",
+          "options": ["5", "1", "undefined", "An error is thrown"],
+          "answer": 0,
+          "why": "Objects are assigned by reference. a and b point to the same object, so a change through b is visible through a."
+        },
+        {
+          "q": "What does const { name, ...rest } = { name: 'Ravi', age: 30, city: 'Pune' } put in rest?",
+          "options": ["['age', 'city']", "{ name: 'Ravi' }", "{ age: 30, city: 'Pune' }", "undefined"],
+          "answer": 2,
+          "why": "The rest pattern collects all properties that were not picked out by name into a new object."
+        },
+        {
+          "q": "Interview question: what kind of copy does { ...obj } make?",
+          "options": ["A deep copy of every level", "A shallow copy: top-level properties are copied, nested objects are shared", "No copy, it is the same reference", "A JSON string"],
+          "answer": 1,
+          "why": "Spread copies only the first level. Nested objects and arrays inside are still the same references as in the original."
+        }
+      ]
+    },
+    {
+      "id": "js-06",
+      "level": "Intermediate",
+      "title": "The DOM and Events",
+      "intro": "The DOM is how JavaScript sees and changes a web page. With it you can read inputs, change text, add elements and react to clicks. This is the core of front-end work and also of test automation tools like Playwright and Selenium.",
+      "points": [
+        "When the browser loads HTML, it builds a tree of objects called the DOM (Document Object Model). Every tag becomes a node. The document object is the entry point.",
+        "Select elements with CSS selectors: document.querySelector('#title') returns the first match or null. document.querySelectorAll('.item') returns a list of all matches. getElementById('title') also works.",
+        "Change content with textContent (safe, plain text) or innerHTML (parses HTML). Never put user input into innerHTML, because it allows script injection (XSS). Change style with element.classList.add('active'), remove and toggle.",
+        "Create elements: const li = document.createElement('li'); li.textContent = 'New'; list.append(li); Remove with li.remove().",
+        "React to user actions with element.addEventListener('click', handler). The handler gets an event object. event.target is the element that was actually clicked. event.preventDefault() stops the default action, for example a form reloading the page.",
+        "Events bubble: a click on a button also fires click handlers on its parents, up to document. event.stopPropagation() stops the bubbling.",
+        "Event delegation uses bubbling: put one listener on the parent instead of one on every child, and check event.target. It uses less memory and also works for children added later."
+      ],
+      "example": "// HTML on the page:\n// <form id=\"todo-form\"><input id=\"task\"><button>Add</button></form>\n// <ul id=\"list\"></ul>\n\nconst form = document.querySelector('#todo-form');\nconst input = document.querySelector('#task');\nconst list = document.querySelector('#list');\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();            // stop the page reload\n  const text = input.value.trim();\n  if (text === '') return;\n\n  const li = document.createElement('li');\n  li.textContent = text;             // safe: treated as plain text\n  list.append(li);\n  input.value = '';\n});\n\n// Event delegation: one listener for all current and future <li>\nlist.addEventListener('click', (event) => {\n  if (event.target.tagName === 'LI') {\n    event.target.classList.toggle('done');\n  }\n});",
+      "practice": "Build a page with a button and a paragraph showing 0. Each click increases the number by 1. Add a Reset button. Then add a list where clicking any item removes it, using only one listener on the <ul>.",
+      "quiz": [
+        {
+          "q": "What does document.querySelector('.card') return when no element matches?",
+          "options": ["undefined", "An empty array", "It throws an error", "null"],
+          "answer": 3,
+          "why": "querySelector returns the first matching element or null. querySelectorAll returns an empty list when nothing matches."
+        },
+        {
+          "q": "Interview question: what is event delegation?",
+          "options": ["Calling preventDefault on every event", "Attaching one listener to a parent and using event.target to handle events from its children", "Attaching the same listener to every child element", "Sending an event from one page to another"],
+          "answer": 1,
+          "why": "Because events bubble up, one listener on the parent can handle clicks on all children, including children added later."
+        },
+        {
+          "q": "Why is textContent safer than innerHTML for showing user input?",
+          "options": ["textContent shows the input as plain text and never runs it as HTML or script", "textContent is faster on mobile only", "innerHTML does not work in modern browsers", "innerHTML cannot show text"],
+          "answer": 0,
+          "why": "innerHTML parses the string as HTML, so harmful markup from a user can run script (XSS). textContent treats everything as text."
+        }
+      ]
+    },
+    {
+      "id": "js-07",
+      "level": "Intermediate",
+      "title": "Scope, Hoisting and Closures",
+      "intro": "These three ideas explain where a variable can be used and how functions remember data. They are the most asked JavaScript interview topics. Once you understand them, many 'strange' outputs become easy to predict.",
+      "points": [
+        "Scope is the area where a variable is visible. Global scope: everywhere. Function scope: inside a function. Block scope: inside { } for let and const. An inner scope can read outer variables, but outer code cannot read inner variables.",
+        "JavaScript uses lexical scope: a function looks up variables where it was written, not where it is called. If a name is not found locally, the engine looks in the outer scope, then the next one, up to global. This is the scope chain.",
+        "Hoisting: before running, the engine registers all declarations. Function declarations are fully hoisted and can be called early. var is hoisted and set to undefined, so reading it early gives undefined, not an error.",
+        "let and const are also hoisted but not initialised. From the start of the block to the declaration line they are in the temporal dead zone (TDZ). Reading them there throws a ReferenceError.",
+        "A closure is a function together with the variables of the scope where it was created. The function keeps access to those variables even after the outer function has finished.",
+        "Closures give private data. In a counter made by createCounter(), the count variable can only be changed through the returned function. Each call to createCounter() makes a new, separate count.",
+        "Classic question: for (var i = 0; i < 3; i++) setTimeout(() => console.log(i), 0); prints 3 3 3, because var makes one shared i and the loop finishes before the timers run. With let, each round gets its own i, so it prints 0 1 2."
+      ],
+      "example": "console.log(a);        // undefined  (var is hoisted)\nvar a = 10;\n\n// console.log(b);     // ReferenceError (temporal dead zone)\nlet b = 20;\n\nfunction createCounter() {\n  let count = 0;                 // private variable\n  return function () {\n    count++;                     // closure remembers count\n    return count;\n  };\n}\nconst counterA = createCounter();\nconst counterB = createCounter();\nconsole.log(counterA());  // 1\nconsole.log(counterA());  // 2\nconsole.log(counterB());  // 1  (its own separate count)\n\nfor (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log('var', i), 0);   // var 3, var 3, var 3\n}\nfor (let j = 0; j < 3; j++) {\n  setTimeout(() => console.log('let', j), 0);   // let 0, let 1, let 2\n}",
+      "practice": "Write a function createBankAccount(balance) that returns an object with deposit(amount), withdraw(amount) and getBalance(). The balance must not be reachable directly from outside. Test that two accounts do not share a balance.",
+      "quiz": [
+        {
+          "q": "console.log(x); let x = 5;  What happens?",
+          "options": ["Prints undefined", "Prints 5", "ReferenceError", "Prints null"],
+          "answer": 2,
+          "why": "let is hoisted but stays in the temporal dead zone until its declaration line. Reading it before that throws a ReferenceError."
+        },
+        {
+          "q": "Interview question: what is a closure?",
+          "options": ["A function that remembers and can use variables from the scope where it was created, even after that scope has finished", "A function that runs only once", "A way to close the browser tab from code", "A loop that ends with break"],
+          "answer": 0,
+          "why": "A closure is the function plus its surrounding (lexical) variables. That is why an inner function can still use the outer function's variables later."
+        },
+        {
+          "q": "for (var i = 0; i < 3; i++) { setTimeout(() => console.log(i), 0); }  What is printed?",
+          "options": ["0 1 2", "0 0 0", "2 2 2", "3 3 3"],
+          "answer": 3,
+          "why": "var creates one shared i for the whole loop. The timers run after the loop has ended, when i is already 3."
+        }
+      ]
+    },
+    {
+      "id": "js-08",
+      "level": "Intermediate",
+      "title": "this, Prototypes and Classes",
+      "intro": "The value of this confuses many developers because it depends on how a function is called. This lesson gives clear rules for this, shows how objects inherit through prototypes, and how the class syntax sits on top of it.",
+      "points": [
+        "this is decided at call time for normal functions. Rule 1: called as a method, obj.show(), this is obj. Rule 2: called plainly, show(), this is undefined in strict mode (or the global object in old non-strict code).",
+        "Rule 3: call, apply and bind set this by hand. fn.call(obj, a, b) calls now with arguments listed. fn.apply(obj, [a, b]) calls now with an array. fn.bind(obj) returns a new function with this fixed, to call later.",
+        "Rule 4: with new, this is the newly created object. Arrow functions are different: they have no own this and use this from the surrounding code. That makes arrows good for callbacks inside methods, and bad as object methods.",
+        "A common bug: const f = user.greet; f(); loses this, because the function is now called plainly. Fix it with user.greet.bind(user) or by calling () => user.greet().",
+        "Every object has a hidden link to another object called its prototype. If a property is not found on the object, JavaScript looks in the prototype, then its prototype, until null. This is the prototype chain, and it is how inheritance works.",
+        "A class is cleaner syntax over prototypes. constructor runs with new. Methods are stored once on the prototype and shared by all instances. extends creates a child class, and super(...) must be called in the child constructor before using this.",
+        "static methods belong to the class itself, not to instances: MathUtil.add(1, 2). Fields starting with # are truly private and cannot be read from outside the class."
+      ],
+      "example": "const user = {\n  name: 'Asha',\n  greet() { return 'Hi ' + this.name; },\n  greetArrow: () => 'Hi ' + this?.name     // arrow: no own this\n};\nconsole.log(user.greet());        // 'Hi Asha'\nconsole.log(user.greetArrow());   // 'Hi undefined' in a module: this is not user\n\nconst loose = user.greet;         // method copied out, this is lost\nconst fixed = user.greet.bind(user);\nconsole.log(fixed());             // 'Hi Asha'\nconsole.log(user.greet.call({ name: 'Ravi' }));   // 'Hi Ravi'\n\nclass Employee {\n  #salary;                        // private field\n  constructor(name, salary) {\n    this.name = name;\n    this.#salary = salary;\n  }\n  describe() { return `${this.name} earns ${this.#salary}`; }\n  static company() { return 'OWNOVA'; }\n}\nclass Manager extends Employee {\n  constructor(name, salary, team) {\n    super(name, salary);          // must come before this\n    this.team = team;\n  }\n  describe() { return super.describe() + ` and leads ${this.team}`; }\n}\nconst m = new Manager('Meena', 90000, 'QA');\nconsole.log(m.describe());        // 'Meena earns 90000 and leads QA'\nconsole.log(Employee.company());  // 'OWNOVA'\nconsole.log(Object.getPrototypeOf(m) === Manager.prototype);  // true",
+      "practice": "Create a class Shape with a method area() that returns 0. Create Rectangle and Circle that extend Shape and override area(). Put three shapes in an array and print each area with a loop.",
+      "quiz": [
+        {
+          "q": "Which statement about arrow functions and this is correct?",
+          "options": ["Arrow functions always have this equal to window", "Arrow functions have no own this; they use this from the surrounding scope", "Arrow functions get this from call and bind", "Arrow functions cannot be used inside classes"],
+          "answer": 1,
+          "why": "An arrow function does not create its own this. It reads this from the place where it was written, and call, apply or bind cannot change it."
+        },
+        {
+          "q": "Interview question: what is the difference between call and bind?",
+          "options": ["call works only with arrays, bind with objects", "There is no difference", "call runs the function immediately with the given this; bind returns a new function to run later", "bind runs the function immediately; call returns a new function"],
+          "answer": 2,
+          "why": "call (and apply) invoke the function right away. bind does not invoke it; it returns a copy with this permanently set."
+        },
+        {
+          "q": "Where are the methods of a class stored?",
+          "options": ["On the class prototype, shared by all instances", "Copied into every instance separately", "In the global scope", "Inside the constructor only"],
+          "answer": 0,
+          "why": "Class methods are placed on ClassName.prototype. Instances find them through the prototype chain, so only one copy exists."
+        }
+      ]
+    },
+    {
+      "id": "js-09",
+      "level": "Advanced",
+      "title": "Asynchronous JavaScript: Callbacks, Promises, async/await",
+      "intro": "Network calls, timers and file reads take time. JavaScript does not wait and block; it continues and handles the result later. This lesson shows the three styles of async code and how to call a real API with fetch.",
+      "points": [
+        "Synchronous code runs line by line and each line waits for the previous one. Asynchronous code starts a task, moves on, and gets the result later. setTimeout(fn, 1000) is the simplest example.",
+        "Callbacks were the first style: pass a function to run when the task is done. Many nested callbacks are hard to read and to handle errors in. This is called callback hell.",
+        "A Promise is an object for a future result. It has three states: pending, fulfilled (success with a value) or rejected (failure with a reason). Once settled, it never changes again.",
+        "Use .then(value => ...) for success, .catch(error => ...) for failure and .finally(() => ...) for cleanup. then returns a new promise, so calls can be chained instead of nested.",
+        "async/await is cleaner syntax over promises. An async function always returns a promise. await pauses that function until the promise settles, without blocking the rest of the program. Handle errors with try/catch.",
+        "fetch(url) returns a promise of a Response. Important: fetch rejects only on network failure. For 404 or 500 it still fulfils, so you must check response.ok. response.json() is also async and needs await.",
+        "Run tasks in parallel with Promise.all([p1, p2]): it gives all results in order, and rejects as soon as one fails. Promise.allSettled waits for all and reports each result. Promise.race settles with the first one to finish. Awaiting in a loop one by one is slower."
+      ],
+      "example": "function wait(ms) {\n  return new Promise((resolve) => setTimeout(resolve, ms));\n}\n\nasync function getUser(id) {\n  try {\n    const response = await fetch(`https://jsonplaceholder.typicode.com/users/${id}`);\n    if (!response.ok) {                       // 404 and 500 do not reject\n      throw new Error('HTTP ' + response.status);\n    }\n    const user = await response.json();\n    return user.name;\n  } catch (error) {\n    console.log('Failed:', error.message);\n    return null;\n  } finally {\n    console.log('Request finished');\n  }\n}\n\nasync function main() {\n  console.log('Start');\n  await wait(500);                            // pause this function only\n  const name = await getUser(1);              // one request\n  const names = await Promise.all([getUser(2), getUser(3)]);  // in parallel\n  console.log(name, names);\n}\nmain();\n\n// The same call with then/catch:\n// fetch(url).then(r => r.json()).then(d => console.log(d)).catch(e => console.log(e));",
+      "practice": "Write an async function that fetches https://jsonplaceholder.typicode.com/posts/1 and prints the title. Add the response.ok check and try/catch. Then fetch posts 1, 2 and 3 together with Promise.all and print all three titles.",
+      "quiz": [
+        {
+          "q": "What does an async function always return?",
+          "options": ["undefined", "The raw value, immediately", "A callback function", "A promise"],
+          "answer": 3,
+          "why": "An async function wraps its return value in a promise. If it returns 5, the caller gets a promise that fulfils with 5."
+        },
+        {
+          "q": "The server answers a fetch call with status 404. What happens?",
+          "options": ["The promise fulfils; response.ok is false and you must check it yourself", "The promise rejects and catch runs", "fetch retries automatically three times", "The browser shows an alert"],
+          "answer": 0,
+          "why": "fetch rejects only when the request itself fails, like no network. An HTTP error status still gives a Response, with ok set to false."
+        },
+        {
+          "q": "Interview question: how does Promise.all behave when one of its promises rejects?",
+          "options": ["It ignores the failed one and returns the rest", "It rejects immediately with that error", "It waits for all and returns an array of statuses", "It returns the first successful result"],
+          "answer": 1,
+          "why": "Promise.all is all-or-nothing: the first rejection rejects the whole result. Use Promise.allSettled when you need every outcome."
+        }
+      ]
+    },
+    {
+      "id": "js-10",
+      "level": "Advanced",
+      "title": "The Event Loop, Microtasks and Macrotasks",
+      "intro": "JavaScript has one main thread, yet it handles timers, clicks and network calls together. The event loop makes this possible. Knowing it lets you predict output order, a favourite topic in senior interviews.",
+      "points": [
+        "JavaScript runs one piece of code at a time on a single call stack. When a function is called it is pushed on the stack, and popped when it returns. Nothing else can run while the stack is busy.",
+        "Slow work like timers, network requests and DOM events is handled by the browser (Web APIs) or by Node.js, outside the stack. When the work is done, its callback is placed in a queue. It does not run immediately.",
+        "There are two kinds of queue. The macrotask (task) queue holds callbacks from setTimeout, setInterval, DOM events and I/O. The microtask queue holds promise callbacks (then, catch, finally), the code after await, and queueMicrotask.",
+        "The event loop rule: 1) run the current synchronous code until the stack is empty, 2) run ALL microtasks, including new ones added meanwhile, 3) the browser may render, 4) take ONE macrotask and run it, then go back to step 2.",
+        "So promise callbacks always run before setTimeout callbacks, even with setTimeout(fn, 0). The 0 means 'as soon as possible after the current code and all microtasks', not 'now'.",
+        "Inside an async function, the code before the first await runs synchronously. Everything after the await is scheduled as a microtask.",
+        "Long synchronous work blocks everything: no clicks, no rendering, no timers. A loop of 5 seconds freezes the page. Break heavy work into chunks or move it to a Web Worker. An endless chain of microtasks can also starve rendering."
+      ],
+      "example": "console.log('A');\n\nsetTimeout(() => console.log('B'), 0);          // macrotask\n\nPromise.resolve().then(() => console.log('C')); // microtask\n\n(async function () {\n  console.log('D');            // runs synchronously\n  await null;\n  console.log('E');            // after await: microtask\n})();\n\nconsole.log('F');\n\n// Output: A D F C E B\n//\n// Step 1, synchronous code:  A, D, F\n// Step 2, all microtasks:    C, E\n// Step 3, one macrotask:     B\n\n// A microtask created inside a microtask still runs before any timer:\nsetTimeout(() => console.log('timer'), 0);\nPromise.resolve()\n  .then(() => console.log('micro 1'))\n  .then(() => console.log('micro 2'));\n// Output: micro 1, micro 2, timer",
+      "practice": "Write code with two setTimeout calls (0 ms and 10 ms), two promise .then callbacks and three console.log lines. Write your predicted output on paper first, then run it and explain every difference using the event loop steps.",
+      "quiz": [
+        {
+          "q": "setTimeout(() => console.log(1), 0); Promise.resolve().then(() => console.log(2)); console.log(3);  What is the output order?",
+          "options": ["1 2 3", "3 1 2", "3 2 1", "2 3 1"],
+          "answer": 2,
+          "why": "Synchronous code runs first (3). Then all microtasks, the promise callback (2). Only then one macrotask, the timer (1)."
+        },
+        {
+          "q": "Which of these goes into the microtask queue?",
+          "options": ["A setTimeout callback", "A click event handler", "A setInterval callback", "A promise .then callback"],
+          "answer": 3,
+          "why": "Promise reactions and code after await are microtasks. Timers and DOM events are macrotasks."
+        },
+        {
+          "q": "Interview question: JavaScript is single-threaded. How can it handle a network call without freezing the page?",
+          "options": ["It creates a new JavaScript thread for every call", "The browser does the waiting outside the call stack and queues the callback; the event loop runs it when the stack is free", "It pauses all other code until the response arrives", "It runs the callback in the middle of other functions"],
+          "answer": 1,
+          "why": "The network work happens in browser APIs. JavaScript continues, and the event loop runs the queued callback later when the stack is empty."
+        }
+      ]
+    },
+    {
+      "id": "js-11",
+      "level": "Advanced",
+      "title": "Modules, Error Handling, Modern Syntax and npm",
+      "intro": "Real projects are split into many files, must survive errors and use packages written by others. This lesson covers ES modules, try/catch and custom errors, optional chaining and nullish coalescing, and the basics of npm.",
+      "points": [
+        "ES modules split code into files. Named export: export function add() {} is imported with the same name in braces: import { add } from './math.js'; A file can have one default export: export default App; imported without braces under any name: import App from './App.js';",
+        "In the browser a module is loaded with <script type=\"module\">. Modules run in strict mode, have their own scope (no accidental globals) and are deferred by default. Older Node.js code uses CommonJS: const fs = require('fs') and module.exports.",
+        "try { } catch (error) { } finally { } handles runtime errors. Code in finally always runs. Create your own errors with throw new Error('message'). error.message has the text, error.name the type and error.stack the trace.",
+        "Custom error classes let callers react by type: class ValidationError extends Error { }. Then check with error instanceof ValidationError. try/catch catches promise rejections only when you await the promise inside the try.",
+        "Optional chaining ?. stops and returns undefined when the left side is null or undefined, instead of throwing: user?.address?.city. It also works for calls and indexes: obj.method?.() and list?.[0].",
+        "Nullish coalescing ?? gives the right side only when the left is null or undefined. It differs from ||, which also replaces 0, '' and false. Example: 0 || 10 is 10, but 0 ?? 10 is 0.",
+        "npm is the package manager of Node.js. npm init -y creates package.json, which lists dependencies (needed to run), devDependencies (needed only to build or test) and scripts. npm install adds packages to node_modules. package-lock.json fixes exact versions. npx runs a package command without a global install."
+      ],
+      "example": "// ----- file: math.js -----\nexport const TAX = 0.18;\nexport function addTax(amount) {\n  if (typeof amount !== 'number') {\n    throw new TypeError('amount must be a number');\n  }\n  return amount + amount * TAX;\n}\nexport default function round(n) { return Math.round(n); }\n\n// ----- file: app.js -----\nimport round, { addTax, TAX } from './math.js';\n\ntry {\n  console.log(round(addTax(1000)));   // 1180\n  addTax('abc');                      // throws\n} catch (error) {\n  console.log(error.name + ': ' + error.message);\n  // 'TypeError: amount must be a number'\n} finally {\n  console.log('done');                // always runs\n}\n\nconst user = { name: 'Asha', settings: { pageSize: 0 } };\nconsole.log(user.address?.city);            // undefined, no error\nconsole.log(user.settings.pageSize || 20);  // 20  (0 is falsy: wrong here)\nconsole.log(user.settings.pageSize ?? 20);  // 0   (only null/undefined replaced)\nconsole.log(user.nickname ?? 'No nickname');  // 'No nickname'\n\n// Terminal:\n//   npm init -y\n//   npm install dayjs            (dependency)\n//   npm install --save-dev jest  (devDependency)\n//   npm test                     (runs the \"test\" script)",
+      "practice": "Create two files: utils.js that exports two named functions and one default function, and main.js that imports and uses all three. Add a function that throws a custom ValidationError and catch it using instanceof.",
+      "quiz": [
+        {
+          "q": "What is the output of console.log(0 ?? 5, 0 || 5)?",
+          "options": ["0 5", "5 5", "0 0", "5 0"],
+          "answer": 0,
+          "why": "?? replaces only null and undefined, so 0 stays 0. || replaces every falsy value, and 0 is falsy, so it gives 5."
+        },
+        {
+          "q": "const user = {}; console.log(user.profile?.email);  What happens?",
+          "options": ["TypeError: cannot read properties of undefined", "Prints null", "Prints an empty string", "Prints undefined"],
+          "answer": 3,
+          "why": "user.profile is undefined, so ?. stops there and the whole expression becomes undefined instead of throwing an error."
+        },
+        {
+          "q": "Interview question: what is the difference between dependencies and devDependencies in package.json?",
+          "options": ["dependencies are free, devDependencies are paid", "devDependencies are installed globally", "dependencies are needed to run the app; devDependencies are needed only for development, like test and build tools", "There is no difference, the names are just labels"],
+          "answer": 2,
+          "why": "Runtime packages go in dependencies. Tools such as test runners, linters and bundlers go in devDependencies and can be skipped in production installs."
+        }
+      ]
+    },
+    {
+      "id": "js-12",
+      "level": "Advanced",
+      "title": "Advanced Patterns and Interview Questions",
+      "intro": "This lesson collects the patterns interviewers ask you to write by hand: debounce, throttle, currying and deep copy. It ends with output-prediction questions that test everything you learned in this course.",
+      "points": [
+        "Debounce delays a function until the user stops triggering it for a given time. Each new call cancels the previous timer. Use it for a search box: call the API only after the user stops typing for 300 ms.",
+        "Throttle lets a function run at most once in a given time, no matter how often it is triggered. Use it for scroll and resize handlers. Short memory aid: debounce waits for silence, throttle keeps a steady rate.",
+        "Currying changes a function with many arguments into a chain of functions with one argument each: add(1, 2, 3) becomes add(1)(2)(3). It works through closures and is used to create pre-configured functions.",
+        "A shallow copy ({ ...obj }, Object.assign, array.slice) copies only the first level; nested objects are shared. A deep copy copies every level. Use structuredClone(obj) for a deep copy. JSON.parse(JSON.stringify(obj)) also works for simple data but loses functions, undefined and turns Date into a string.",
+        "Output facts to remember: typeof NaN is 'number'. NaN === NaN is false, so use Number.isNaN(x). 0.1 + 0.2 === 0.3 is false because of binary floating point; the sum is 0.30000000000000004.",
+        "Coercion facts: [] + [] is '' (empty string). [] + {} is '[object Object]'. '3' * '4' is 12. true + 1 is 2. null + 1 is 1 but undefined + 1 is NaN.",
+        "['1', '2', '3'].map(parseInt) gives [1, NaN, NaN]. map passes (item, index), so parseInt gets the index as the radix: parseInt('2', 1) and parseInt('3', 2) are NaN. Fix: map(Number) or map(s => parseInt(s, 10))."
+      ],
+      "example": "function debounce(fn, delay) {\n  let timer;\n  return function (...args) {\n    clearTimeout(timer);                       // cancel the earlier call\n    timer = setTimeout(() => fn.apply(this, args), delay);\n  };\n}\n\nfunction throttle(fn, limit) {\n  let waiting = false;\n  return function (...args) {\n    if (waiting) return;                       // ignore calls in the gap\n    fn.apply(this, args);\n    waiting = true;\n    setTimeout(() => { waiting = false; }, limit);\n  };\n}\n\nconst search = debounce((text) => console.log('Searching', text), 300);\nsearch('j'); search('ja'); search('java');     // only 'Searching java' after 300 ms\n\nconst add = (a) => (b) => (c) => a + b + c;    // currying\nconsole.log(add(1)(2)(3));                     // 6\nconst add10 = add(4)(6);\nconsole.log(add10(5));                         // 15\n\nconst original = { name: 'Asha', skills: ['SQL'] };\nconst shallow = { ...original };\nconst deep = structuredClone(original);\nshallow.skills.push('Java');                   // changes original too\ndeep.skills.push('HTML');                      // original not touched\nconsole.log(original.skills);                  // ['SQL', 'Java']\n\nconsole.log(typeof NaN, NaN === NaN);          // 'number' false\nconsole.log(0.1 + 0.2 === 0.3);                // false\nconsole.log(['1', '2', '3'].map(parseInt));    // [1, NaN, NaN]",
+      "practice": "Without looking at the lesson, write debounce and throttle from memory. Then write a function sum that works as sum(1)(2)(3)() and returns 6: it keeps collecting numbers until it is called with no argument.",
+      "quiz": [
+        {
+          "q": "A search box calls an API on every key press. You want only one call after the user stops typing. Which technique fits?",
+          "options": ["Throttle", "Debounce", "Currying", "Deep copy"],
+          "answer": 1,
+          "why": "Debounce resets its timer on every call and runs the function only after a quiet period, which is exactly 'after the user stops typing'."
+        },
+        {
+          "q": "What is the output of console.log(typeof NaN, [] + [], true + 1)?",
+          "options": ["'NaN' [] 2", "'number' 0 'true1'", "'number' '' 2", "'undefined' '' 1"],
+          "answer": 2,
+          "why": "NaN is of type 'number'. Two empty arrays convert to empty strings and join to ''. true converts to 1, so true + 1 is 2."
+        },
+        {
+          "q": "const a = { n: { v: 1 } }; const b = { ...a }; b.n.v = 2; console.log(a.n.v);  What is printed and why?",
+          "options": ["1, because spread makes a deep copy", "undefined, because n is not copied", "An error, because a is const", "2, because spread is a shallow copy and the nested object is shared"],
+          "answer": 3,
+          "why": "Spread copies only top-level properties. a.n and b.n point to the same nested object, so the change is seen through both."
+        }
+      ]
+    }
+  ]
+}

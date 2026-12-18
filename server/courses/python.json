@@ -1,0 +1,845 @@
+{
+  "id": "python",
+  "title": "Python: Basic to Advanced",
+  "about": "Learn Python 3 step by step, from your first print() to classes, generators, decorators, testing, concurrency and the interview questions asked for developer, tester and analyst jobs.",
+  "outcome": [
+    "Write and run Python scripts using variables, loops, functions, lists and dictionaries",
+    "Read and write text, CSV and JSON files and handle errors with try/except",
+    "Build classes and use generators, decorators and context managers with confidence",
+    "Test code with pytest, call REST APIs with requests and analyse a CSV with pandas",
+    "Answer common Python interview questions, including output-prediction puzzles"
+  ],
+  "exam": "The recognised certificates are PCEP (entry level) and PCAP (associate level) from the Python Institute. Only that body conducts the exams and issues the certificates; this website does not. This course helps you prepare for the topics.",
+  "lessons": [
+    {
+      "id": "py-01",
+      "level": "Basic",
+      "title": "Getting Started: Install, Run, print and input",
+      "intro": "Python is a simple, readable language used for automation, testing, data analysis and web back ends. This lesson gets Python running on your machine and teaches the first rules every program follows.",
+      "points": [
+        "Python is an interpreted, high-level language. You write plain text in a .py file and the interpreter runs it line by line. There is no separate compile step that you run yourself, which makes it quick to try things.",
+        "Install Python 3 from python.org. On Windows tick the option \"Add python.exe to PATH\". Check it in a terminal with: python --version (on Linux and Mac the command is usually python3).",
+        "There are two ways to run code. The REPL: type python3 in a terminal and you get the >>> prompt, where each line runs at once, good for quick tests. A script: save code in hello.py and run python3 hello.py.",
+        "print() shows values on the screen. It takes many values separated by commas and puts a space between them. Use sep to change the separator and end to change what is printed at the end (the default is a new line).",
+        "input(\"Your name: \") waits for the user to type and always returns a string. To do maths, convert it first: age = int(input(\"Age: \")).",
+        "A comment starts with # and is ignored by Python. Write comments to explain why the code does something, not to repeat what it does.",
+        "Indentation is part of the syntax. The lines inside an if, a loop or a function must be indented by the same amount; the standard is 4 spaces. Wrong indentation gives an IndentationError. Python is also case-sensitive: name and Name are different."
+      ],
+      "example": "# hello.py  -  run with: python3 hello.py\nprint(\"Hello, India!\")             # Hello, India!\nprint(\"Sum:\", 2 + 3)               # Sum: 5\nprint(\"A\", \"B\", \"C\", sep=\"-\")      # A-B-C\nprint(\"No new line\", end=\" | \")\nprint(\"same line\")                 # No new line | same line\n\nname = \"Asha\"      # in a real script: name = input(\"Your name: \")\nage = int(\"24\")    # input() gives a string like \"24\", so convert it\n\nif age >= 18:\n    # these two lines are indented, so they belong to the if\n    print(name, \"can vote\")        # Asha can vote\n    print(\"Next year:\", age + 1)   # Next year: 25\n\nprint(type(age))                   # <class 'int'>\nprint(type(name))                  # <class 'str'>",
+      "practice": "Write a script bill.py that asks for an item name and its price using input(), converts the price to a number, and prints one line such as: Pen costs Rs 10 and with a Rs 5 delivery charge the total is 15.",
+      "quiz": [
+        {
+          "q": "What does input() always return?",
+          "options": [
+            "A string, even when the user types a number",
+            "An integer when the user types digits",
+            "A float when the user types a decimal number",
+            "Nothing, it only shows a message"
+          ],
+          "answer": 0,
+          "why": "input() always returns text (str). You must convert it with int() or float() before doing maths."
+        },
+        {
+          "q": "How does Python know which lines belong inside an if block?",
+          "options": [
+            "By curly braces { }",
+            "By their indentation",
+            "By the keywords begin and end",
+            "By a semicolon at the end of each line"
+          ],
+          "answer": 1,
+          "why": "Python uses indentation, normally 4 spaces, to mark a block. Other languages use braces; Python does not."
+        },
+        {
+          "q": "What is the output of: print(\"A\", \"B\", sep=\"-\")",
+          "options": [
+            "A B",
+            "AB",
+            "A-B",
+            "A-B-"
+          ],
+          "answer": 2,
+          "why": "sep is placed between the values only, so the output is A-B. Without sep the separator is a single space."
+        }
+      ]
+    },
+    {
+      "id": "py-02",
+      "level": "Basic",
+      "title": "Variables, Numbers, Strings and Type Conversion",
+      "intro": "Every program stores and changes data. Here you learn how Python variables work, the number types, and the string tools (slicing, methods, f-strings) that interviewers ask about most often.",
+      "points": [
+        "A variable is a name that points to a value: price = 499. You do not declare a type; Python finds it from the value. Use type(price) to see it. Names use lowercase with underscores, such as total_amount, and cannot start with a digit.",
+        "Main basic types: int (10), float (3.14), str (\"hello\"), bool (True or False) and None, which means no value. Python ints have no fixed size limit, so 2 ** 100 works.",
+        "Operators: + - * work as expected. / always gives a float (7 / 2 is 3.5). // is floor division (7 // 2 is 3). % gives the remainder (7 % 2 is 1). ** is power (2 ** 10 is 1024). Floats are not exact: 0.1 + 0.2 == 0.3 is False.",
+        "A string is a sequence of characters and is immutable, which means it cannot be changed in place. Indexing starts at 0 and -1 is the last character. Slicing is s[start:end] and the end is not included: \"Python\"[1:4] is \"yth\". s[::-1] reverses the string.",
+        "Useful string methods: upper(), lower(), title(), strip() removes spaces at both ends, replace(old, new), split(\",\") gives a list, \"-\".join(list) builds a string, startswith(), find() and len(s). They return a new string; the original is not changed.",
+        "An f-string puts values inside text: f\"{name} pays Rs {total:.2f}\". The part after the colon is the format; .2f means 2 decimal places. This is the modern and preferred way to build messages.",
+        "Type conversion: int(\"42\") gives 42, float(\"3.5\") gives 3.5, str(42) gives \"42\". \"5\" + \"5\" is \"55\" because + joins strings, and \"5\" + 5 is a TypeError. int(\"abc\") raises a ValueError."
+      ],
+      "example": "price = 499            # int\ngst = 18.0             # float\nname = \"ravi kumar\"    # str\n\nprint(7 / 2, 7 // 2, 7 % 2, 2 ** 10)        # 3.5 3 1 1024\ntotal = price + price * gst / 100\nprint(round(total, 2))                       # 588.82\n\nprint(name.title(), len(name))               # Ravi Kumar 10\nprint(name[0], name[-1], name[0:4])          # r r ravi\nprint(name[::-1])                            # ramuk ivar\nprint(name.upper().replace(\"RAVI\", \"R.\"))    # R. KUMAR\nprint(\"  hello \".strip(), \"a,b,c\".split(\",\"))   # hello ['a', 'b', 'c']\nprint(\"-\".join([\"2026\", \"12\", \"18\"]))        # 2026-12-18\n\nprint(f\"{name.title()} pays Rs {total:.2f}\")    # Ravi Kumar pays Rs 588.82\nprint(int(\"42\") + 1, str(42) + \"1\", float(\"3.5\"))   # 43 421 3.5\nprint(\"5\" + \"5\", \"5\" * 3)                    # 55 555\nprint(0.1 + 0.2 == 0.3)                      # False\nprint(type(10), type(10.0), type(True))\n# <class 'int'> <class 'float'> <class 'bool'>",
+      "practice": "Store your full name in a variable. Print it in upper case, print its length, print it reversed, and print only the first name using split(). Then print one f-string: My name is NAME and it has N characters, with your real values in place of NAME and N.",
+      "quiz": [
+        {
+          "q": "What is the output of: print(\"5\" + \"5\")",
+          "options": [
+            "10",
+            "5 5",
+            "A TypeError",
+            "55"
+          ],
+          "answer": 3,
+          "why": "Both values are strings, so + joins them into \"55\". To add numbers, convert first: int(\"5\") + int(\"5\")."
+        },
+        {
+          "q": "What is the output of: print(\"Python\"[1:4])",
+          "options": [
+            "yth",
+            "Pyt",
+            "ytho",
+            "Pyth"
+          ],
+          "answer": 0,
+          "why": "Slicing starts at index 1 (y) and stops before index 4, so it returns the characters at 1, 2 and 3: yth."
+        },
+        {
+          "q": "What are the values of 7 // 2 and 7 % 2?",
+          "options": [
+            "3.5 and 1",
+            "3 and 1",
+            "3 and 0.5",
+            "4 and 1"
+          ],
+          "answer": 1,
+          "why": "// is floor division, so 7 // 2 is 3. % is the remainder, so 7 % 2 is 1."
+        }
+      ]
+    },
+    {
+      "id": "py-03",
+      "level": "Basic",
+      "title": "Conditions and Loops",
+      "intro": "Programs make decisions and repeat work. This lesson covers if/elif/else, the for and while loops, range(), break and continue, and the loop else clause that is a favourite interview question.",
+      "points": [
+        "if checks a condition; elif checks another one only when the earlier ones were False; else runs when none matched. Only the first matching branch runs. Each line ends with a colon and its block is indented.",
+        "Comparison operators are == != < > <= >=. Combine conditions with and, or, not. Empty values are treated as False: 0, \"\", [], {}, None. So \"if my_list:\" means \"if the list is not empty\".",
+        "A for loop goes over the items of a sequence one by one: for city in cities:. It also works on a string (character by character) and on a dictionary (key by key).",
+        "range(n) gives 0 to n-1. range(start, stop) stops before stop. range(start, stop, step) jumps by step, and the step can be negative: list(range(10, 0, -3)) is [10, 7, 4, 1].",
+        "A while loop repeats as long as its condition is True. Something inside the loop must change the condition, otherwise it runs forever (an infinite loop). Use while when you do not know the number of rounds in advance.",
+        "break leaves the loop at once. continue skips the rest of the current round and goes to the next one.",
+        "A loop can have an else block. It runs only when the loop ends normally, that is, without break. It is useful for searches: break when the item is found, and use else for the \"not found\" message. A short if also fits on one line: status = \"Adult\" if age >= 18 else \"Minor\"."
+      ],
+      "example": "marks = 72\nif marks >= 75:\n    grade = \"Distinction\"\nelif marks >= 60:\n    grade = \"First class\"\nelse:\n    grade = \"Pass\"\nprint(grade)                       # First class\n\nfor i in range(1, 6):\n    if i == 2:\n        continue                   # skip 2\n    if i == 5:\n        break                      # stop before printing 5\n    print(i, end=\" \")              # 1 3 4\nprint()\n\nn = 3\nwhile n > 0:\n    print(\"Countdown\", n)          # Countdown 3 / Countdown 2 / Countdown 1\n    n -= 1\n\nfor num in [4, 9, 15]:\n    if num % 7 == 0:\n        print(\"Found a multiple of 7\")\n        break\nelse:\n    print(\"No multiple of 7\")      # No multiple of 7  (no break happened)\n\nage = 20\nstatus = \"Adult\" if age >= 18 else \"Minor\"\nprint(status)                      # Adult\nprint(list(range(10, 0, -3)))      # [10, 7, 4, 1]\n\ntotal = 0\nfor n in range(1, 101):\n    total += n\nprint(total)                       # 5050",
+      "practice": "Write the FizzBuzz program: for the numbers 1 to 20 print Fizz if the number is divisible by 3, Buzz if divisible by 5, FizzBuzz if divisible by both, otherwise the number itself. Check the \"both\" case first.",
+      "quiz": [
+        {
+          "q": "What is the output of: print(list(range(2, 10, 3)))",
+          "options": [
+            "[2, 5, 8, 11]",
+            "[2, 3, 4]",
+            "[2, 5, 8]",
+            "[3, 6, 9]"
+          ],
+          "answer": 2,
+          "why": "range starts at 2 and adds 3 each time, stopping before 10. So the values are 2, 5 and 8."
+        },
+        {
+          "q": "When does the else block of a for loop run?",
+          "options": [
+            "Only when the loop body never runs",
+            "Every time, before the loop starts",
+            "Only when break was used",
+            "Only when the loop finishes without hitting break"
+          ],
+          "answer": 3,
+          "why": "The loop else runs after a normal finish. If break ends the loop, the else block is skipped."
+        },
+        {
+          "q": "What does this print?\nfor i in range(5):\n    if i == 3:\n        break\n    print(i, end=\" \")",
+          "options": [
+            "0 1 2",
+            "0 1 2 3",
+            "0 1 2 4",
+            "1 2 3"
+          ],
+          "answer": 0,
+          "why": "range(5) starts at 0. When i becomes 3 the loop breaks before printing, so only 0 1 2 are printed."
+        }
+      ]
+    },
+    {
+      "id": "py-04",
+      "level": "Basic",
+      "title": "Lists and Tuples",
+      "intro": "Lists and tuples hold many values in order. Lists are the most used data structure in Python, and the difference between a list and a tuple is asked in almost every Python interview.",
+      "points": [
+        "A list is an ordered, changeable collection written in square brackets: cities = [\"Pune\", \"Mumbai\"]. It can hold mixed types and duplicates. len(cities) gives the number of items.",
+        "Indexing and slicing work like strings: cities[0] is the first item, cities[-1] the last, cities[1:3] gives items at index 1 and 2, and nums[::-1] gives a reversed copy. An index that does not exist raises IndexError, but a slice never does.",
+        "Methods that change the list: append(x) adds at the end, insert(i, x) adds at a position, extend(other) adds many, remove(x) deletes the first matching value, pop() removes and returns the last item, sort() sorts in place, reverse() reverses in place.",
+        "Useful helpers: x in nums checks membership, sum(nums), min(nums), max(nums), nums.count(x), nums.index(x). sorted(nums) returns a new sorted list and leaves the original unchanged, while nums.sort() changes the list and returns None.",
+        "Lists are mutable and variables hold references. b = a does not copy; both names point to the same list, so a change through b is seen in a. To get a separate list use a.copy() or a[:].",
+        "A tuple is like a list but immutable: point = (10, 20). You cannot add, remove or change items. A one-item tuple needs a comma: (5,). Use tuples for fixed data such as coordinates or a database row; tuples can also be dictionary keys.",
+        "Unpacking assigns items to names in one step: x, y = point. It also swaps two values without a temp variable: a, b = b, a. Functions use it to return more than one value."
+      ],
+      "example": "cities = [\"Pune\", \"Mumbai\", \"Delhi\"]\ncities.append(\"Chennai\")\ncities.insert(1, \"Nagpur\")\nprint(cities)        # ['Pune', 'Nagpur', 'Mumbai', 'Delhi', 'Chennai']\nprint(cities[0], cities[-1], cities[1:3])   # Pune Chennai ['Nagpur', 'Mumbai']\n\ncities.remove(\"Delhi\")\nlast = cities.pop()\nprint(last, len(cities))                    # Chennai 3\n\nnums = [5, 2, 9, 1]\nprint(sorted(nums), nums)       # [1, 2, 5, 9] [5, 2, 9, 1]\nnums.sort()\nprint(nums, nums[::-1])         # [1, 2, 5, 9] [9, 5, 2, 1]\nprint(sum(nums), min(nums), max(nums), 9 in nums)   # 17 1 9 True\n\na = [1, 2, 3]\nb = a            # same list, not a copy\nc = a.copy()     # a new list\nb.append(4)\nprint(a, c)      # [1, 2, 3, 4] [1, 2, 3]\n\npoint = (10, 20)         # tuple\nx, y = point             # unpacking\nprint(x + y)             # 30\nx, y = y, x              # swap\nprint(x, y)              # 20 10\ntry:\n    point[0] = 99\nexcept TypeError as e:\n    print(e)     # 'tuple' object does not support item assignment",
+      "practice": "Create a list of 6 marks. Print the highest, the lowest and the average. Then remove the lowest mark, sort the rest in descending order with sort(reverse=True) and print the top 3 using a slice.",
+      "quiz": [
+        {
+          "q": "What does this print?\na = [1, 2, 3]\nb = a\nb.append(4)\nprint(len(a))",
+          "options": [
+            "3",
+            "4",
+            "An error",
+            "1"
+          ],
+          "answer": 1,
+          "why": "b = a makes both names point to the same list. Appending through b also changes a, so its length is 4."
+        },
+        {
+          "q": "What is the main difference between a list and a tuple?",
+          "options": [
+            "A list keeps order, a tuple does not",
+            "A tuple can hold only numbers",
+            "A list can be changed after creation, a tuple cannot",
+            "A tuple cannot be indexed"
+          ],
+          "answer": 2,
+          "why": "Both are ordered and indexable. A list is mutable; a tuple is immutable, so its items cannot be added, removed or replaced."
+        },
+        {
+          "q": "What is the output of:\nnums = [10, 20, 30, 40]\nprint(nums[1:3])",
+          "options": [
+            "[10, 20, 30]",
+            "[20, 30, 40]",
+            "[10, 20]",
+            "[20, 30]"
+          ],
+          "answer": 3,
+          "why": "The slice starts at index 1 and stops before index 3, so it returns the items at index 1 and 2: [20, 30]."
+        }
+      ]
+    },
+    {
+      "id": "py-05",
+      "level": "Basic",
+      "title": "Dictionaries and Sets",
+      "intro": "A dictionary stores data as key-value pairs, just like a JSON object from an API. A set stores unique values. Together they solve counting, lookup and duplicate-removal problems very fast.",
+      "points": [
+        "A dictionary maps keys to values: emp = {\"name\": \"Priya\", \"salary\": 45000}. Read with emp[\"name\"], add or change with emp[\"city\"] = \"Pune\", delete with del emp[\"city\"] or emp.pop(\"city\"). Since Python 3.7 a dictionary keeps the order in which keys were added.",
+        "emp[\"phone\"] raises KeyError when the key is missing. emp.get(\"phone\") returns None instead, and emp.get(\"phone\", \"NA\") returns the default you give. Check a key with: \"phone\" in emp.",
+        "Loop over a dictionary with emp.items() to get key and value together, emp.keys() for keys and emp.values() for values. A plain for k in emp: gives the keys.",
+        "Keys must be immutable (hashable): strings, numbers and tuples are fine, a list is not allowed. Keys are unique; assigning to an existing key replaces the old value. Values can be anything, including lists and other dictionaries.",
+        "The counting pattern: count[ch] = count.get(ch, 0) + 1 inside a loop builds a frequency table. It is one of the most common interview coding tasks.",
+        "A set is an unordered collection of unique items: {1, 2, 3}. Duplicates are dropped automatically, so set(my_list) removes duplicates. An empty set is set(), because {} creates an empty dictionary.",
+        "Set operations: a | b is union, a & b is intersection (common items), a - b is difference. Membership tests (x in my_set) and dictionary lookups are very fast even for huge collections, much faster than searching a list."
+      ],
+      "example": "emp = {\"name\": \"Priya\", \"city\": \"Pune\", \"salary\": 45000}\nemp[\"salary\"] = 50000                  # change a value\nemp[\"skills\"] = [\"SQL\", \"Python\"]      # add a new key\nprint(emp[\"name\"], emp.get(\"phone\"), emp.get(\"phone\", \"NA\"))   # Priya None NA\nprint(\"city\" in emp, len(emp))         # True 4\n\ndel emp[\"city\"]\nfor key, value in emp.items():\n    print(key, \"=\", value)\n# name = Priya\n# salary = 50000\n# skills = ['SQL', 'Python']\nprint(list(emp.keys()))                # ['name', 'salary', 'skills']\n\n# count each letter of a word\ncount = {}\nfor ch in \"banana\":\n    count[ch] = count.get(ch, 0) + 1\nprint(count)                           # {'b': 1, 'a': 3, 'n': 2}\n\na = {1, 2, 3, 3}\nb = {3, 4}\nprint(a, a | b, a & b, a - b)          # {1, 2, 3} {1, 2, 3, 4} {3} {1, 2}\nids = [7, 3, 7, 1, 3]\nprint(sorted(set(ids)), len(set(ids)))   # [1, 3, 7] 3\n\norders = {\"Pune\": {\"count\": 2}, \"Delhi\": {\"count\": 5}}\nprint(orders[\"Delhi\"][\"count\"])        # 5",
+      "practice": "Take the sentence \"the cat and the dog and the bird\". Split it into words and build a dictionary that counts how many times each word appears. Print the count of \"the\", then print the unique words using a set.",
+      "quiz": [
+        {
+          "q": "What is the output of:\nd = {\"a\": 1}\nprint(d.get(\"b\"))",
+          "options": [
+            "None",
+            "A KeyError",
+            "0",
+            "b"
+          ],
+          "answer": 0,
+          "why": "get() returns None when the key is missing and no default is given. Only d[\"b\"] would raise a KeyError."
+        },
+        {
+          "q": "What is the output of: print(len({1, 2, 2, 3, 3, 3}))",
+          "options": [
+            "6",
+            "3",
+            "2",
+            "1"
+          ],
+          "answer": 1,
+          "why": "A set keeps only unique values, so it holds 1, 2 and 3. Its length is 3."
+        },
+        {
+          "q": "Which of these can NOT be used as a dictionary key?",
+          "options": [
+            "The string \"id\"",
+            "The tuple (1, 2)",
+            "The list [1, 2]",
+            "The integer 7"
+          ],
+          "answer": 2,
+          "why": "Keys must be immutable (hashable). A list is mutable, so using it as a key raises TypeError: unhashable type."
+        }
+      ]
+    },
+    {
+      "id": "py-06",
+      "level": "Basic",
+      "title": "Functions: Arguments, Return, Scope and Lambda",
+      "intro": "Functions let you name a piece of logic and reuse it. Good functions are the base of clean code, and topics like default arguments, *args and **kwargs come up in almost every interview.",
+      "points": [
+        "Define a function with def, a name, parameters and a colon. The body is indented. Call it with its name and brackets: greet(\"Amit\"). A function does nothing until it is called.",
+        "return sends a value back and ends the function. A function without return gives None. You can return several values separated by commas; they come back as a tuple that you can unpack: lo, hi = min_max(nums).",
+        "A default argument gives a value used when the caller passes nothing: def greet(name, greeting=\"Hello\"). Parameters with defaults must come after the ones without. Keyword arguments let the caller name the parameter: greet(\"Amit\", greeting=\"Namaste\").",
+        "*args collects extra positional arguments into a tuple and **kwargs collects extra keyword arguments into a dictionary. They let a function accept any number of inputs. The names args and kwargs are a convention; the stars do the work.",
+        "Scope: a variable created inside a function is local and does not exist outside it. A function can read a global variable, but to assign to it you must write global name inside the function. Prefer passing values in and returning results.",
+        "A docstring is a string written as the first line of the function body in triple quotes. It explains what the function does and is shown by help(func) and func.__doc__.",
+        "A lambda is a small unnamed function with one expression: square = lambda x: x * x. It is mostly used as a short key, for example sorted(words, key=lambda w: len(w))."
+      ],
+      "example": "def greet(name, greeting=\"Hello\"):\n    \"\"\"Return a greeting for one person.\"\"\"\n    return f\"{greeting}, {name}!\"\n\nprint(greet(\"Amit\"))                        # Hello, Amit!\nprint(greet(\"Amit\", greeting=\"Namaste\"))    # Namaste, Amit!\nprint(greet.__doc__)                        # Return a greeting for one person.\n\ndef total(*args, **kwargs):\n    print(args, kwargs)\n    return sum(args)\n\nprint(total(10, 20, 30, tax=5))\n# (10, 20, 30) {'tax': 5}\n# 60\n\ndef min_max(nums):\n    return min(nums), max(nums)     # returns a tuple\n\nlo, hi = min_max([4, 8, 1])\nprint(lo, hi)                       # 1 8\n\ncount = 0\ndef add_one():\n    global count        # needed to assign to the global variable\n    count += 1\n\nadd_one()\nadd_one()\nprint(count)            # 2\n\nsquare = lambda x: x * x\nprint(square(7))        # 49\n\ndef no_return():\n    pass\n\nprint(no_return())      # None",
+      "practice": "Write a function simple_interest(principal, rate=8, years=1) that returns principal * rate * years / 100. Call it three ways: with only the principal, with all three positional values, and with years=3 as a keyword argument.",
+      "quiz": [
+        {
+          "q": "What does a function return when it has no return statement?",
+          "options": [
+            "0",
+            "An empty string",
+            "It raises an error",
+            "None"
+          ],
+          "answer": 3,
+          "why": "Every function returns something. Without a return statement the value is None."
+        },
+        {
+          "q": "For def f(*args, **kwargs) and the call f(1, 2, x=3), what are args and kwargs?",
+          "options": [
+            "args is (1, 2) and kwargs is {\"x\": 3}",
+            "args is [1, 2, 3] and kwargs is empty",
+            "args is (1, 2, 3) and kwargs is {}",
+            "args is {\"x\": 3} and kwargs is (1, 2)"
+          ],
+          "answer": 0,
+          "why": "*args collects the positional values into a tuple and **kwargs collects the keyword values into a dictionary."
+        },
+        {
+          "q": "What is the output of:\ndef power(base, exp=2):\n    return base ** exp\nprint(power(3), power(2, 3))",
+          "options": [
+            "6 6",
+            "9 8",
+            "9 6",
+            "An error because exp is missing"
+          ],
+          "answer": 1,
+          "why": "power(3) uses the default exp=2, giving 9. power(2, 3) replaces the default, giving 2 ** 3 = 8."
+        }
+      ]
+    },
+    {
+      "id": "py-07",
+      "level": "Intermediate",
+      "title": "Comprehensions, enumerate, zip, sorted and map/filter",
+      "intro": "These tools let you transform and combine data in one clear line instead of a five-line loop. This style is called Pythonic, and interviewers expect you to read and write it.",
+      "points": [
+        "A list comprehension builds a list in one line: [n * n for n in nums]. Add a filter at the end: [n for n in nums if n % 2 == 0]. Read it as: give me this expression, for each item, if the condition is true.",
+        "The same idea works for dictionaries and sets. {name: len(name) for name in names} builds a dictionary and {n % 3 for n in nums} builds a set. Keep comprehensions short; when the logic gets long, a normal loop is easier to read.",
+        "enumerate(items) gives the index and the item together, so you do not need range(len(items)). Use start=1 to count from 1: for i, name in enumerate(names, start=1).",
+        "zip(a, b) pairs items from two or more sequences and stops at the shortest one. dict(zip(keys, values)) builds a dictionary from two lists.",
+        "sorted(items, key=func, reverse=True) returns a new sorted list. The key function tells Python what to compare: key=len sorts by length and key=lambda e: e[1] sorts tuples by their second item. The sort is stable, so equal items keep their original order.",
+        "map(func, items) applies a function to each item and filter(func, items) keeps the items for which the function returns True. Both return lazy objects, so wrap them in list() to see the result. A comprehension can usually do the same job more readably.",
+        "any(...) is True if at least one item is true and all(...) is True only if every item is true. Example: all(m >= 35 for m in marks) checks that the student passed every subject."
+      ],
+      "example": "nums = [1, 2, 3, 4, 5, 6]\nsquares = [n * n for n in nums]\nevens = [n for n in nums if n % 2 == 0]\nprint(squares, evens)       # [1, 4, 9, 16, 25, 36] [2, 4, 6]\n\nnames = [\"asha\", \"ravi\", \"meena\"]\nprint({n: len(n) for n in names})    # {'asha': 4, 'ravi': 4, 'meena': 5}\nprint({n % 3 for n in nums})         # {0, 1, 2}\n\nfor i, name in enumerate(names, start=1):\n    print(i, name)                   # 1 asha / 2 ravi / 3 meena\n\nmarks = [82, 67, 91]\nprint(dict(zip(names, marks)))       # {'asha': 82, 'ravi': 67, 'meena': 91}\n\nemps = [(\"Asha\", 50000), (\"Ravi\", 42000), (\"Meena\", 61000)]\nby_pay = sorted(emps, key=lambda e: e[1], reverse=True)\nprint(by_pay[0])                     # ('Meena', 61000)\nprint(sorted(names, key=len))        # ['asha', 'ravi', 'meena']\n\nprint(list(map(str.upper, names)))            # ['ASHA', 'RAVI', 'MEENA']\nprint(list(filter(lambda n: n > 3, nums)))    # [4, 5, 6]\nprint(any(m > 90 for m in marks), all(m > 70 for m in marks))   # True False\n\nmatrix = [[1, 2], [3, 4]]\nprint([x for row in matrix for x in row])     # [1, 2, 3, 4]",
+      "practice": "Given prices = [120, 999, 450, 60, 1500], use one list comprehension to build a list of the prices above 100 with a 10 percent discount applied. Then sort the items list of (name, price) tuples of your choice by price using key=lambda.",
+      "quiz": [
+        {
+          "q": "What is the output of: print([x * 2 for x in range(4) if x % 2])",
+          "options": [
+            "[0, 4]",
+            "[0, 2, 4, 6]",
+            "[2, 6]",
+            "[1, 3]"
+          ],
+          "answer": 2,
+          "why": "x % 2 is true (non-zero) only for the odd values 1 and 3. They are doubled, giving [2, 6]."
+        },
+        {
+          "q": "What is the output of: print(list(zip([1, 2, 3], \"ab\")))",
+          "options": [
+            "An error, because the lengths differ",
+            "[(1, 'a'), (2, 'b'), (3, None)]",
+            "[1, 'a', 2, 'b']",
+            "[(1, 'a'), (2, 'b')]"
+          ],
+          "answer": 3,
+          "why": "zip pairs items by position and stops at the shortest input, so the 3 has no partner and is dropped."
+        },
+        {
+          "q": "What is the output of: print(sorted([\"bb\", \"a\", \"ccc\"], key=len, reverse=True))",
+          "options": [
+            "['ccc', 'bb', 'a']",
+            "['a', 'bb', 'ccc']",
+            "['bb', 'a', 'ccc']",
+            "['ccc', 'a', 'bb']"
+          ],
+          "answer": 0,
+          "why": "key=len sorts by length and reverse=True puts the longest first: ccc (3), bb (2), a (1)."
+        }
+      ]
+    },
+    {
+      "id": "py-08",
+      "level": "Intermediate",
+      "title": "Files and Exceptions",
+      "intro": "Real scripts read logs, CSV reports and JSON from APIs, and they must not crash on bad data. This lesson teaches safe file handling and the complete try/except/else/finally flow.",
+      "points": [
+        "Open files with a context manager: with open(\"notes.txt\") as f:. The file is closed automatically when the block ends, even if an error happens. Modes: \"r\" read (default), \"w\" write (creates the file or erases the old content), \"a\" append.",
+        "Reading: f.read() gives the whole file as one string, f.readlines() gives a list of lines, and for line in f: reads one line at a time, which is best for big files. Each line ends with a newline character, so use line.strip(). f.write(text) does not add a new line for you.",
+        "The csv module handles commas and quotes correctly. csv.writer(f).writerow([...]) writes a row. csv.DictReader(f) reads each row as a dictionary using the header line. Every value read from a CSV is a string, so convert numbers with int() or float().",
+        "JSON is the data format of web APIs. json.dumps(obj) turns a Python dictionary or list into a JSON string and json.loads(text) turns JSON text back into Python objects. For files use json.dump(obj, f) and json.load(f).",
+        "An exception is an error at run time, such as ValueError, KeyError, ZeroDivisionError or FileNotFoundError. Put risky code in try and handle it in except ErrorType as e:. Catch specific errors; a bare except: hides real bugs.",
+        "else runs only when the try block had no error. finally always runs, with or without an error, and is used for clean-up such as closing a connection.",
+        "Raise your own error with raise ValueError(\"message\"). Create a custom exception by writing a class that inherits from Exception, for example class LowBalanceError(Exception): pass. Callers can then catch exactly that error."
+      ],
+      "example": "import csv, json\n\nwith open(\"notes.txt\", \"w\") as f:\n    f.write(\"line one\\nline two\\n\")\nwith open(\"notes.txt\") as f:\n    for line in f:\n        print(line.strip())            # line one / line two\n\nwith open(\"emp.csv\", \"w\", newline=\"\") as f:\n    w = csv.writer(f)\n    w.writerow([\"name\", \"salary\"])\n    w.writerow([\"Asha\", 50000])\nwith open(\"emp.csv\", newline=\"\") as f:\n    for row in csv.DictReader(f):\n        print(row[\"name\"], int(row[\"salary\"]) + 1000)   # Asha 51000\n\ntext = json.dumps({\"id\": 7, \"tags\": [\"a\", \"b\"]})\nprint(text)                            # {\"id\": 7, \"tags\": [\"a\", \"b\"]}\nprint(json.loads(text)[\"tags\"][0])     # a\n\nclass LowBalanceError(Exception):\n    pass\n\ndef withdraw(balance, amount):\n    if amount > balance:\n        raise LowBalanceError(\"Balance is too low\")\n    return balance - amount\n\nfor amount in (300, 5000):\n    try:\n        left = withdraw(1000, amount)\n    except LowBalanceError as e:\n        print(\"Error:\", e)\n    else:\n        print(\"Left:\", left)\n    finally:\n        print(\"Done\", amount)\n# Left: 700 / Done 300 / Error: Balance is too low / Done 5000\n\ntry:\n    open(\"missing.txt\")\nexcept FileNotFoundError:\n    print(\"No such file\")              # No such file",
+      "practice": "Write a script that asks the user for two numbers and prints the result of dividing them. Handle ValueError (not a number) and ZeroDivisionError with clear messages, and print \"Finished\" in a finally block.",
+      "quiz": [
+        {
+          "q": "Why is \"with open(...) as f:\" preferred over a plain f = open(...)?",
+          "options": [
+            "It reads the file faster",
+            "The file is closed automatically, even if an error happens",
+            "It lets you open a file that does not exist",
+            "It converts the file content to JSON"
+          ],
+          "answer": 1,
+          "why": "The with statement is a context manager. It closes the file when the block ends, so you cannot forget close()."
+        },
+        {
+          "q": "When does the finally block run?",
+          "options": [
+            "Only when an exception happened",
+            "Only when no exception happened",
+            "Always, whether an exception happened or not",
+            "Only when the except block is missing"
+          ],
+          "answer": 2,
+          "why": "finally always runs, which makes it the right place for clean-up code such as closing connections."
+        },
+        {
+          "q": "What does this print?\ntry:\n    n = int(\"12a\")\nexcept ValueError:\n    print(\"bad\")\nelse:\n    print(\"ok\")\nfinally:\n    print(\"end\")",
+          "options": [
+            "ok then end",
+            "Only bad",
+            "Only ok",
+            "bad then end"
+          ],
+          "answer": 3,
+          "why": "int(\"12a\") raises ValueError, so except prints bad. else is skipped because there was an error. finally always prints end."
+        }
+      ]
+    },
+    {
+      "id": "py-09",
+      "level": "Intermediate",
+      "title": "Modules, pip, Virtual Environments and the Standard Library",
+      "intro": "You rarely write everything yourself. Python ships with a large standard library and pip installs thousands more packages. Knowing how to import, install and isolate packages is a daily job skill.",
+      "points": [
+        "A module is a .py file and a package is a folder of modules. Import in three common ways: import math, from datetime import date, and import pandas as pd (a short alias). Import only what you need, and keep all imports at the top of the file.",
+        "Your own file helpers.py can be imported with import helpers. Code under if __name__ == \"__main__\": runs only when the file is run directly, not when it is imported. Use it for the starting point of a script.",
+        "pip installs third-party packages from PyPI: pip install requests. pip list shows what is installed, pip freeze > requirements.txt saves the exact versions, and pip install -r requirements.txt installs them on another machine.",
+        "A virtual environment is a private Python folder for one project, so that projects do not fight over package versions. Create it with python3 -m venv venv, activate it with source venv/bin/activate (on Windows: venv\\Scripts\\activate), then use pip as usual.",
+        "datetime: date.today(), d.strftime(\"%d-%m-%Y\") turns a date into text, datetime.strptime(text, format) parses text into a date, and timedelta(days=30) adds or subtracts time. pathlib.Path joins paths with / and has name, suffix and exists().",
+        "collections: Counter counts items and has most_common(n). defaultdict(list) creates a missing key automatically, which is perfect for grouping. random gives randint(1, 6), choice(list) and shuffle(list).",
+        "re is for regular expressions. re.findall(r\"\\d+\", text) returns all numbers found in the text, re.search finds the first match and re.fullmatch checks that the whole string matches a pattern. Write patterns as raw strings: r\"...\"."
+      ],
+      "example": "# Terminal, once per project:\n#   python3 -m venv venv\n#   source venv/bin/activate      (Windows: venv\\Scripts\\activate)\n#   pip install requests\nimport math\nimport re\nfrom collections import Counter, defaultdict\nfrom datetime import date, datetime, timedelta\nfrom pathlib import Path\n\nprint(math.sqrt(16), math.ceil(4.2), round(math.pi, 2))   # 4.0 5 3.14\n\nd = date(2026, 1, 26)\nprint(d.strftime(\"%d-%m-%Y\"), d + timedelta(days=30))     # 26-01-2026 2026-02-25\nprint((date(2026, 12, 31) - d).days)                      # 339\nprint(datetime.strptime(\"15/08/2026\", \"%d/%m/%Y\").strftime(\"%A\"))   # Saturday\n\np = Path(\"reports\") / \"jan.csv\"\nprint(p.name, p.suffix, p.exists())           # jan.csv .csv False\n\nprint(Counter(\"mississippi\").most_common(2))  # [('i', 4), ('s', 4)]\ngroups = defaultdict(list)\nfor name, city in [(\"Asha\", \"Pune\"), (\"Ravi\", \"Delhi\"), (\"Meena\", \"Pune\")]:\n    groups[city].append(name)\nprint(dict(groups))       # {'Pune': ['Asha', 'Meena'], 'Delhi': ['Ravi']}\n\nprint(re.findall(r\"\\d+\", \"Order 45 has 3 items\"))          # ['45', '3']\nprint(bool(re.fullmatch(r\"[6-9]\\d{9}\", \"9876543210\")))     # True\nprint(bool(re.fullmatch(r\"[6-9]\\d{9}\", \"12345\")))          # False\n\nif __name__ == \"__main__\":\n    print(\"Run directly\")                     # Run directly",
+      "practice": "Create a virtual environment, activate it and run pip list. Then write a script that prints today's date as DD-MM-YYYY, the date 45 days from today, and the three most common words in a sentence using Counter.",
+      "quiz": [
+        {
+          "q": "What is the main purpose of a virtual environment?",
+          "options": [
+            "To keep each project's packages separate so that versions do not clash",
+            "To make Python code run faster",
+            "To hide the source code from other users",
+            "To run Python without installing it"
+          ],
+          "answer": 0,
+          "why": "A virtual environment gives one project its own package folder, so two projects can use different versions safely."
+        },
+        {
+          "q": "What is the output of:\nfrom collections import Counter\nprint(Counter(\"aab\")[\"a\"])",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "A KeyError"
+          ],
+          "answer": 1,
+          "why": "Counter counts each item. The letter a appears twice in \"aab\", so the count is 2."
+        },
+        {
+          "q": "What does the line if __name__ == \"__main__\": do?",
+          "options": [
+            "It imports the main module",
+            "It marks the file as the main package",
+            "It runs the code below it only when the file is run directly, not when it is imported",
+            "It is required at the top of every Python file"
+          ],
+          "answer": 2,
+          "why": "When a file is run directly its __name__ is \"__main__\". When it is imported, __name__ is the module name, so the block is skipped."
+        }
+      ]
+    },
+    {
+      "id": "py-10",
+      "level": "Intermediate",
+      "title": "Object-Oriented Python: Classes, Inheritance and Dunder Methods",
+      "intro": "Classes bundle data and behaviour together. Frameworks such as Django, pytest page objects and Selenium all use classes, and OOP questions are standard in Python interviews.",
+      "points": [
+        "A class is a blueprint and an object (instance) is one thing built from it. __init__ is the initialiser that runs when you create the object: acc = Account(\"Neha\", 1000). self is the object itself and is the first parameter of every instance method.",
+        "Instance attributes (self.owner) belong to one object. Class attributes are written directly in the class body and are shared by all objects, for example bank = \"OWN Bank\". Reading acc.bank looks in the object first and then in the class.",
+        "Inheritance lets a child class reuse a parent: class SavingsAccount(Account):. The child gets all the parent methods and can add new ones or override old ones. super().__init__(...) calls the parent initialiser so that its setup still happens.",
+        "Dunder (double underscore) methods connect your class to built-in behaviour. __str__ gives the friendly text used by print(), __repr__ gives the developer text shown in the REPL and in lists, and __eq__ decides what == means for two objects. __len__ supports len(obj).",
+        "Python has no real private keyword. A name starting with one underscore, such as _balance, means \"internal, please do not touch from outside\". @property turns a method into a read-only attribute: acc.balance without brackets. Assigning to it fails unless you also write a setter.",
+        "@dataclass from the dataclasses module writes __init__, __repr__ and __eq__ for you from the typed fields. It is the shortest way to make a class that mainly holds data.",
+        "The four OOP ideas in Python terms: encapsulation (data and methods together, internals marked with _), inheritance (child reuses parent), polymorphism (the same method name works differently on different classes) and abstraction (hide details behind a simple method)."
+      ],
+      "example": "from dataclasses import dataclass\n\nclass Account:\n    bank = \"OWN Bank\"            # class attribute, shared\n\n    def __init__(self, owner, balance=0):\n        self.owner = owner       # instance data\n        self._balance = balance\n\n    @property\n    def balance(self):           # read-only: acc.balance\n        return self._balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError(\"Amount must be positive\")\n        self._balance += amount\n\n    def __str__(self):\n        return f\"{self.owner}: Rs {self._balance}\"\n\n    def __eq__(self, other):\n        return (self.owner, self._balance) == (other.owner, other._balance)\n\nclass SavingsAccount(Account):   # inheritance\n    def __init__(self, owner, balance=0, rate=4):\n        super().__init__(owner, balance)\n        self.rate = rate\n\n    def add_interest(self):\n        self.deposit(self._balance * self.rate // 100)\n\ns = SavingsAccount(\"Neha\", 1000)\ns.add_interest()\nprint(s)                                          # Neha: Rs 1040\nprint(s.balance, s.bank, isinstance(s, Account))  # 1040 OWN Bank True\nprint(Account(\"A\", 5) == Account(\"A\", 5))         # True\ntry:\n    s.balance = 0\nexcept AttributeError:\n    print(\"balance is read-only\")                 # balance is read-only\n\n@dataclass\nclass Point:\n    x: int\n    y: int = 0\n\nprint(Point(2, 3), Point(1) == Point(1, 0))       # Point(x=2, y=3) True",
+      "practice": "Write a class Employee with name and salary, a method give_raise(percent) and a __str__ method. Then write a class Manager(Employee) that adds a team list and uses super().__init__. Create one of each and print them.",
+      "quiz": [
+        {
+          "q": "What is self in an instance method?",
+          "options": [
+            "A keyword that makes the method private",
+            "The class that the method belongs to",
+            "A copy of the object that is thrown away after the call",
+            "The object on which the method was called"
+          ],
+          "answer": 3,
+          "why": "self refers to the current instance. Python passes it automatically, so acc.deposit(5) is the same as Account.deposit(acc, 5)."
+        },
+        {
+          "q": "What does super().__init__(owner, balance) do inside a child class?",
+          "options": [
+            "It calls the parent class initialiser so the parent attributes are set up",
+            "It creates a second, separate parent object",
+            "It deletes the parent class methods",
+            "It makes the child class abstract"
+          ],
+          "answer": 0,
+          "why": "super() gives access to the parent class. Calling its __init__ runs the parent setup on the same object."
+        },
+        {
+          "q": "What does this print?\nclass A:\n    count = 0\n    def __init__(self):\n        A.count += 1\nA()\nA()\nprint(A.count)",
+          "options": [
+            "0",
+            "2",
+            "1",
+            "An error"
+          ],
+          "answer": 1,
+          "why": "count is a class attribute shared by all objects. Each of the two A() calls adds 1 to it, so it is 2."
+        }
+      ]
+    },
+    {
+      "id": "py-11",
+      "level": "Intermediate",
+      "title": "Iterators, Generators and itertools",
+      "intro": "Generators produce values one at a time instead of building a whole list in memory. This is how Python handles huge files and data streams, and \"what does yield do\" is a classic interview question.",
+      "points": [
+        "An iterable is anything you can loop over (list, string, dict, file). An iterator is the object that gives the next value each time. iter(x) creates an iterator and next(it) gets the next value. When nothing is left, next() raises StopIteration; a for loop does all this for you.",
+        "A generator function uses yield instead of return. Calling it does not run the body; it returns a generator object. Each next() runs the code up to the next yield, hands back that value and pauses there, keeping its local variables.",
+        "Generators are lazy: a value is computed only when asked for. That is why a generator can describe a million items, or even an endless series, while using almost no memory.",
+        "A generator can be used only once. After it is exhausted, looping again gives nothing: list(gen) a second time returns []. Create a new generator if you need the values again.",
+        "A generator expression looks like a list comprehension with round brackets: (n * n for n in nums). Pass it straight to functions such as sum(), max() or any(): sum(n * n for n in nums) never builds the full list.",
+        "itertools has ready-made lazy tools: count(1) counts forever, islice(it, 5) takes the first 5, chain(a, b) joins iterables, accumulate gives running totals, combinations and permutations build all selections, and groupby groups neighbouring equal items."
+      ],
+      "example": "import itertools\n\nit = iter([10, 20])\nprint(next(it), next(it))      # 10 20\ntry:\n    next(it)\nexcept StopIteration:\n    print(\"finished\")          # finished\n\ndef countdown(n):\n    while n > 0:\n        yield n                # pause here and give n to the caller\n        n -= 1\n\ngen = countdown(3)\nprint(next(gen))               # 3\nprint(list(gen))               # [2, 1]\nprint(list(gen))               # []   (a generator works only once)\n\nsquares = (n * n for n in range(1_000_000))    # nothing is computed yet\nprint(next(squares), next(squares), next(squares))   # 0 1 4\nprint(sum(n * n for n in range(5)))            # 30\n\ndef errors_only(lines):        # lazy filter, good for huge log files\n    for line in lines:\n        if \"ERROR\" in line:\n            yield line\n\nlog = [\"INFO start\", \"ERROR disk full\", \"INFO ok\", \"ERROR timeout\"]\nprint(list(errors_only(log)))  # ['ERROR disk full', 'ERROR timeout']\n\nprint(list(itertools.islice(itertools.count(1), 5)))   # [1, 2, 3, 4, 5]\nprint(list(itertools.chain([1, 2], [3])))              # [1, 2, 3]\nprint(list(itertools.accumulate([1, 2, 3, 4])))        # [1, 3, 6, 10]\nprint(list(itertools.combinations(\"ABC\", 2)))\n# [('A', 'B'), ('A', 'C'), ('B', 'C')]\nprint([(k, len(list(g))) for k, g in itertools.groupby(\"aaabbc\")])\n# [('a', 3), ('b', 2), ('c', 1)]",
+      "practice": "Write a generator function fibonacci() that yields the Fibonacci numbers forever (0, 1, 1, 2, 3, 5 ...). Use itertools.islice to print only the first 10 values as a list.",
+      "quiz": [
+        {
+          "q": "What is the output of:\ng = (x for x in range(3))\nprint(list(g), list(g))",
+          "options": [
+            "[0, 1, 2] [0, 1, 2]",
+            "[] []",
+            "[0, 1, 2] []",
+            "An error on the second list(g)"
+          ],
+          "answer": 2,
+          "why": "A generator can be consumed only once. The first list() takes all the values, so the second one gets an empty list."
+        },
+        {
+          "q": "What does yield do inside a function?",
+          "options": [
+            "It ends the function and clears its variables, like return",
+            "It prints the value to the screen",
+            "It raises StopIteration immediately",
+            "It gives a value to the caller and pauses the function so it can continue later"
+          ],
+          "answer": 3,
+          "why": "yield hands back one value and freezes the function state. The next call to next() continues from the same place."
+        },
+        {
+          "q": "Which line adds the squares of one million numbers using the least memory?",
+          "options": [
+            "sum(n * n for n in range(1000000))",
+            "sum([n * n for n in range(1000000)])",
+            "sum(list(n * n for n in range(1000000)))",
+            "All three use the same amount of memory"
+          ],
+          "answer": 0,
+          "why": "The generator expression produces one value at a time. The other two first build a full list of one million items in memory."
+        }
+      ]
+    },
+    {
+      "id": "py-12",
+      "level": "Advanced",
+      "title": "Closures, Decorators and Context Managers",
+      "intro": "Decorators add behaviour such as logging, timing or access checks to a function without editing it. You see them everywhere (@property, @pytest.fixture, @app.get), so you must understand how they work.",
+      "points": [
+        "Functions are objects. You can store a function in a variable, pass it to another function and return it from a function. Decorators are built on this single idea.",
+        "A closure is an inner function that remembers variables of the outer function even after the outer function has finished. To change such a variable from the inner function, declare it with nonlocal.",
+        "A decorator is a function that takes a function and returns a new one, usually a wrapper that does something before or after calling the original. Writing @log_call above def add is exactly the same as add = log_call(add).",
+        "Write the wrapper as def wrapper(*args, **kwargs) so it works with any arguments, and return the result of the original function. Without that return, the decorated function would always give None.",
+        "Put @functools.wraps(func) on the wrapper. It copies the name and docstring of the original function to the wrapper. Without it, add.__name__ would be \"wrapper\", which confuses debugging and logs.",
+        "A decorator with arguments, such as @repeat(3), needs one more level: repeat(times) returns the real decorator, which then receives the function. When several decorators are stacked, the one closest to the function is applied first.",
+        "A context manager sets something up and always cleans it up, using with. Files and locks work this way. Write your own with @contextlib.contextmanager: the code before yield is the setup, and the code after it (inside finally) is the clean-up."
+      ],
+      "example": "from contextlib import contextmanager\nfrom functools import wraps\n\ndef make_counter():\n    count = 0\n    def inc():\n        nonlocal count          # change the variable of the outer function\n        count += 1\n        return count\n    return inc\n\nc = make_counter()\nprint(c(), c())                 # 1 2   (the closure remembers count)\n\ndef log_call(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        print(\"Calling\", func.__name__)\n        return func(*args, **kwargs)\n    return wrapper\n\ndef repeat(times):              # decorator with an argument\n    def decorator(func):\n        @wraps(func)\n        def wrapper(*args, **kwargs):\n            for _ in range(times):\n                result = func(*args, **kwargs)\n            return result\n        return wrapper\n    return decorator\n\n@log_call\ndef add(a, b):\n    return a + b\n\nprint(add(2, 3))                # Calling add / 5\nprint(add.__name__)             # add   (thanks to wraps)\n\n@repeat(2)\ndef hi():\n    print(\"Hi\")\n\nhi()                            # Hi / Hi\n\n@contextmanager\ndef step(label):\n    print(\"start\", label)\n    try:\n        yield\n    finally:\n        print(\"end\", label)\n\nwith step(\"upload\"):\n    print(\"working\")            # start upload / working / end upload",
+      "practice": "Write a decorator timer that prints how many seconds a function took, using time.perf_counter() before and after the call. Apply it to a function that sums the numbers up to one million. Use functools.wraps.",
+      "quiz": [
+        {
+          "q": "Why do we put @functools.wraps(func) on the wrapper inside a decorator?",
+          "options": [
+            "It makes the decorated function run faster",
+            "It keeps the original function name and docstring on the wrapper",
+            "It allows the decorator to take arguments",
+            "It stops the wrapper from being called twice"
+          ],
+          "answer": 1,
+          "why": "Without wraps, the decorated function reports the name \"wrapper\" and loses its docstring. wraps copies that metadata across."
+        },
+        {
+          "q": "What is a closure?",
+          "options": [
+            "A function that closes a file automatically",
+            "A class with only private attributes",
+            "An inner function that remembers variables from the outer function after it has returned",
+            "A function that cannot be called more than once"
+          ],
+          "answer": 2,
+          "why": "A closure keeps access to the variables of the enclosing function. This is how a wrapper still knows func after the decorator has returned."
+        },
+        {
+          "q": "What does this print?\ndef deco(f):\n    def w():\n        print(\"before\")\n        f()\n        print(\"after\")\n    return w\n@deco\ndef hi():\n    print(\"hi\")\nhi()",
+          "options": [
+            "hi",
+            "before then after",
+            "hi then before then after",
+            "before then hi then after"
+          ],
+          "answer": 3,
+          "why": "hi now refers to the wrapper w. It prints before, calls the original hi, and then prints after."
+        }
+      ]
+    },
+    {
+      "id": "py-13",
+      "level": "Advanced",
+      "title": "Type Hints, Testing with pytest, Debugging and Logging",
+      "intro": "Professional code is checked, tested and logged. These habits separate a script that works on your laptop from code a team can trust, and they are expected in any automation or developer role.",
+      "points": [
+        "Type hints document what a function expects and returns: def average(nums: List[float]) -> Optional[float]. Optional[float] means a float or None. From Python 3.9 you can write list[float] directly. Python does not enforce hints at run time; editors and tools such as mypy use them to find bugs early.",
+        "pytest is the most used test tool. Put tests in files named test_*.py, write functions named test_*, and check results with a plain assert. Run pytest -v in the project folder; it finds the tests itself and shows a clear diff when an assert fails.",
+        "A fixture is a function marked with @pytest.fixture that prepares data or a resource for tests. A test receives it simply by using the fixture name as a parameter. Code after a yield in the fixture runs as clean-up when the test ends.",
+        "@pytest.mark.parametrize runs the same test with many inputs. Each tuple of values becomes its own test in the report, so three tuples give three test results. Use with pytest.raises(SomeError): to check that code raises the expected error.",
+        "Debugging: read the traceback from the bottom, where the error type and the failing line are. Put breakpoint() in the code to stop there and open the pdb debugger: n runs the next line, s steps into a function, p name prints a value, c continues.",
+        "Use logging instead of print in real programs. It has levels DEBUG, INFO, WARNING, ERROR and CRITICAL, and basicConfig(level=...) decides which ones are shown. Logs can go to a file with a time stamp, and logging.exception(...) inside except also saves the traceback."
+      ],
+      "example": "# ---------- calc.py ----------\nimport logging\nfrom typing import List, Optional\n\nlogging.basicConfig(level=logging.INFO, format=\"%(levelname)s %(message)s\")\nlog = logging.getLogger(__name__)\n\ndef average(nums: List[float]) -> Optional[float]:\n    \"\"\"Return the average, or None for an empty list.\"\"\"\n    if not nums:\n        log.warning(\"empty list\")\n        return None\n    log.debug(\"this is hidden because the level is INFO\")\n    return sum(nums) / len(nums)\n\nif __name__ == \"__main__\":\n    print(average([10, 20, 60]))    # 30.0\n    print(average([]))              # WARNING empty list / None\n\n# ---------- test_calc.py  (pip install pytest, then run: pytest -v) ----------\nimport pytest\nfrom calc import average\n\n@pytest.fixture\ndef marks():\n    return [50, 70, 90]\n\ndef test_average(marks):            # the fixture is passed in by name\n    assert average(marks) == 70\n\n@pytest.mark.parametrize(\"nums, expected\", [\n    ([2, 4], 3),\n    ([5], 5),\n    ([], None),\n])\ndef test_many(nums, expected):      # runs 3 times\n    assert average(nums) == expected\n\ndef test_error():\n    with pytest.raises(TypeError):\n        average([\"a\", \"b\"])\n# pytest -v reports: 5 passed",
+      "practice": "Write a function is_palindrome(text: str) -> bool that ignores case and spaces. In test_palindrome.py use @pytest.mark.parametrize to test at least four inputs, including \"Nitin\", \"A man a plan\" and an empty string. Run pytest -v.",
+      "quiz": [
+        {
+          "q": "What happens if you call a function with a wrong type when it has type hints, for example passing a str where int is hinted?",
+          "options": [
+            "Python does not check hints at run time; tools like mypy or the editor report the problem",
+            "Python always raises a TypeError before the function runs",
+            "Python converts the value to the hinted type automatically",
+            "The program does not start at all"
+          ],
+          "answer": 0,
+          "why": "Type hints are not enforced by the interpreter. They are information for people, editors and static checkers such as mypy."
+        },
+        {
+          "q": "What is a pytest fixture?",
+          "options": [
+            "A test that is always skipped",
+            "A function that prepares data or a resource and is given to tests that name it as a parameter",
+            "A command-line option that reruns failed tests",
+            "A special assert for comparing lists"
+          ],
+          "answer": 1,
+          "why": "A fixture is marked with @pytest.fixture. pytest calls it and passes its result to every test that has a parameter with the same name."
+        },
+        {
+          "q": "A test has @pytest.mark.parametrize(\"a, b\", [(1, 2), (3, 4), (5, 6)]). How many test results does pytest report for it?",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "6"
+          ],
+          "answer": 2,
+          "why": "Each tuple in the list is one run of the test with those values, so three tuples give three separate test results."
+        }
+      ]
+    },
+    {
+      "id": "py-14",
+      "level": "Advanced",
+      "title": "Concurrency: the GIL, Threads, Processes and asyncio",
+      "intro": "Doing many things at once makes programs faster, but only if you pick the right tool. \"Explain the GIL\" and \"threading vs multiprocessing\" are among the most common advanced Python interview questions.",
+      "points": [
+        "First classify the work. I/O-bound work mostly waits: network calls, database queries, reading files. CPU-bound work mostly computes: maths, image processing, parsing huge data. The right tool depends on this.",
+        "The GIL (Global Interpreter Lock) in standard CPython lets only one thread run Python code at a time. So threads do not speed up CPU-bound code. The GIL is released while a thread waits for I/O, so threads do help I/O-bound work. Newer versions (3.13+) offer an optional build without the GIL, but the normal build still has it.",
+        "Threading: several threads in one process sharing the same memory. Use ThreadPoolExecutor from concurrent.futures for I/O-bound jobs such as calling 50 APIs. Three one-second waits finish in about one second instead of three.",
+        "Shared data needs care. Two threads doing counter += 1 at the same time can lose updates; this is a race condition. Protect the shared value with a threading.Lock: with lock: counter += 1.",
+        "Multiprocessing starts separate processes, each with its own interpreter, memory and GIL, so CPU-bound work really runs on several cores. Use ProcessPoolExecutor. Processes cost more to start and data sent between them must be copied. Keep the start code under if __name__ == \"__main__\":.",
+        "asyncio runs many tasks in one thread. A function defined with async def is a coroutine. At each await it gives control back to the event loop, which runs another task while this one waits. asyncio.gather(...) runs coroutines concurrently and asyncio.run(main()) starts the loop.",
+        "Rule of thumb: CPU-bound work, use multiprocessing. I/O-bound work with normal blocking libraries, use threads. Very many network connections with async libraries (aiohttp, FastAPI), use asyncio. Never call a blocking function like time.sleep inside a coroutine; it freezes the whole loop."
+      ],
+      "example": "import asyncio, threading, time\nfrom concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor\n\ndef download(n):            # I/O-bound: mostly waiting\n    time.sleep(1)\n    return f\"file{n}\"\n\ndef cpu_work(n):            # CPU-bound: calculation\n    return sum(i * i for i in range(n))\n\nasync def fetch(n):\n    await asyncio.sleep(1)  # other tasks run meanwhile\n    return n * 2\n\nasync def main():\n    return await asyncio.gather(fetch(1), fetch(2), fetch(3))\n\ncounter = 0\nlock = threading.Lock()\n\ndef add_many():\n    global counter\n    for _ in range(100000):\n        with lock:          # one thread at a time\n            counter += 1\n\nif __name__ == \"__main__\":\n    start = time.perf_counter()\n    with ThreadPoolExecutor(max_workers=3) as pool:\n        print(list(pool.map(download, [1, 2, 3])))   # ['file1', 'file2', 'file3']\n    print(round(time.perf_counter() - start))        # 1   (not 3)\n\n    with ProcessPoolExecutor() as pool:    # several CPU cores\n        print(list(pool.map(cpu_work, [10, 100])))   # [285, 328350]\n\n    start = time.perf_counter()\n    print(asyncio.run(main()))                       # [2, 4, 6]\n    print(round(time.perf_counter() - start))        # 1   (not 3)\n\n    threads = [threading.Thread(target=add_many) for _ in range(2)]\n    for t in threads:\n        t.start()\n    for t in threads:\n        t.join()\n    print(counter)              # 200000",
+      "practice": "Write a function check(site) that sleeps for 1 second and returns the site name. Call it for 5 names first in a normal loop and then with ThreadPoolExecutor, and print the time taken by each approach using time.perf_counter().",
+      "quiz": [
+        {
+          "q": "What does the GIL do in standard CPython?",
+          "options": [
+            "It stops Python from using more than 2 GB of memory",
+            "It makes every function call asynchronous",
+            "It locks files so two programs cannot write to them",
+            "It allows only one thread at a time to run Python code"
+          ],
+          "answer": 3,
+          "why": "The Global Interpreter Lock lets one thread run Python bytecode at a time, which is why threads do not speed up CPU-bound code."
+        },
+        {
+          "q": "You must run a heavy calculation on 8 CPU cores. Which approach gives real parallel speed-up in standard Python?",
+          "options": [
+            "multiprocessing (for example ProcessPoolExecutor)",
+            "threading (for example ThreadPoolExecutor)",
+            "asyncio with async and await",
+            "A generator expression"
+          ],
+          "answer": 0,
+          "why": "Each process has its own interpreter and its own GIL, so CPU-bound work runs on several cores at the same time."
+        },
+        {
+          "q": "Three coroutines each do await asyncio.sleep(1) and are run together with asyncio.gather. About how long does the whole thing take?",
+          "options": [
+            "3 seconds",
+            "1 second",
+            "0 seconds",
+            "9 seconds"
+          ],
+          "answer": 1,
+          "why": "The coroutines wait at the same time. While one sleeps the event loop runs the others, so the total is about 1 second."
+        }
+      ]
+    },
+    {
+      "id": "py-15",
+      "level": "Advanced",
+      "title": "Python at Work: REST APIs, Automation, pandas and Next Steps",
+      "intro": "This lesson connects Python to real job tasks: calling a REST API with requests, automating a file job, analysing a CSV with pandas, and choosing your next learning path.",
+      "points": [
+        "requests is the standard package for HTTP (pip install requests). requests.get(url, params=..., headers=..., timeout=10) sends a GET and requests.post(url, json=payload) sends JSON in a POST. Always pass a timeout, otherwise a dead server can hang your script forever.",
+        "The response object has status_code (200 OK, 201 Created, 400 Bad Request, 401 Unauthorized, 404 Not Found, 500 Server Error), text for the raw body and json() to turn a JSON body into a dictionary or list. raise_for_status() raises an error for any 4xx or 5xx response.",
+        "API testing in Python is requests plus pytest: send the request, then assert on the status code and on fields of r.json(). Send a token with headers={\"Authorization\": \"Bearer \" + token}. Read secrets from environment variables with os.environ, never hard-code them.",
+        "Automation scripts replace manual steps: rename or move files with pathlib and shutil, read Excel or CSV reports, clean log files, send a summary mail. Use sys.argv or the argparse module to take the input from the command line.",
+        "pandas is the main data package (pip install pandas). A DataFrame is a table with named columns. pd.read_csv(\"sales.csv\") loads a file, df.head() shows the first rows, df.shape gives (rows, columns) and df[\"amount\"] picks one column.",
+        "Filter rows with a condition inside square brackets: df[df[\"amount\"] > 1000]. Combine conditions with & and | and put each one in brackets. df.groupby(\"city\")[\"amount\"].sum() gives the total per city, like GROUP BY in SQL. df.to_csv(\"out.csv\", index=False) saves the result.",
+        "Where to go next. Web back end: Django (full framework) or FastAPI (fast APIs with type hints). Data: pandas, NumPy, matplotlib, then machine learning with scikit-learn. Test automation: pytest with Selenium or Playwright, and requests for APIs. Pick the one that matches your target job."
+      ],
+      "example": "# pip install requests pandas\nimport requests\nimport pandas as pd\n\nBASE = \"https://jsonplaceholder.typicode.com\"    # a free public test API\n\nr = requests.get(f\"{BASE}/users/1\", timeout=10)\nprint(r.status_code)                  # 200\nr.raise_for_status()                  # raises an error for 4xx / 5xx\nuser = r.json()                       # JSON body -> Python dict\nprint(user[\"name\"], \"|\", user[\"address\"][\"city\"])   # Leanne Graham | Gwenborough\n\nr = requests.get(f\"{BASE}/posts\", params={\"userId\": 1}, timeout=10)\nprint(len(r.json()))                  # 10\n\npayload = {\"title\": \"Bug 101\", \"body\": \"Login fails\", \"userId\": 1}\nr = requests.post(f\"{BASE}/posts\", json=payload, timeout=10)\nprint(r.status_code, r.json()[\"title\"])    # 201 Bug 101\n\n# pandas: normally df = pd.read_csv(\"sales.csv\")\ndf = pd.DataFrame({\n    \"city\": [\"Pune\", \"Mumbai\", \"Pune\", \"Delhi\"],\n    \"amount\": [1200, 800, 300, 1500],\n})\nprint(df.shape)                       # (4, 2)\nbig = df[df[\"amount\"] > 1000]         # filter rows\nprint(big[\"city\"].tolist())           # ['Pune', 'Delhi']\nprint(df.groupby(\"city\")[\"amount\"].sum().to_dict())\n# {'Delhi': 1500, 'Mumbai': 800, 'Pune': 1500}\nprint(df[\"amount\"].mean())            # 950.0\ndf.sort_values(\"amount\", ascending=False).to_csv(\"out.csv\", index=False)",
+      "practice": "Using requests, GET https://jsonplaceholder.typicode.com/todos?userId=1, count how many todos have \"completed\" equal to True, and print the count. Then write a pytest test that asserts the status code is 200.",
+      "quiz": [
+        {
+          "q": "What does r.json() do on a requests response?",
+          "options": [
+            "It sends the request again in JSON format",
+            "It saves the response to a .json file",
+            "It converts the JSON body of the response into Python objects such as dict and list",
+            "It returns the HTTP status code as JSON"
+          ],
+          "answer": 2,
+          "why": "json() parses the response body. After it you work with normal Python dictionaries and lists."
+        },
+        {
+          "q": "A POST request creates a new record successfully. Which status code is the standard answer?",
+          "options": [
+            "404",
+            "500",
+            "301",
+            "201"
+          ],
+          "answer": 3,
+          "why": "201 Created is the standard success code when a new resource has been created. 404 means not found and 500 is a server error."
+        },
+        {
+          "q": "In pandas, what does df[df[\"amount\"] > 1000] return?",
+          "options": [
+            "Only the rows where amount is greater than 1000",
+            "Only the amount column",
+            "A single True or False value",
+            "The rows sorted by amount"
+          ],
+          "answer": 0,
+          "why": "The condition creates a True/False value for each row, and df[...] keeps only the rows where it is True."
+        }
+      ]
+    },
+    {
+      "id": "py-16",
+      "level": "Advanced",
+      "title": "Python Internals and Interview Questions",
+      "intro": "This lesson collects the questions that Python interviews repeat again and again: mutability traps, copies, is versus ==, memory management and short output-prediction puzzles. Learn the reason behind each answer.",
+      "points": [
+        "Mutable objects can change in place: list, dict, set. Immutable objects cannot: int, float, str, tuple, bool. \"Changing\" a string really creates a new one. A function that receives a list can modify the caller's list, because both names refer to the same object.",
+        "The mutable default argument trap: in def add_item(item, bucket=[]) the list is created once, when the function is defined, and is shared by every call. Items pile up across calls. The fix is bucket=None and, inside, if bucket is None: bucket = [].",
+        "== compares values and is compares identity (the same object in memory). Two lists with equal content are == but not is. Use is only for None, True and False: if x is None. Do not use is to compare numbers or strings.",
+        "copy.copy(x) makes a shallow copy: a new outer list whose inner objects are still shared with the original. copy.deepcopy(x) copies everything at all levels. With nested lists a shallow copy still shows changes made to the inner lists.",
+        "Memory management: CPython keeps a reference count for every object and frees the object as soon as the count reaches zero. A separate garbage collector (the gc module) finds groups of objects that refer to each other in a cycle. You do not free memory by hand; del only removes a name.",
+        "List vs tuple: a list is mutable, has many methods and uses a little more memory; a tuple is immutable, slightly smaller and faster, and can be a dictionary key. A tuple can still hold a mutable item, and that item can change: t = (1, [2]); t[1].append(3) works.",
+        "Coding patterns to know by heart: reverse with s[::-1], palindrome check s == s[::-1], frequency count with Counter, remove duplicates but keep order with list(dict.fromkeys(items)), swap with a, b = b, a, and lambdas in a loop see the last value of the loop variable (late binding)."
+      ],
+      "example": "import copy\nfrom collections import Counter\n\ndef add_item(item, bucket=[]):      # TRAP: one shared default list\n    bucket.append(item)\n    return bucket\n\nprint(add_item(1))                  # [1]\nprint(add_item(2))                  # [1, 2]   (not [2])\n\ndef add_safe(item, bucket=None):    # the fix\n    if bucket is None:\n        bucket = []\n    bucket.append(item)\n    return bucket\n\nprint(add_safe(1), add_safe(2))     # [1] [2]\n\na = [1, 2, 3]\nb = a\nc = [1, 2, 3]\nprint(a == c, a is c, a is b)       # True False True\n\norig = [[1, 2], [3]]\nshallow = copy.copy(orig)\ndeep = copy.deepcopy(orig)\norig[0].append(99)\nprint(shallow[0], deep[0])          # [1, 2, 99] [1, 2]\n\nt = (1, [2, 3])\nt[1].append(4)                      # the list inside the tuple can change\nprint(t)                            # (1, [2, 3, 4])\n\nfuncs = [lambda: i for i in range(3)]\nprint([f() for f in funcs])         # [2, 2, 2]   (late binding)\n\nprint([1, 2] * 2, 10 // 3, -7 // 2, [1, 2, 3][10:])   # [1, 2, 1, 2] 3 -4 []\ns = \"level\"\nprint(s == s[::-1])                             # True  (palindrome)\nprint(Counter(\"aabbbc\").most_common(1))         # [('b', 3)]\nprint(list(dict.fromkeys([3, 1, 3, 2, 1])))     # [3, 1, 2]\nx, y = 1, 2\nx, y = y, x\nprint(x, y)                                     # 2 1",
+      "practice": "Without running it, write down the output of: x = [1, 2]; y = x; y += [3]; z = x[:]; z.append(4); print(x, y, z). Then run it and explain each result to yourself in terms of \"same object\" or \"new object\".",
+      "quiz": [
+        {
+          "q": "What does this print?\ndef f(x, items=[]):\n    items.append(x)\n    return items\nf(1)\nprint(f(2))",
+          "options": [
+            "[2]",
+            "[1, 2]",
+            "[1]",
+            "An error, because items is missing"
+          ],
+          "answer": 1,
+          "why": "The default list is created once and shared between calls. The first call added 1, so the second call returns [1, 2]."
+        },
+        {
+          "q": "What is the output of:\na = [1, 2]\nb = [1, 2]\nprint(a == b, a is b)",
+          "options": [
+            "True True",
+            "False False",
+            "True False",
+            "False True"
+          ],
+          "answer": 2,
+          "why": "== compares the values, which are equal. is compares identity, and a and b are two different list objects."
+        },
+        {
+          "q": "What does this print?\nimport copy\na = [[1], [2]]\nb = copy.copy(a)\nb[0].append(9)\nprint(a)",
+          "options": [
+            "[[1], [2]]",
+            "[[1], [2], 9]",
+            "An error, because a copy cannot be changed",
+            "[[1, 9], [2]]"
+          ],
+          "answer": 3,
+          "why": "A shallow copy creates a new outer list but shares the inner lists. Changing b[0] in place also changes a[0]."
+        }
+      ]
+    }
+  ]
+}

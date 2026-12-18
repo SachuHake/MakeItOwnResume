@@ -1,0 +1,1260 @@
+{
+  "id": "english",
+  "title": "English",
+  "about": "A step-by-step English course for Indian job seekers: from simple sentences to interviews, emails and presentations, with confidence and motivation built into every lesson.",
+  "outcome": [
+    "Speak about yourself, your work and your plans in clear, correct sentences",
+    "Use the right tense, article and preposition in daily office conversations",
+    "Write clear emails and handle phone calls and meetings politely",
+    "Answer interview questions and join group discussions with confidence",
+    "Follow a daily practice plan that keeps your English improving"
+  ],
+  "lessons": [
+    {
+      "id": "eng-01",
+      "level": "Primary",
+      "title": "Why You Can Learn English",
+      "intro": "Before grammar, we fix the mindset. English is a skill like cycling or cooking. Nobody is born with it. If you studied in a Hindi, Marathi or other regional-language school, you can still speak good English. This lesson gives you a simple daily plan.",
+      "points": [
+        "English is a skill, not a talent. Skills grow with practice. You learned your mother tongue by listening and speaking every day, not by reading a grammar book. English grows the same way.",
+        "You already know hundreds of English words: mobile, office, train, ticket, bank, form, manager, salary, meeting. You are not starting from zero. You only need to learn how to join the words into sentences.",
+        "The 15-minute daily plan: 5 minutes listening (a short video or news clip), 5 minutes reading aloud (any simple paragraph), 5 minutes speaking (talk about your day). Do it at the same time every day.",
+        "A little every day beats a lot once a week. 15 minutes daily is about 7 hours of practice in a month. Three hours on one Sunday is forgotten by Wednesday.",
+        "Mistakes are part of learning, not a sign of failure. When you make a mistake, notice it, correct it and keep speaking. People respect the effort. Most listeners care about your message, not your grammar.",
+        "Set a clear goal and write it down. Not 'I want good English' but 'In three months I will introduce myself and answer five interview questions in English'. A clear goal tells you what to practise.",
+        "Do not compare yourself with others. Compare yourself with yourself one month ago. That is the only fair comparison."
+      ],
+      "example": "My 15-minute plan\n\n7:00 - 7:05  Listen: one short English news clip\n7:05 - 7:10  Read aloud: one paragraph from a newspaper or this lesson\n7:10 - 7:15  Speak: five sentences about today\n\nFive sentences about today (say them aloud):\nToday is Monday.\nI am at home.\nI have an interview on Friday.\nI am learning English every day.\nI can do this.\n\nMy goal:\nIn three months I will introduce myself in English without fear.",
+      "practice": "Write your own goal in one sentence starting with 'In three months I will ...'. Then choose a fixed time for your 15 minutes and say aloud: 'I will practise English every day at ... o'clock.'",
+      "quiz": [
+        {
+          "q": "What is the 15-minute daily plan taught in this lesson?",
+          "options": [
+            "15 minutes of grammar rules only",
+            "5 minutes listening, 5 minutes reading aloud, 5 minutes speaking",
+            "15 minutes of writing word lists",
+            "15 minutes of translating a newspaper"
+          ],
+          "answer": 1,
+          "why": "The plan has three parts of five minutes each: listening, reading aloud and speaking. It trains your ears and your mouth together."
+        },
+        {
+          "q": "Which practice habit works best for learning English?",
+          "options": [
+            "Three hours once a week on Sunday",
+            "Studying only in the week before an interview",
+            "15 minutes every day at a fixed time",
+            "Waiting until you feel confident, then starting"
+          ],
+          "answer": 2,
+          "why": "A little every day builds a skill. Long gaps make you forget what you practised."
+        },
+        {
+          "q": "What should you do when you make a mistake while speaking?",
+          "options": [
+            "Notice it, correct it and keep speaking",
+            "Stop speaking English for the day",
+            "Say sorry many times",
+            "Use only memorised sentences from now on"
+          ],
+          "answer": 0,
+          "why": "Mistakes are a normal part of learning. Correct it quickly and continue; the listener cares about your message."
+        }
+      ]
+    },
+    {
+      "id": "eng-02",
+      "level": "Primary",
+      "title": "Sentence Basics: Subject, Verb, Object and am/is/are",
+      "intro": "Every English sentence follows a fixed word order. Once you know this order, you can make thousands of correct sentences. This lesson teaches the basic pattern and the three small words am, is and are.",
+      "points": [
+        "English word order is Subject + Verb + Object. The subject is the doer, the verb is the action, the object receives the action. 'Ravi reads a newspaper': Ravi (subject) reads (verb) a newspaper (object). In Hindi the verb comes last; in English it comes second.",
+        "Use am, is, are to say who or what someone is, or how they are. I am. He / She / It is. You / We / They are. Examples: 'I am a student.' 'She is a teacher.' 'They are busy.'",
+        "After am/is/are you can put a noun (a job or thing), an adjective (a describing word) or a place: 'He is an engineer.' 'He is tall.' 'He is in the office.'",
+        "To make a negative, add not after am/is/are: 'I am not late.' 'She is not at home.' 'We are not ready.' Short forms used in speaking: I'm, he's, she's, it's, you're, we're, they're, isn't, aren't.",
+        "Do not add am/is/are before an action verb in a simple statement. Wrong: 'I am agree.' Right: 'I agree.' Wrong: 'I am work in a bank.' Right: 'I work in a bank.'",
+        "Every sentence starts with a capital letter and ends with a full stop (.) or a question mark (?). The word 'I' is always a capital letter.",
+        "One singular subject takes is; two or more take are. 'My brother is in Pune.' 'My brothers are in Pune.' 'Ravi and Sunita are colleagues.'"
+      ],
+      "example": "Subject + Verb + Object\nI drink tea.\nPriya writes emails.\nWe use computers.\nThe manager checks the report.\n\nam / is / are\nI am Suresh. I am from Nashik.\nShe is my colleague. She is very helpful.\nThey are in a meeting. They are not free now.\n\nWrong -> Right\nWrong: I am agree with you.\nRight: I agree with you.\nWrong: She are a teacher.\nRight: She is a teacher.\nWrong: My friends is here.\nRight: My friends are here.",
+      "practice": "Say aloud six sentences: two starting with 'I am ...', two with 'He is ...' or 'She is ...' about people you know, and two with Subject + Verb + Object, such as 'My mother cooks food.'",
+      "quiz": [
+        {
+          "q": "Which sentence is correct?",
+          "options": [
+            "She are a teacher.",
+            "She am a teacher.",
+            "She be a teacher.",
+            "She is a teacher."
+          ],
+          "answer": 3,
+          "why": "With he, she and it we use 'is'. 'Am' goes only with I, and 'are' goes with you, we and they."
+        },
+        {
+          "q": "In the sentence 'Ravi reads a newspaper', which word is the verb?",
+          "options": [
+            "reads",
+            "Ravi",
+            "newspaper",
+            "a"
+          ],
+          "answer": 0,
+          "why": "The verb is the action word. Ravi is the subject (the doer) and a newspaper is the object."
+        },
+        {
+          "q": "Choose the correct sentence.",
+          "options": [
+            "I am agree with you.",
+            "I am agreeing to you.",
+            "I agree with you.",
+            "I agree you."
+          ],
+          "answer": 2,
+          "why": "'Agree' is already a verb, so we do not put 'am' before it. We say 'agree with' a person."
+        }
+      ]
+    },
+    {
+      "id": "eng-03",
+      "level": "Primary",
+      "title": "Present Tenses for Your Daily Routine",
+      "intro": "A tense shows the time of an action. To talk about your daily life you need two present tenses: one for habits and one for things happening right now. Most daily conversation uses only these two.",
+      "points": [
+        "Simple present is for habits, routines and facts. Use the base verb: 'I wake up at six.' 'We work from Monday to Friday.' 'Shops open at ten.'",
+        "With he, she, it or one name, add -s or -es to the verb: 'He works in a bank.' 'She goes by bus.' 'Anita teaches maths.' Add -es after -s, -sh, -ch, -x, -o: goes, does, watches, washes, fixes. The verb 'have' becomes 'has'.",
+        "Simple present negative: do not (don't) + base verb for I/you/we/they; does not (doesn't) + base verb for he/she/it. 'I don't eat meat.' 'He doesn't smoke.' After doesn't, the verb has no -s. Wrong: 'He doesn't smokes.'",
+        "Present continuous is for an action happening now or these days. Form: am/is/are + verb-ing. 'I am cooking dinner.' 'She is talking on the phone.' 'They are preparing for the exam this month.'",
+        "Time words help you choose. Simple present: every day, always, usually, often, sometimes, never, on Mondays. Present continuous: now, right now, at the moment, today, these days.",
+        "Some verbs describe a state, not an action, and do not normally take -ing: know, like, love, want, need, understand, believe, have (for owning). Wrong: 'I am knowing the answer.' Right: 'I know the answer.' Wrong: 'He is having a car.' Right: 'He has a car.'"
+      ],
+      "example": "My daily routine (simple present)\nI wake up at six o'clock.\nI take a bath and have breakfast.\nMy wife makes tea. She leaves for work at eight.\nI go to the office by bus. I don't drive.\nMy son goes to school. He doesn't like homework.\n\nRight now (present continuous)\nI am reading this lesson.\nMy mother is watching TV.\nThe children are playing outside.\n\nWrong -> Right\nWrong: She go to office daily.\nRight: She goes to the office every day.\nWrong: I am understanding you.\nRight: I understand you.",
+      "practice": "Say aloud five sentences about your daily routine using simple present, then three sentences about what you and your family members are doing right now using am/is/are + verb-ing.",
+      "quiz": [
+        {
+          "q": "Choose the correct sentence about a daily habit.",
+          "options": [
+            "She go to the office by bus.",
+            "She is go to the office by bus.",
+            "She goes to the office by bus.",
+            "She going to the office by bus."
+          ],
+          "answer": 2,
+          "why": "For a habit we use simple present, and with 'she' the verb takes -es: goes."
+        },
+        {
+          "q": "Which sentence describes an action happening right now?",
+          "options": [
+            "I cook dinner every day.",
+            "I never cook dinner.",
+            "I do not cook on Sundays.",
+            "I am cooking dinner."
+          ],
+          "answer": 3,
+          "why": "Present continuous (am + verb-ing) shows an action in progress now. The other sentences describe habits."
+        },
+        {
+          "q": "Which sentence is correct?",
+          "options": [
+            "I am knowing the answer.",
+            "I know the answer.",
+            "I knowing the answer.",
+            "I am know the answer."
+          ],
+          "answer": 1,
+          "why": "'Know' describes a state, so it does not take -ing. We use simple present: I know."
+        }
+      ]
+    },
+    {
+      "id": "eng-04",
+      "level": "Primary",
+      "title": "Past and Future: Yesterday and Tomorrow",
+      "intro": "To tell a story, explain what you did at work or share your plans, you need the past and the future. Both are simpler than they look. Learn two small helpers, did and will, and you can cover most situations.",
+      "points": [
+        "Simple past is for an action that finished at a past time. For regular verbs add -ed: work -> worked, call -> called, submit -> submitted. 'I worked late yesterday.' The form is the same for all subjects: I worked, she worked, they worked.",
+        "Many common verbs are irregular. Learn them as pairs: go -> went, come -> came, see -> saw, buy -> bought, get -> got, give -> gave, take -> took, make -> made, eat -> ate, tell -> told, write -> wrote, have -> had. Past of am/is is was; past of are is were.",
+        "Past negative: did not (didn't) + base verb. The base verb does not change. Right: 'I did not go.' Wrong: 'I did not went.' 'Did' already shows the past, so the main verb stays in its base form.",
+        "Future with will: will + base verb, same for all subjects. Use it for decisions made now, promises and predictions. 'I will call you in the evening.' 'She will get the job.' Negative: will not (won't). 'I won't be late.'",
+        "Future with going to: am/is/are + going to + base verb. Use it for a plan you have already made. 'I am going to submit the form tomorrow.' 'We are going to shift to Bengaluru next month.'",
+        "Time words tell the listener the tense. Past: yesterday, last week, last year, two days ago, in 2020. Future: tomorrow, next week, next month, soon, in two days. Say 'yesterday night' as 'last night'."
+      ],
+      "example": "Past\nYesterday I went to the bank.\nI filled in a form and gave it to the clerk.\nShe checked my documents.\nI did not get the passbook. The printer was not working.\n\nFuture\nI will go again tomorrow.\nThe clerk said, 'It will take ten minutes.'\nNext week I am going to apply for a loan.\n\nWrong -> Right\nWrong: I did not went to the office.\nRight: I did not go to the office.\nWrong: I buyed a new phone.\nRight: I bought a new phone.\nWrong: I will going tomorrow.\nRight: I will go tomorrow.",
+      "practice": "Say aloud four sentences about what you did yesterday (use at least two irregular verbs such as went, ate, saw, bought) and three sentences about tomorrow using 'I will ...' or 'I am going to ...'.",
+      "quiz": [
+        {
+          "q": "Choose the correct negative sentence in the past.",
+          "options": [
+            "I did not go to the office yesterday.",
+            "I did not went to the office yesterday.",
+            "I not went to the office yesterday.",
+            "I do not went to the office yesterday."
+          ],
+          "answer": 0,
+          "why": "After 'did not' we use the base verb 'go'. 'Did' already shows the past."
+        },
+        {
+          "q": "What is the past form of 'buy'?",
+          "options": [
+            "buyed",
+            "bought",
+            "buied",
+            "buys"
+          ],
+          "answer": 1,
+          "why": "'Buy' is an irregular verb. Its past form is 'bought', not 'buyed'."
+        },
+        {
+          "q": "Which sentence talks about a plan you have already made?",
+          "options": [
+            "I submitted the form last week.",
+            "I submit a form every month.",
+            "I did not submit the form.",
+            "I am going to submit the form tomorrow."
+          ],
+          "answer": 3,
+          "why": "'Am going to + base verb' shows a plan for the future. The other sentences are about the past or a habit."
+        }
+      ]
+    },
+    {
+      "id": "eng-05",
+      "level": "Primary",
+      "title": "Asking Questions Correctly",
+      "intro": "Conversation is half questions. In English a question is not made only by voice tone; the word order changes. This is where many Indian learners make mistakes, and it is easy to fix with one pattern.",
+      "points": [
+        "Yes/no questions with action verbs start with a helper: Do (I/you/we/they), Does (he/she/it), Did (past, all subjects). Pattern: Helper + subject + base verb. 'Do you work here?' 'Does she speak Marathi?' 'Did you call the customer?'",
+        "After does and did, the main verb is always the base form. Wrong: 'Does he works here?' Right: 'Does he work here?' Wrong: 'Did you called?' Right: 'Did you call?'",
+        "With am/is/are/was/were, do not use do. Just bring the verb before the subject. 'You are ready.' -> 'Are you ready?' 'She was late.' -> 'Was she late?' The same works with will and can: 'Will you come?' 'Can you help me?'",
+        "Wh- words ask for information: What (thing), Where (place), When (time), Who (person), Why (reason), How (way), How much / How many (amount), Which (choice).",
+        "Wh- question pattern: Wh- word + helper + subject + main verb. 'Where do you work?' 'When did he join?' 'Why are you leaving?' Wrong: 'Where you are going?' Right: 'Where are you going?' Wrong: 'What you want?' Right: 'What do you want?'",
+        "Give short answers with the same helper: 'Do you live in Pune?' 'Yes, I do.' / 'No, I don't.' 'Is he your manager?' 'Yes, he is.' 'Did she come?' 'No, she didn't.'",
+        "'What is your good name?' is a direct translation from Hindi. In English say 'What is your name?' or, more politely, 'May I know your name, please?'"
+      ],
+      "example": "At a new office\nA: Are you new here?\nB: Yes, I am. I joined on Monday.\nA: Which team do you work in?\nB: I work in the accounts team.\nA: Where did you work before?\nB: I worked at a bank in Nagpur.\nA: Do you live near the office?\nB: No, I don't. I live in Thane.\nA: How do you come to the office?\nB: I come by local train.\n\nWrong -> Right\nWrong: Where you are working?\nRight: Where do you work?\nWrong: Why you didn't come?\nRight: Why didn't you come?\nWrong: Does she knows?\nRight: Does she know?",
+      "practice": "Write five questions you would ask a new colleague: two starting with Do or Are, and three starting with Where, What and How. Read each one aloud and check the order: helper before subject.",
+      "quiz": [
+        {
+          "q": "Choose the correct question.",
+          "options": [
+            "Where you are working?",
+            "Where do you work?",
+            "Where you work?",
+            "Where does you work?"
+          ],
+          "answer": 1,
+          "why": "The pattern is Wh- word + helper + subject + base verb. With 'you' the helper is 'do'."
+        },
+        {
+          "q": "Complete the question: '___ she speak Marathi?'",
+          "options": [
+            "Do",
+            "Is",
+            "Does",
+            "Are"
+          ],
+          "answer": 2,
+          "why": "With he, she or it and an action verb, the question starts with 'Does'."
+        },
+        {
+          "q": "Which past question is correct?",
+          "options": [
+            "Did you call the customer?",
+            "Did you called the customer?",
+            "Do you called the customer?",
+            "You did called the customer?"
+          ],
+          "answer": 0,
+          "why": "After 'did' the main verb stays in the base form: call, not called."
+        }
+      ]
+    },
+    {
+      "id": "eng-06",
+      "level": "Primary",
+      "title": "Everyday Vocabulary and Introducing Yourself",
+      "intro": "The first thing you say in any new place is your introduction. A smooth introduction gives you confidence for the rest of the conversation. This lesson gives you a ready formula and the everyday words around it.",
+      "points": [
+        "Use a simple five-step introduction: greeting, name, place, work or study, one interest. 'Good morning. I am Anil Kumar. I am from Kolhapur. I work as an accountant. I like playing cricket.'",
+        "Say 'I am Anil' or 'My name is Anil'. Do not say 'Myself Anil'. 'Myself' cannot be the subject of a sentence. This is one of the most common mistakes in Indian interviews.",
+        "'I am from Kolhapur' tells your home town. 'I live in Pune' tells where you stay now. 'I stay in Pune' usually means a short visit in standard English, so prefer 'live' for your home.",
+        "Greet by the time of day: Good morning (until 12 noon), Good afternoon (12 noon to about 5 pm), Good evening (after about 5 pm). 'Good night' is only for leaving or going to sleep, never for meeting someone.",
+        "Talk about education correctly: 'I completed my B.Com in 2022' or 'I graduated from Shivaji University in 2022.' Avoid 'I passed out in 2022'. In standard English 'pass out' means to faint.",
+        "Learn words in groups, not alone. Office: desk, file, meeting, deadline, salary, leave. Family: parents, spouse, elder brother, younger sister. Daily life: rent, bill, ticket, queue, receipt. Say 'There are four people in my family', not 'We are four members'.",
+        "Keep five polite phrases ready: Please. Thank you. Sorry. Excuse me (to get attention or pass by). You're welcome (reply to thank you). Use 'Nice to meet you' when you meet someone for the first time."
+      ],
+      "example": "Model introduction\nGood morning. I am Sneha Patil.\nI am from Satara, and I live in Pune now.\nI completed my B.Sc in Computer Science in 2023.\nI work as a junior tester at a software company.\nThere are four people in my family.\nIn my free time I like reading and cooking.\nNice to meet you.\n\nWrong -> Right\nWrong: Myself Sneha Patil.\nRight: I am Sneha Patil.\nWrong: I passed out in 2023.\nRight: I graduated in 2023.\nWrong: Good night, sir. (when meeting at 8 pm)\nRight: Good evening, sir.\nWrong: I am belonging to Satara.\nRight: I am from Satara.",
+      "practice": "Stand up and say your own five-step introduction aloud three times: greeting, name, place, work or study, one interest. The third time, say it without looking at any notes.",
+      "quiz": [
+        {
+          "q": "Which is the correct way to give your name?",
+          "options": [
+            "Myself Anil Kumar.",
+            "Me Anil Kumar.",
+            "I Anil Kumar.",
+            "I am Anil Kumar."
+          ],
+          "answer": 3,
+          "why": "A sentence needs a subject and a verb: I + am. 'Myself' cannot be the subject of a sentence."
+        },
+        {
+          "q": "You meet your manager at 2 pm. Which greeting is right?",
+          "options": [
+            "Good afternoon",
+            "Good night",
+            "Good morning",
+            "Good evening"
+          ],
+          "answer": 0,
+          "why": "From 12 noon to about 5 pm we say 'Good afternoon'. 'Good night' is only used when leaving or going to sleep."
+        },
+        {
+          "q": "Which sentence about your education is correct in standard English?",
+          "options": [
+            "I passed out from college in 2022.",
+            "I am passed out in 2022.",
+            "I graduated from college in 2022.",
+            "I graduate from college in 2022."
+          ],
+          "answer": 2,
+          "why": "'Graduated' is the correct past form for finishing a degree. In standard English 'pass out' means to faint."
+        }
+      ]
+    },
+    {
+      "id": "eng-07",
+      "level": "Primary",
+      "title": "Articles and Prepositions: a/an/the and in/on/at",
+      "intro": "Hindi and Marathi have no words like a, an and the, so these small words cause many mistakes. Prepositions (in, on, at) are also different from our languages. A few clear rules will fix most of your errors.",
+      "points": [
+        "Use a or an for one thing that is not specific or is mentioned for the first time. Use a before a consonant sound and an before a vowel sound: a bank, a job, an office, an email. Go by sound, not spelling: an hour, an honest person, an MBA; a university, a one-day trip.",
+        "Use the when the listener knows which one you mean, or it is the only one: 'Please close the door.' 'The manager wants to see you.' 'the sun'. First mention takes a, second takes the: 'I saw a job advertisement. The advertisement was for a clerk.'",
+        "Use no article when you speak in general about plural or uncountable things: 'I like tea.' 'Computers are useful.' Also no article before most names of people, cities and languages: 'She lives in Mumbai.' 'He speaks English.'",
+        "A singular countable noun needs a, an, the or a word like my/this. Wrong: 'I am engineer.' Right: 'I am an engineer.' Wrong: 'She has car.' Right: 'She has a car.'",
+        "Time: at for clock time (at 10 am, at night), on for days and dates (on Monday, on 15 August), in for months, years and parts of the day (in March, in 2024, in the morning).",
+        "Place: at for a point (at the bus stop, at the door, at home, at work), on for a surface (on the table, on the second floor), in for inside a space, city or country (in the room, in Pune, in India).",
+        "Common mistakes: 'discuss about' -> 'discuss' (We discussed the salary). 'married with' -> 'married to'. 'return back' -> 'return'. 'today morning' -> 'this morning'. 'I reached to the office' -> 'I reached the office'."
+      ],
+      "example": "Articles\nI have an interview at a bank. The interview is on Monday.\nShe is an honest person. She works at a university.\nHe is an engineer. He has a car. The car is new.\nI drink tea in the morning. The tea in this canteen is good.\n\nPrepositions\nThe meeting is on Friday at 3 pm.\nI joined the company in 2021, in July.\nMy desk is on the third floor, in the accounts section.\nI will wait at the gate.\n\nWrong -> Right\nWrong: We discussed about the project.\nRight: We discussed the project.\nWrong: I met him today morning.\nRight: I met him this morning.\nWrong: She is married with a doctor.\nRight: She is married to a doctor.",
+      "practice": "Write six sentences about your week using in, on and at, for example 'I have a class on Tuesday at 6 pm.' Then read them aloud and check each noun: does it need a, an or the?",
+      "quiz": [
+        {
+          "q": "Choose the correct articles: 'She is ___ honest person and works at ___ university.'",
+          "options": [
+            "a / an",
+            "an / an",
+            "an / a",
+            "a / a"
+          ],
+          "answer": 2,
+          "why": "We go by sound. 'Honest' starts with a vowel sound (the h is silent), so 'an'. 'University' starts with a 'yoo' sound, so 'a'."
+        },
+        {
+          "q": "Complete the sentence: 'The interview is ___ Monday ___ 10 am.'",
+          "options": [
+            "in / at",
+            "at / on",
+            "on / in",
+            "on / at"
+          ],
+          "answer": 3,
+          "why": "We use 'on' for days and dates and 'at' for clock time."
+        },
+        {
+          "q": "Which sentence is correct?",
+          "options": [
+            "We discussed about the salary.",
+            "We discussed the salary.",
+            "We discussed on the salary.",
+            "We discussed for the salary."
+          ],
+          "answer": 1,
+          "why": "'Discuss' takes the object directly. No preposition is needed after it."
+        }
+      ]
+    },
+    {
+      "id": "eng-08",
+      "level": "Primary",
+      "title": "Speaking Without Fear",
+      "intro": "Many learners know the grammar but stay silent because they fear being laughed at. That fear is normal, and it goes away only by speaking. This lesson gives you small, private habits that build speaking confidence step by step.",
+      "points": [
+        "Fear of speaking is normal and it is not a sign of weak English. Even good speakers felt it at the start. Fear becomes smaller each time you speak, so the goal is many small speaking moments, not one perfect speech.",
+        "Mirror practice: stand before a mirror for two minutes every day and speak about any topic, such as your day or your job. Look at your own eyes, stand straight and smile. Nobody is judging you there, so your mouth gets used to English.",
+        "Talk to yourself in English while doing daily work: 'I am making tea. Now I am adding sugar. I will leave at nine.' This is free practice and it trains you to form sentences quickly.",
+        "Record yourself on your phone for one minute, twice a week. Listen once. You can hear your own mistakes, and after a month you can hear your progress, which is a strong motivation.",
+        "Shadowing: play a short clip of a clear English speaker, and repeat the speaker's words just after them, copying the speed and tone. Two minutes a day improves fluency and pronunciation together.",
+        "Keep rescue phrases ready so you never get stuck: 'Sorry, could you please repeat that?' 'Could you speak a little slowly, please?' 'Let me say that again.' 'What I mean is ...'. Using them is polite and professional, not weak.",
+        "Speak slowly and in short sentences. Speed is not fluency. A slow, clear sentence sounds more confident than a fast, broken one. Then find one partner, a friend or family member, and speak English with them for five minutes a day."
+      ],
+      "example": "Two-minute mirror talk (read it aloud, then use your own words)\nGood morning. Today is Tuesday.\nI woke up at six and had tea.\nToday I have a lot of work in the office.\nFirst I will check my emails.\nThen I will call two customers.\nIn the evening I will practise English for fifteen minutes.\nI am improving every day.\n\nRescue phrases\nSorry, could you please repeat that?\nCould you speak a little slowly, please?\nSorry, I mean 'last week', not 'next week'.\nLet me say that again.\nI did not understand the last part.",
+      "practice": "Right now, record a one-minute voice note on your phone about what you did today. Listen to it once, note one thing you did well and one thing to improve, and keep the recording.",
+      "quiz": [
+        {
+          "q": "What is 'shadowing'?",
+          "options": [
+            "Listening to a short clip and repeating the speaker's words just after them",
+            "Writing down every word of an English film",
+            "Speaking English only when nobody is near you",
+            "Translating Hindi sentences into English"
+          ],
+          "answer": 0,
+          "why": "In shadowing you repeat right after a clear speaker, copying speed and tone. It improves fluency and pronunciation together."
+        },
+        {
+          "q": "You did not understand the interviewer's question. What is the best thing to say?",
+          "options": [
+            "What?",
+            "Sorry, could you please repeat that?",
+            "Yes, yes.",
+            "Repeat again fast."
+          ],
+          "answer": 1,
+          "why": "This rescue phrase is polite and professional. Asking to repeat is much better than guessing or answering 'yes' without understanding."
+        },
+        {
+          "q": "Why should you record yourself speaking?",
+          "options": [
+            "To send it to your friends for likes",
+            "To memorise the recording word by word",
+            "To prove that your English is perfect",
+            "To hear your own mistakes and, over time, your progress"
+          ],
+          "answer": 3,
+          "why": "A recording lets you notice mistakes you miss while speaking, and comparing old and new recordings shows your improvement."
+        }
+      ]
+    },
+    {
+      "id": "eng-09",
+      "level": "Medium",
+      "title": "Tenses in Real Conversations: Present Perfect vs Past",
+      "intro": "You now know the basic tenses. The next step is the present perfect (have/has + third form), which connects the past with now. Choosing between 'I did' and 'I have done' is a common interview-level mistake, and one rule solves it.",
+      "points": [
+        "Present perfect is have/has + past participle (the third form of the verb): 'I have finished.' 'She has gone.' For regular verbs the past participle is the same as the past (-ed). Irregular ones must be learned: go-went-gone, do-did-done, see-saw-seen, write-wrote-written, take-took-taken.",
+        "Use simple past when the time is finished and stated or understood: yesterday, last week, in 2019, two days ago. 'I met him yesterday.' 'I joined the company in 2021.'",
+        "Use present perfect when the time is not given or not important, and the result matters now. 'I have sent the email' (so it is in your inbox now). 'I have lost my keys' (I still cannot find them). 'I have visited Delhi twice' (life experience).",
+        "Golden rule: never use present perfect with a finished time word. Wrong: 'I have met him yesterday.' Right: 'I met him yesterday.' Wrong: 'I have completed my degree in 2020.' Right: 'I completed my degree in 2020.'",
+        "For an action that started in the past and continues now, use present perfect with for (a length of time) or since (a starting point): 'I have worked here for three years.' 'I have worked here since 2021.' Wrong: 'I am working here since 2021.'",
+        "Useful signal words for present perfect: just, already, yet, ever, never. 'I have just reached.' 'Have you finished yet?' 'I have already paid.' 'Have you ever worked in sales?' 'I have never been to Chennai.'",
+        "To stress the activity that is still going on, use present perfect continuous: have/has been + verb-ing. 'I have been waiting for an hour.' 'She has been learning English for six months.'"
+      ],
+      "example": "At the office\nManager: Have you sent the report?\nMeena: Yes, I have. I sent it at eleven o'clock.\nManager: Has the client replied?\nMeena: No, he hasn't replied yet. I called him yesterday, but he was busy.\nManager: How long have you been handling this client?\nMeena: I have been handling him since January.\n\nNotice: 'I have sent' (no time) but 'I sent it at eleven' (finished time).\n\nWrong -> Right\nWrong: I have seen that film last week.\nRight: I saw that film last week.\nWrong: I am living here since five years.\nRight: I have lived here for five years.\nWrong: Did you ever go to Goa? (asking about life experience)\nRight: Have you ever been to Goa?",
+      "practice": "Say aloud three sentences about your life experience with 'I have ...' or 'I have never ...', then three sentences with a finished time, such as 'I joined ... in 2021.' Finish with one sentence using 'for' and one using 'since'.",
+      "quiz": [
+        {
+          "q": "Choose the correct sentence.",
+          "options": [
+            "I have met him yesterday.",
+            "I met him yesterday.",
+            "I have meet him yesterday.",
+            "I meet him yesterday."
+          ],
+          "answer": 1,
+          "why": "'Yesterday' is a finished time, so we use simple past. Present perfect is never used with a finished time word."
+        },
+        {
+          "q": "Complete the sentence: 'I have worked here ___ 2021.'",
+          "options": [
+            "for",
+            "from",
+            "since",
+            "at"
+          ],
+          "answer": 2,
+          "why": "'Since' is used with a starting point (2021). 'For' is used with a length of time, such as 'for three years'."
+        },
+        {
+          "q": "Which sentence describes a life experience without giving a time?",
+          "options": [
+            "I have visited Delhi twice.",
+            "I visited Delhi in 2019.",
+            "I am visiting Delhi now.",
+            "I will visit Delhi next year."
+          ],
+          "answer": 0,
+          "why": "Present perfect (have visited) is used for experience when the time is not given."
+        }
+      ]
+    },
+    {
+      "id": "eng-10",
+      "level": "Medium",
+      "title": "Modals and Polite Requests",
+      "intro": "In an office, how you ask is as important as what you ask. Modals are small helper verbs like can, could, would, may, should and must. They make your English polite and professional, and they follow very simple grammar.",
+      "points": [
+        "Grammar of modals: modal + base verb. No 'to', no -s, no -ing after the modal. Right: 'She can speak three languages.' Wrong: 'She cans speak', 'She can to speak', 'She can speaks'. The form is the same for every subject.",
+        "Can shows ability or informal permission: 'I can drive.' 'Can I use your pen?' Could is the past of can ('I could swim when I was ten') and also the more polite form for requests: 'Could you please send me the file?'",
+        "Direct orders sound rude in English, even with a senior tone in your own language. Change 'Send me the file' to 'Could you please send me the file?' or 'Would you send me the file, please?'",
+        "Would like is the polite form of want. 'I want a glass of water' -> 'I would like a glass of water.' 'I want to apply for leave' -> 'I would like to apply for leave.' Short form: I'd like.",
+        "May is formal permission or possibility: 'May I come in?' 'May I know your name?' 'It may rain today.' Might also shows possibility: 'I might be late.'",
+        "Should gives advice: 'You should check the figures again.' Must and have to show necessity: 'You must wear your ID card.' 'I have to submit this today.' Must not means it is not allowed; do not have to means it is not necessary.",
+        "Two very polite patterns: 'Would you mind + verb-ing?' ('Would you mind closing the door?') and 'I was wondering if you could ...' ('I was wondering if you could review my report.'). To agree to a 'Would you mind' request say 'Not at all'."
+      ],
+      "example": "Direct -> Polite\nDirect: Give me your pen.\nPolite: Could I borrow your pen, please?\nDirect: I want leave tomorrow.\nPolite: I would like to take leave tomorrow, if possible.\nDirect: Repeat.\nPolite: Could you please repeat that?\nDirect: Come to my desk.\nPolite: Could you come to my desk for a minute?\n\nIn the office\nRohit: Excuse me, madam. May I come in?\nManager: Yes, please.\nRohit: I was wondering if you could approve my leave for Friday.\nManager: You should finish the audit file first.\nRohit: Sure. I will complete it by Thursday. Would you mind checking it once?\nManager: Not at all.",
+      "practice": "Change these three direct sentences into polite requests and say them aloud: 'Send me the report.' 'I want a day off.' 'Open the window.' Use could, would like and would you mind.",
+      "quiz": [
+        {
+          "q": "Which is the most polite request to a senior colleague?",
+          "options": [
+            "Send me the file.",
+            "I want the file.",
+            "You must send me the file.",
+            "Could you please send me the file?"
+          ],
+          "answer": 3,
+          "why": "'Could you please ...?' is a polite request form. The other options are direct orders or demands."
+        },
+        {
+          "q": "Which sentence is correct?",
+          "options": [
+            "She can speak three languages.",
+            "She cans speak three languages.",
+            "She can to speak three languages.",
+            "She can speaks three languages."
+          ],
+          "answer": 0,
+          "why": "After a modal we use the base verb: no -s on the modal or the verb, and no 'to'."
+        },
+        {
+          "q": "Complete the request: 'Would you mind ___ the door?'",
+          "options": [
+            "to close",
+            "close",
+            "closing",
+            "closed"
+          ],
+          "answer": 2,
+          "why": "After 'Would you mind' we use the -ing form of the verb."
+        }
+      ]
+    },
+    {
+      "id": "eng-11",
+      "level": "Medium",
+      "title": "Telephone and Meeting English",
+      "intro": "On a phone call nobody can see your face, so your words must do all the work. Meetings need another skill: joining the talk politely. Both use fixed phrases. Learn them once and you can handle most calls and meetings calmly.",
+      "points": [
+        "Start a call with a greeting, your name and your company: 'Good morning. This is Kavita from Sunrise Travels.' On the phone we say 'This is Kavita' or 'Kavita speaking'. Avoid 'Myself Kavita' and 'Kavita this side'.",
+        "Ask for a person politely: 'May I speak to Mr Rao, please?' If you receive the call: 'May I know who is calling, please?' and 'How can I help you?' Avoid 'Who are you?' and 'Tell me', which sound rude in English.",
+        "To make someone wait: 'Could you hold on for a moment, please?' If the person is not available: 'I am afraid he is in a meeting. Would you like to leave a message?' To leave one: 'Could you please ask her to call me back? My number is ...'",
+        "When the line or the speech is not clear: 'Sorry, could you repeat that?' 'Could you spell that, please?' 'Your voice is breaking.' Always repeat numbers, dates and names back to confirm: 'So that is 14 March at 3 pm. Is that correct?'",
+        "Avoid 'I will revert back to you.' Say 'I will get back to you by 5 pm' or 'I will reply by tomorrow.' Always give a time. 'Prepone' is understood in India; with foreign clients say 'bring the meeting forward'.",
+        "In meetings, give opinions with a soft opening: 'I think ...', 'In my view ...', 'I would suggest ...'. To join in politely: 'Sorry to interrupt, may I add a point?' To check: 'Could you explain that once more, please?'",
+        "End a call or meeting by summarising who will do what by when: 'So, I will send the quotation today, and you will confirm by Friday. Thank you for your time.'"
+      ],
+      "example": "A business call\nKavita: Good morning. This is Kavita from Sunrise Travels. May I speak to Mr Rao, please?\nReceptionist: May I know what this is regarding?\nKavita: It is about his flight booking to Delhi.\nReceptionist: Could you hold on for a moment, please? ... I am afraid he is in a meeting. Would you like to leave a message?\nKavita: Yes, please. Could you ask him to call me back before 4 pm? My number is 98200 12345.\nReceptionist: Let me repeat that: 98200 12345, before 4 pm.\nKavita: That is correct. Thank you.\n\nIn a meeting\nSorry to interrupt, may I add a point?\nIn my view, we should inform the client today.\nCould you explain the second point once more, please?\nTo summarise, I will share the minutes by this evening.",
+      "practice": "Imagine you are calling a company to ask about your job application. Say aloud a full call: greeting and name, ask for the HR person, leave a message with your phone number, and close politely.",
+      "quiz": [
+        {
+          "q": "How should you give your name at the start of an office call?",
+          "options": [
+            "Myself Kavita here.",
+            "I Kavita talking.",
+            "This is Kavita from Sunrise Travels.",
+            "Kavita this side."
+          ],
+          "answer": 2,
+          "why": "On the phone we say 'This is ...' followed by the company name. 'Myself' and 'this side' are not standard English."
+        },
+        {
+          "q": "Which is a polite way to join in during a meeting?",
+          "options": [
+            "Wait, wait, listen to me.",
+            "No, you are wrong.",
+            "Stop, I want to talk.",
+            "Sorry to interrupt, may I add a point?"
+          ],
+          "answer": 3,
+          "why": "This phrase apologises for the interruption and asks permission, so it sounds polite and professional."
+        },
+        {
+          "q": "Which sentence is better than 'I will revert back to you'?",
+          "options": [
+            "I will revert you back.",
+            "I will get back to you by 5 pm.",
+            "I will return back to you.",
+            "I will reply back you."
+          ],
+          "answer": 1,
+          "why": "'Get back to you' is the standard phrase, and giving a time (by 5 pm) makes the promise clear."
+        }
+      ]
+    },
+    {
+      "id": "eng-12",
+      "level": "Medium",
+      "title": "Writing Clear Emails",
+      "intro": "In most offices your email is your face. A clear email gets a quick reply; a confusing one gets ignored. Good emails are not about big words. They are short, polite and tell the reader exactly what you need and by when.",
+      "points": [
+        "Write a specific subject line that tells the topic and, if needed, the date: 'Leave request: 12 to 14 March', 'Invoice 245 - payment pending'. Avoid empty subjects like 'Hi', 'Request' or 'Urgent!!!'.",
+        "Greeting: 'Dear Mr Sharma,' or 'Dear Ms Iyer,' for formal emails; 'Hi Neha,' for colleagues. 'Dear Sir/Madam,' is fine when you do not know the name. 'Respected Sir' is old-fashioned in business email.",
+        "Put the main purpose in the first one or two sentences: 'I am writing to request leave from 12 to 14 March.' Do not begin with a long introduction. Busy readers may read only the first lines.",
+        "Keep it short: one idea per paragraph, two or three short paragraphs. If you have several points or questions, number them. Use simple words: 'help' instead of 'render assistance', 'about' instead of 'with regard to'.",
+        "State the action and the deadline clearly. 'Kindly do the needful' does not say what is needed. Write 'Could you please approve the invoice by Friday?' Instead of 'PFA' write 'Please find the report attached' or 'I have attached the report.'",
+        "Close politely: 'Thank you for your help.' or 'I look forward to your reply.' Then 'Regards,' or 'Best regards,' and your full name, role and phone number.",
+        "Before you press Send, check four things: the receiver's name and email address, the attachment, spellings, and the tone. Do not write in ALL CAPITALS; it reads like shouting. Avoid SMS spellings such as 'u', 'pls' and 'thx'."
+      ],
+      "example": "Subject: Leave request: 12 to 14 March\n\nDear Ms Iyer,\n\nI would like to request three days of leave from 12 to 14 March for my sister's wedding in Nagpur.\n\nI will complete the monthly sales report before I leave. Rahul has agreed to handle customer calls during these days.\n\nCould you please approve my leave by Friday?\n\nThank you for your support.\n\nRegards,\nAmit Deshmukh\nSales Executive\n98765 43210\n\nWrong -> Right\nWrong: Respected Sir, Kindly do the needful and revert back.\nRight: Dear Mr Sharma, Could you please approve the attached invoice and reply by Friday?",
+      "practice": "Write a five-line email to your manager asking for one day of leave next week. Include a clear subject line, the purpose in the first sentence, how your work will be covered, and a polite closing.",
+      "quiz": [
+        {
+          "q": "Which is the best subject line for a leave email?",
+          "options": [
+            "Leave request: 12 to 14 March",
+            "Hi",
+            "Urgent!!!",
+            "Request"
+          ],
+          "answer": 0,
+          "why": "A good subject line tells the topic and the dates, so the reader understands the email before opening it."
+        },
+        {
+          "q": "Where should the main purpose of your email appear?",
+          "options": [
+            "In the last line",
+            "In the first one or two sentences",
+            "After a long introduction about yourself",
+            "Only in the attachment"
+          ],
+          "answer": 1,
+          "why": "Busy readers may read only the first lines, so the purpose must come at the start."
+        },
+        {
+          "q": "Which is the clearest replacement for 'Kindly do the needful'?",
+          "options": [
+            "Please do the necessary things.",
+            "Kindly do the needful at the earliest.",
+            "Do it fast.",
+            "Could you please approve the invoice by Friday?"
+          ],
+          "answer": 3,
+          "why": "It names the exact action (approve the invoice) and the deadline (by Friday), so the reader knows what to do."
+        }
+      ]
+    },
+    {
+      "id": "eng-13",
+      "level": "Medium",
+      "title": "Describing Your Work and Experience",
+      "intro": "In interviews, meetings and even on a train, people ask 'What do you do?' Many good workers give weak answers because they lack the right sentence patterns. This lesson gives you strong, correct ways to describe your job and achievements.",
+      "points": [
+        "State your role with 'I work as a/an + job + at + company' or 'I am a/an + job': 'I work as a quality analyst at Tata Motors.' Use 'work' (simple present) for a permanent job. 'I am working on ...' is for a current project: 'I am working on a payroll project.'",
+        "Describe duties with 'I am responsible for + noun/verb-ing', 'I handle ...', 'I manage ...', 'My job involves + verb-ing': 'I am responsible for testing the mobile app.' 'I handle customer complaints.'",
+        "Say total experience with have: 'I have five years of experience in sales.' Never 'I am having five years experience.' Have for owning does not take -ing, and we say 'years of experience'.",
+        "Use present perfect for experience up to now and simple past for jobs that are finished: 'I have worked in testing for three years.' 'I worked at Infosys from 2019 to 2022.'",
+        "Use strong action verbs instead of 'did': led, managed, trained, designed, improved, reduced, increased, solved, completed, handled. 'I trained four new team members' is stronger than 'I did training work.'",
+        "Add numbers to show results. Weak: 'I did some sales work.' Strong: 'I increased monthly sales by 20 per cent in six months.' Numbers can be money, time, percentage, people or count: 'I handled about 50 calls a day.'",
+        "Freshers can describe projects, internships and college activities the same way: 'In my final year I built a library management system with a team of four. I designed the database.'"
+      ],
+      "example": "Model answer: What do you do?\nI work as a senior accountant at a logistics company in Pune.\nI have six years of experience in accounts and taxation.\nI am responsible for monthly GST filing and vendor payments.\nI manage a team of three junior accountants.\nLast year I reduced payment delays from ten days to four days.\nBefore this, I worked at a CA firm in Nashik from 2018 to 2021.\n\nFresher version\nI completed my B.E. in Computer Engineering in 2025.\nI did a three-month internship at a software company, where I tested a billing application.\nI found and reported more than 40 bugs.\n\nWrong -> Right\nWrong: I am having 6 years experience.\nRight: I have six years of experience.\nWrong: I am working in this company since 2021.\nRight: I have worked at this company since 2021.",
+      "practice": "Write and say aloud four sentences about your own work or studies: your role, your total experience, one responsibility starting with 'I am responsible for ...', and one achievement that includes a number.",
+      "quiz": [
+        {
+          "q": "Which sentence is correct?",
+          "options": [
+            "I am having five years experience.",
+            "I have five years of experience.",
+            "I am have five years experience.",
+            "I having five years of experience."
+          ],
+          "answer": 1,
+          "why": "'Have' for owning does not take -ing, and the correct phrase is 'years of experience'."
+        },
+        {
+          "q": "Which sentence describes an achievement most strongly?",
+          "options": [
+            "I did some sales work.",
+            "I was in the sales department.",
+            "I increased monthly sales by 20 per cent in six months.",
+            "Sales was my duty."
+          ],
+          "answer": 2,
+          "why": "It uses a strong action verb (increased) and numbers (20 per cent, six months) that show the result."
+        },
+        {
+          "q": "Choose the correct sentence about a job you have left.",
+          "options": [
+            "I worked at Infosys from 2019 to 2022.",
+            "I have worked at Infosys from 2019 to 2022.",
+            "I work at Infosys from 2019 to 2022.",
+            "I am working at Infosys from 2019 to 2022."
+          ],
+          "answer": 0,
+          "why": "The job is finished and the time period is over, so we use simple past: worked."
+        }
+      ]
+    },
+    {
+      "id": "eng-14",
+      "level": "Medium",
+      "title": "Listening and Pronunciation",
+      "intro": "You do not need a foreign accent. An Indian accent is perfectly fine. You only need to be clear. Clarity comes mainly from word stress and a few commonly mispronounced words. Better listening also makes your own speaking better.",
+      "points": [
+        "A syllable is one beat of a word: ho-tel has two, com-pu-ter has three. In every English word of two or more syllables, one syllable is said louder and longer. This is word stress. Wrong stress makes a word hard to understand, even with correct sounds.",
+        "Learn the stress of common office words (capital letters show the stress): de-VEL-op, de-VEL-op-ment, ho-TEL, com-PU-ter, MAN-age-ment, pho-TOG-ra-phy, e-CON-o-my, in-for-MA-tion, ex-pe-ri-ence is ex-PEER-i-ence.",
+        "Some words change stress with meaning. As a noun the stress is on the first syllable, as a verb on the second: a RE-cord / to re-CORD, a PRE-sent / to pre-SENT, a PRO-ject / to pro-JECT. 'Please re-CORD the meeting.'",
+        "Many words have silent letters or a sound different from the spelling: Wednesday = WENZ-day, debt = det, receipt = ri-SEET, women = WIM-in, comfortable = KUMF-tuh-bul, vegetable = VEJ-tuh-bul, says = sez, said = sed, pizza = PEET-suh.",
+        "V and W are different sounds. For V, the upper teeth touch the lower lip: very, video, vote. For W, the lips become round and the teeth do not touch: we, work, wait. Practise the pair 'vest' and 'west'.",
+        "In a sentence, the important words (nouns, main verbs, adjectives) are stressed and the small words (a, the, to, of, is) are said quickly: 'I WANT to SPEAK to the MANAGER.' Do not give every word the same weight.",
+        "Train listening for ten minutes a day: watch a short clip with English subtitles, then again without them. When you learn a new word, check its sound in an online dictionary and say it aloud five times."
+      ],
+      "example": "Word stress (say the capital part louder)\nde-VEL-op      not DE-vel-op\nho-TEL         not HO-tel\ncom-PU-ter\nMAN-age-ment\nin-for-MA-tion\n\nNoun -> Verb\nThis is my new PRO-ject.  ->  We pro-JECT a profit of ten lakh.\nKeep a RE-cord.           ->  Please re-CORD the call.\n\nSpelling -> Sound\nWednesday   -> WENZ-day\nreceipt     -> ri-SEET   (silent p)\ndebt        -> det       (silent b)\nwomen       -> WIM-in\nvegetable   -> VEJ-tuh-bul\ncomfortable -> KUMF-tuh-bul\n\nV and W practice\nVery well. We will visit Vivek on Wednesday.",
+      "practice": "Say each of these words aloud five times with the correct stress: develop, hotel, computer, Wednesday, receipt, comfortable. Then record the sentence 'We will visit Vivek on Wednesday' and listen to your V and W sounds.",
+      "quiz": [
+        {
+          "q": "Which syllable is stressed in the word 'develop'?",
+          "options": [
+            "The first: DE-vel-op",
+            "The last: de-vel-OP",
+            "No syllable is stressed",
+            "The second: de-VEL-op"
+          ],
+          "answer": 3,
+          "why": "The stress in 'develop' is on the second syllable: de-VEL-op. Saying DE-vel-op is a common mistake."
+        },
+        {
+          "q": "How is 'Wednesday' pronounced?",
+          "options": [
+            "WENZ-day",
+            "WED-nes-day",
+            "WED-nus-day",
+            "WEN-es-day"
+          ],
+          "answer": 0,
+          "why": "The first 'd' is silent and the word has only two syllables: WENZ-day."
+        },
+        {
+          "q": "In 'Please record the meeting', where is the stress in 'record'?",
+          "options": [
+            "On the first syllable: RE-cord",
+            "On both syllables equally",
+            "On the second syllable: re-CORD",
+            "On neither syllable"
+          ],
+          "answer": 2,
+          "why": "Here 'record' is a verb. As a verb the stress is on the second syllable; as a noun it is on the first."
+        }
+      ]
+    },
+    {
+      "id": "eng-15",
+      "level": "Medium",
+      "title": "Communication Skills: Listening, Body Language, Clarity",
+      "intro": "Good communication is more than correct grammar. A person with simple English and strong communication skills is often preferred over a person with perfect grammar and poor skills. This lesson covers three parts: listening, body language and clarity.",
+      "points": [
+        "Active listening means listening to understand, not just waiting for your turn. Do not interrupt, look at the speaker, nod, and use small signals such as 'I see', 'Right' and 'Okay'.",
+        "Check your understanding by repeating the main point in your own words: 'So you mean the delivery will be on Monday, not Friday. Is that right?' This is called paraphrasing. It avoids mistakes and shows respect.",
+        "Body language speaks before you do. Keep natural eye contact (look at the person for a few seconds at a time, do not stare), sit or stand straight, keep your hands open and relaxed, and smile when you greet. Avoid folded arms, shaking legs and looking at your phone.",
+        "Clarity rule 1: say the main point first, then give details. Weak: a long story and the point at the end. Clear: 'The delivery will be two days late. The reason is a transport strike. We will send it on Monday.'",
+        "Clarity rule 2: one idea per sentence, and short sentences. If you have several points, count them: 'I have two points. First, ... Second, ...'. The listener can follow you easily.",
+        "Control your voice. Speak a little slower than normal, loud enough for the last person to hear, and pause after an important point. Replace fillers such as 'um', 'actually', 'basically' and 'you know' with a silent pause.",
+        "Ask open questions to keep a conversation going. A closed question gets yes or no: 'Did you finish the report?' An open question starts with what, how or why and gets a full answer: 'What challenges did you face in the report?'"
+      ],
+      "example": "Unclear -> Clear\nUnclear: Actually sir, basically what happened is, yesterday the transport people, they called, and then, you know, there is some strike, so...\nClear: Sir, the delivery will be two days late. There is a transport strike. We will send it on Monday.\n\nParaphrasing\nCustomer: I ordered a blue shirt in size 40, but I got a black one in size 42.\nAgent: I am sorry about that. So you received the wrong colour and the wrong size. Is that right?\nCustomer: Yes.\nAgent: I will arrange a replacement today.\n\nClosed -> Open question\nClosed: Was the training good?\nOpen: What did you learn in the training?\n\nCounting your points\nI have two suggestions. First, we should call the client today. Second, we should offer a small discount.",
+      "practice": "Think of one piece of news from your work or home. Say it aloud in three short sentences: the main point first, then the reason, then the next step. Then make one open question about it starting with 'What' or 'How'.",
+      "quiz": [
+        {
+          "q": "Which action is part of active listening?",
+          "options": [
+            "Planning your reply while the other person is speaking",
+            "Interrupting quickly to show interest",
+            "Repeating the speaker's main point in your own words to check understanding",
+            "Looking at your phone and nodding"
+          ],
+          "answer": 2,
+          "why": "Paraphrasing the main point confirms that you understood correctly and shows respect to the speaker."
+        },
+        {
+          "q": "What is the clearest way to give a message?",
+          "options": [
+            "Tell the full story and give the point at the end",
+            "Use long sentences with many ideas",
+            "Speak fast so that it finishes quickly",
+            "Say the main point first, then give details"
+          ],
+          "answer": 3,
+          "why": "When the main point comes first, the listener understands at once and can follow the details that come after."
+        },
+        {
+          "q": "Which of these is an open question?",
+          "options": [
+            "Did you finish the report?",
+            "What challenges did you face in the report?",
+            "Is the report ready?",
+            "Are you free now?"
+          ],
+          "answer": 1,
+          "why": "An open question starts with what, how or why and needs a full answer. The others can be answered with yes or no."
+        }
+      ]
+    },
+    {
+      "id": "eng-16",
+      "level": "Medium",
+      "title": "Building Confidence: Mistakes and Group Speaking",
+      "intro": "Confidence is not a feeling you wait for. It is the result of small actions repeated many times. This lesson shows you how to handle mistakes calmly and how to speak in a group, even if you are the quietest person in the room.",
+      "points": [
+        "Everyone makes mistakes while speaking, including fluent speakers. Listeners forget a small mistake in seconds. What they remember is whether you kept going calmly or stopped in fear.",
+        "When you notice a mistake, correct it briefly and continue: 'Sorry, I mean next Friday.' One short correction is enough. Do not say 'My English is not good' or apologise again and again. It makes the listener focus on your English instead of your message.",
+        "Prepare one point before every meeting. Write it in one or two sentences and decide to say it. Preparation removes half the fear, because you are not searching for words in front of everyone.",
+        "Speak in the first few minutes of a meeting or discussion. Fear grows the longer you wait, and after one early point the next one becomes much easier. Even a short question counts.",
+        "Use entry phrases to join a group conversation: 'I would like to add something.' 'I agree with Priya, and ...' 'May I share my view?' Agreeing with someone and adding one line is the easiest way to start.",
+        "Before speaking, calm your body with slow breathing: breathe in for 4 counts, hold for 4, breathe out for 6. Do it three times. Slow breathing lowers the heartbeat and steadies the voice.",
+        "Keep a small-wins diary. Every night write one line: 'Today I asked a question in the meeting.' 'Today I spoke to a customer in English.' On a low day, read it. It is proof that you are moving forward."
+      ],
+      "example": "Handling a mistake\nWrong way: 'The meeting is on... sorry, sorry, my English is very bad, actually I am not good in English...'\nRight way: 'The meeting is on Tuesday. Sorry, I mean Thursday. It starts at 3 pm.'\n\nEntry phrases in a group\nI would like to add something here.\nI agree with Priya, and I think we should also inform the customer.\nMay I share my view?\nCould I ask a question?\n\nPrepared point for a team meeting\n'I have one update. The vendor has agreed to deliver by Friday. I will confirm the time by tomorrow.'\n\nSmall-wins diary\nMon: Introduced myself to a new colleague in English.\nTue: Asked one question in the team meeting.\nWed: Spoke to a customer on the phone for five minutes.",
+      "practice": "Write one point you can say in your next meeting, class or family discussion, in two sentences. Do the 4-4-6 breathing three times, then say the point aloud. Tonight, write your first line in a small-wins diary.",
+      "quiz": [
+        {
+          "q": "You say a wrong word in a meeting. What is the best response?",
+          "options": [
+            "Say 'Sorry, I mean ...', correct it and continue",
+            "Stop and apologise for your poor English",
+            "Stay silent for the rest of the meeting",
+            "Start your whole point again from the beginning"
+          ],
+          "answer": 0,
+          "why": "A short correction keeps the focus on your message. Long apologies make the listener focus on your English."
+        },
+        {
+          "q": "Why should you try to speak in the first few minutes of a meeting?",
+          "options": [
+            "So that you can leave the meeting early",
+            "Because fear grows the longer you wait, and one early point makes the next one easier",
+            "Because seniors only listen at the beginning",
+            "Because it is rude to speak later"
+          ],
+          "answer": 1,
+          "why": "Waiting increases fear. Speaking early, even with a short point or question, breaks the silence and builds confidence."
+        },
+        {
+          "q": "Which breathing pattern does the lesson suggest before speaking?",
+          "options": [
+            "Breathe fast ten times",
+            "Hold your breath for one minute",
+            "Breathe in for 6 counts and out for 2",
+            "Breathe in for 4 counts, hold for 4, breathe out for 6"
+          ],
+          "answer": 3,
+          "why": "The 4-4-6 pattern slows the heartbeat and steadies the voice. Repeat it three times."
+        }
+      ]
+    },
+    {
+      "id": "eng-17",
+      "level": "Advanced",
+      "title": "Interview English: Tell Me About Yourself and More",
+      "intro": "Most interviews begin with the same few questions. If your answers to these are ready, you walk in with confidence. This lesson gives you structures for the most common questions so that you can build your own honest answers, not memorise someone else's.",
+      "points": [
+        "'Tell me about yourself' is about your professional story, not your family history. Use the order Present, Past, Future: what you do now, what you did before (education and experience), and what you want next, linked to this job. Keep it to 60 to 90 seconds.",
+        "Do not start with 'Myself ...' and do not list your father's job, number of siblings or hobbies unless asked. Start with 'Good morning. I am ...' and move straight to your work or studies.",
+        "For 'What are your strengths?' name one or two strengths and prove each with a short example: 'I am good at solving customer problems. Last month I resolved a billing complaint that was pending for three weeks.' A strength without proof is only a claim.",
+        "For 'What is your weakness?' give a real but manageable weakness and what you are doing about it: 'I used to avoid public speaking, so I now present in our weekly team meeting.' Avoid 'I have no weakness' and fake ones like 'I work too hard'.",
+        "For 'Tell me about a time when ...' use STAR: Situation (where and when), Task (what you had to do), Action (what you did), Result (what happened, with a number if possible). Spend most of the time on Action and Result.",
+        "For 'Why should we hire you?' match the job needs with your skills: 'You need someone who knows GST filing and can handle vendors. I have done both for four years.' For 'Why do you want to leave?' stay positive; never speak badly about your employer.",
+        "At the end, ask one or two questions: 'What does a typical day in this role look like?' 'What are the growth opportunities in this team?' Asking nothing looks like no interest. Close with 'Thank you for your time.'"
+      ],
+      "example": "Model answer: Tell me about yourself (Present, Past, Future)\nGood morning. I am Pooja Kulkarni.\nPresent: I work as a software tester at a fintech company in Pune, where I test payment features for a mobile app.\nPast: I completed my B.E. in Computer Engineering in 2021 and joined as a trainee. In three years I have moved from manual testing to automation, and last year I reduced our regression testing time from three days to one.\nFuture: Now I am looking for a role where I can work on larger automation projects, and that is why I applied for this position.\n\nSTAR answer: Tell me about a difficult situation\nSituation: Two days before a release, we found a serious bug in the payment page.\nTask: I had to make sure the fix was tested in time.\nAction: I listed the affected test cases, divided them between two testers and stayed in touch with the developer.\nResult: We completed testing in one day and the release went out on time.",
+      "practice": "Write your own 'Tell me about yourself' answer in three short parts: Present, Past, Future. Read it aloud with a timer. It should take 60 to 90 seconds. Then say it again without looking at the paper.",
+      "quiz": [
+        {
+          "q": "What order does this lesson recommend for 'Tell me about yourself'?",
+          "options": [
+            "Family, school, hobbies",
+            "Present, past, future",
+            "Future, salary, past",
+            "Weakness, strength, family"
+          ],
+          "answer": 1,
+          "why": "Start with what you do now, then your background, then what you want next and how it links to the job."
+        },
+        {
+          "q": "What does STAR stand for?",
+          "options": [
+            "Skill, Talent, Attitude, Result",
+            "Start, Think, Answer, Repeat",
+            "Situation, Task, Action, Result",
+            "Situation, Time, Action, Reward"
+          ],
+          "answer": 2,
+          "why": "STAR is Situation, Task, Action, Result. It gives a clear structure to 'Tell me about a time when ...' answers."
+        },
+        {
+          "q": "Which is the best answer to 'What is your weakness?'",
+          "options": [
+            "I used to avoid public speaking, so I now present in our weekly team meeting and I am improving.",
+            "I have no weaknesses.",
+            "My only weakness is that I work too hard.",
+            "I am often late, but that is my nature."
+          ],
+          "answer": 0,
+          "why": "It gives a real weakness and shows the action being taken to improve. The others are false, fake or show no effort to change."
+        }
+      ]
+    },
+    {
+      "id": "eng-18",
+      "level": "Advanced",
+      "title": "Presentations and Structured Speaking",
+      "intro": "A presentation is not a test of your English. It is a way of guiding listeners from a question to an answer. With a clear structure and a few linking phrases, even a nervous speaker sounds organised and professional.",
+      "points": [
+        "Every talk has three parts: opening, body, closing. A simple rule: tell them what you are going to say, say it, then tell them what you said. This repetition is not boring; it helps listeners remember.",
+        "Opening: greet, give your name and topic, and say the plan. 'Good morning, everyone. I am Arjun from the sales team. Today I will talk about our festival-season results. I will cover three things: sales, problems and next steps.'",
+        "Body: keep to about three main points. People remember three things easily and forget seven. Support each point with one fact, number or short example.",
+        "Use signpost phrases to show where you are, like road signs: 'Let us start with ...', 'Let us move on to the second point.', 'For example, ...', 'As you can see in this chart, ...', 'To sum up, ...'.",
+        "Slides support you; they are not your script. Use few words, large text and one idea per slide. Do not read slides aloud with your back to the audience. Look at the people, and look at the slide only for a moment.",
+        "Closing: summarise the three points in one sentence each, say what you want from the audience, thank them and invite questions. 'To sum up, sales grew by 15 per cent ... I request approval for two more delivery staff. Thank you. I am happy to take questions.'",
+        "Handling questions: listen fully, thank the person, answer briefly. If you do not know, never guess. Say 'That is a good question. I do not have the exact figure now. I will check and get back to you by tomorrow.'"
+      ],
+      "example": "A two-minute presentation outline\n\nOpening\nGood morning, everyone. I am Arjun Nair from the sales team.\nToday I will talk about our festival-season results.\nI will cover three things: our sales, the problems we faced and our next steps.\n\nBody\nLet us start with sales. We sold 4,200 units, which is 15 per cent more than last year.\nLet us move on to the second point, the problems. About 300 orders were delivered late because we had only four delivery staff.\nFinally, the next steps. I suggest we hire two more delivery staff before the next season.\n\nClosing\nTo sum up, sales grew by 15 per cent, late deliveries were our main problem, and two more staff can solve it.\nI request your approval for this hiring.\nThank you. I am happy to take your questions.",
+      "practice": "Prepare a one-minute talk on 'My job' or 'My college project' with an opening, three points and a closing. Use at least three signpost phrases. Record it on your phone and check that all three parts are clear.",
+      "quiz": [
+        {
+          "q": "What are the three parts of every talk?",
+          "options": [
+            "Greeting, joke, thanks",
+            "Slides, video, questions",
+            "Problem, blame, excuse",
+            "Opening, body, closing"
+          ],
+          "answer": 3,
+          "why": "A talk has an opening (the plan), a body (the main points) and a closing (the summary and request)."
+        },
+        {
+          "q": "Which of these is a signpost phrase?",
+          "options": [
+            "Let us move on to the second point.",
+            "Um, so, basically, yes.",
+            "I am sorry for my poor English.",
+            "That is all, I think."
+          ],
+          "answer": 0,
+          "why": "A signpost phrase tells listeners where you are in the talk, like a road sign."
+        },
+        {
+          "q": "Someone asks a question and you do not know the answer. What should you do?",
+          "options": [
+            "Guess an answer confidently",
+            "Ignore the question and continue",
+            "Say you will check and get back with the correct answer",
+            "Say the question is not relevant"
+          ],
+          "answer": 2,
+          "why": "Guessing can spread wrong information. Promising to check, with a time, is honest and professional."
+        }
+      ]
+    },
+    {
+      "id": "eng-19",
+      "level": "Advanced",
+      "title": "Advanced Grammar: Conditionals, Passive, Reported Speech",
+      "intro": "These three structures appear every day in offices: 'If we get approval, we will start', 'The file was sent', 'She said she was busy'. They look difficult, but each one follows a fixed pattern. Master the patterns and your English moves to a professional level.",
+      "points": [
+        "A conditional is an if-sentence. First conditional is for a real future possibility: If + simple present, will + base verb. 'If I get the job, I will move to Pune.' Never use will in the if-part. Wrong: 'If I will get the job, ...'",
+        "Second conditional is for an imaginary or unlikely situation now or in the future: If + simple past, would + base verb. 'If I had more time, I would learn German.' 'If I were you, I would accept the offer.' The past form here does not mean past time.",
+        "Third conditional is for an imaginary past, something that did not happen: If + had + past participle, would have + past participle. 'If I had left early, I would have caught the train.' (I did not leave early, and I missed it.)",
+        "Active voice: the subject does the action. 'The manager approved the leave.' Passive voice: the object comes first and receives the action. Form: be + past participle. 'The leave was approved by the manager.' The tense is shown by be: is approved, was approved, will be approved, has been approved.",
+        "Use passive when the doer is unknown, obvious or not important, or to sound less direct: 'My bag was stolen.' 'The salary is credited on the first of every month.' 'A mistake was made in the invoice.' Otherwise prefer active; it is shorter and clearer.",
+        "Reported speech tells what someone said without quoting. The tense usually moves one step back, and pronouns change: 'I am busy' -> Ravi said (that) he was busy. 'I will call' -> She said she would call. 'I have finished' -> He said he had finished.",
+        "Say and tell: 'say' has no person after it; 'tell' needs a person. 'He said that he was late.' 'He told me that he was late.' Wrong: 'He told that he was late.' In reported questions use statement order: 'Where do you live?' -> He asked me where I lived."
+      ],
+      "example": "Conditionals\nFirst:  If it rains, I will take an auto. (real possibility)\nSecond: If I had a car, I would drive to the office. (I do not have a car)\nThird:  If I had prepared well, I would have cleared the interview. (I did not prepare well)\n\nActive -> Passive\nThe team completed the project.   -> The project was completed by the team.\nThey will announce the results.   -> The results will be announced.\nSomeone has updated the file.     -> The file has been updated.\n\nDirect -> Reported\nRavi said, 'I am busy.'           -> Ravi said that he was busy.\nNeha said, 'I will send the file.' -> Neha said that she would send the file.\nHe asked, 'Where do you work?'    -> He asked me where I worked.\n\nWrong -> Right\nWrong: If I will see him, I will tell him.\nRight: If I see him, I will tell him.\nWrong: She told that she was tired.\nRight: She said that she was tired.",
+      "practice": "Write five sentences: one first conditional about your career ('If I ..., I will ...'), one second conditional ('If I had ..., I would ...'), one passive sentence about your office, and two reported sentences about what someone told you today.",
+      "quiz": [
+        {
+          "q": "Choose the correct first conditional sentence.",
+          "options": [
+            "If I will get the job, I will move to Pune.",
+            "If I will get the job, I move to Pune.",
+            "If I get the job, I will move to Pune.",
+            "If I get the job, I will moved to Pune."
+          ],
+          "answer": 2,
+          "why": "First conditional is If + simple present, will + base verb. We never use 'will' in the if-part."
+        },
+        {
+          "q": "What is the passive form of 'The manager approved the leave'?",
+          "options": [
+            "The leave approved the manager.",
+            "The leave is approve by the manager.",
+            "The leave has approving by the manager.",
+            "The leave was approved by the manager."
+          ],
+          "answer": 3,
+          "why": "Passive is be + past participle. The active verb is in the past, so we use 'was approved'."
+        },
+        {
+          "q": "Ravi said, 'I am busy.' Which is the correct reported speech?",
+          "options": [
+            "Ravi said that I am busy.",
+            "Ravi said that he was busy.",
+            "Ravi said that he is being busy.",
+            "Ravi told that he was busy."
+          ],
+          "answer": 1,
+          "why": "The pronoun changes from I to he and the tense moves back from am to was. 'Told' would need a person after it."
+        }
+      ]
+    },
+    {
+      "id": "eng-20",
+      "level": "Advanced",
+      "title": "Business Vocabulary, Idioms and Phrasal Verbs",
+      "intro": "Office English has its own vocabulary. When a manager says 'Let us touch base tomorrow' or 'Please look into it', the meaning is not in the single words. Learn the most common expressions and you will follow meetings easily and sound natural yourself.",
+      "points": [
+        "Core office nouns: deadline (last date for a task), agenda (list of topics for a meeting), minutes (written record of a meeting), stakeholder (anyone affected by a project), deliverable (the output you must hand over), feedback (comments on your work), escalate (take a problem to a senior level).",
+        "A phrasal verb is a verb + a small word, with a new meaning. Common ones: follow up (check again on something), look into (investigate), carry out (do a task), set up (arrange), fill in (complete a form), hand over (give responsibility to someone).",
+        "More phrasal verbs about time and plans: put off (move to a later time; 'We put off the meeting to Monday'), call off (cancel; 'The event was called off'), bring forward (move to an earlier time), run out of (have none left; 'We have run out of paper').",
+        "An idiom is a fixed phrase whose meaning is different from its words. Common office idioms: on the same page (understand and agree about the matter), touch base (contact briefly), keep someone in the loop (keep them informed), a ballpark figure (a rough estimate).",
+        "More idioms: back to square one (start again from the beginning), the ball is in your court (it is your turn to decide or act), think outside the box (think in a new way), a win-win situation (good for both sides).",
+        "Some expressions are common in India but may confuse people from other countries. Prefer: 'out of town' for 'out of station', 'reply' or 'get back to you' for 'revert back', 'bring forward' for 'prepone', 'cousin' for 'cousin brother', 'please do it' with the exact action for 'do the needful'.",
+        "Learn each new expression inside a full sentence, not as a single word, and use it twice the same day. Use idioms lightly: one in a conversation sounds natural, five sounds forced. In formal writing, plain words are safer."
+      ],
+      "example": "Phrasal verbs in use\nI will follow up with the vendor tomorrow.\nCould you look into this complaint?\nWe have set up a meeting for Thursday.\nThe audit was carried out last week.\nThe client has put off the visit to next month.\nThe training was called off because of heavy rain.\nI will hand over my work to Sachin before my leave.\n\nIdioms in use\nBefore we start, let us make sure we are all on the same page.\nPlease keep me in the loop on this project.\nCan you give me a ballpark figure for the cost?\nThe client rejected the design, so we are back to square one.\nI have sent my proposal. Now the ball is in your court.\n\nIndian usage -> International usage\nI am out of station.      -> I am out of town.\nPlease revert back.       -> Please reply. / Please get back to me.\nThe meeting is preponed.  -> The meeting has been brought forward.",
+      "practice": "Choose three phrasal verbs and two idioms from this lesson. Write one sentence about your own work with each, such as 'I will follow up with the bank tomorrow.' Say all five sentences aloud.",
+      "quiz": [
+        {
+          "q": "What does it mean to 'put off' a meeting?",
+          "options": [
+            "To move it to a later time",
+            "To cancel it completely",
+            "To start it earlier",
+            "To attend it online"
+          ],
+          "answer": 0,
+          "why": "'Put off' means to move something to a later time. To cancel completely is 'call off'."
+        },
+        {
+          "q": "What does 'We are on the same page' mean?",
+          "options": [
+            "We are reading the same document",
+            "We understand and agree about the matter",
+            "We work in the same office",
+            "We have the same job title"
+          ],
+          "answer": 1,
+          "why": "It is an idiom. It means everyone has the same understanding and agrees about the matter."
+        },
+        {
+          "q": "Which is the internationally understood way to say 'I am out of station'?",
+          "options": [
+            "I am out of the station.",
+            "I am outstation.",
+            "I am off station.",
+            "I am out of town."
+          ],
+          "answer": 3,
+          "why": "'Out of station' is common in India, but people from other countries may not understand it. 'Out of town' is understood everywhere."
+        }
+      ]
+    },
+    {
+      "id": "eng-21",
+      "level": "Advanced",
+      "title": "Persuading, Negotiating and Disagreeing Politely",
+      "intro": "At an advanced level, English is used to influence: to get a yes, to say no without hurting, and to reach a fair deal. Many of us either stay silent or sound too direct. This lesson teaches the middle path: firm in content, soft in words.",
+      "points": [
+        "To disagree politely, first acknowledge, then give your view with a reason: 'I see your point, but I think we should also consider the cost.' 'I understand what you are saying. However, the deadline is very tight.' Avoid 'You are wrong' and 'No, that will not work.'",
+        "Softening words reduce the force of a hard message: I'm afraid, perhaps, might, a bit, I feel, it seems. 'I'm afraid I cannot agree with that.' 'This might be a bit risky.' 'It seems there is a small error in the figures.'",
+        "To persuade, talk about the benefit to the listener, not to yourself, and support it with a fact or number. Weak: 'I really want a second monitor.' Strong: 'With a second monitor I can check invoices about 30 per cent faster, so month-end closing will finish a day early.'",
+        "Structure a persuasive request in three steps: the situation or problem, your suggestion, the benefit. Then ask directly: 'Would you be open to trying this for one month?' A small trial is easier to approve than a permanent change.",
+        "Negotiation is finding a deal both sides can accept. Offer a trade with 'If you ..., I can ...': 'If you can extend the deadline by two days, I can add the extra report.' Give something, get something.",
+        "For salary, thank them first, give a reason, then ask: 'Thank you for the offer. Based on my five years of experience and current market rates, I was expecting around 8 lakh. Is there any flexibility?' Never say only 'Please increase'.",
+        "Say no politely with a reason and an alternative: 'I'm afraid I cannot take this up today because of the audit. Could I do it on Monday?' Stay calm, lower your voice instead of raising it, and discuss the problem, not the person."
+      ],
+      "example": "Disagreeing\nDirect: No, your plan is wrong.\nPolite: I see your point, but I am a little worried about the timeline. Could we look at one more option?\n\nPersuading a manager\nSituation: Our team spends two hours every day on manual data entry.\nSuggestion: I suggest we use the import tool that the finance team already uses.\nBenefit: It can save about ten hours a week for the team.\nAsk: Would you be open to trying it for one month?\n\nNegotiating a deadline\nManager: I need this report by tomorrow.\nSwati: I understand it is urgent. If you can give me until Thursday noon, I can include the regional figures as well. Would that work?\nManager: All right. Thursday noon.\n\nSalary\nThank you for the offer. I am excited about the role. Based on my experience and current market rates, I was expecting around 8 lakh per year. Is there any flexibility?\n\nSaying no\nI'm afraid I cannot join the call at 6 pm today. Could we do it tomorrow morning?",
+      "practice": "Think of one thing you want at work or home (a tool, a day off, more time). Say a persuasive request aloud in four steps: situation, suggestion, benefit to the other person, and a direct polite question.",
+      "quiz": [
+        {
+          "q": "Which is a polite way to disagree?",
+          "options": [
+            "You are wrong.",
+            "I see your point, but I think we should also consider the cost.",
+            "No, that will never work.",
+            "I don't agree. Next point."
+          ],
+          "answer": 1,
+          "why": "It first acknowledges the other view and then gives a different opinion with a reason."
+        },
+        {
+          "q": "What is the strongest way to persuade your manager?",
+          "options": [
+            "Say that you really want it",
+            "Repeat the request every day",
+            "Show the benefit to the team with a fact or number",
+            "Complain about it to your colleagues"
+          ],
+          "answer": 2,
+          "why": "People agree when they see a clear benefit for themselves or the team, supported by facts."
+        },
+        {
+          "q": "Which sentence offers a trade in a negotiation?",
+          "options": [
+            "If you can extend the deadline by two days, I can add the extra report.",
+            "Give me two more days.",
+            "I cannot do this.",
+            "The deadline is unfair."
+          ],
+          "answer": 0,
+          "why": "The pattern 'If you ..., I can ...' gives something and asks for something, which is the heart of negotiation."
+        }
+      ]
+    },
+    {
+      "id": "eng-22",
+      "level": "Advanced",
+      "title": "Professional Writing: Reports and Proposals",
+      "intro": "As you grow in your career, you will be asked to write reports (what happened) and proposals (what should happen). Managers read them quickly and decide. Good professional writing is plain, organised and based on facts.",
+      "points": [
+        "A report tells what happened and what it means. A simple structure: Title, Summary, Background, Findings, Conclusion, Recommendations. Use the same headings in the document so that the reader can jump to any part.",
+        "Put a short summary right after the title: the main result and your recommendation in two to four sentences. Many managers read only the summary, so it must stand on its own. Write it last, after the rest is ready.",
+        "Separate facts from opinions. A fact can be checked: 'Customer complaints fell from 40 to 25 in March.' An opinion is a judgement: 'The new process is much better.' Give facts in Findings and your judgement in Conclusion, supported by those facts.",
+        "A proposal asks for a decision. Structure: Problem, Proposed solution, Benefits, Cost, Timeline, Next step. The reader should be able to say yes or no after reading it. Always state the cost and the benefit in numbers.",
+        "Use plain words and active voice. Heavy: 'Utilisation of the tool was commenced by the team.' Plain: 'The team started using the tool.' Prefer use to utilise, start to commence, help to facilitate, about to approximately.",
+        "Make it easy to scan: headings, short paragraphs, numbered lists for steps, and a small table for figures. Give exact numbers and dates instead of 'many', 'soon' or 'recently'.",
+        "Connect ideas with linking words: however (contrast), therefore (result), in addition (adding), for example (example). Then edit: remove extra words, check every number and name, and read it aloud once before sending."
+      ],
+      "example": "Short report\n\nTitle: Customer Complaints - March Review\n\nSummary\nComplaints fell from 40 in February to 25 in March after we started same-day call-backs. We recommend continuing this process and adding one more support executive.\n\nBackground\nIn February, customers waited two days on average for a reply.\n\nFindings\n1. Same-day call-backs started on 1 March.\n2. Average reply time fell from two days to five hours.\n3. Complaints fell from 40 to 25.\n\nConclusion\nFaster replies have clearly reduced complaints.\n\nRecommendations\n1. Continue same-day call-backs.\n2. Hire one more support executive by May.\n\nProposal outline\nProblem: Manual attendance takes six hours a week.\nSolution: Use a biometric attendance system.\nBenefits: Saves about 24 hours a month; fewer errors.\nCost: Rs 45,000 one time.\nTimeline: Installation in two weeks.\nNext step: Approval by 15 April.",
+      "practice": "Write a four-sentence summary of your last week at work or college: what you did, one result with a number, one problem, and one recommendation. Check that every sentence is active and uses plain words.",
+      "quiz": [
+        {
+          "q": "What should come right after the title in a report?",
+          "options": [
+            "The detailed findings",
+            "The cost table",
+            "A thank-you note",
+            "A short summary of the main result and recommendation"
+          ],
+          "answer": 3,
+          "why": "Many managers read only the summary, so it comes first and must give the main result and recommendation."
+        },
+        {
+          "q": "Which sentence is a fact, not an opinion?",
+          "options": [
+            "Customer complaints fell from 40 to 25 in March.",
+            "The team did a wonderful job.",
+            "I feel customers are happier now.",
+            "The new process is much better."
+          ],
+          "answer": 0,
+          "why": "A fact can be checked with data. The other sentences are judgements or feelings."
+        },
+        {
+          "q": "Which sentence is written in plain, active English?",
+          "options": [
+            "Utilisation of the tool was commenced by the team.",
+            "Commencement of tool utilisation was done.",
+            "The team started using the tool.",
+            "The tool's usage was facilitated by the team."
+          ],
+          "answer": 2,
+          "why": "It uses active voice (the team started) and simple words, so it is short and clear."
+        }
+      ]
+    },
+    {
+      "id": "eng-23",
+      "level": "Advanced",
+      "title": "Group Discussions and Thinking in English",
+      "intro": "Group discussions (GDs) are used in campus placements, MBA admissions and many company selections. They test how you think and work with others, not how loudly you speak. To do well you must also stop translating in your head, so this lesson trains both skills.",
+      "points": [
+        "In a GD, evaluators look for content (relevant points), communication (clarity), teamwork (listening and including others) and leadership (guiding the discussion). Speaking the most or the loudest does not win. Three or four good contributions are enough.",
+        "Use PREP to make any point: Point, Reason, Example, Point again. 'I think work from home is useful (Point) because it saves travel time (Reason). For example, in Mumbai many people travel three hours a day (Example). So it can improve productivity (Point).'",
+        "Useful GD phrases. To start: 'Let me begin by defining the topic.' To add: 'I would like to add to what Rahul said.' To disagree: 'I see it a little differently.' To include others: 'We have not heard from Meera. What do you think?' To close: 'To summarise, we agreed that ...'",
+        "Build on other speakers instead of repeating them, and invite a quiet member to speak. This shows listening and leadership. Never interrupt rudely, shout or attack a person. If two people speak together, say 'Please go ahead' and take the next turn.",
+        "If you know little about the topic, do not start. Listen to two speakers, then add a point, an example or a question. If you can summarise the discussion fairly at the end, you still make a strong impression.",
+        "Translating every sentence from your mother tongue makes you slow and gives wrong word order. To think in English, start small: name the things around you and describe simple actions in your mind. 'Bus. The bus is late. I am waiting.'",
+        "Next, make small decisions and plans in English ('First I will finish the email, then I will have lunch'), and think in short, simple sentences. When you do not know a word, describe it with words you know instead of switching language. Speed comes within a few weeks."
+      ],
+      "example": "GD topic: Is work from home good for employees?\n\nAnand: Let me begin. I think work from home is good because it saves travel time. For example, in Mumbai many people spend three hours a day travelling. So it gives employees more time and energy.\n\nRiya: I would like to add to what Anand said. It also saves money on travel and food.\n\nFarhan: I see it a little differently. New employees learn faster in the office, because they can ask seniors directly.\n\nRiya: That is a fair point. Perhaps a mix of both is better. We have not heard from Meera. What do you think?\n\nMeera: I agree with a mix. Three days in the office and two at home may suit most people.\n\nAnand: To summarise, we agreed that work from home saves time and money, the office helps learning, and a mixed model may be the best option.\n\nThinking in English (in your mind, at a bus stop)\nThe bus is late today. There are six people in the queue. I will reach the office by ten. First I will check my email.",
+      "practice": "Take the topic 'Should mobile phones be allowed in schools?' and say one PREP answer aloud: Point, Reason, Example, Point. Then, for the next five minutes, describe everything you do in your mind in English.",
+      "quiz": [
+        {
+          "q": "What does PREP stand for?",
+          "options": [
+            "Prepare, Read, Explain, Practise",
+            "Point, Repeat, End, Pause",
+            "Point, Reason, Example, Point",
+            "Plan, Reason, Evidence, Proof"
+          ],
+          "answer": 2,
+          "why": "PREP is Point, Reason, Example, Point: state your view, explain why, give an example and restate the view."
+        },
+        {
+          "q": "Which behaviour makes a strong impression in a group discussion?",
+          "options": [
+            "Speaking the most and the loudest",
+            "Interrupting others to show confidence",
+            "Repeating the first speaker's point in other words",
+            "Building on another speaker's point and inviting a quiet member to speak"
+          ],
+          "answer": 3,
+          "why": "Evaluators look for listening, teamwork and leadership. Building on points and including others shows all three."
+        },
+        {
+          "q": "What is a good first step to start thinking in English?",
+          "options": [
+            "Translate every thought carefully from your mother tongue",
+            "Name the things around you and describe simple actions in English in your mind",
+            "Memorise a dictionary",
+            "Think only in long, complex sentences"
+          ],
+          "answer": 1,
+          "why": "Starting with simple names and actions builds a direct link to English without translation."
+        }
+      ]
+    },
+    {
+      "id": "eng-24",
+      "level": "Advanced",
+      "title": "Staying Motivated: Your 90-Day Fluency Plan",
+      "intro": "You have completed the course. Well done. But fluency does not come from finishing lessons; it comes from using English every day for the next few months. This last lesson gives you a 90-day plan and ways to keep going when motivation drops.",
+      "points": [
+        "Fluency means speaking smoothly enough to be understood without long stops. It does not mean zero mistakes or a foreign accent. With 30 minutes of daily practice, most learners see a clear change in 90 days.",
+        "Days 1 to 30, Foundation: build the daily habit and a strong base of everyday sentences. Revise the Primary lessons, do mirror practice and shadowing, and record a one-minute talk every week.",
+        "Days 31 to 60, Conversation: use English with real people. Speak with a partner for ten minutes a day, write one real email or message in English daily, and handle at least one phone call a week in English. Revise the Medium lessons.",
+        "Days 61 to 90, Performance: practise high-pressure situations. Do two mock interviews a week, give one short presentation to friends or family, and join one group discussion or online speaking group. Revise the Advanced lessons.",
+        "A daily 30-minute routine: 10 minutes listening and shadowing, 10 minutes speaking (partner, mirror or recording), 5 minutes reading aloud, 5 minutes writing a few lines about your day and noting three new expressions.",
+        "Measure progress with evidence, not feelings. Record a two-minute talk every week on the same kind of topic and compare it with earlier recordings. Mark each practice day on a calendar; a long chain of marks is a strong motivator.",
+        "Motivation will go up and down. That is normal. If you miss a day or even a week, do not start the plan again from day 1 and do not punish yourself with extra hours. Restart the same day with a small five-minute session and continue from where you stopped."
+      ],
+      "example": "My 90-day plan\n\nDays 1-30   Foundation\nDaily: mirror talk 2 min, shadowing 5 min, read aloud 5 min\nWeekly: record a 1-minute talk\n\nDays 31-60  Conversation\nDaily: speak with a partner 10 min, write one email or message in English\nWeekly: one phone call in English\n\nDays 61-90  Performance\nWeekly: two mock interviews, one group discussion\nOnce: a 3-minute presentation to friends or family\n\nDaily 30 minutes\n10 min  listen and shadow\n10 min  speak\n 5 min  read aloud\n 5 min  write and note three new expressions\n\nWeekly check (Sunday)\nRecord a 2-minute talk. Compare with last week.\nOne thing that improved: ...\nOne thing to work on next week: ...\n\nOn a low day, say:\nI missed yesterday. That is fine. I will do five minutes now.",
+      "practice": "Open your calendar and mark today as Day 1. Write the dates for Day 30, Day 60 and Day 90. Then record a two-minute talk on 'Why I am learning English' and save it to compare on Day 90.",
+      "quiz": [
+        {
+          "q": "What is the focus of days 1 to 30 in the plan?",
+          "options": [
+            "Building a daily habit and a strong base of everyday sentences",
+            "Giving presentations to large groups",
+            "Doing mock interviews twice a week",
+            "Learning advanced idioms"
+          ],
+          "answer": 0,
+          "why": "The first 30 days are the Foundation stage: the daily habit and basic sentences. Interviews and presentations come in days 61 to 90."
+        },
+        {
+          "q": "You missed practice for a few days. What does the lesson advise?",
+          "options": [
+            "Start the plan again from day 1",
+            "Restart the same day with a small five-minute session and continue from where you stopped",
+            "Wait until you feel motivated again",
+            "Practise for six hours to make up the lost time"
+          ],
+          "answer": 1,
+          "why": "A small restart keeps the habit alive. Starting again from day 1 or punishing yourself makes it more likely that you will give up."
+        },
+        {
+          "q": "What is the best way to measure your progress?",
+          "options": [
+            "Count how many grammar books you own",
+            "Compare yourself with a fluent colleague",
+            "Ask yourself each day whether you feel fluent",
+            "Record a two-minute talk every week and compare it with earlier recordings"
+          ],
+          "answer": 3,
+          "why": "Recordings are evidence. Comparing them over weeks shows real improvement, which feelings and comparisons with others cannot show."
+        }
+      ]
+    }
+  ]
+}

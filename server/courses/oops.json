@@ -1,0 +1,429 @@
+{
+  "id": "oops",
+  "title": "OOPs Concepts",
+  "about": "Learn object-oriented programming from classes and objects to the four pillars, class relationships, SOLID principles and design patterns, with Java examples and interview questions.",
+  "outcome": [
+    "Explain encapsulation, inheritance, polymorphism and abstraction with your own examples",
+    "Predict the output of overloading, overriding and constructor-order questions",
+    "Choose correctly between abstract class and interface, and inheritance and composition",
+    "Apply SOLID principles and five common design patterns in your own code",
+    "Answer OOPs interview questions with clear definitions and real examples"
+  ],
+  "lessons": [
+    {
+      "id": "oops-01",
+      "level": "Basic",
+      "title": "Why Object-Oriented Programming? Classes and Objects",
+      "intro": "OOP is the way most business software is designed, in Java, C#, Python and TypeScript. This lesson explains the problem OOP solves and its two basic building blocks: the class and the object.",
+      "points": [
+        "In procedural code, data and functions are separate. Any function can change any data, so big programs become hard to understand and easy to break. OOP keeps data and the functions that work on it together in one unit called an object. Each object looks after its own data.",
+        "A class is a blueprint or template. It says what data an object will have (fields) and what it can do (methods). A class by itself holds no customer data and does no work. Example: class BankAccount describes every bank account.",
+        "An object is a real instance of a class, created with new. Every object has state (the values of its fields), behaviour (its methods) and identity (it is a separate thing in memory). Two accounts made from the same class have their own separate balance.",
+        "A variable does not hold the object itself. It holds a reference, like an address, to the object in heap memory. So BankAccount c = a; creates no new account. Both a and c point to the same object, and a change through c is visible through a.",
+        "OOP stands on four pillars. Encapsulation: keep data safe inside the object. Inheritance: a new class reuses an existing class. Polymorphism: one method call behaves differently for different objects. Abstraction: show what an object does and hide how it does it. The next lessons cover each one.",
+        "Benefits you can say in an interview: code is modelled on real things (Customer, Order, Payment), so it is easier to understand; classes are reused; a change inside one class does not break others; and teams can work on different classes at the same time.",
+        "The idea is the same in other languages. Python writes class BankAccount: with a constructor named __init__ and uses self in place of this. JavaScript and TypeScript write class BankAccount { constructor(owner) { this.owner = owner; } }."
+      ],
+      "example": "public class BankAccount {\n    private String owner;  // state\n    private double balance;\n\n    public BankAccount(String owner, double balance) {\n        this.owner = owner;\n        this.balance = balance;\n    }\n    public void deposit(double amount) {  // behaviour\n        balance += amount;\n    }\n    public String summary() {\n        return owner + \" has Rs \" + balance;\n    }\n    public static void main(String[] args) {\n        BankAccount a = new BankAccount(\"Asha\", 1000);\n        BankAccount b = new BankAccount(\"Ravi\", 500);\n        a.deposit(250);\n        System.out.println(a.summary());  // Asha has Rs 1250.0\n        System.out.println(b.summary());  // Ravi has Rs 500.0\n\n        BankAccount c = a;  // second reference, same object\n        c.deposit(50);\n        System.out.println(a.summary());  // Asha has Rs 1300.0\n        System.out.println(a == c);  // true\n        System.out.println(a == b);  // false\n    }\n}\n\n// The same class in Python:\n// class BankAccount:\n//     def __init__(self, owner, balance):\n//         self.owner = owner\n//         self.balance = balance\n//     def deposit(self, amount):\n//         self.balance += amount",
+      "practice": "Create a class Mobile with fields brand, model and batteryPercent, a constructor, a method use(int minutes) that reduces the battery by 1 percent for every 10 minutes, and a method info(). Create two Mobile objects, use them for different times and print both.",
+      "quiz": [
+        {
+          "q": "What is the correct difference between a class and an object?",
+          "options": [
+            "A class is created with new; an object is written in a .java file",
+            "A class is a blueprint; an object is a real instance of it with its own state",
+            "They are two names for the same thing",
+            "An object can contain methods but a class cannot"
+          ],
+          "answer": 1,
+          "why": "The class describes fields and methods once. Each object created from it has its own values for the fields."
+        },
+        {
+          "q": "Account a = new Account(); Account b = a; b.deposit(100);  The balance started at 0. What is the balance seen through a?",
+          "options": [
+            "0, because a and b are separate copies",
+            "50, because the amount is shared",
+            "100, because a and b point to the same object",
+            "The code does not compile"
+          ],
+          "answer": 2,
+          "why": "Assigning a reference copies the address, not the object. There is only one account, so a sees the deposit."
+        },
+        {
+          "q": "Which of these is NOT one of the four pillars of OOP?",
+          "options": [
+            "Compilation",
+            "Encapsulation",
+            "Inheritance",
+            "Polymorphism"
+          ],
+          "answer": 0,
+          "why": "The four pillars are encapsulation, inheritance, polymorphism and abstraction. Compilation is a build step."
+        }
+      ]
+    },
+    {
+      "id": "oops-02",
+      "level": "Basic",
+      "title": "Encapsulation: Access Modifiers, Getters and Setters",
+      "intro": "Encapsulation protects the data of an object, so that no other code can put it in a wrong state. You will learn the four access modifiers and how to write getters and setters that do real work.",
+      "points": [
+        "Encapsulation means wrapping data and the methods that use it in one class, and controlling access from outside. The usual recipe: make fields private and give public methods. The class then becomes the only place that can change its data, so the rules are checked in one place.",
+        "Java has four access levels. private: only inside the same class. default (no keyword): only inside the same package. protected: the same package, plus subclasses in other packages. public: everywhere. Order from most closed to most open: private, default, protected, public.",
+        "A getter reads a field: getBalance(). A setter changes it: setAge(int age). The real value of a setter is validation: if (age < 0) throw new IllegalArgumentException(...). A public field cannot refuse a wrong value; a setter can. Do not create a setter for every field without thinking. If a value must not change, give no setter.",
+        "Prefer methods that match the business action over plain setters. deposit(amount) and withdraw(amount) are better than setBalance(amount), because they keep the rules (no negative amount, no overdraft) inside the class. This idea is called \"tell, don't ask\".",
+        "Be careful with getters that return mutable objects such as a List. The caller can change your internal list through that reference, and encapsulation is broken. Return a copy or a read-only view: Collections.unmodifiableList(list) or List.copyOf(list).",
+        "An immutable class is the strongest encapsulation: all fields private and final, no setters, values set only in the constructor. String is the famous example. Benefit: the inside of the class can change later (for example store paise in a long in place of rupees in a double) without breaking any caller.",
+        "Other languages: Python has no real private keyword. One underscore (_balance) means \"please do not touch\", and two underscores (__balance) cause name mangling. TypeScript has private, protected and public keywords checked at compile time, and modern JavaScript has true private fields written with a hash: #balance."
+      ],
+      "example": "import java.util.*;\n\npublic class Account {\n    private double balance;  // hidden data\n    private final List<String> history = new ArrayList<>();\n\n    public double getBalance() { return balance; }  // read-only access\n\n    public void deposit(double amount) {\n        if (amount <= 0) throw new IllegalArgumentException(\"Amount must be positive\");\n        balance += amount;\n        history.add(\"Deposit \" + amount);\n    }\n    public boolean withdraw(double amount) {\n        if (amount <= 0 || amount > balance) return false;  // the rule lives here\n        balance -= amount;\n        history.add(\"Withdraw \" + amount);\n        return true;\n    }\n    public List<String> getHistory() {\n        return Collections.unmodifiableList(history);  // read-only view\n    }\n    public static void main(String[] args) {\n        Account acc = new Account();\n        acc.deposit(1000);\n        System.out.println(acc.withdraw(5000));  // false\n        System.out.println(acc.withdraw(300));  // true\n        System.out.println(acc.getBalance());  // 700.0\n        try {\n            acc.getHistory().add(\"Fake entry\");\n        } catch (UnsupportedOperationException e) {\n            System.out.println(\"History is read-only\");  // History is read-only\n        }\n        System.out.println(acc.getHistory());  // [Deposit 1000.0, Withdraw 300.0]\n    }\n}",
+      "practice": "Create a class Student with private fields name, rollNo and marks (0 to 100). There must be no setter for rollNo. setMarks must reject values outside 0 to 100 with an exception. Add getGrade() that returns A, B or C from the marks. Test with a valid and an invalid value.",
+      "quiz": [
+        {
+          "q": "Which access modifier makes a member visible only inside its own class?",
+          "options": [
+            "public",
+            "protected",
+            "default (no keyword)",
+            "private"
+          ],
+          "answer": 3,
+          "why": "private is the most closed level. Even subclasses and classes of the same package cannot see a private member."
+        },
+        {
+          "q": "From where can a protected member be accessed?",
+          "options": [
+            "Only inside the same class",
+            "The same package, plus subclasses in other packages",
+            "From any class in any package",
+            "Only from subclasses, never from the same package"
+          ],
+          "answer": 1,
+          "why": "protected is default (package) access plus access for subclasses that live in other packages."
+        },
+        {
+          "q": "Why is a private field with a validating setter better than a public field?",
+          "options": [
+            "It makes the program run faster",
+            "It uses less memory",
+            "The class can reject wrong values and can change its inside later without breaking callers",
+            "Public fields are not allowed in Java"
+          ],
+          "answer": 2,
+          "why": "All changes pass through one method, so rules are checked there, and the hidden field can be redesigned freely."
+        }
+      ]
+    },
+    {
+      "id": "oops-03",
+      "level": "Basic",
+      "title": "Inheritance: Types, super and Method Overriding",
+      "intro": "Inheritance lets a new class reuse and extend an existing class. Learn the types of inheritance, how constructors run, the rules of overriding, and why Java does not allow multiple inheritance of classes.",
+      "points": [
+        "Inheritance creates an IS-A relationship: class Car extends Vehicle means a Car is a Vehicle. The child (subclass) gets the non-private fields and methods of the parent (superclass) and can add its own. Constructors and private members are not inherited. Every class in Java finally extends Object.",
+        "Types. Single: B extends A. Multilevel: C extends B, and B extends A. Hierarchical: B and C both extend A. Multiple (one class with two parent classes) and hybrid are not allowed with classes in Java, but a class can implement many interfaces.",
+        "super refers to the parent. super(args) calls the parent constructor and must be the first statement of the child constructor; if you leave it out, Java adds super() with no arguments. So constructors run from the top: parent first, then child. super.method() calls the parent version of an overridden method.",
+        "Overriding: the child writes a method with the same name and the same parameters as the parent to change its behaviour. Rules: the access level cannot be reduced (public cannot become protected); the return type must be the same or a subtype (covariant return); it cannot throw new or broader checked exceptions. Always add @Override so the compiler catches spelling mistakes.",
+        "What cannot be overridden: final methods (locked), static methods (they belong to the class; a same-named static method in the child only hides the parent one) and private methods (the child cannot even see them). A final class, such as String, cannot be extended at all.",
+        "Why no multiple inheritance of classes? The diamond problem. If B and C both extend A and both override show(), and D extends B and C, which show() should D get? It is ambiguous, and the same doubt exists for fields. Java avoids it by allowing only one parent class.",
+        "Interfaces can still clash: if two interfaces give a default method with the same signature, the class must override it and may pick one using InterfaceName.super.method(). Note: Python allows multiple inheritance, class D(B, C), and resolves the order by a rule called MRO (method resolution order). JavaScript and TypeScript classes allow only one parent, like Java."
+      ],
+      "example": "class Vehicle {\n    protected String brand;\n    Vehicle(String brand) {\n        this.brand = brand;\n        System.out.println(\"Vehicle constructor\");\n    }\n    void start() { System.out.println(brand + \" starts\"); }\n}\nclass Car extends Vehicle {\n    Car(String brand) {\n        super(brand);  // must be the first statement\n        System.out.println(\"Car constructor\");\n    }\n    @Override\n    void start() {\n        super.start();\n        System.out.println(\"Seat belt check\");\n    }\n}\nclass ElectricCar extends Car {  // multilevel inheritance\n    ElectricCar(String brand) {\n        super(brand);\n        System.out.println(\"ElectricCar constructor\");\n    }\n    void charge() { System.out.println(brand + \" is charging\"); }\n}\ninterface Camera { default String click() { return \"photo\"; } }\ninterface DocScanner { default String click() { return \"scan\"; } }\nclass Phone implements Camera, DocScanner {\n    public String click() { return Camera.super.click(); }  // clash solved\n}\npublic class InheritanceDemo {\n    public static void main(String[] args) {\n        ElectricCar e = new ElectricCar(\"Tata\");\n        // Vehicle constructor\n        // Car constructor\n        // ElectricCar constructor\n        e.start();\n        // Tata starts\n        // Seat belt check\n        e.charge();  // Tata is charging\n        System.out.println(new Phone().click());  // photo\n    }\n}",
+      "practice": "Create a class Person (name, age) with a method introduce(). Create Student extends Person (adds college) and Teacher extends Person (adds subject). Both must call super(...) in the constructor and override introduce(), calling super.introduce() first. Print messages in each constructor and note the order.",
+      "quiz": [
+        {
+          "q": "class A { A() { System.out.print(\"A\"); } }  class B extends A { B() { System.out.print(\"B\"); } }  What does new B(); print?",
+          "options": [
+            "AB",
+            "BA",
+            "B",
+            "A"
+          ],
+          "answer": 0,
+          "why": "Java adds super() as the first statement of B(), so the parent constructor runs first and prints A, then B is printed."
+        },
+        {
+          "q": "Which of these methods can be overridden in a subclass?",
+          "options": [
+            "A private method",
+            "A protected, non-final instance method",
+            "A static method",
+            "A final method"
+          ],
+          "answer": 1,
+          "why": "Private methods are not visible, static methods are only hidden, and final methods are locked. A normal protected instance method can be overridden."
+        },
+        {
+          "q": "Why does Java not allow class C extends A, B?",
+          "options": [
+            "Because it would make programs slow",
+            "Because a class can have only one method",
+            "Because the JVM has too little memory for it",
+            "To avoid the diamond problem, where it is unclear which parent version of a method or field to use"
+          ],
+          "answer": 3,
+          "why": "If both parents define the same method, the child's choice is ambiguous. Single inheritance of classes removes this doubt."
+        }
+      ]
+    },
+    {
+      "id": "oops-04",
+      "level": "Intermediate",
+      "title": "Polymorphism: Overloading, Overriding and Dynamic Dispatch",
+      "intro": "Polymorphism means \"many forms\": the same method call can do different things. You will learn the compile-time and run-time kinds and the exact rule Java uses to pick a method. Output questions on this topic are very common.",
+      "points": [
+        "Compile-time polymorphism is method overloading: many methods in one class with the same name but different parameter lists (number, type or order). The compiler picks the method by looking at the arguments. Changing only the return type is not overloading; it is a compile error.",
+        "Run-time polymorphism is method overriding. A parent reference can hold a child object: Animal a = new Dog(); (upcasting, always safe). When you call a.sound(), the JVM looks at the real object in memory, not at the type of the variable, and runs Dog's version. This is called dynamic method dispatch or late binding.",
+        "Remember two checks. At compile time, the reference type decides WHICH methods you are allowed to call: with Animal a, you cannot call a.fetch() even if the object is a Dog. At run time, the object type decides WHICH version of an overridden method runs.",
+        "Only instance methods are polymorphic. Fields are not: a.name gives the field of the reference type. Static methods are not: a static method with the same name in the child hides the parent method, and the reference type decides which one runs. Private and final methods are also bound at compile time.",
+        "Overloading is resolved with the declared (compile-time) type of the argument. If Object o = \"hi\"; then print(o) calls print(Object), not print(String), even though the object is a String. This is a famous interview trap that mixes the two kinds of polymorphism.",
+        "Downcasting changes a parent reference back to the child type: Dog d = (Dog) a;. It needs a cast and can fail with ClassCastException if the object is not really a Dog. Check first with instanceof. From Java 16 you can write if (a instanceof Dog d) { d.fetch(); }.",
+        "Why it matters: code written for the parent type works with every present and future child, with no if-else chain on types. Note: JavaScript and Python have no overloading by parameter types; a second function with the same name replaces the first, so default arguments are used. Python uses duck typing: any object that has the method can be used."
+      ],
+      "example": "class Animal {\n    String name = \"animal\";\n    void sound() { System.out.println(\"Some sound\"); }\n    static void info() { System.out.println(\"Animal info\"); }\n}\nclass Dog extends Animal {\n    String name = \"dog\";\n    @Override void sound() { System.out.println(\"Bark\"); }\n    static void info() { System.out.println(\"Dog info\"); }\n    void fetch() { System.out.println(\"Fetching\"); }\n}\npublic class PolyDemo {\n    static void print(Object o) { System.out.println(\"Object version\"); }\n    static void print(String s) { System.out.println(\"String version\"); }\n    static void print(int a, int b) { System.out.println(\"Two ints\"); }\n\n    public static void main(String[] args) {\n        Animal a = new Dog();  // upcasting\n        a.sound();  // Bark         (object type decides)\n        System.out.println(a.name);  // animal       (field: reference type decides)\n        a.info();  // Animal info  (static: reference type decides)\n        // a.fetch();  // compile error: Animal has no fetch()\n\n        if (a instanceof Dog) {\n            Dog d = (Dog) a;  // downcasting\n            d.fetch();  // Fetching\n            System.out.println(d.name);  // dog\n        }\n        Object o = \"hello\";\n        print(o);  // Object version (chosen at compile time)\n        print(\"hello\");  // String version\n        print(1, 2);  // Two ints\n    }\n}",
+      "practice": "Create a class Notification with send(). Create EmailNotification, SmsNotification and PushNotification that override send(). Put all three in a Notification[] and call send() in one loop. Then add overloaded methods send(String to) and send(String to, int retries) in the parent.",
+      "quiz": [
+        {
+          "q": "Animal a = new Dog(); a.sound();  Both classes define sound(), and Dog overrides it. What decides which sound() runs?",
+          "options": [
+            "The type of the variable a, at compile time",
+            "The order of the classes in the file",
+            "The type of the actual object, at run time",
+            "The method that was written first"
+          ],
+          "answer": 2,
+          "why": "This is dynamic dispatch. The JVM checks the real object (Dog) at run time and calls its overriding method."
+        },
+        {
+          "q": "static void print(Object o) { System.out.print(\"Object\"); }  static void print(String s) { System.out.print(\"String\"); }  What does this print? Object o = \"hi\"; print(o);",
+          "options": [
+            "Object",
+            "String",
+            "ObjectString",
+            "The code does not compile"
+          ],
+          "answer": 0,
+          "why": "Overloads are chosen at compile time from the declared type of the argument. The declared type of o is Object."
+        },
+        {
+          "q": "Which change does NOT create a valid overloaded method?",
+          "options": [
+            "Changing the number of parameters",
+            "Changing the type of a parameter",
+            "Changing the order of parameters of different types",
+            "Changing only the return type"
+          ],
+          "answer": 3,
+          "why": "The compiler chooses an overload from the arguments. Two methods that differ only in return type cannot be told apart, so it is an error."
+        }
+      ]
+    },
+    {
+      "id": "oops-05",
+      "level": "Intermediate",
+      "title": "Abstraction: Abstract Class vs Interface",
+      "intro": "Abstraction shows what an object does and hides how it does it. Java gives two tools for it: abstract classes and interfaces. \"What is the difference and when do you use which?\" is asked in almost every interview.",
+      "points": [
+        "Abstraction means exposing only the needed operations and hiding the details. You press the brake of a car without knowing the hydraulics. In code, the caller uses payment.process() and does not care if it is UPI or card. Encapsulation hides data to protect it; abstraction hides complexity to make things simple to use.",
+        "An abstract class is declared with abstract and cannot be created with new. It can have abstract methods (no body), normal methods, instance fields and constructors. Its constructor runs when a child object is created. The first concrete child must implement all abstract methods, or it must also be declared abstract.",
+        "An interface is a pure contract. Its methods are public and abstract by default, and its variables are always public static final constants. It has no instance fields and no constructor. Since Java 8 it can have default and static methods with a body, and since Java 9 private helper methods.",
+        "Key differences: a class can extend only one abstract class but can implement many interfaces. An abstract class can hold state (instance fields) and constructors; an interface cannot. Abstract class methods can have any access level; abstract interface methods are public.",
+        "When to use which. Choose an abstract class when classes are closely related (a real IS-A) and share code or fields, for example Payment with a common amount and a common process() flow. Choose an interface to describe an ability that unrelated classes can have (CAN-DO): Comparable, Runnable, Refundable, Exportable.",
+        "Program to an interface, not an implementation: write List<String> names = new ArrayList<>();. The rest of the code depends only on List, so you can switch to LinkedList by changing one line. This also makes unit testing easy, because a fake implementation can be passed in.",
+        "Other languages: Python creates abstract classes with the abc module (class Shape(ABC) and @abstractmethod). TypeScript has both abstract class and interface; its interfaces use structural typing, which means any object with the right shape matches, without writing implements."
+      ],
+      "example": "interface Refundable {  // an ability (CAN-DO)\n    void refund(double amount);\n}\nabstract class Payment {  // shared state and shared flow (IS-A)\n    protected final double amount;\n    Payment(double amount) { this.amount = amount; }\n\n    public final void process() {  // fixed steps for every payment\n        System.out.println(\"Validating Rs \" + amount);\n        pay();  // the step each child defines\n        System.out.println(\"Receipt sent\");\n    }\n    protected abstract void pay();\n}\nclass UpiPayment extends Payment implements Refundable {\n    UpiPayment(double amount) { super(amount); }\n    @Override protected void pay() { System.out.println(\"Paid by UPI\"); }\n    @Override public void refund(double amount) {\n        System.out.println(\"Refund Rs \" + amount + \" to UPI\");\n    }\n}\nclass CashPayment extends Payment {\n    CashPayment(double amount) { super(amount); }\n    @Override protected void pay() { System.out.println(\"Paid by cash\"); }\n}\npublic class AbstractionDemo {\n    public static void main(String[] args) {\n        Payment[] payments = { new UpiPayment(500), new CashPayment(200) };\n        for (Payment p : payments) {\n            p.process();\n            if (p instanceof Refundable) ((Refundable) p).refund(p.amount);\n        }\n    }\n}\n// Validating Rs 500.0\n// Paid by UPI\n// Receipt sent\n// Refund Rs 500.0 to UPI\n// Validating Rs 200.0\n// Paid by cash\n// Receipt sent",
+      "practice": "Design a report system. Write an abstract class Report with a title field, an abstract method buildBody() and a concrete method print() that prints the title and then the body. Add an interface Exportable with export(). Create SalesReport (exportable) and AttendanceReport (not exportable) and test both.",
+      "quiz": [
+        {
+          "q": "Which of these can have constructors and instance fields (state)?",
+          "options": [
+            "An interface",
+            "An abstract class",
+            "Both an interface and an abstract class",
+            "Neither of them"
+          ],
+          "answer": 1,
+          "why": "An abstract class is still a class, so it can hold instance fields and constructors. Interface variables are only public static final constants."
+        },
+        {
+          "q": "The unrelated classes Invoice, Employee and Product must all support \"can be exported to JSON\". What is the best design?",
+          "options": [
+            "Make all three extend one abstract class JsonThing",
+            "Copy the same method into the three classes with no common type",
+            "Create an interface JsonExportable and let each class implement it",
+            "Put one static method with if-else for every class in a utility class"
+          ],
+          "answer": 2,
+          "why": "An ability shared by unrelated classes is a CAN-DO relation, which is what an interface is for. The classes stay free to extend something else."
+        },
+        {
+          "q": "A normal (non-abstract) class extends an abstract class but does not implement one of its abstract methods. What happens?",
+          "options": [
+            "Compile error, unless the class is also declared abstract",
+            "The method returns null at run time",
+            "Java creates an empty method automatically",
+            "It throws AbstractMethodError when the program starts"
+          ],
+          "answer": 0,
+          "why": "A concrete class must implement every inherited abstract method. If it does not, the compiler asks you to mark the class abstract."
+        }
+      ]
+    },
+    {
+      "id": "oops-06",
+      "level": "Intermediate",
+      "title": "Relationships: Association, Aggregation and Composition",
+      "intro": "Objects work together. This lesson explains the HAS-A relationships between classes and why experienced developers follow the rule \"favour composition over inheritance\".",
+      "points": [
+        "There are two main ways to reuse a class. IS-A is inheritance: Car extends Vehicle. HAS-A means one object holds a reference to another: Car has an Engine. A quick test: say the sentence aloud. \"A car is an engine\" is wrong; \"a car has an engine\" is right, so use HAS-A.",
+        "Association is the general term: two independent classes know and use each other, like Teacher and Student, or Doctor and Patient. Both have their own life cycle and neither owns the other. It can be one-to-one, one-to-many or many-to-many.",
+        "Aggregation is a weak HAS-A. The whole holds parts, but the parts are created outside and can live without the whole. A Department has Employees; if the department is closed, the employees still exist and can join another department. In code, the part is passed in through a constructor or setter.",
+        "Composition is a strong HAS-A. The whole owns the parts and controls their life. A House has Rooms; if the house is destroyed, its rooms have no meaning. In code, the whole usually creates the parts itself (new inside the constructor) and does not share them with outside code.",
+        "Problems with inheritance: the child is tightly coupled to the parent, so a change in the parent can silently break children (the fragile base class problem). The child gets every public method of the parent, even unwanted ones. The relationship is fixed at compile time. Java's own Stack extends Vector, so a Stack wrongly allows add(index, element) in the middle.",
+        "Composition over inheritance: build a class from small parts and forward work to them (delegation). The parts sit behind interfaces, so you can swap them at run time, test with fakes, and combine features freely. Use inheritance only for a true and stable IS-A relationship where the child can fully replace the parent."
+      ],
+      "example": "import java.util.*;\n\ninterface Engine { String start(); }\nclass PetrolEngine implements Engine { public String start() { return \"Petrol engine on\"; } }\nclass ElectricMotor implements Engine { public String start() { return \"Silent motor on\"; } }\nclass Driver {\n    final String name;\n    Driver(String name) { this.name = name; }\n}\nclass Car {\n    private final List<String> wheels = new ArrayList<>();  // composition\n    private Engine engine;  // swappable part\n    private Driver driver;  // aggregation: comes from outside\n\n    Car(Engine engine) {\n        this.engine = engine;\n        for (int i = 1; i <= 4; i++) wheels.add(\"Wheel \" + i);\n    }\n    void setDriver(Driver d) { this.driver = d; }\n    void setEngine(Engine e) { this.engine = e; }\n    void drive() {\n        System.out.println(engine.start() + \", \" + wheels.size() + \" wheels, driver \" + driver.name);\n    }\n}\npublic class RelationDemo {\n    public static void main(String[] args) {\n        Driver ravi = new Driver(\"Ravi\");\n        Car car = new Car(new PetrolEngine());\n        car.setDriver(ravi);\n        car.drive();  // Petrol engine on, 4 wheels, driver Ravi\n        car.setEngine(new ElectricMotor());\n        car.drive();  // Silent motor on, 4 wheels, driver Ravi\n        car = null;  // the car and its wheels are gone\n        System.out.println(ravi.name);  // Ravi (the driver still exists)\n    }\n}",
+      "practice": "Model a library. Library has many Book objects that are created outside and added (aggregation). Each Book creates its own list of Chapter objects in its constructor (composition). A Member borrows a Book (association). Write the classes and a main method that shows a Book still exists after the Library variable is set to null.",
+      "quiz": [
+        {
+          "q": "A House object creates its Room objects inside its own constructor, and the rooms have no meaning without the house. Which relationship is this?",
+          "options": [
+            "Inheritance",
+            "Aggregation",
+            "Simple association",
+            "Composition"
+          ],
+          "answer": 3,
+          "why": "The whole creates and owns the parts, and the parts do not live outside it. That strong ownership is composition."
+        },
+        {
+          "q": "What is the main advantage of composition over inheritance?",
+          "options": [
+            "It needs fewer classes in every case",
+            "Parts can be swapped at run time and the classes stay loosely coupled",
+            "It lets a class extend two parent classes",
+            "It removes the need for interfaces"
+          ],
+          "answer": 1,
+          "why": "A part behind an interface can be replaced or faked without touching the owner. Inheritance fixes the relation at compile time."
+        },
+        {
+          "q": "A Department holds a list of Employee objects that were created outside it. If the department is deleted, the employees continue to exist. Which relationship is this?",
+          "options": [
+            "Composition",
+            "Inheritance",
+            "Aggregation",
+            "Polymorphism"
+          ],
+          "answer": 2,
+          "why": "It is HAS-A, but the parts have their own life cycle and can exist without the whole. That is aggregation."
+        }
+      ]
+    },
+    {
+      "id": "oops-07",
+      "level": "Advanced",
+      "title": "SOLID Principles with Small Examples",
+      "intro": "SOLID is a set of five design rules that keep object-oriented code easy to change and test. Interviewers for experienced roles expect you to explain each one with an example and to spot which one a piece of code breaks.",
+      "points": [
+        "S, Single Responsibility Principle: a class should have only one reason to change. If OrderService calculates the price, saves to the database and also sends email, then a change in the email format touches order code. Split it into PriceCalculator, OrderRepository and EmailSender.",
+        "O, Open/Closed Principle: classes should be open for extension but closed for modification. A method with if (type.equals(\"festival\")) ... else if (...) must be edited for every new discount. Create an interface Discount and add a new class for each new rule. Old, tested code stays untouched.",
+        "L, Liskov Substitution Principle: an object of a child class must work anywhere the parent is expected, with no surprise. Classic break: Square extends Rectangle. Code that sets width 5 and height 4 expects area 20, but a Square changes both sides and gives 16. Another: Penguin extends Bird but throws an exception in fly(). The fix is a better hierarchy, for example a separate FlyingBird.",
+        "I, Interface Segregation Principle: do not force a class to implement methods it does not need. One big interface Machine with print(), scan() and fax() forces a simple printer to write empty scan() and fax() methods. Split it into Printer, Scanner and Fax; a class implements only what it supports.",
+        "D, Dependency Inversion Principle: high-level business code should depend on abstractions, not on concrete low-level classes. OrderService should not create new MySqlDatabase() inside itself. It should depend on an interface and receive the real object from outside.",
+        "Passing the dependency through the constructor is called constructor injection, a form of dependency injection (DI). Benefits: you can switch Email to SMS without editing OrderService, and you can pass a fake object in a unit test. The Spring framework is built on this idea: it creates the objects and injects them for you.",
+        "Use SOLID with judgment. The goal is code that is easy to change, not the highest number of classes and interfaces. Apply a principle when you feel the pain: a class that changes for many reasons, an if-else chain that keeps growing, or code that is hard to test."
+      ],
+      "example": "interface Discount { double apply(double price); }  // OCP: add classes, do not edit\nclass NoDiscount implements Discount {\n    public double apply(double p) { return p; }\n}\nclass FestivalDiscount implements Discount {\n    public double apply(double p) { return p * 0.8; }\n}\ninterface MessageSender { void send(String to, String text); }  // DIP: abstraction\nclass EmailSender implements MessageSender {\n    public void send(String to, String text) {\n        System.out.println(\"Email to \" + to + \": \" + text);\n    }\n}\nclass SmsSender implements MessageSender {\n    public void send(String to, String text) {\n        System.out.println(\"SMS to \" + to + \": \" + text);\n    }\n}\nclass OrderService {  // SRP: only the order flow; depends only on interfaces\n    private final MessageSender sender;\n    OrderService(MessageSender sender) { this.sender = sender; }  // constructor injection\n    void place(String customer, double price, Discount d) {\n        sender.send(customer, \"Pay Rs \" + d.apply(price));\n    }\n}\npublic class SolidDemo {\n    public static void main(String[] args) {\n        new OrderService(new EmailSender()).place(\"Asha\", 1000, new FestivalDiscount());\n        // Email to Asha: Pay Rs 800.0\n        new OrderService(new SmsSender()).place(\"Ravi\", 500, new NoDiscount());\n        // SMS to Ravi: Pay Rs 500.0\n    }\n}",
+      "practice": "Take this bad design: one class Invoice with methods calculateTotal(), printInvoice(), saveToFile() and sendEmail(), plus an if-else for \"GST\" and \"IGST\" tax types. Refactor it using SRP, OCP and DIP: write the list of new classes and interfaces, then code at least the tax part with an interface TaxRule.",
+      "quiz": [
+        {
+          "q": "A class OrderService calculates the price, saves the order to the database and sends emails. Which principle does it break first?",
+          "options": [
+            "Single Responsibility Principle",
+            "Liskov Substitution Principle",
+            "Interface Segregation Principle",
+            "Open/Closed Principle"
+          ],
+          "answer": 0,
+          "why": "The class has three different reasons to change: pricing rules, storage and email. SRP says one class, one reason to change."
+        },
+        {
+          "q": "Square extends Rectangle. Code that sets width and height separately on a Rectangle now gives a wrong area when it receives a Square. Which principle is broken?",
+          "options": [
+            "Dependency Inversion Principle",
+            "Single Responsibility Principle",
+            "Interface Segregation Principle",
+            "Liskov Substitution Principle"
+          ],
+          "answer": 3,
+          "why": "LSP says a child object must be usable in place of the parent without breaking the caller. Here the Square surprises the caller."
+        },
+        {
+          "q": "class Report { private MySqlDatabase db = new MySqlDatabase(); }  Which principle does this break, and what is the fix?",
+          "options": [
+            "Open/Closed: make the db field public",
+            "Dependency Inversion: depend on a Database interface received through the constructor",
+            "Liskov Substitution: make Report extend MySqlDatabase",
+            "Interface Segregation: add more methods to MySqlDatabase"
+          ],
+          "answer": 1,
+          "why": "Report creates a concrete low-level class itself. It should depend on an abstraction that is injected, so the database can be changed or faked."
+        }
+      ]
+    },
+    {
+      "id": "oops-08",
+      "level": "Advanced",
+      "title": "Design Patterns and OOPs Interview Questions",
+      "intro": "Design patterns are proven solutions to problems that come again and again. This lesson teaches five patterns you will see in real Java projects and ends with rapid-fire OOPs interview answers.",
+      "points": [
+        "Singleton (creational): only one object of the class exists, for example a configuration or a connection pool. Recipe: a private constructor, one private static instance, and a public static method that returns it. A static final field is created safely when the class loads, so it is thread safe. A lazy version needs double-checked locking with a volatile field. The simplest safe form is an enum with one value.",
+        "Factory (creational): the caller asks a factory method for an object and gets back an interface type, without knowing the concrete class: Notifier n = NotifierFactory.create(\"sms\");. All creation logic is in one place, so adding a new type does not change the callers.",
+        "Builder (creational): builds an object step by step when it has many fields, most of them optional. It replaces long constructors such as new Pizza(\"large\", true, false, true), where nobody remembers what each value means. Each builder method returns this, so calls can be chained, and build() returns the finished, usually immutable, object. StringBuilder and Lombok's @Builder use this idea.",
+        "Observer (behavioural): one subject keeps a list of observers and tells all of them when something happens. The subject does not know what the observers do. Examples: button click listeners, event systems and publish-subscribe messaging. In JavaScript, addEventListener is the Observer pattern. In Java, keep a List of listeners and, in publish(event), call each listener in a loop.",
+        "Strategy (behavioural): put each algorithm in its own class behind a common interface, and pass the one you need at run time. Comparator is a strategy for sorting: list.sort(comparator). It removes long if-else chains and follows the Open/Closed Principle. With lambdas, a strategy is often one line.",
+        "Rapid interview answers. Can a constructor be overridden? No, constructors are not inherited. Can you override a static or private method? No; static is only hidden and private is not visible. Can an abstract class have a constructor? Yes, it runs when a child object is created. Can an interface have method bodies? Yes: default, static and private methods.",
+        "More answers. Abstraction vs encapsulation: abstraction hides complexity at design level (what to show); encapsulation hides data at code level (how to protect it). Overloading vs overriding: same class and different parameters, decided at compile time, versus parent and child with the same signature, decided at run time. Always answer with one line of definition and one real example from your project."
+      ],
+      "example": "import java.util.*;\n\nclass Config {  // Singleton\n    private static final Config INSTANCE = new Config();\n    private Config() {}\n    static Config get() { return INSTANCE; }\n}\ninterface Notifier { void send(String msg); }\nclass NotifierFactory {  // Factory\n    static Notifier create(String type) {\n        if (type.equals(\"sms\")) return m -> System.out.println(\"SMS: \" + m);\n        return m -> System.out.println(\"Mail: \" + m);\n    }\n}\nclass Pizza {  // Builder\n    private final String size; private final boolean cheese;\n    private Pizza(Builder b) { size = b.size; cheese = b.cheese; }\n    public String toString() { return size + (cheese ? \" with cheese\" : \"\"); }\n    static class Builder {\n        String size = \"medium\";\n        boolean cheese;\n        Builder size(String s) { size = s; return this; }\n        Builder cheese() { cheese = true; return this; }\n        Pizza build() { return new Pizza(this); }\n    }\n}\npublic class PatternDemo {\n    public static void main(String[] args) {\n        System.out.println(Config.get() == Config.get());  // true\n        NotifierFactory.create(\"sms\").send(\"Hi\");  // SMS: Hi\n        System.out.println(new Pizza.Builder().size(\"large\").cheese().build());  // large with cheese\n        List<Integer> nums = Arrays.asList(3, 1, 2);\n        nums.sort(Comparator.reverseOrder());  // Strategy\n        System.out.println(nums);  // [3, 2, 1]\n    }\n}",
+      "practice": "Build a small payment module using three patterns: a PaymentStrategy interface with UpiPayment and CardPayment (Strategy), a PaymentFactory.create(String type) method (Factory), and an Order class made with a Builder (customer, amount, optional coupon). Then answer aloud: where would you use Singleton here, and why?",
+      "quiz": [
+        {
+          "q": "You want to choose a sorting or pricing algorithm at run time by passing an object behind a common interface, like a Comparator given to sort(). Which pattern is this?",
+          "options": [
+            "Singleton",
+            "Builder",
+            "Strategy",
+            "Observer"
+          ],
+          "answer": 2,
+          "why": "Strategy puts each algorithm behind one interface so that it can be swapped at run time without changing the caller."
+        },
+        {
+          "q": "What makes a class a Singleton in Java?",
+          "options": [
+            "A private constructor and one static instance returned by a static method",
+            "A public constructor and many static methods",
+            "Declaring the class abstract",
+            "Making every field of the class final"
+          ],
+          "answer": 0,
+          "why": "The private constructor stops outside code from calling new, and the static method always returns the same single instance."
+        },
+        {
+          "q": "A class has 10 fields and most of them are optional. Which pattern avoids long, confusing constructors?",
+          "options": [
+            "Observer",
+            "Factory",
+            "Singleton",
+            "Builder"
+          ],
+          "answer": 3,
+          "why": "A Builder sets only the needed fields through named, chained methods and then creates the object with build()."
+        }
+      ]
+    }
+  ]
+}

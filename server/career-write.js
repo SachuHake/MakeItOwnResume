@@ -42,7 +42,7 @@ const today = () => new Date().toLocaleDateString('en-IN', { day: 'numeric', mon
 // ---------- keywords from a job description ----------
 const STOP = new Set(('a an the and or but if then else for to of in on at by with from as is are was were be been being have has had do does did will would can could should may might must shall this that these those it its we our you your they their he she his her who whom which what when where why how not no nor so than too very just also about above after again all any both each few more most other some such only own same into over under out up down off per via etc eg ie '
   + 'job role work working team teams company candidate candidates experience experienced years year month months day days ability able strong good great excellent knowledge skills skill required requirements requirement preferred plus must responsibilities responsibility looking join opportunity position including include includes within across using use used well new high level based related minimum least equivalent degree bachelor bachelors master masters '
-  + 'will provide ensure support help make need needs want apply application description salary location time full part benefits india indian lakh lpa ctc immediately immediate joiner joiners notice period client clients customer customers business environment understanding hands various multiple etc good understanding should have').split(/\s+/));
+  + 'will provide ensure support help make need needs want apply application description salary location time full part benefits hire hiring senior junior lead engineer engineers developer developers manager executive associate analyst intern fresher freshers build write india indian lakh lpa ctc immediately immediate joiner joiners notice period client clients customer customers business environment understanding hands various multiple etc good understanding should have').split(/\s+/));
 // Terms worth matching even when they appear once (skills and tools across common Indian job families)
 const KNOWN = ('javascript typescript python java c++ c# golang rust php ruby kotlin swift scala sql mysql postgresql mongodb redis oracle nosql html css react angular vue node.js nodejs express django flask spring springboot hibernate .net laravel android ios flutter reactnative aws azure gcp docker kubernetes jenkins terraform ansible linux git github gitlab ci/cd devops microservices rest api graphql kafka rabbitmq spark hadoop airflow tableau powerbi excel vba sap salesforce jira confluence agile scrum kanban selenium cypress playwright junit testng postman manual automation testing qa '
   + 'machine learning deep nlp tensorflow pytorch pandas numpy scikit statistics analytics analysis etl datawarehouse snowflake bigquery databricks '
@@ -55,25 +55,30 @@ const KNOWN = ('javascript typescript python java c++ c# golang rust php ruby ko
   + 'communication leadership teamwork management stakeholder presentation problemsolving analytical mentoring planning coordination documentation research teaching curriculum lesson').split(/\s+/);
 const KNOWN_SET = new Set(KNOWN);
 const norm = (w) => w.toLowerCase().replace(/^[^a-z0-9+#.]+|[^a-z0-9+#]+$/g, '');
-const stem = (w) => (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w);
+const stem = (w) => (w.length > 3 ? w.replace(/(ing|ed|es|s)$/, '') : w);
+
+// Two-word terms that only mean something together
+const PHRASES = ['machine learning', 'deep learning', 'data analysis', 'data science', 'data entry', 'rest api', 'social media', 'google ads', 'email marketing', 'digital marketing', 'content writing',
+  'lead generation', 'business development', 'key accounts', 'account management', 'cold calling', 'customer service', 'customer support', 'supply chain', 'project management', 'product management',
+  'problem solving', 'team leadership', 'stakeholder management', 'financial reporting', 'accounts payable', 'accounts receivable', 'six sigma', 'quality control', 'quality assurance',
+  'manual testing', 'automation testing', 'unit testing', 'power bi', 'ms office', 'ms excel', 'spring boot', 'react native', 'ci cd', 'time management', 'employee engagement', 'talent acquisition'];
+// Generic words that are in KNOWN for matching but must appear twice to count as a keyword of the job
+const GENERIC = new Set('hiring training support service research planning production quality safety content email performance employee voice chat media social google ads deep learning machine analysis accounts financial reporting manual automation testing management communication leadership teamwork presentation documentation coordination maintenance compliance screening sales marketing customer analytics statistics inventory procurement recruiting recruitment teaching'.split(' '));
 
 function keywords(jd, max = 24) {
+  const flat = ' ' + String(jd || '').toLowerCase().replace(/[^a-z0-9+#.]+/g, ' ') + ' ';
+  const phrases = PHRASES.filter((p) => flat.includes(' ' + p + ' '));
+  const inPhrase = new Set(phrases.flatMap((p) => p.split(' ')));
   const words = String(jd || '').split(/[\s,;:()\[\]{}|/\\"“”‘’!?]+/).map(norm).filter((w) => w.length > 1 && !/^\d+$/.test(w));
   const count = new Map();
-  const add = (w, n = 1) => count.set(w, (count.get(w) || 0) + n);
-  words.forEach((w, i) => {
-    if (STOP.has(w)) return;
+  for (const w of words) {
+    if (STOP.has(w) || inPhrase.has(w) || /^\d/.test(w)) continue;
     const techy = /[+#.]|\d/.test(w) && /[a-z]/.test(w);
-    if (KNOWN_SET.has(w) || techy) add(w, 3);
-    else if (w.length >= 4) add(w, 1);
-    const pair = w + ' ' + (words[i + 1] || '');
-    if (words[i + 1] && !STOP.has(words[i + 1]) && KNOWN_SET.has(w) && KNOWN_SET.has(words[i + 1])) add(pair, 4);
-  });
-  // A plain word must appear twice to count; known skills count from the first mention.
-  const picked = [...count.entries()].filter(([w, n]) => n >= 2 && !/^\d/.test(w)).sort((a, b) => b[1] - a[1]).map(([w]) => w);
-  // Drop single words already covered by a chosen pair
-  const pairs = picked.filter((w) => w.includes(' '));
-  return picked.filter((w) => w.includes(' ') || !pairs.some((p) => p.split(' ').includes(w))).slice(0, max);
+    // A named tool or skill counts from its first mention; any other word must appear twice.
+    count.set(w, (count.get(w) || 0) + ((KNOWN_SET.has(w) && !GENERIC.has(w)) || techy ? 2 : w.length >= 4 ? 1 : 0));
+  }
+  const singles = [...count.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).map(([w]) => w);
+  return [...phrases, ...singles].slice(0, max);
 }
 function matchKeywords(d, jd) {
   const kws = keywords(jd);
@@ -243,7 +248,7 @@ function coverLetter(d, f = {}) {
     body = `In my ${js.length > 1 ? 'roles' : 'role'}${js[0] && clean(js[0].company) ? ` at ${joinAnd(js.slice(0, 2).map((e) => clean(e.company)).filter(Boolean))}` : ''} I have taken full ownership of my work and delivered on time.`;
   }
   const fit = kw && kw.matched.length
-    ? `Your job description asks for ${joinAnd(kw.matched.slice(0, 4))}, and these are areas I ${fresher ? 'have studied and practised' : 'work with regularly'}.${company ? ` I am keen to contribute to ${company} and grow with the team.` : ''}`
+    ? `Your job description asks for ${joinAnd((relevant.length >= 2 ? relevant : kw.matched).slice(0, 4))}, and these are areas I ${fresher ? 'have studied and practised' : 'work with regularly'}.${company ? ` I am keen to contribute to ${company} and grow with the team.` : ''}`
     : `${company ? `I am keen to join ${company} because the role matches both my skills and where I want to grow.` : 'The role matches both my skills and where I want to grow.'}${top.length > 3 ? ` I am also comfortable with ${top[3]}.` : ''}`;
   const extra = clean(f.extra);
   const close = {
@@ -537,4 +542,225 @@ function interviewPack(d, f = {}) {
   return { role, company, questions: out, title: `Interview pack – ${role}${company ? ' at ' + company : ''}` };
 }
 
-module.exports = { atsCheck, coverLetter, linkedin, hrEmail, emailTypes, interviewBank, interviewPack, keywords, matchKeywords, TONES, EMAIL_IDS: Object.keys(EMAILS), qid, helpers: { skillNames, years, isFresher, jobs, schools, projects, achievements, clean } };
+// ---------- skill-up plan ----------
+// The skills each kind of job asks for most: [word to look for in the resume, name, why it matters, what to learn, a small project].
+const S = (k, name, why, learn, project) => ({ k, name, why, learn: learn.split('; '), project });
+const ROLE_SKILLS = {
+  software: [
+    S('git', 'Git and GitHub', 'Every software team shares code with Git, and interviewers open your GitHub profile.', 'Commit, branch and merge; Pull requests and code review; Fixing merge conflicts; Writing a good README', 'Put two of your projects on GitHub with a clear README and at least 10 meaningful commits each.'),
+    S('sql', 'SQL', 'Almost every application stores its data in a database, and SQL is asked in most technical rounds.', 'SELECT, WHERE and ORDER BY; JOINs between tables; GROUP BY and aggregates; Indexes and query speed', 'Design a small database for a library or a shop and write 15 queries that answer real questions.'),
+    S('api', 'REST APIs', 'Front ends, mobile apps and other systems all talk through APIs.', 'HTTP methods and status codes; JSON requests and responses; Authentication with tokens; Testing with Postman', 'Build a small API (for example a to-do or notes service) with login, and document it.'),
+    S('data structures', 'Data structures and algorithms', 'Product companies test this in the first round.', 'Arrays, strings and hash maps; Stacks, queues and linked lists; Trees and graphs basics; Time and space complexity', 'Solve 40 easy and 20 medium problems, and write down the pattern behind each one.'),
+    S('test', 'Testing', 'Teams trust developers who prove their code works.', 'Unit tests; Test cases for edge conditions; Mocking outside services; Running tests automatically', 'Add tests to one of your projects until the main features are covered.'),
+    S('docker', 'Docker', 'Most companies ship their software in containers.', 'Images and containers; Writing a Dockerfile; docker compose for several services; Environment variables and volumes', 'Package one of your projects with a Dockerfile so it starts with a single command.'),
+    S('cloud', 'Cloud basics (AWS, Azure or GCP)', 'Applications run in the cloud, and even beginners are expected to know the basics.', 'Virtual machines and storage; Deploying a web application; Databases as a service; Costs and the free tier', 'Deploy one of your projects on a free cloud tier and add the live link to your resume.'),
+    S('system design', 'System design basics', 'Asked for roles above two years of experience.', 'Client, server and database; Caching and load balancing; Queues and background jobs; Scaling reads and writes', 'Draw and explain the design of a URL shortener and a chat application.'),
+  ],
+  data: [
+    S('sql', 'SQL', 'The first skill tested in every data interview.', 'JOINs between tables; GROUP BY and aggregates; Window functions; Subqueries and CTEs', 'Take a public sales dataset and answer 20 business questions using SQL only.'),
+    S('excel', 'Advanced Excel', 'Still the most used analysis tool in Indian companies.', 'Pivot tables; XLOOKUP and INDEX-MATCH; Conditional formatting and charts; Cleaning data with Power Query', 'Build a monthly sales report with pivot tables, charts and one page of findings.'),
+    S('python', 'Python for data', 'Python handles data that is too large or too messy for Excel.', 'pandas DataFrames; Cleaning and joining data; Charts with matplotlib; Notebooks', 'Clean and analyse a public dataset in a notebook and write five findings.'),
+    S('power bi', 'Power BI or Tableau', 'Managers want dashboards, and these two tools appear in most job adverts.', 'Connecting data sources; Measures and calculated columns; Charts and filters; Publishing and sharing', 'Build a three-page dashboard on a public dataset and share the link.'),
+    S('statistic', 'Statistics', 'Without statistics, numbers get misread.', 'Mean, median and spread; Distributions; Hypothesis tests and p-values; Correlation and regression', 'Run an A/B test analysis on sample data and explain the result in plain words.'),
+    S('visuali', 'Data storytelling', 'An analysis is only useful when people understand it and act on it.', 'Choosing the right chart; One message per slide; Writing a summary first; Presenting to non-technical people', 'Turn one analysis into a five-slide presentation with a clear recommendation.'),
+    S('machine learning', 'Machine learning basics', 'Needed for data scientist roles and a plus for analysts.', 'Training and test data; Regression and classification; Checking a model; scikit-learn', 'Build a model that predicts house prices or customer churn, and explain its accuracy.'),
+  ],
+  marketing: [
+    S('seo', 'SEO', 'Free traffic from Google is the cheapest way a company grows.', 'Keyword research; On-page SEO; Backlinks; Google Search Console', 'Optimise three pages of a blog or a small business website and track the ranking for four weeks.'),
+    S('google ads', 'Google Ads', 'Paid campaigns bring quick results, and budgets need someone who can manage them.', 'Search campaigns; Keywords and match types; Ad copy and extensions; Conversion tracking', 'Finish the free Google Ads Search certification and plan a campaign with a ₹5,000 budget.'),
+    S('social media', 'Social media marketing', 'Brands are built on Instagram, LinkedIn and YouTube.', 'A content calendar; Reels and short video; Community replies; Reading the insights', 'Run a page for 30 days with a content calendar and report the growth in followers and reach.'),
+    S('analytics', 'Google Analytics', 'Marketers are judged on numbers.', 'Users, sessions and events; Traffic sources; Conversions and funnels; Building a report', 'Set up Analytics on a website and write a one-page monthly report.'),
+    S('content', 'Content writing', 'Every campaign needs words that people want to read.', 'Headlines; Blog structure; Writing for search; Editing your own work', 'Publish four articles of 800 words each on a topic you know well.'),
+    S('email marketing', 'Email marketing', 'Email gives the highest return of any channel.', 'Building a list; Subject lines; Automated sequences; Open and click rates', 'Write a five-email welcome series for a brand you like.'),
+    S('canva', 'Canva and basic design', 'Small teams expect marketers to make their own creatives.', 'Layout and spacing; Brand colours and fonts; Social media sizes; Short video edits', 'Design ten social posts in one consistent brand style.'),
+  ],
+  sales: [
+    S('crm', 'CRM software (Salesforce, Zoho or HubSpot)', 'Every sales team tracks its leads in a CRM.', 'Leads, contacts and deals; Pipeline stages; Follow-up tasks; Reports and forecasts', 'Open a free Zoho or HubSpot CRM and manage 20 sample leads from first call to closed deal.'),
+    S('negotiat', 'Negotiation', 'It decides both whether the deal closes and at what price.', 'Preparing your limits; Listening before offering; Handling the price objection; Closing techniques', 'Write answers to the ten most common objections for a product you know and practise them aloud.'),
+    S('lead generation', 'Lead generation', 'A salesperson who finds their own leads is never short of targets.', 'The ideal customer profile; LinkedIn prospecting; Cold calls and cold emails; Qualifying a lead', 'Build a list of 50 real prospects for one product and write a cold email and a call script.'),
+    S('presentation', 'Presentation and demo skills', 'Customers buy when they clearly see the value.', 'Opening with the customer problem; Showing, not telling; Handling questions; A clear next step', 'Record a five-minute product demo and improve it three times.'),
+    S('excel', 'Excel for sales reports', 'Targets, pipelines and incentives all live in spreadsheets.', 'Pivot tables; Lookups; Charts; A weekly sales tracker', 'Build a sales tracker showing target against achievement for a team of five.'),
+    S('communication', 'Business communication', 'Clear emails and calls win trust before the meeting does.', 'Short, clear emails; Phone manners; Meeting notes and follow-ups; Writing proposals', 'Write a one-page proposal and a follow-up email for a sample customer.'),
+  ],
+  finance: [
+    S('tally', 'Tally Prime', 'The accounting software most Indian businesses use.', 'Ledgers and vouchers; GST entries; Bank reconciliation; Final accounts', 'Keep the books of a sample trading firm in Tally for one month, including GST.'),
+    S('gst', 'GST', 'Every business files GST returns, so every accounts team needs it.', 'Registration and rates; Input tax credit; GSTR-1 and GSTR-3B; E-way bills and e-invoices', 'Prepare GSTR-1 and GSTR-3B for sample data and reconcile them with the books.'),
+    S('excel', 'Advanced Excel', 'Accountants spend most of the day in Excel.', 'Pivot tables; VLOOKUP and XLOOKUP; SUMIFS; Reconciliation formats', 'Build a bank reconciliation statement and a debtor ageing report.'),
+    S('tds', 'TDS and income tax', 'Payments and salaries both need correct tax deduction.', 'TDS sections and rates; Challans and returns; Form 16 and 26AS; Income tax computation', 'Calculate TDS on ten sample payments and prepare the quarterly return working.'),
+    S('financial statement', 'Financial statements and analysis', 'Understanding the numbers moves you from data entry to analysis.', 'Balance sheet and profit and loss; Cash flow statement; Ratio analysis; Reading an annual report', 'Analyse the annual report of a listed company and write two pages on its health.'),
+    S('reconcil', 'Reconciliation', 'Most errors and frauds are caught in reconciliation.', 'Bank reconciliation; Vendor and customer ledgers; GST 2B matching; Month-end closing', 'Reconcile a sample vendor ledger with its statement and list every difference.'),
+    S('sap', 'SAP or another ERP', 'Larger companies run finance on an ERP, and they pay more for people who know it.', 'How an ERP is organised; Accounts payable and receivable; General ledger postings; Standard reports', 'Complete a free introduction course on SAP FICO and note the main transaction codes.'),
+  ],
+  hrjob: [
+    S('recruit', 'Recruitment and sourcing', 'Hiring is the first job of most HR roles.', 'Reading a job description; Sourcing on Naukri and LinkedIn; Screening calls; Scheduling and follow-up', 'Source 20 real profiles for a sample opening and write a screening script.'),
+    S('payroll', 'Payroll and compliance', 'Salaries must be right and on time, every month.', 'Salary structure and CTC; PF and ESI; Professional tax and TDS; Payslips and full and final settlement', 'Calculate the payroll of ten sample employees in Excel with PF, ESI and tax.'),
+    S('hrms', 'HR software (HRMS)', 'Attendance, leave and records are all kept in an HRMS.', 'Employee records; Leave and attendance; Onboarding steps; Reports', 'Try a free HRMS (for example Zoho People) and set up a company with ten employees.'),
+    S('labour law', 'Labour laws', 'HR protects the company and the employee by knowing the rules.', 'Shops and Establishments Act; PF and ESI Acts; Gratuity and bonus; Prevention of sexual harassment (POSH)', 'Write a one-page summary of each main law with what HR must do.'),
+    S('excel', 'Excel for HR', 'MIS reports are asked for every week.', 'Pivot tables; Lookups; Attendance and headcount reports; Dashboards', 'Build an HR dashboard showing headcount, attrition and open positions.'),
+    S('engagement', 'Employee engagement', 'Keeping good people costs less than replacing them.', 'Onboarding experience; Surveys and feedback; Events and recognition; Exit interviews', 'Plan a three-month engagement calendar for a company of 50 people.'),
+  ],
+  support: [
+    S('communication', 'Spoken and written English', 'Customers judge the whole company by how you speak and write.', 'Clear, polite sentences; Listening and repeating back; Email and chat etiquette; Neutral accent and pace', 'Record yourself handling five sample calls and rewrite five difficult emails.'),
+    S('crm', 'Ticketing tools (Zendesk or Freshdesk)', 'Support teams track every customer issue in a ticketing tool.', 'Creating and updating tickets; Priorities and SLAs; Canned replies; Escalations', 'Open a free Freshdesk account and resolve 20 sample tickets.'),
+    S('typing', 'Typing speed', 'Chat and email support need 35 words a minute or more.', 'Home-row typing; Accuracy before speed; Common phrases; Daily practice', 'Practise 15 minutes a day until you reach 40 words a minute with 95% accuracy.'),
+    S('excel', 'Excel basics', 'Team leaders ask for daily and weekly reports.', 'Sorting and filtering; Simple formulas; Pivot tables; Charts', 'Build a weekly report of tickets by type and time to resolve.'),
+    S('de-escalat', 'Handling difficult customers', 'The skill that gets people promoted in support.', 'Staying calm; Saying sorry properly; Offering options; Knowing when to escalate', 'Write your replies for ten angry-customer situations and practise them aloud.'),
+    S('product knowledge', 'Learning a product quickly', 'You can only help when you know the product better than the customer.', 'Reading help articles; Making your own notes; Common problems and fixes; Explaining in simple words', 'Pick an app you use and write a ten-question help guide for it.'),
+  ],
+  design: [
+    S('figma', 'Figma', 'The standard tool for interface design.', 'Frames and auto layout; Components and variants; Prototyping; Sharing with developers', 'Redesign three screens of an app you use and build a clickable prototype.'),
+    S('ux', 'UX research', 'Good design starts from what users need.', 'User interviews; Personas and journeys; Usability testing; Turning findings into decisions', 'Interview five users of an app and write the top five problems with ideas to fix them.'),
+    S('typograph', 'Typography and layout', 'It separates amateur work from professional work.', 'Font pairing; Hierarchy and spacing; Grids; Colour and contrast', 'Design a poster, a landing page and a business card in one consistent style.'),
+    S('portfolio', 'A portfolio with case studies', 'Designers are hired on their portfolio, not on their resume.', 'Choosing three projects; Problem, process and result; Before and after; Publishing on Behance or a website', 'Write three case studies and publish them with a link on your resume.'),
+    S('photoshop', 'Photoshop and Illustrator', 'Still needed for graphics, print and image editing.', 'Layers and masks; The pen tool and vectors; Export settings; Print and web sizes', 'Create a logo, a social media kit and a brochure for a sample brand.'),
+    S('design system', 'Design systems', 'Teams build faster and stay consistent with a shared system.', 'Colour and type styles; Reusable components; Naming and documentation; Handing over to developers', 'Build a small design system with 15 components in Figma.'),
+  ],
+  general: [
+    S('excel', 'Excel', 'Used in almost every office job.', 'Formulas and formatting; Sorting, filtering and lookups; Pivot tables; Charts', 'Build a monthly budget or a report on data from your own work or studies.'),
+    S('communication', 'Communication skills', 'The skill named in most job adverts, for every kind of role.', 'Clear emails; Speaking in meetings; Listening; Presenting your work', 'Give a five-minute presentation to a friend and write three professional emails.'),
+    S('english', 'Business English', 'Interviews and office work are mostly in English.', 'Everyday office phrases; Email writing; Speaking without long pauses; Common grammar mistakes', 'Speak in English for 15 minutes every day and record yourself once a week.'),
+    S('computer', 'Computer and internet skills', 'Every desk job needs confident use of a computer.', 'Word and PowerPoint; Email and calendar; Google Drive and sharing; Typing', 'Create a report in Word, a five-slide presentation and a shared folder.'),
+    S('ai tools', 'Using AI tools at work', 'People who use AI well finish the same work in half the time.', 'Writing a clear prompt; Checking the answer; Summarising and drafting; What never to paste into an AI tool', 'Use an AI assistant for one week to draft emails and summaries, and note what worked.'),
+    S('time management', 'Time management', 'Managers promote people who deliver on time.', 'A daily to-do list; Priorities; Estimating time; Saying no politely', 'Plan your week every Sunday for a month and review what you finished.'),
+    S('problem solving', 'Problem solving', 'Interviewers ask about it in every behavioural round.', 'Defining the problem; Finding the root cause; Comparing options; Checking the result', 'Write three STAR stories about problems you solved.'),
+  ],
+};
+// The same skills at an advanced level, for people who already have them: [name, what to learn, a harder project].
+const ADV = {
+  'Git and GitHub': ['Advanced Git and team workflows', 'Rebase and a clean history; Branching strategies for a team; Reviewing code well; CI checks on every pull request', 'Set up a repository with branch protection, automatic tests on pull requests and a release process.'],
+  'SQL': ['Advanced SQL', 'Window functions; Query plans and indexes; CTEs and recursive queries; Transactions and locking', 'Take three slow queries, read their query plans and make each at least five times faster.'],
+  'REST APIs': ['API design at scale', 'Versioning and backward compatibility; Rate limits and caching; OAuth 2 and security; Idempotency and retries', 'Add versioning, rate limits, caching and proper error handling to an API you have built, and load-test it.'],
+  'Data structures and algorithms': ['Advanced algorithms', 'Dynamic programming; Graph algorithms; Heaps, tries and segment trees; Recognising patterns under time pressure', 'Solve 30 medium and 15 hard problems in timed sessions and explain three of them on a whiteboard.'],
+  'Testing': ['Test strategy and automation', 'Integration and end-to-end tests; Test data and flaky tests; Coverage that means something; Performance tests', 'Build an automated test pipeline for a project: unit, integration and one end-to-end flow, run on every change.'],
+  'Docker': ['Containers in production (Kubernetes)', 'Small, secure images; Kubernetes pods, deployments and services; Health checks and rolling updates; Logs and monitoring', 'Deploy an application with a database on Kubernetes with rolling updates and health checks.'],
+  'Cloud basics (AWS, Azure or GCP)': ['Cloud architecture', 'Networking and security groups; Infrastructure as code (Terraform); Auto scaling and load balancers; Cost control and monitoring', 'Describe a full environment in Terraform and prepare for the associate-level architect certification.'],
+  'System design basics': ['Advanced system design', 'Consistency and availability trade-offs; Sharding and replication; Event-driven design; Designing for failure', 'Write design documents for a payment system and a news feed, with numbers for scale.'],
+  'Advanced Excel': ['Excel automation and modelling', 'Power Query and the data model; DAX measures in Power Pivot; Macros and VBA; Financial and forecast models', 'Automate a report you make every month so it refreshes with one click.'],
+  'Python for data': ['Advanced Python for data', 'Fast pandas on large data; Reusable functions and packages; Automating reports; Working with APIs and databases', 'Build a pipeline that pulls data every day, cleans it and emails a report.'],
+  'Power BI or Tableau': ['Advanced dashboards', 'Data modelling (star schema); Advanced DAX or LOD expressions; Row-level security; Performance tuning', 'Rebuild a slow or confusing dashboard with a proper data model and measure the improvement.'],
+  'Statistics': ['Applied statistics', 'Experiment design and sample size; Regression in depth; Time series and forecasting; Avoiding common traps', 'Design an experiment from start to finish, analyse it and present the decision.'],
+  'Data storytelling': ['Presenting to senior management', 'The one-page summary; Leading with the decision; Handling hard questions; Turning numbers into money', 'Present one analysis to a senior person and get a decision made on it.'],
+  'Machine learning basics': ['Machine learning in production', 'Feature engineering; Model selection and tuning; Deploying a model as a service; Monitoring drift', 'Deploy a model behind an API and track its accuracy over time.'],
+  'SEO': ['Technical and strategic SEO', 'Site audits and Core Web Vitals; Content clusters; Link-building campaigns; Reporting SEO in revenue', 'Run a full audit of a website and deliver a 90-day plan with expected traffic.'],
+  'Google Ads': ['Performance marketing at scale', 'Bidding strategies and budgets; Performance Max and remarketing; Attribution; Landing page testing', 'Plan and optimise a campaign to a target cost per lead, and report return on ad spend.'],
+  'Social media marketing': ['Social media strategy', 'Brand voice and positioning; Paid social campaigns; Influencer partnerships; Reporting results to the business', 'Write a three-month strategy for a brand with a budget and targets.'],
+  'Google Analytics': ['Advanced analytics and attribution', 'Custom events and conversions; Funnels and cohorts; Tag Manager; Dashboards in Looker Studio', 'Set up full conversion tracking with Tag Manager and build a live dashboard.'],
+  'Content writing': ['Content strategy', 'Audience and keyword research; An editorial calendar; Repurposing content; Measuring what content earns', 'Plan a quarter of content for one audience with goals for traffic and leads.'],
+  'Email marketing': ['Marketing automation', 'Segmentation; Lifecycle journeys; A/B testing; Deliverability', 'Build an automated journey with three segments and test two versions of it.'],
+  'Canva and basic design': ['Brand design', 'Brand guidelines; Campaign concepts; Motion graphics; Working with agencies and printers', 'Create a small brand guide and a full campaign kit.'],
+  'CRM software (Salesforce, Zoho or HubSpot)': ['CRM administration and sales analytics', 'Custom fields and automation rules; Dashboards and forecasts; Lead scoring; Clean data', 'Build a pipeline dashboard and an automation that assigns and follows up leads.'],
+  'Negotiation': ['Key account and enterprise selling', 'Mapping decision makers; Value-based pricing; Long sales cycles; Contracts and renewals', 'Write an account plan for one large customer with the people, the risks and the next three steps.'],
+  'Lead generation': ['Building a sales pipeline system', 'Outbound sequences; Partnerships and referrals; Measuring conversion at each stage; Coaching others to prospect', 'Design an outbound process, run it for four weeks and report conversion at each stage.'],
+  'Presentation and demo skills': ['Executive presentations', 'Tailoring to each decision maker; Business cases and ROI; Storytelling with customer proof; Handling a hostile room', 'Build a business case presentation with ROI numbers for one customer.'],
+  'Excel for sales reports': ['Sales forecasting and analytics', 'Forecast models; Territory and target planning; Incentive calculations; Dashboards', 'Build a quarterly forecast model with best, likely and worst cases.'],
+  'Business communication': ['Leadership communication', 'Leading meetings; Giving feedback; Writing for senior management; Managing conflict', 'Lead a project update meeting and write the one-page summary for management.'],
+  'Tally Prime': ['Advanced Tally and automation', 'Cost centres and budgets; Inventory with batches; Payroll in Tally; TDL basics and data export', 'Set up cost-centre reporting and a budget against actual report for a sample company.'],
+  'GST': ['Advanced GST', 'Annual return GSTR-9 and 9C; Notices and replies; Refunds and exports; GST audit', 'Prepare an annual return working with a full reconciliation of books, 2B and returns.'],
+  'TDS and income tax': ['Direct tax planning', 'Corporate tax computation; Advance tax; Assessments and notices; Tax audit basics', 'Prepare a company tax computation with deferred tax working.'],
+  'Financial statements and analysis': ['Financial planning and analysis (FP&A)', 'Budgeting and forecasting; Variance analysis; Financial modelling; Management reporting (MIS)', 'Build a three-statement model and a monthly MIS pack with variance comments.'],
+  'Reconciliation': ['Month-end close and controls', 'A closing calendar; Accruals and provisions; Internal controls; Preparing for audit', 'Write a month-end closing checklist and cut one day from the close.'],
+  'SAP or another ERP': ['Advanced SAP FICO', 'Configuration basics; Asset accounting; Cost centre and profit centre accounting; Reports and month-end in SAP', 'Document an end-to-end process (procure to pay) in SAP with every transaction code.'],
+  'Recruitment and sourcing': ['Talent acquisition strategy', 'Workforce planning; Employer branding; Structured interviews; Hiring metrics', 'Build a hiring plan and a dashboard for time to hire and cost per hire.'],
+  'Payroll and compliance': ['Compensation and benefits', 'Salary benchmarking; Variable pay design; Compliance audits; Labour codes', 'Design a salary structure with bands for three levels.'],
+  'HR software (HRMS)': ['HR analytics', 'HR metrics that matter; Attrition analysis; Dashboards; Presenting people data to management', 'Analyse attrition data and present three actions to reduce it.'],
+  'Labour laws': ['Employee relations and compliance', 'Disciplinary process; Domestic enquiries; Contract labour compliance; Policy writing', 'Write an employee handbook section on leave, conduct and grievances.'],
+  'Excel for HR': ['HR analytics in Excel and Power BI', 'Headcount and cost models; Attrition trends; Dashboards; Forecasting hiring', 'Build a people dashboard that updates from raw HR data.'],
+  'Employee engagement': ['HR business partnering', 'Performance management; Learning and development plans; Succession planning; Culture and change', 'Design a performance review cycle with goals, feedback and ratings.'],
+  'Spoken and written English': ['Professional communication', 'Handling escalation calls; Writing to senior customers; Presenting in meetings; Coaching others', 'Write ten model replies for the hardest situations and train a colleague with them.'],
+  'Ticketing tools (Zendesk or Freshdesk)': ['Support operations', 'Automations and macros; SLA design; Reports on CSAT and resolution time; Building a knowledge base', 'Set up automations and a help centre that reduce repeat tickets.'],
+  'Typing speed': ['Handling several chats at once', 'Shortcuts and saved replies; Working in two or three chats; Keeping quality at speed; Notes while talking', 'Reach 50 words a minute and practise three chats at the same time.'],
+  'Excel basics': ['Excel for team reports', 'Pivot tables and charts; Lookups; Dashboards; Automating a weekly report', 'Build a team dashboard with resolution time, CSAT and volume.'],
+  'Handling difficult customers': ['Team leadership in support', 'Coaching and call audits; Rosters and workforce planning; Managing escalations; Quality scores', 'Audit ten calls with a quality sheet and coach on the findings.'],
+  'Learning a product quickly': ['Becoming the product expert', 'Root-cause analysis; Writing help articles; Feedback to the product team; Training new joiners', 'Write a troubleshooting guide for the ten most common problems.'],
+  'Figma': ['Advanced Figma', 'Variables and modes; Complex components; Advanced prototyping; Developer hand-off', 'Build a responsive, themeable component library with light and dark modes.'],
+  'UX research': ['UX strategy', 'Research planning; Measuring usability; Turning research into a roadmap; Presenting to stakeholders', 'Run a research project and present a prioritised roadmap from it.'],
+  'Typography and layout': ['Visual design mastery', 'Advanced grids; Motion and micro-interactions; Accessibility; Art direction', 'Redesign a product page to pass accessibility checks and add motion.'],
+  'A portfolio with case studies': ['A senior-level portfolio', 'Showing business impact; Leading a project; Writing clearly about trade-offs; Presenting your work live', 'Rewrite one case study around the business result and present it in ten minutes.'],
+  'Photoshop and Illustrator': ['Advanced graphics and motion', 'Advanced retouching; Illustration; After Effects basics; Print production', 'Create an animated logo and a print-ready campaign.'],
+  'Design systems': ['Design systems at scale', 'Tokens; Governance and contribution; Documentation sites; Measuring adoption', 'Document a design system with tokens and rules for contributing.'],
+  'Excel': ['Advanced Excel', 'Pivot tables; XLOOKUP and INDEX-MATCH; Power Query; Dashboards', 'Build a dashboard that updates itself from raw data.'],
+  'Communication skills': ['Leadership communication', 'Leading meetings; Giving feedback; Persuading with facts; Presenting to senior people', 'Lead a meeting and present a proposal to a senior person.'],
+  'Business English': ['Advanced business English', 'Negotiating and persuading; Report and proposal writing; Presentations; Small talk with clients', 'Write a two-page proposal and present it in English.'],
+  'Computer and internet skills': ['Productivity tools', 'Advanced Word and PowerPoint; Shared workspaces; Simple automation; Online meetings', 'Create a template pack for your team: report, slides and tracker.'],
+  'Using AI tools at work': ['Advanced AI skills', 'Prompt patterns for hard tasks; Checking facts and sources; Automating a workflow with AI; Data privacy rules', 'Automate one weekly task with AI and measure the time saved.'],
+  'Time management': ['Project management', 'Planning and milestones; Risks and dependencies; Agile basics; Reporting status', 'Plan and run a small project with a timeline, risks and a weekly status report.'],
+  'Problem solving': ['Analytical and strategic thinking', 'Root-cause methods (5 Whys, fishbone); Deciding with data; Structured problem solving; Recommending and persuading', 'Solve one real problem at work with a written analysis and a recommendation.'],
+};
+const ALL_SKILLS = Object.values(ROLE_SKILLS).flat();
+const HOURS = [3, 5, 8];
+// "typescript" -> "TypeScript": how a keyword from a job description is written as a skill name.
+const CASING = Object.fromEntries('TypeScript JavaScript GraphQL MongoDB MySQL PostgreSQL NoSQL GitHub DevOps PowerPoint LinkedIn YouTube iOS jQuery Node.js Next.js Vue.js .NET SaaS FastAPI PyTorch TensorFlow'.split(' ').map((w) => [w.toLowerCase(), w]));
+const properName = (k) => k.split(' ').map((w) => CASING[w] || (w.length <= 3 || w.includes('/') ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1))).join(' ');
+const roleName = (r) => r.split(' ').map((w, i) => CASING[w.toLowerCase()] || (/^[A-Z0-9/+#.]+$/.test(w) ? w : i && /^(and|of|in|for|the|to|at)$/i.test(w) ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1))).join(' ');
+// "Week 1 to 2: SQL", from the hours the person can study each week (about 10 hours per skill).
+function studyWeeks(skillList, hoursPerWeek) {
+  const per = Math.max(1, Math.ceil(10 / hoursPerWeek));
+  return skillList.map((s, i) => ({ weeks: per === 1 ? `Week ${i + 1}` : `Weeks ${i * per + 1} to ${(i + 1) * per}`, skill: s.name }));
+}
+// One skill of a plan, with its four steps (learn, practise, add to the resume, be ready to talk about it).
+function planSkill(x) {
+  const name = clean(x.name).slice(0, 80);
+  return { id: qid(name), name, level: /adv/i.test(x.level || '') ? 'advanced' : 'start', why: clean(x.why).slice(0, 300),
+    learn: (x.learn || []).map((t) => clean(t).slice(0, 120)).filter(Boolean).slice(0, 5), project: clean(x.project).slice(0, 400),
+    resume: clean(x.resume).slice(0, 300) || `When the project is finished, ${/adv/i.test(x.level || '') ? `describe it on your resume in one line with a number (how many, how fast or how much)` : `add "${name}" to your Skills section and describe the project in one line with a number`}.`,
+    question: clean(x.question).slice(0, 300) || `How have you used ${name}, and what was the result?` };
+}
+// What the person wrote in their own words ("I am an accountant and want to become a data analyst, I can study
+// 1 hour a day", or a pasted job advert) -> the job they want, the time they have, and the level they are aiming at.
+function readGoal(goal, d) {
+  const g = String(goal ?? '').trim();
+  const flat = clean(g);
+  const m = flat.match(/\b(?:become|becoming|to be|work(?:ing)? as|job as|role as|career as|career in|move (?:in)?to|switch(?:ing)? to|shift(?:ing)? to|get into|grow (?:in)?to|promot(?:ed|ion) to|apply(?:ing)? for|interview for|position of|role of|hired as)\s+(?:an?\s+|the\s+|my\s+)?([A-Za-z][A-Za-z0-9 .&/+#-]{1,50}?)(?=\s+(?:in|within|at|by|from|with|and|so|but|because|job|jobs|role|position|after|next|this|as soon)\b|[.,;:!?]|$)/i);
+  const isAdvert = g.length >= 250 || /responsibilit|requirements?:|qualifications?|we are (?:looking|hiring)|years of experience|job description/i.test(g);
+  // A few words with no "I want..." in them are the job itself ("frontend developer").
+  const sentence = /\b(i|i'm|im|me|my|want|need|am|how|please|can|should|would|like|looking|hai|chahiye)\b/i.test(flat);
+  const role = m ? m[1].trim() : (!isAdvert && !sentence && flat.length <= 60 ? flat : '');
+  const t = flat.match(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\s*(?:a|per|every|each|\/)?\s*(day|daily|week|weekly)?/i);
+  const weekly = t ? +t[1] * (/day|daily/i.test(t[2] || '') ? 6 : 1) : 0;
+  return { role: role.slice(0, 100), jd: isAdvert ? g : '', hours: !weekly ? 5 : weekly <= 4 ? 3 : weekly <= 7 ? 5 : 8,
+    advanced: /\b(senior|sr\.?|lead|manager|head|principal|architect|expert|advanced?|specialist|promot|grow|next level|higher|better salary|hike)\b/i.test(flat) || years(d) >= 3 };
+}
+function skillPlan(d, f = {}) {
+  const goal = readGoal(f.goal, d);
+  const title = clean(d.jobTitle);
+  const role = goal.role ? roleName(goal.role)
+    : /\b(fresher|first job)\b/i.test(f.goal || '') && !title ? 'Your first job'
+    : title ? (goal.advanced && /\b(senior|lead|manager|head)\b/i.test(f.goal || '') && !/senior|lead|manager|head|chief|director/i.test(title) ? `Senior ${title}` : title) : 'Your next role';
+  // The kind of job: from the job named in the goal first, then from everything the person wrote, then the resume.
+  const fam = [goal.role, f.goal].map((t) => (clean(t) ? family({}, t) : 'general')).find((x) => x !== 'general') || family(d, '');
+  const text = resumeText(d).toLowerCase();
+  const has = (k) => text.includes(k.toLowerCase());
+  const core = ROLE_SKILLS[fam];
+  const picked = [];
+  const push = (x) => { if (picked.length < 6 && !picked.some((g) => g.name.toLowerCase() === x.name.toLowerCase())) picked.push(x); };
+  const advOf = (x) => { const a = ADV[x.name]; return a && { name: a[0], level: 'advanced', why: `You already use ${x.name}. The advanced level is what separates senior people, and what interviewers test for better-paid roles.`, learn: a[1].split('; '), project: a[2] }; };
+  // Skills the job advert asks for and the resume does not show come first.
+  if (goal.jd.length >= 40) {
+    for (const k of matchKeywords(d, goal.jd).missing.slice(0, 4)) {
+      const lib = ALL_SKILLS.find((x) => x.k === k.toLowerCase() || x.name.toLowerCase() === k.toLowerCase() || k.toLowerCase().includes(x.k));
+      push(lib && !has(lib.k) ? lib : { name: properName(k), why: `The job advert asks for ${k}, and your resume does not mention it.`,
+        learn: [`What ${k} is and where it is used`, 'The basics, from a free beginner course', 'One guided example from start to finish', `The questions interviewers ask about ${k}`],
+        project: `Do one small piece of real work with ${k}, connected to your own field, that you can show or describe in an interview.` });
+    }
+  }
+  const missing = core.filter((x) => !has(x.k)), strong = core.filter((x) => has(x.k)).map(advOf).filter(Boolean);
+  // Aiming higher (or 3+ years of experience): advanced levels of what the person already knows come first.
+  if (goal.advanced) { strong.slice(0, 3).forEach(push); missing.forEach(push); strong.forEach(push); }
+  else { missing.slice(0, 4).forEach(push); strong.forEach(push); missing.forEach(push); }
+  if (picked.length < 4) ROLE_SKILLS.general.forEach((x) => push(has(x.k) ? advOf(x) || x : x));
+  const skillList = picked.map(planSkill);
+  return { role, family: fam, familyLabel: FAMILY_LABEL[fam], hours: goal.hours, have: core.filter((x) => has(x.k)).map((x) => x.name), skills: skillList,
+    plan: studyWeeks(skillList, goal.hours), done: [], title: `Skill-up plan – ${role}` };
+}
+// The AI writer's answer ("SKILL: ...\nLEVEL: ...\nWHY: ...\nLEARN: a; b; c\nPROJECT: ...\nRESUME: ...\nQUESTION: ...") as plan skills.
+function parseSkillPlan(text) {
+  return String(text || '').split(/\n(?=SKILL:)/).map((block) => {
+    const get = (key) => { const m = block.match(new RegExp(`^${key}:\\s*(.+)$`, 'm')); return m ? m[1].trim() : ''; };
+    const name = get('SKILL');
+    return name && get('LEARN') ? planSkill({ name, level: get('LEVEL'), why: get('WHY'), learn: get('LEARN').split(/\s*;\s*/), project: get('PROJECT'), resume: get('RESUME'), question: get('QUESTION') }) : null;
+  }).filter(Boolean).slice(0, 6);
+}
+// The job the AI understood from the person's own words ("ROLE: Data Analyst" on the first line of its answer).
+const parseSkillRole = (text) => { const m = String(text || '').match(/^ROLE:\s*(.+)$/m); return m ? clean(m[1]).slice(0, 80) : ''; };
+
+module.exports = { atsCheck, coverLetter, linkedin, hrEmail, emailTypes, interviewBank, interviewPack, skillPlan, parseSkillPlan, parseSkillRole, studyWeeks, keywords, matchKeywords, TONES, EMAIL_IDS: Object.keys(EMAILS), qid, helpers: { skillNames, years, isFresher, jobs, schools, projects, achievements, clean } };

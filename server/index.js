@@ -5,10 +5,11 @@ const { db } = require('./db');
 const crypto = require('crypto');
 const { hashPassword, verifyPassword, signToken, readToken, SESSION_MINUTES, useSecret } = require('./auth');
 const { sendMail, resetEmail, mailConfigured } = require('./mailer');
-const { resumePdf, templates } = require('./pdf');
+const { resumePdf, textPdf, certificatePdf, templates } = require('./pdf');
 const upi = require('./upigateway');
 const pages = require('./pages');
 const sec = require('./security');
+const career = require('./career');   // career tools, credits and membership
 
 const PORT = Number(process.env.PORT || 4000);
 // Prices, pass length, UPIGateway key and business details: set by the super admin in Admin > Settings (stored in the settings table).
@@ -80,11 +81,13 @@ function houseCfg() {
 }
 // The public address of the site (for payment return links, canonical URLs and the sitemap).
 const siteUrl = (req) => (process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
-const PLAN_IDS = ['single', 'pass15'];
+const PLAN_IDS = ['single', 'pass15', ...career.PLAN_IDS];     // + credits, pro_month, pro_year
 // The amount to pay now. Per-resume plan: the price of the resume's template level, or only the difference when
 // a paid (not yet downloaded) resume was switched to a higher-level template.
-const planAmount = (plan, st = settings(), r = null, user = null) => (plan === 'single' ? (r ? resumeDue(r, user, st).due : st.priceSingle) : st.pricePass);
+const planAmount = (plan, st = settings(), r = null, user = null) => (plan === 'single' ? (r ? resumeDue(r, user, st).due : st.priceSingle) : plan === 'pass15' ? st.pricePass : career.planPrice(plan));
 const RESET_MINUTES = 15;
+// What a plan is called on payment pages and in emails.
+const planLabel = (plan, st = settings()) => (plan === 'single' ? 'One resume' : plan === 'pass15' ? `${st.passDays}-day download pass` : career.planLabel(plan));
 
 const app = express();
 // Behind a hosting proxy (Render, Railway, Nginx...) the client IP and https come from X-Forwarded-* headers. Only trust
@@ -148,7 +151,8 @@ function deleteInactiveUsers() {
          WHERE o.user_id = users.id AND o.paid_at IS NULL AND h.claimed_at IS NOT NULL AND h.rejected_at IS NULL)` : '';
   const gone = db.prepare(`DELETE FROM users WHERE role = 'user'
     AND COALESCE(last_active_at, created_at) < datetime('now', ?)
-    AND (pass_until IS NULL OR pass_until < datetime('now')) ${waiting}`).run(`-${INACTIVE_DAYS} days`).changes;
+    AND (pass_until IS NULL OR pass_until < datetime('now'))
+    AND (member_until IS NULL OR member_until < datetime('now')) ${waiting}`).run(`-${INACTIVE_DAYS} days`).changes;
   if (gone) console.log(`[cleanup] deleted ${gone} user(s) not active for ${INACTIVE_DAYS} days`);
   return gone;
 }
@@ -169,8 +173,13 @@ let pdfRunning = 0; const PDF_MAX_AT_ONCE = 3;
 
 // ---------- helpers ----------
 // Admins and super admins never expire: they always have full access, whatever pass date is stored.
-const passActive = (u) => !!(u && (isAdminRole(u.role) || (u.pass_until && u.pass_until > db.prepare("SELECT datetime('now') AS n").get().n)));
-const publicUser = (u) => u && ({ id: u.id, name: u.name, email: u.email, role: u.role, phone: u.phone || '', passUntil: passActive(u) ? (isAdminRole(u.role) ? '9999-12-31 00:00:00' : u.pass_until) : null, createdAt: u.created_at });
+// A membership (server/career.js) includes everything the pass gives, so a member counts as a pass holder.
+const sqlNow = () => db.prepare("SELECT datetime('now') AS n").get().n;
+const passActive = (u) => !!(u && (isAdminRole(u.role) || (u.pass_until && u.pass_until > sqlNow()) || career.memberActive(u)));
+// The date downloads are covered until: the later of the pass and the membership.
+const accessUntil = (u) => [u.pass_until, u.member_until].filter((t) => t && t > sqlNow()).sort().pop() || null;
+const publicUser = (u) => u && ({ id: u.id, name: u.name, email: u.email, role: u.role, phone: u.phone || '', passUntil: passActive(u) ? (isAdminRole(u.role) ? '9999-12-31 00:00:00' : accessUntil(u)) : null, createdAt: u.created_at,
+  member: career.memberActive(u), memberUntil: !isAdminRole(u.role) && career.memberActive(u) ? u.member_until : null, credits: career.memberActive(u) ? null : career.balance(u) });
 
 function auth(req, res, next) {
   const token = (req.get('Authorization') || '').replace(/^Bearer\s+/i, '');
@@ -199,7 +208,7 @@ const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s || '');
 // ---------- public config ----------
 app.get('/api/config', (req, res) => {
   const { siteOpen, closedMessage, ...st } = settings();
-  res.json({ appName: 'OWNOVA', ...st, maxResumes: MAX_RESUMES, sessionMinutes: SESSION_MINUTES, ...(!siteOpen && { closed: true, closedMessage: closedMessage || CLOSED_DEFAULT }), upi: { enabled: house.cfg().on || !!upiKey(), ...(house.cfg().on && { house: true }), ...(upi.MOCK && { mock: true }) } });
+  res.json({ appName: 'OWNOVA', ...st, career: career.publicCfg(), maxResumes: MAX_RESUMES, sessionMinutes: SESSION_MINUTES, ...(!siteOpen && { closed: true, closedMessage: closedMessage || CLOSED_DEFAULT }), upi: { enabled: house.cfg().on || !!upiKey(), ...(house.cfg().on && { house: true }), ...(upi.MOCK && { mock: true }) } });
 });
 
 // Unambiguous characters for codes people read out or type (no 0/O, 1/I/L).
@@ -210,9 +219,14 @@ const randCode = (n) => Array.from(crypto.randomBytes(n), (b) => 'ABCDEFGHJKMNPQ
 const house = require('./houseupi');
 // A plan the super admin switched OFF in Settings cannot be bought.
 const PLAN_OFF = 'This plan is not available right now. Please choose the other one.';
-function planOnSale(plan) { const st = settings(); return plan === 'single' ? st.singleOn : st.passOn; }
+function planOnSale(plan) { const st = settings(); return plan === 'single' ? st.singleOn : plan === 'pass15' ? st.passOn : career.planOnSale(plan); }
+// Premium templates (chosen in Control panel > Career tools) can only be downloaded by members, not bought one by one.
+const PREMIUM_ONLY = 'This is a premium template. Become a member to download it, or switch to another template.';
+const premiumLocked = (r, user) => career.isPremium(r.template) && !career.memberActive(user);
 house.configure(houseCfg);
-house.mount(app, { db, auth, adminOnly, settings, siteUrl, planAmount, tplLevel, PLAN_IDS, resumeAccess, randCode, confirmOrder, planOnSale, PLAN_OFF });
+house.mount(app, { db, auth, adminOnly, settings, siteUrl, planAmount, tplLevel, PLAN_IDS, resumeAccess, randCode, confirmOrder, planOnSale, PLAN_OFF, premiumLocked, PREMIUM_ONLY, planLabel });
+career.mount(app, { auth, adminOnly, superOnly, templates, resumePdfText: textPdf });
+require('./learn').mount(app, { auth, certificatePdf, siteUrl });   // Education: English and certification courses
 
 // ---------- UPIGateway ----------
 // Creates an order on UPIGateway and returns its payment page (QR code on a computer, UPI app buttons on a phone).
@@ -231,13 +245,14 @@ app.post('/api/pay/upi', auth, async (req, res) => {
     r = db.prepare('SELECT * FROM resumes WHERE id = ? AND user_id = ?').get(req.body.resumeId, req.user.id);
     if (!r) return res.status(400).json({ error: 'Resume not found.' });
     if (resumeAccess(r, req.user).paidVersion) return res.status(400).json({ error: 'This resume is already unlocked.' });
+    if (premiumLocked(r, req.user)) return res.status(400).json({ error: PREMIUM_ONLY });
     resumeId = r.id; title = r.title; tplLvl = tplLevel(r.template);
   }
   db.prepare('UPDATE users SET phone = ? WHERE id = ?').run(mobile, req.user.id);
   const amountRupees = planAmount(plan, st, r, req.user);
   let code;
   do { code = 'MIOR-' + randCode(6); } while (db.prepare('SELECT 1 FROM payment_orders WHERE code = ?').get(code));
-  const info = plan === 'single' ? `Resume download: ${title}`.slice(0, 80) : `${st.passDays}-day download pass`;
+  const info = plan === 'single' ? `Resume download: ${title}`.slice(0, 80) : planLabel(plan, st);
   // UPIGateway wants a name of 3-95 characters.
   let name = req.user.name.replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 95);
   if (name.length < 3) name = 'Customer';
@@ -394,7 +409,10 @@ function resumeAccess(r, user) {
   const paidVersion = !!r.unlocked && levelOk && (!r.paid_hash || r.paid_hash === resumeHash(r));
   const changed = !!r.unlocked && !!r.paid_hash && r.paid_hash !== resumeHash(r);
   const upgrade = !!r.unlocked && !r.paid_hash && !levelOk;
-  return { allowed: pass || paidVersion, pass, paidVersion, downloaded: !!r.unlocked && !!r.paid_hash, changed, upgrade };
+  // Premium template: members only. Only a version that was already downloaded (paid_hash covers its template) stays
+  // downloadable: paying for a normal template and then switching to a premium one before downloading does not unlock it.
+  const premium = premiumLocked(r, user) && !(paidVersion && !!r.paid_hash);
+  return { allowed: (paidVersion || pass) && !premium, pass, paidVersion, downloaded: !!r.unlocked && !!r.paid_hash, changed, upgrade, premium };
 }
 // What this resume costs on the per-resume plan: its template's full price, and what is due now.
 function resumeDue(r, user, st = settings()) {
@@ -408,7 +426,7 @@ function resumeDue(r, user, st = settings()) {
 const indiaDay = () => db.prepare("SELECT date('now', '+5 hours', '+30 minutes') AS d").get().d;
 function passQuota(user, hash) {
   const limit = settings().passDailyLimit;
-  if (!limit || isAdminRole(user.role)) return { limit: 0, used: 0, left: Infinity, again: false };
+  if (!limit || isAdminRole(user.role) || career.memberActive(user)) return { limit: 0, used: 0, left: Infinity, again: false };   // members: no daily limit
   const day = indiaDay();
   const used = db.prepare('SELECT COUNT(*) AS c FROM pass_downloads WHERE user_id = ? AND day = ?').get(user.id, day).c;
   const again = !!(hash && db.prepare('SELECT 1 FROM pass_downloads WHERE user_id = ? AND day = ? AND hash = ?').get(user.id, day, hash));
@@ -419,7 +437,7 @@ const rowToResume = (r, user) => {
   const p = resumeDue(r, user);
   return { id: r.id, title: r.title, template: r.template, data: JSON.parse(r.data || '{}'), updatedAt: r.updated_at,
     unlocked: a.paidVersion, canDownload: a.allowed, downloadedVersion: a.downloaded && a.paidVersion, changedSinceDownload: a.changed, pass: a.pass,
-    price: p.price, due: p.due, upgrade: p.upgrade, paidPrice: p.paidPrice };
+    price: p.price, due: p.due, upgrade: p.upgrade, paidPrice: p.paidPrice, premium: career.isPremium(r.template), premiumLocked: a.premium };
 };
 
 app.get('/api/resumes', auth, (req, res) => {
@@ -462,6 +480,7 @@ app.get('/api/resumes/:id/can-download', auth, (req, res) => {
   const r = db.prepare('SELECT * FROM resumes WHERE id = ? AND user_id = ?').get(req.params.id, req.user.id);
   if (!r) return res.status(404).json({ error: 'Resume not found.' });
   const a = resumeAccess(r, req.user);
+  if (a.premium) return res.json({ allowed: false, premium: true });
   // On the pass (and not separately bought for this version), today's download limit applies.
   if (a.pass && !a.paidVersion) {
     const q = passQuota(req.user, resumeHash(r));
@@ -477,7 +496,7 @@ app.get('/api/resumes/:id/pdf', auth, async (req, res, next) => {
     const r = db.prepare('SELECT * FROM resumes WHERE id = ? AND user_id = ?').get(req.params.id, req.user.id);
     if (!r) return res.status(404).json({ error: 'Resume not found.' });
     const a = resumeAccess(r, req.user);
-    if (!a.allowed) return res.status(402).json({ error: a.changed ? 'You changed this resume after downloading it. Pay again to download the new version.' : a.upgrade ? `You switched to a higher-priced template. Pay ₹${resumeDue(r, req.user).due} more to download.` : 'Pay to download this resume.' });
+    if (!a.allowed) return res.status(402).json({ error: a.premium ? PREMIUM_ONLY : a.changed ? 'You changed this resume after downloading it. Pay again to download the new version.' : a.upgrade ? `You switched to a higher-priced template. Pay ₹${resumeDue(r, req.user).due} more to download.` : 'Pay to download this resume.' });
     let passCount = null;
     if (a.pass && !a.paidVersion) {
       const h = resumeHash(r), q = passQuota(req.user, h);
@@ -531,6 +550,7 @@ app.get('/api/admin/stats', auth, adminOnly, (req, res) => {
     payments: one("SELECT COUNT(*) AS c FROM payments WHERE status = 'approved'"),
     revenue: one("SELECT ROUND(COALESCE(SUM(COALESCE(amount_paise, amount * 100)), 0) / 100.0, 2) AS c FROM payments WHERE status = 'approved'"),
     resumes: one('SELECT COUNT(*) AS c FROM resumes'),
+    members: one("SELECT COUNT(*) AS c FROM users WHERE role = 'user' AND member_until > datetime('now')"),
   });
 });
 
@@ -552,6 +572,7 @@ function grant(p) {
     db.prepare('UPDATE resumes SET unlocked = 1, paid_hash = NULL, paid_level = MAX(COALESCE(paid_level, -1), ?) WHERE id = ?').run(lvl, p.resume_id);
   }
   if (p.plan === 'pass15') extendPass(p.user_id, settings().passDays);
+  if (career.PLAN_IDS.includes(p.plan)) career.grant(p);
 }
 function extendPass(userId, days) {
   db.prepare(`UPDATE users SET pass_until = datetime(

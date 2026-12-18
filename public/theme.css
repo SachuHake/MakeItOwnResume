@@ -596,7 +596,7 @@ a.pill + a.pill { margin-left: 8px; }
 }
 
 /* ---------- Admin panel summary cards (Revenue · Users · Active passes · Payments · Resumes) ---------- */
-.kpis { display: grid; grid-template-columns: 1.35fr repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+.kpis { display: grid; grid-template-columns: 1.35fr repeat(5, 1fr); gap: 14px; margin-bottom: 22px; }
 .kpi {
   --k1: #6366f1; --k2: #8b5cf6; --kbg: #eef2ff;
   position: relative; overflow: hidden; isolation: isolate;

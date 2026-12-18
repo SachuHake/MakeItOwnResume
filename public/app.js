@@ -30,6 +30,10 @@
   const planPrices = (what = 'that resume', price = null) => [singleOn() && `${price != null ? '₹' + price : (tiered() ? 'from ' : '') + '₹' + config.priceSingle} for ${what}`, passOn() && `₹${config.pricePass} for a ${config.passDays}-day pass`].filter(Boolean).join(' or ');
   // "2 downloads a day" / "unlimited downloads" for the pass, from Settings.
   const passDl = () => (config.passDailyLimit ? `${config.passDailyLimit} download${config.passDailyLimit === 1 ? '' : 's'} a day` : 'unlimited downloads');
+  // Career tools (public/career.js): on / off, and the templates only members can download.
+  const toolsOn = () => !!(config.career && config.career.on) || isAdmin(me);
+  const premiumTpl = (id) => !!(config.career && (config.career.premium || []).includes(id));
+  const proOn = () => !!(config.career && config.career.on && config.career.pro && config.career.pro.on);
   const fmtDate = (sqlUtc) => new Date(sqlUtc.replace(' ', 'T') + 'Z').toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
 
   // ---------- api ----------
@@ -50,7 +54,7 @@
     if (res.status === 401 && sent) { if (store.token === sent) store.token = null; me = null; }
     // The super admin switched the website OFF while this page was open: show the closed screen.
     if (res.status === 503 && data.closed && !config.closed) { config.closed = true; config.closedMessage = data.error; setTimeout(route); }
-    if (!res.ok) throw new Error(data.error || 'Request failed');
+    if (!res.ok) throw Object.assign(new Error(data.error || 'Request failed'), { status: res.status, data });
     return data;
   }
 
@@ -68,6 +72,7 @@
 
   // UI icons (stroke style, inherit text colour)
   const UI = {
+    trend: '<path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/>',
     sparkles: '<path d="M12 3l1.9 5.8 5.8 1.9-5.8 1.9L12 18.4l-1.9-5.8-5.8-1.9 5.8-1.9z"/><path d="M19 3v4M21 5h-4"/>',
     eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
@@ -111,11 +116,13 @@
     if (!me) {
       // Customers see no Log in / Sign up: the account page appears only when they press Download.
       // Admins use their own link, /admin.
-      $nav.innerHTML = `${link('#/templates', 'Templates', 'grid')}`;
+      $nav.innerHTML = `${link('#/templates', 'Templates', 'grid')}${toolsOn() ? link('#/tools', 'Career tools', 'sparkles') + link('#/learn', 'Education', 'cap') : ''}`;
     } else if (isAdmin(me)) {
-      $nav.innerHTML = `<a href="#/admin" title="Control panel" aria-label="Control panel" class="cp-link ${h.startsWith('#/admin') ? 'active' : ''}">${ui('shield', 16)}<span>Control panel</span></a>${link('#/dashboard', 'My resumes', 'file')}${chip()}<button id="logout" title="Log out">${ui('logout', 16)}</button>`;
+      $nav.innerHTML = `<a href="#/admin" title="Control panel" aria-label="Control panel" class="cp-link ${h.startsWith('#/admin') ? 'active' : ''}">${ui('shield', 16)}<span>Control panel</span></a>${link('#/dashboard', 'My resumes', 'file')}${link('#/tools', 'Career tools', 'sparkles')}${link('#/learn', 'Education', 'cap')}${link('#/jobs', 'Jobs', 'briefcase')}${chip()}<button id="logout" title="Log out">${ui('logout', 16)}</button>`;
     } else {
-      $nav.innerHTML = `${link('#/dashboard', 'My resumes', 'file')}${link('#/templates', 'Templates', 'grid')}${link('#/payments', 'Payments', 'rupee')}${chip()}<button id="logout" title="Log out">${ui('logout', 16)}</button>`;
+      // Credits (or the member badge) sit in the bar, so the customer always sees what they have left.
+      const wallet = !toolsOn() ? '' : `<a href="#/upgrade" class="wallet ${me.member ? 'pro' : ''} ${h.startsWith('#/upgrade') ? 'active' : ''}" title="${me.member ? 'Member: unlimited career tools' : 'Your credits for the career tools'}">${ui(me.member ? 'star' : 'zap', 14)}<b>${me.member ? 'Member' : (me.credits ?? 0)}</b></a>`;
+      $nav.innerHTML = `${link('#/dashboard', 'My resumes', 'file')}${toolsOn() ? link('#/tools', 'Career tools', 'sparkles') + link('#/learn', 'Education', 'cap') + link('#/jobs', 'Jobs', 'briefcase') : ''}${link('#/templates', 'Templates', 'grid')}${link('#/payments', 'Payments', 'rupee')}${wallet}${chip()}<button id="logout" title="Log out">${ui('logout', 16)}</button>`;
     }
     const lo = document.getElementById('logout');
     if (lo) lo.onclick = () => {
@@ -125,6 +132,8 @@
       toast('Logged out');
     };
   }
+
+  const careerExt = {};   // filled by public/career.js (see the end of this file)
 
   // ---------- router ----------
   const routes = [
@@ -199,7 +208,7 @@
     return `<div class="tpl-card ${active ? 'active' : ''}" data-cat="${t.cat}" data-ats="${t.ats ? 1 : 0}">
       ${t.tag ? `<span class="tpl-tag tag-${t.tag.toLowerCase()}">${t.tag}</span>` : ''}
       ${thumb(t.id, data, `<div class="tpl-actions"><button class="btn btn-primary btn-sm" data-use="${t.id}">${active ? '✓ In use' : 'Use this template'}</button><button class="btn btn-ghost btn-sm" data-preview="${t.id}">Preview</button></div>`)}
-      <div class="meta"><b>${t.name}${t.ats ? ' <span class="ats-chip">ATS ✓</span>' : ''}</b><span class="small muted">${t.desc}</span><span class="swatch" style="background:${t.accent}"></span>${singleOn() ? `<span class="tpl-price" title="Download price for this template">₹${tplPrice(t.id)}</span>` : ''}</div>
+      <div class="meta"><b>${t.name}${t.ats ? ' <span class="ats-chip">ATS ✓</span>' : ''}${premiumTpl(t.id) ? ' <span class="prem-chip" title="Members can download this template">★ Premium</span>' : ''}</b><span class="small muted">${t.desc}</span><span class="swatch" style="background:${t.accent}"></span>${premiumTpl(t.id) ? '<span class="tpl-price" title="Included in membership">Members</span>' : singleOn() ? `<span class="tpl-price" title="Download price for this template">₹${tplPrice(t.id)}</span>` : ''}</div>
     </div>`;
   }
   // Simple modal dialog. Returns the panel element; closes on backdrop click, ✕ or Escape.
@@ -280,6 +289,8 @@
         <div class="feature-grid">${features.map(([i, t, d]) => `<div class="feature"><div class="f-ico">${ui(i, 22)}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
       </section>
 
+      ${toolsOn() && careerExt.homeSection ? careerExt.homeSection() : ''}
+
       <section class="home-sec">
         <div class="sec-head split"><div><span class="eyebrow">Templates</span><h2>Designed to impress</h2></div><a class="btn btn-ghost" href="#/templates">See all ${TEMPLATES.length} →</a></div>
         <div class="tpl-grid">${TEMPLATES.slice(0, 8).map((t) => tplCard(t)).join('')}</div>
@@ -306,6 +317,9 @@
           ${!passOn() ? '' : `<div class="price-card featured"><span class="ribbon">Best value</span><div class="p-ico">${ui('ticket', 20)}</div><h3>${config.passDays}-day pass</h3><div class="amt">₹${config.pricePass}</div><p class="small">Perfect while job hunting</p>
             <ul><li>${ui('check', 15)} Unlimited edits, ${passDl()}</li><li>${ui('check', 15)} All your resumes</li><li>${ui('check', 15)} Every template &amp; colour</li></ul>
             <a class="btn btn-white" href="${me ? '#/dashboard' : '#/templates'}">Get the pass</a></div>`}
+          ${!proOn() ? '' : `<div class="price-card"><div class="p-ico">${ui('star', 20)}</div><h3>Membership</h3><div class="amt">₹${config.career.pro.month}<small> / month</small></div><p class="muted small">or ₹${config.career.pro.year} a year</p>
+            <ul><li>${ui('check', 15)} Unlimited career tools</li><li>${ui('check', 15)} Unlimited resume downloads</li><li>${ui('check', 15)} Premium templates</li></ul>
+            <a class="btn btn-ghost" href="#/upgrade">See membership</a></div>`}
         </div>
       </section>
 
@@ -457,7 +471,7 @@
         const body = { email: email.value, password: password.value, ...(mode === 'register' ? { name: document.getElementById('name').value } : {}) };
         const r = await api('/api/auth/' + mode, { method: 'POST', body });
         store.token = r.token; await loadMe();
-        toast(mode === 'login' ? `Welcome back, ${me.name}` : 'Account created');
+        toast(mode === 'login' ? `Welcome back, ${me.name}` : `Account created${toolsOn() && me.credits ? `. You have ${me.credits} free credits for the career tools` : ''}`);
         const newTpl = sessionStorage.getItem('mior_newtpl'); sessionStorage.removeItem('mior_newtpl');
         const next = sessionStorage.getItem('mior_next'); sessionStorage.removeItem('mior_next');
         // The resume built before signing up goes into the account; if they pressed Download, straight on to payment.
@@ -539,6 +553,7 @@
   }
 
   function accessNotice() {
+    if (me.member && !isAdmin(me)) return `<div class="notice ok">✔ You are a member until <b>${esc(fmtDate(me.memberUntil))}</b>: unlimited career tools and resume downloads. <a href="#/upgrade">Membership</a></div>`;
     if (me.passUntil) return `<div class="notice ok">✔ ${config.passDays}-day pass active until <b>${esc(fmtDate(me.passUntil))}</b>: ${passDl()}, any resume.${passOn() ? ' <a href="#/pass">Extend it</a>' : ''}</div>`;
     return `<div class="notice info">Build and preview for free. When you press <b>Download</b>, pay ${planPrices()}${passOn() ? ` (${passDl()})` : ''}.</div>`;
   }
@@ -557,16 +572,17 @@
         <div class="mesh"><i class="m1"></i><i class="m2"></i></div>
         <div class="dash-hero-in">
           <div><div class="eyebrow light">My workspace</div><h1>Hi, ${first} 👋</h1>
-          <p>${me.passUntil ? `Your ${config.passDays}-day pass is active until <b>${esc(fmtDate(me.passUntil))}</b>: ${passDl()}, any resume.` : 'Build and preview for free. Pay only when you download.'}</p></div>
+          <p>${me.member && !isAdmin(me) ? `You are a member until <b>${esc(fmtDate(me.memberUntil))}</b>: unlimited career tools and resume downloads.` : me.passUntil ? `Your ${config.passDays}-day pass is active until <b>${esc(fmtDate(me.passUntil))}</b>: ${passDl()}, any resume.` : 'Build and preview for free. Pay only when you download.'}</p></div>
           <div class="row" style="gap:10px;flex-wrap:wrap"><a class="btn btn-white btn-lg" id="newResumeBtn" href="#/templates" ${full ? 'data-full="1" aria-disabled="true" style="opacity:.6"' : ''}>${ui('plus', 18)} New resume</a>
-            ${isAdmin(me) || !passOn() ? '' : `<a class="btn btn-ghost btn-lg" id="passBtn" href="#/pass" style="background:#ffffff26;color:#fff;border-color:#ffffff66">${ui('ticket', 18)} ${me.passUntil ? 'Extend pass' : 'Get the pass'}</a>`}</div>
+            ${isAdmin(me) || !passOn() || me.member ? '' : `<a class="btn btn-ghost btn-lg" id="passBtn" href="#/pass" style="background:#ffffff26;color:#fff;border-color:#ffffff66">${ui('ticket', 18)} ${me.passUntil ? 'Extend pass' : 'Get the pass'}</a>`}</div>
         </div>
       </section>
       <div class="dash-stats">
         <div class="dstat"><span class="d-ico c1">${ui('file', 20)}</span><div><b>${list.length}${isAdmin(me) ? '' : ` of ${maxRes}`}</b><span>Resumes</span></div></div>
         <div class="dstat"><span class="d-ico c2">${ui('download', 20)}</span><div><b>${ready}</b><span>Ready to download</span></div></div>
-        <div class="dstat"><span class="d-ico c3">${ui('ticket', 20)}</span><div><b>${me.passUntil ? 'Active' : 'No pass'}</b><span>${me.passUntil ? 'until ' + esc(fmtDate(me.passUntil)) : passOn() ? `${config.passDays}-day pass · ₹${config.pricePass}` : 'Pay per resume'}${passOn() ? ` · <a href="#/pass">${me.passUntil ? 'Extend' : 'Buy'}</a>` : ''}</span></div></div>
+        <div class="dstat"><span class="d-ico c3">${ui('ticket', 20)}</span><div><b>${me.member && !isAdmin(me) ? 'Member' : me.passUntil ? 'Active' : 'No pass'}</b><span>${me.passUntil ? 'until ' + esc(fmtDate(me.passUntil)) : passOn() ? `${config.passDays}-day pass · ₹${config.pricePass}` : 'Pay per resume'}${me.member && !isAdmin(me) ? ' · <a href="#/upgrade">Membership</a>' : passOn() ? ` · <a href="#/pass">${me.passUntil ? 'Extend' : 'Buy'}</a>` : ''}</span></div></div>
       </div>
+      <div id="hubBox"></div>
       <h2 class="sub-h">Your resumes</h2>
       ${full ? `<div class="notice warn small" id="resumeLimit" style="margin-bottom:12px">${ui('lock', 14)} <b>Limit reached: ${list.length} of ${maxRes} resumes.</b> Delete one (the bin button on its card) to add a new one.</div>` : ''}
       <div class="resume-grid">
@@ -588,6 +604,7 @@
         <div class="row"><span class="d-ico c4">${ui('lock', 18)}</span><div><b>Account &amp; security</b><div class="small muted">${esc(me.email)}</div></div></div>
         <form id="pw" class="pw-form"><input type="password" id="pwc" placeholder="Current password" required><input type="password" id="pwn" placeholder="New password (8+ characters)" title="At least 8 characters" minlength="8" required><button class="btn btn-ghost">Change password</button></form>
       </div>`;
+    if (toolsOn() && careerExt.dashboard) careerExt.dashboard(document.getElementById('hubBox'));
     $app.querySelectorAll('[data-full]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); toast(fullMsg, true); }));
     $app.querySelectorAll('[data-del]').forEach((b) => (b.onclick = async () => {
       if (!confirm('Delete this resume? This cannot be undone.')) return;
@@ -621,6 +638,8 @@
   // Editor banner: what the customer's payment covers for this resume right now.
   function editorNotice(r, q) {
     const price = planPrices('this resume', tplPrice(r.template));
+    // Premium template: only members can download it (a version already paid for stays downloadable).
+    if (r.premiumLocked || (r.guest && premiumTpl(r.template))) return `<div class="notice warn small">${ui('star', 14)} <b>Premium template.</b> You can build and preview with it for free. To download it, <a href="#/upgrade">become a member</a>${proOn() ? ` (from ₹${config.career.pro.month})` : ''}, or switch to another template.</div>`;
     if (r.guest) return `<div class="notice info small">Fill in your details and choose a template: no account needed. The preview has a watermark. When you press <b>Download PDF</b> you create a free account (or log in), then pay (${price}) and get a clean PDF.</div>`;
     if (r.pass && !r.unlocked) {
       if (!q || !q.dailyLimit) return '';
@@ -657,6 +676,7 @@
         <span class="save-pill" id="saveState">Saved</span>
         <div class="strength" title="How complete your resume is"><span>Resume strength</span><div class="s-bar"><i id="strBar"></i></div><b id="strPct">0%</b></div>
         <span class="spacer"></span>
+        ${!guest && toolsOn() ? `<a class="btn btn-ghost ed-ats" href="#/tools/ats/${id}" title="See how a company's software reads this resume">${ui('shield', 16)} <span>ATS score</span></a>` : ''}
         <button class="btn btn-primary" id="download">${ui('download', 17)} Download PDF</button>
       </div>
       <div id="edNotice">${editorNotice(r, quota)}</div>
@@ -804,10 +824,10 @@
     }
     // After each save the server says whether this version is still covered by the payment; update banner and watermark.
     function applyAccess(fresh) {
-      const key = () => [r.canDownload, r.downloadedVersion, r.changedSinceDownload, r.template, r.upgrade, r.due].join();
+      const key = () => [r.canDownload, r.downloadedVersion, r.changedSinceDownload, r.template, r.upgrade, r.due, r.premiumLocked].join();
       const was = key(), wasUpgrade = !!r.upgrade;
       r = { ...r, template: fresh.template, canDownload: fresh.canDownload, downloadedVersion: fresh.downloadedVersion, changedSinceDownload: fresh.changedSinceDownload, pass: fresh.pass,
-        price: fresh.price, due: fresh.due, upgrade: fresh.upgrade, paidPrice: fresh.paidPrice };
+        price: fresh.price, due: fresh.due, upgrade: fresh.upgrade, paidPrice: fresh.paidPrice, premium: fresh.premium, premiumLocked: fresh.premiumLocked };
       if (was === key()) return;
       if (r.upgrade && !wasUpgrade) toast(`This template costs ₹${r.price}. Pay only ₹${r.due} more to download it.`, true);
       document.getElementById('edNotice').innerHTML = editorNotice(r, quota);
@@ -849,6 +869,7 @@
         return;
       }
       quota = await api(`/api/resumes/${id}/can-download`);
+      if (quota.premium) { toast('This is a premium template. Become a member to download it.', true); location.hash = '#/upgrade'; return; }
       if (quota.limitReached) {
         document.getElementById('edNotice').innerHTML = editorNotice(r, quota);
         if (!singleOn()) toast(`You have used today's ${quota.dailyLimit} pass downloads. More downloads are available from midnight (India time).`, true);
@@ -915,6 +936,7 @@
     const [resume, check] = passOnly ? [null, { allowed: false }]
       : await Promise.all([api('/api/resumes/' + resumeId), api(`/api/resumes/${resumeId}/can-download`)]);
     if (location.hash !== here) return;
+    if (check.premium) { toast('This is a premium template. Become a member to download it.', true); location.hash = '#/upgrade'; return; }
     if (check.allowed) {
       $app.innerHTML = `<div class="card auth-wrap"><h2>Download unlocked</h2><p>“${esc(resume.title)}” is ready to download.</p><a class="btn btn-primary" href="#/edit/${resumeId}">Open and download</a>
         ${me.passUntil ? `<p class="small muted" style="margin-top:14px">Your pass runs until <b>${esc(fmtDate(me.passUntil))}</b>.${passOn() ? ` <a href="#/pass">Extend it by ${config.passDays} days</a>` : ''}</p>` : ''}</div>`;
@@ -1089,14 +1111,15 @@
         ${history.map((p) => `<tr><td class="small">${esc(fmtDate(p.created_at))}</td><td>${planLabel(p)}</td><td class="small">${esc(p.order_code || '—')}</td><td><code>${esc(p.utr)}</code></td><td>${rupees(p)}</td>
           <td>${statusBadge(p.status)}${p.note ? `<div class="small muted">${esc(p.note)}</div>` : ''}</td></tr>`).join('')}</table>` : '<div class="empty">No payments yet. You pay when you press Download on a resume.</div>'}</div>`;
   }
-  const planLabel = (p) => p.plan === 'pass15' ? `${config.passDays}-day pass` : `Resume: ${esc(p.resume_title || '(deleted)')}`;
+  const PLAN_NAMES = { credits: 'Credit pack', pro_month: 'Monthly membership', pro_year: 'Yearly membership' };
+  const planLabel = (p) => PLAN_NAMES[p.plan] || (p.plan === 'pass15' ? `${config.passDays}-day pass` : `Resume: ${esc(p.resume_title || '(deleted)')}`);
   const statusBadge = (s) => `<span class="badge ${s === 'approved' ? 'ok' : s === 'rejected' ? 'bad' : 'warn'}">${s === 'approved' ? 'paid' : s}</span>`;
 
   // ---------- admin ----------
   async function viewAdmin() {
     // Worked out on every draw: switching UPI payments ON or OFF in Settings adds or removes "Approve payments".
-    const TAB_ICONS = { all: 'rupee', approve: 'check', users: 'users', admins: 'shield', settings: 'gear' };
-    const tabsNow = () => [['all', 'Payments'], ...(config.upi && config.upi.house ? [['approve', 'Approve payments']] : []), ['users', 'Users'], ...(isSuper(me) ? [['admins', 'Admins'], ['settings', 'Settings']] : [])];
+    const TAB_ICONS = { all: 'rupee', approve: 'check', users: 'users', career: 'sparkles', admins: 'shield', settings: 'gear' };
+    const tabsNow = () => [['all', 'Payments'], ...(config.upi && config.upi.house ? [['approve', 'Approve payments']] : []), ['users', 'Users'], ['career', 'Career tools'], ...(isSuper(me) ? [['admins', 'Admins'], ['settings', 'Settings']] : [])];
     let tab = sessionStorage.getItem('mior_admintab') || 'all';
     if (!tabsNow().some(([k]) => k === tab)) tab = 'all';
     async function draw() {
@@ -1105,6 +1128,7 @@
         api('/api/admin/stats'),
         tab === 'users' ? api('/api/admin/users?q=' + encodeURIComponent(sessionStorage.getItem('mior_q') || ''))
           : tab === 'admins' ? api('/api/admin/admins')
+          : tab === 'career' ? api('/api/admin/career')
           : tab === 'settings' ? api('/api/admin/settings')
           : tab === 'approve' ? api('/api/admin/upi-orders?view=' + (sessionStorage.getItem('mior_apview') || 'review'))
           : api('/api/admin/payments' + (tab === 'all' ? '' : '?status=' + tab)),
@@ -1119,10 +1143,12 @@
           <div class="kpi k-pink"><span class="kpi-ico">${ui('ticket', 20)}</span><span class="kpi-lbl">Active passes</span><b class="kpi-val">${stats.activePasses}</b><span class="kpi-sub">running right now</span></div>
           <div class="kpi k-green"><span class="kpi-ico">${ui('check', 20)}</span><span class="kpi-lbl">Payments</span><b class="kpi-val">${stats.payments}</b><span class="kpi-sub">approved</span></div>
           <div class="kpi k-amber"><span class="kpi-ico">${ui('file', 20)}</span><span class="kpi-lbl">Resumes</span><b class="kpi-val">${stats.resumes}</b><span class="kpi-sub">saved by users</span></div>
+          <div class="kpi k-indigo"><span class="kpi-ico">${ui('star', 20)}</span><span class="kpi-lbl">Members</span><b class="kpi-val">${stats.members || 0}</b><span class="kpi-sub">memberships running</span></div>
         </div>
         <div class="tabs admin-tabs" role="tablist">${TABS.map(([k, l]) => `<button data-tab="${k}" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'active' : ''}">${ui(TAB_ICONS[k] || 'grid', 16)}<span>${l}</span></button>`).join('')}</div>
-        <div class="card table-wrap">${tab === 'users' ? usersTable(rows) : tab === 'admins' ? adminsTable(rows) : tab === 'settings' ? settingsForm(rows) : tab === 'approve' ? approveTable(rows) : paymentsTable(rows)}</div>`;
+        <div class="card table-wrap">${tab === 'career' ? careerExt.adminHtml(rows, isSuper(me)) : tab === 'users' ? usersTable(rows) : tab === 'admins' ? adminsTable(rows) : tab === 'settings' ? settingsForm(rows) : tab === 'approve' ? approveTable(rows) : paymentsTable(rows)}</div>`;
       if (tab === 'admins') bindAdmins();
+      if (tab === 'career') careerExt.adminBind(rows, draw);
       if (tab === 'approve') bindApprove();
       // How many payments wait for a yes or no, on the tab itself.
       if (config.upi && config.upi.house) api('/api/admin/upi-orders?view=count').then((c) => { const b = $app.querySelector('[data-tab="approve"]'); if (b && c.review) b.textContent = `Approve payments (${c.review})`; }).catch(() => {});
@@ -1139,6 +1165,16 @@
         const [uid, val] = b.dataset.access.split(':');
         if (val === '0' && !confirm('End this user\'s pass now?')) return;
         await api(`/api/admin/users/${uid}/access`, { method: 'POST', body: { grant: val === '1' } }); toast(val === '1' ? `${config.passDays}-day pass given` : 'Pass ended'); draw();
+      }));
+      $app.querySelectorAll('[data-credits]').forEach((b) => (b.onclick = async () => {
+        const n = prompt(`Credits to give ${b.dataset.name} (for example 20). Use a minus sign to take credits away (for example -5).`, '20');
+        if (n === null) return;
+        try { const r = await api(`/api/admin/users/${b.dataset.credits}/credits`, { method: 'POST', body: { amount: Number(n) } }); toast(`${b.dataset.name} now has ${r.credits} credits`); draw(); } catch (ex) { toast(ex.message, true); }
+      }));
+      $app.querySelectorAll('[data-member]').forEach((b) => (b.onclick = async () => {
+        const [uid, what] = b.dataset.member.split(':');
+        if (what === 'end' && !confirm(`End the membership of ${b.dataset.name} now?`)) return;
+        try { await api(`/api/admin/users/${uid}/member`, { method: 'POST', body: what === 'end' ? { end: true } : { days: 30 } }); toast(what === 'end' ? 'Membership ended' : '30-day membership given'); draw(); } catch (ex) { toast(ex.message, true); }
       }));
       const q = document.getElementById('q');
       if (q) q.onkeydown = (e) => { if (e.key === 'Enter') { sessionStorage.setItem('mior_q', q.value); draw(); } };
@@ -1222,7 +1258,7 @@
       return head + `<table><tr><th>When</th><th>Customer</th><th>For</th><th>Order</th><th>Amount</th><th>UTR</th><th></th></tr>
         ${rows.map((o) => `<tr><td class="small">${esc(fmtDate(o.claimed_at || o.created_at))}</td>
           <td>${esc(o.name)}<div class="small muted">${esc(o.email)}${o.phone ? ' · ' + esc(o.phone) : ''}</div></td>
-          <td class="small">${o.plan === 'single' ? 'One resume' + (o.resume_title ? `<div class="muted">${esc(o.resume_title)}</div>` : '') : 'Pass'}</td>
+          <td class="small">${o.plan === 'single' ? 'One resume' + (o.resume_title ? `<div class="muted">${esc(o.resume_title)}</div>` : '') : PLAN_NAMES[o.plan] || 'Pass'}</td>
           <td><b class="small">${esc(o.code)}</b></td><td><b>₹${paiseText(o.amount_paise)}</b></td>
           <td>${o.claimed_utr ? `<code>${esc(o.claimed_utr)}</code>` : '<span class="small muted">not entered</span>'}${o.rejected_at ? `<div><span class="badge bad">rejected</span>${o.reject_note ? `<div class="small muted">${esc(o.reject_note)}</div>` : ''}</div>` : ''}</td>
           <td><div class="row" style="gap:6px"><button class="btn btn-primary btn-sm" data-apaccept="${esc(o.code)}" data-amt="${o.amount_paise}" data-utr="${esc(o.claimed_utr || '')}" data-name="${esc(o.name)}">Accept</button>
@@ -1334,10 +1370,11 @@
     function usersTable(rows) {
       const days = rows[0] && rows[0].inactiveDays;
       return `${days ? `<p class="small muted" style="margin-top:0">A user who has not used the site for <b>${days} days</b> is deleted automatically, with their resumes and payment records. Admins are never deleted, nor is anyone with a running pass or a payment waiting for approval.</p>` : ''}<div class="row" style="margin-bottom:10px"><input id="q" placeholder="Search name or email, press Enter" value="${esc(sessionStorage.getItem('mior_q') || '')}" style="max-width:320px"></div>
-        ${rows.length ? `<table><tr><th>Name</th><th>Email</th><th>Joined</th><th>Last active</th><th>Resumes</th><th>Pass</th><th></th></tr>
+        ${rows.length ? `<table><tr><th>Name</th><th>Email</th><th>Joined</th><th>Last active</th><th>Resumes</th><th>Pass</th><th>Tools</th><th></th></tr>
         ${rows.map((u) => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td class="small">${esc(fmtDate(u.createdAt))}</td><td class="small">${esc(fmtDate(u.lastActive))}</td><td>${u.resumeCount}</td>
           <td>${u.passUntil ? `<span class="badge ok">until ${esc(fmtDate(u.passUntil))}</span>` : '<span class="badge warn">none</span>'}</td>
-          <td><div class="row"><button class="btn btn-ghost btn-sm" data-access="${u.id}:1">+${config.passDays} days</button>${u.passUntil ? `<button class="btn btn-bad btn-sm" data-access="${u.id}:0">End pass</button>` : ''}<button class="btn btn-ghost btn-sm" data-resetpw="${u.id}" data-name="${esc(u.name)}" data-email="${esc(u.email)}">${ui('mail', 14)} Send reset email</button></div></td></tr>`).join('')}</table>` : '<div class="empty">No users found.</div>'}`;
+          <td class="small">${u.member ? `<span class="badge ok">Member</span><div class="muted">until ${esc(fmtDate(u.memberUntil))}</div>` : `<b>${u.credits ?? 0}</b> credits`}</td>
+          <td><div class="row"><button class="btn btn-ghost btn-sm" data-credits="${u.id}" data-name="${esc(u.name)}">± Credits</button><button class="btn btn-ghost btn-sm" data-member="${u.id}:${u.member ? 'end' : '30'}" data-name="${esc(u.name)}">${u.member ? 'End membership' : '+30 days member'}</button><button class="btn btn-ghost btn-sm" data-access="${u.id}:1">+${config.passDays} days</button>${u.passUntil ? `<button class="btn btn-bad btn-sm" data-access="${u.id}:0">End pass</button>` : ''}<button class="btn btn-ghost btn-sm" data-resetpw="${u.id}" data-name="${esc(u.name)}" data-email="${esc(u.email)}">${ui('mail', 14)} Send reset email</button></div></td></tr>`).join('')}</table>` : '<div class="empty">No users found.</div>'}`;
     }
     await draw();
   }
@@ -1370,7 +1407,7 @@
   function idleCheck() {
     if (!me || !store.token) return;
     const limit = (config.sessionMinutes || 5) * 60 * 1000, idle = Date.now() - lastActive();
-    const paying = /^#\/(pay\/\d+|pass)$/.test(location.hash);
+    const paying = /^#\/(pay\/\d+|pass|buy\/\w+)$/.test(location.hash);
     if (idle >= limit && !paying) {
       const wasAdmin = isAdmin(me);
       store.token = null; me = null;
@@ -1387,6 +1424,15 @@
   setInterval(idleCheck, 15 * 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) idleCheck(); });
 
+  // ---------- career tools (public/career.js) ----------
+  // The career screens live in their own file. It registers itself in window.OwnovaExt before this file runs
+  // and gets the helpers below; its routes are added to the router.
+  const ctx = {
+    api, esc, ui, toast, openModal, $app, store, API, fmtDate, isAdmin, isSuper, isNative, guard, route, renderNav, loadMe, takeToken, thumb, tplById, paiseText,
+    get me() { return me; }, get config() { return config; },
+  };
+  (window.OwnovaExt || []).forEach((make) => { const e = make(ctx); Object.assign(careerExt, e); routes.push(...(e.routes || [])); });
+
   // ---------- boot ----------
   (async function boot() {
     try { [config, appInfo] = await Promise.all([api('/api/config'), api('/api/app-info')]); configAt = Date.now(); } catch {}
@@ -1396,7 +1442,7 @@
     // A logged-out visitor never starts on Log in / Sign up: a phone reopening a saved login link, or a
     // saved members-only page (which would bounce to login), also starts on Templates.
     // The Log in and Sign up buttons still work, since they change the page after this start-up.
-    const startsOnLogin = !me && /^#\/(login|register|dashboard|edit\/\d+|pay\/\d+|pass|payments)$/.test(location.hash);
+    const startsOnLogin = !me && /^#\/(login|register|dashboard|edit\/\d+|pay\/\d+|pass|payments|jobs|upgrade|buy\/\w+|tools\/[\w/]+|learn\/[\w/-]+)$/.test(location.hash);
     if (!location.hash || location.hash === '#' || location.hash === '#/' || startsOnLogin) history.replaceState(null, '', '#/templates');
     // Admins always start on the Control panel (website and app).
     if (me && isAdmin(me) && /^(#?\/?|#\/(templates|login|register))$/.test(location.hash)) history.replaceState(null, '', '#/admin');

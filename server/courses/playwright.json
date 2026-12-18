@@ -1,0 +1,636 @@
+{
+  "id": "playwright",
+  "title": "Playwright with TypeScript",
+  "about": "Learn web test automation with Playwright Test and TypeScript, from your first test to Page Objects, API tests, mocking, saved logins and CI pipelines.",
+  "outcome": [
+    "Write stable UI tests with role-based locators and web-first assertions",
+    "Organise a test project with fixtures, Page Objects and a clean playwright.config.ts",
+    "Debug failures with UI mode and the trace viewer, not with guesswork",
+    "Test APIs, mock network calls and reuse a logged-in state across tests",
+    "Run tests in GitHub Actions and explain your framework in an interview"
+  ],
+  "exam": "There is no single official Playwright certificate. Employers look for proof of skill: a public GitHub project with clean tests, Page Objects, a CI pipeline and a report. Build one while you follow this course.",
+  "lessons": [
+    {
+      "id": "play-01",
+      "level": "Basic",
+      "title": "TypeScript essentials for testers",
+      "intro": "Playwright tests are written in TypeScript. You do not need the whole language to start. This lesson gives the parts every test uses: types, interfaces, functions and async/await.",
+      "points": [
+        "TypeScript is JavaScript with types. You declare what kind of value a variable holds, and the editor shows mistakes before the test runs. Basic types: string, number, boolean, arrays such as string[], and objects. Use const for values that do not change and let for values that change. Avoid var.",
+        "TypeScript can infer types. In const city = 'Pune' it already knows city is a string, so you need not write const city: string = 'Pune'. Always write types for function parameters and return values, because there it cannot guess: function add(a: number, b: number): number.",
+        "An interface describes the shape of an object: which properties it has and their types. A question mark makes a property optional, for example age?: number. A union type allows a fixed set of values: type Role = 'admin' | 'customer'. Passing any other text is a compile error.",
+        "Most Playwright commands take time (open a page, click, read text), so they return a Promise: a value that will be ready later. An async function always returns a Promise. Inside it, the keyword await pauses that function until the Promise finishes and gives you the result.",
+        "The most common beginner bug is a missing await. Without await, the code moves to the next line before the action has finished, and the test fails in confusing ways or passes wrongly. Rule: if a Playwright call returns a Promise, put await before it.",
+        "Arrow functions are a short way to write functions: (a: number, b: number) => a + b. Playwright tests use them everywhere, for example async ({ page }) => { ... }. The { page } part is destructuring: it takes the page property out of the object passed to the function.",
+        "Use import and export to share code between files: export class LoginPage in one file, and import { LoginPage } from './login-page' in another. Playwright runs .ts files directly, so you do not need a separate compile step to run tests."
+      ],
+      "example": "// basics.ts - run with: npx tsx basics.ts\ninterface User {\n  name: string;\n  email: string;\n  age?: number; // optional property\n}\n\ntype Role = 'admin' | 'customer';\n\nfunction greet(user: User, role: Role = 'customer'): string {\n  return 'Hello ' + user.name + ' (' + role + ')';\n}\n\n// A function that finishes later returns a Promise\nfunction wait(ms: number): Promise<void> {\n  return new Promise((resolve) => setTimeout(resolve, ms));\n}\n\nasync function getOrderCount(user: User): Promise<number> {\n  await wait(500); // pretend we call a server\n  return user.name.length;\n}\n\nasync function main(): Promise<void> {\n  const asha: User = { name: 'Asha', email: 'asha@example.com' };\n  const skills: string[] = ['Manual testing', 'SQL'];\n  skills.push('Playwright');\n\n  console.log(greet(asha));          // Hello Asha (customer)\n  console.log(greet(asha, 'admin')); // Hello Asha (admin)\n\n  const count = await getOrderCount(asha); // waits 500 ms\n  console.log('Orders: ' + count);         // Orders: 4\n\n  const pending = getOrderCount(asha);     // await is missing\n  console.log(pending);                    // Promise { <pending> }\n}\n\nmain();",
+      "practice": "Create basics.ts with an interface Product (name, price, optional discount) and an async function that waits 1 second and returns the final price. Call it with await and print the result. Then remove await and see what is printed.",
+      "quiz": [
+        {
+          "q": "In the interface property 'age?: number', what does the question mark mean?",
+          "options": [
+            "age can hold any type",
+            "age is optional and may be missing",
+            "age must be greater than zero",
+            "age is read-only"
+          ],
+          "answer": 1,
+          "why": "A question mark after a property name makes it optional. If present, it must be a number."
+        },
+        {
+          "q": "What does an async function always return?",
+          "options": [
+            "A string",
+            "Nothing (void)",
+            "A callback function",
+            "A Promise"
+          ],
+          "answer": 3,
+          "why": "An async function always returns a Promise. You use await to get the value inside it."
+        },
+        {
+          "q": "What happens if you call a Playwright action that returns a Promise but forget to write await?",
+          "options": [
+            "The code continues to the next line before the action has finished",
+            "TypeScript waits automatically for the action",
+            "The action is cancelled and nothing runs",
+            "The test is skipped by Playwright"
+          ],
+          "answer": 0,
+          "why": "Without await the function does not pause, so the next lines run while the action is still in progress. This causes flaky and confusing failures."
+        }
+      ]
+    },
+    {
+      "id": "play-02",
+      "level": "Basic",
+      "title": "Installing Playwright and writing your first test",
+      "intro": "Set up a real Playwright project on your computer, understand each file it creates, write a first test and run it in different ways from the command line.",
+      "points": [
+        "You need Node.js (a current LTS version) and an editor such as VS Code. In an empty folder run: npm init playwright@latest. Choose TypeScript, keep the tests folder, and let it install the browsers. Playwright downloads its own Chromium, Firefox and WebKit builds, so tests do not depend on the browsers installed on your machine.",
+        "Files created: playwright.config.ts (settings for the whole project), the tests folder with example.spec.ts, package.json (dependencies and scripts) and node_modules. Test files end with .spec.ts or .test.ts. The package you import from is @playwright/test.",
+        "A test is written as test('name', async ({ page }) => { ... }). The first argument is the test title. The second is an async function. page is a built-in fixture: Playwright gives every test a fresh browser page in its own isolated browser context, so tests do not share cookies or logins.",
+        "Every test follows the same pattern: navigate with page.goto(url), find elements with locators, perform actions such as click and fill, and check the result with expect. A test without an expect proves very little.",
+        "Run commands: npx playwright test runs all tests headless (no visible browser) on all configured browsers. Add --headed to see the browser, --project=chromium for one browser, a file path to run one file, and -g 'text' to run tests whose title matches.",
+        "After a run, npx playwright show-report opens the HTML report with every test, its steps and errors. A failed test shows the line that failed, the expected and received values, and a call log of what Playwright tried."
+      ],
+      "example": "// Terminal:\n//   mkdir pw-course && cd pw-course\n//   npm init playwright@latest\n//   npx playwright test tests/first.spec.ts --project=chromium\n//   npx playwright show-report\n\n// tests/first.spec.ts\nimport { test, expect } from '@playwright/test';\n\ntest('home page has Playwright in the title', async ({ page }) => {\n  await page.goto('https://playwright.dev/');\n\n  // Assertion on the page itself\n  await expect(page).toHaveTitle(/Playwright/);\n});\n\ntest('Get started link opens the installation guide', async ({ page }) => {\n  await page.goto('https://playwright.dev/');\n\n  // Find by role and accessible name, then click\n  await page.getByRole('link', { name: 'Get started' }).click();\n\n  // Check the result the user would see\n  await expect(\n    page.getByRole('heading', { name: 'Installation' })\n  ).toBeVisible();\n});",
+      "practice": "Create a new Playwright project, add tests/first.spec.ts from the example and run it headed on chromium only. Then change 'Installation' to 'Wrong text', run again and read the failure in the HTML report.",
+      "quiz": [
+        {
+          "q": "Which command creates a new Playwright project with config file, example test and browsers?",
+          "options": [
+            "npm install typescript",
+            "npx playwright show-report",
+            "npm init playwright@latest",
+            "node playwright.config.ts"
+          ],
+          "answer": 2,
+          "why": "npm init playwright@latest scaffolds the project: it installs @playwright/test, creates the config and example tests and downloads browsers."
+        },
+        {
+          "q": "In test('name', async ({ page }) => { ... }), where does page come from?",
+          "options": [
+            "You must create it with new Page() in every test",
+            "It is a global variable shared by all tests",
+            "It is imported from the browser installed on your computer",
+            "It is a built-in fixture: Playwright gives each test a fresh, isolated page"
+          ],
+          "answer": 3,
+          "why": "page is a built-in fixture. Each test gets its own page in a new browser context, so tests are isolated from each other."
+        },
+        {
+          "q": "Which command opens the HTML report of the last test run?",
+          "options": [
+            "npx playwright show-report",
+            "npx playwright test --headed",
+            "npx playwright install",
+            "npx playwright codegen"
+          ],
+          "answer": 0,
+          "why": "npx playwright show-report serves the HTML report from the playwright-report folder."
+        }
+      ]
+    },
+    {
+      "id": "play-03",
+      "level": "Basic",
+      "title": "Locators: finding elements the right way",
+      "intro": "Locators are how a test finds buttons, inputs and text. Good locators make tests stable for years. Bad ones break with every small UI change. Learn the built-in locators and which to pick first.",
+      "points": [
+        "A Locator is a description of how to find an element, for example page.getByRole('button', { name: 'Save' }). It is lazy: creating it does not search the page. The element is searched fresh every time you act or assert on it, so a locator still works after the page re-renders.",
+        "Recommended order: getByRole first, because it finds elements the way users and screen readers see them (role plus accessible name). Roles include button, link, heading, textbox, checkbox, radio, combobox, row and dialog. It keeps working when CSS classes or the HTML structure change, and it also checks that the page is accessible.",
+        "Other user-facing locators: getByLabel('Email') for form fields with a label, getByPlaceholder('Search'), getByText('Welcome back') for non-interactive text, getByAltText for images and getByTitle. Text matching is a case-insensitive substring match by default. Pass { exact: true } for a full, case-sensitive match.",
+        "getByTestId('order-status') finds an element by its data-testid attribute. Use it when role or text is not reliable, for example dynamic text. It needs developers to add the attribute. page.locator('css or xpath') is the last choice: selectors like div.card > span:nth-child(2) are tied to the page structure and break easily.",
+        "Locators are strict. If a locator matches more than one element and you call an action such as click(), Playwright throws a strict mode violation error and does not guess. Make the locator more specific. Use first(), last() or nth(1) only when the order is truly stable.",
+        "Narrow down by chaining and filtering. Chain: page.getByRole('navigation').getByRole('link', { name: 'Orders' }) searches inside the navigation only. Filter: page.getByRole('listitem').filter({ hasText: 'Laptop' }) keeps only the items with that text. filter({ has: otherLocator }) keeps items that contain another element."
+      ],
+      "example": "// tests/locators.spec.ts\n// The shop URL and its elements are imaginary. Use the same\n// patterns on your own practice site.\nimport { test, expect } from '@playwright/test';\n\ntest('find elements like a user does', async ({ page }) => {\n  await page.goto('https://shop.example.com/login');\n\n  // 1. Form fields by their visible label\n  await page.getByLabel('Email').fill('asha@example.com');\n  await page.getByLabel('Password').fill('Secret@123');\n\n  // 2. Controls by role + accessible name\n  await page.getByRole('checkbox', { name: 'Remember me' }).check();\n  await page.getByRole('button', { name: 'Sign in' }).click();\n\n  // 3. Text the user reads\n  await expect(page.getByText('Welcome back, Asha')).toBeVisible();\n\n  // 4. Chain: search only inside the navigation\n  await page\n    .getByRole('navigation')\n    .getByRole('link', { name: 'Orders' })\n    .click();\n\n  // 5. Filter: the table row that contains this order\n  const row = page.getByRole('row').filter({ hasText: 'ORD-1042' });\n  await row.getByRole('button', { name: 'View' }).click();\n\n  // 6. Test id for dynamic content\n  await expect(page.getByTestId('order-status')).toHaveText('Shipped');\n\n  // 7. CSS only as the last choice\n  await expect(page.locator('#invoice-total')).toContainText('1,499');\n});",
+      "practice": "Open any practice site (for example a demo to-do app or a demo shop). Write one test that uses getByRole, getByLabel or getByPlaceholder, getByText and one filter({ hasText }). Do not use any CSS selector.",
+      "quiz": [
+        {
+          "q": "Which locator does Playwright recommend trying first for a button?",
+          "options": [
+            "page.locator('div > button.btn-primary')",
+            "page.getByRole('button', { name: 'Save' })",
+            "page.locator('//div[3]/button[1]')",
+            "page.locator('button').nth(2)"
+          ],
+          "answer": 1,
+          "why": "Role locators find elements by role and accessible name, as users and assistive technology do, so they survive CSS and layout changes."
+        },
+        {
+          "q": "A locator matches three buttons and the test calls click() on it. What happens?",
+          "options": [
+            "Playwright clicks the first button",
+            "Playwright clicks all three buttons",
+            "Playwright throws a strict mode violation error",
+            "Playwright silently skips the click"
+          ],
+          "answer": 2,
+          "why": "Locators are strict: an action on a locator that resolves to more than one element fails with a strict mode violation."
+        },
+        {
+          "q": "An input has the visible label 'Email'. Which locator is the best choice?",
+          "options": [
+            "page.getByLabel('Email')",
+            "page.locator('input').first()",
+            "page.locator('form > div:nth-child(1) > input')",
+            "page.getByAltText('Email')"
+          ],
+          "answer": 0,
+          "why": "getByLabel finds a form control by its associated label text, which is what the user sees. getByAltText is for images."
+        }
+      ]
+    },
+    {
+      "id": "play-04",
+      "level": "Basic",
+      "title": "Actions and auto-waiting",
+      "intro": "Learn the actions a test performs on a page (click, fill, select, upload, keyboard) and how Playwright waits for elements by itself, so you never need sleep statements.",
+      "points": [
+        "Main actions on a locator: click(), dblclick(), hover(), fill('text') for inputs, clear(), press('Enter') for one key, check() and uncheck() for checkboxes and radio buttons, selectOption() for select dropdowns, setInputFiles() for file upload and dragTo(target) for drag and drop.",
+        "fill() focuses the input, clears it and sets the whole value in one step. It is fast and right for almost all forms. pressSequentially('text') types one key at a time and fires key events for each character. Use it only when the page reacts to each key, such as a search box with live suggestions.",
+        "Before an action Playwright runs actionability checks automatically. For click(): the locator resolves to exactly one element, the element is visible, stable (not moving), receives events (not covered by another element) and enabled. For fill() it also must be editable. Playwright retries these checks until they pass or the time runs out.",
+        "Because of auto-waiting you should not write page.waitForTimeout(3000). A fixed sleep is too long when the app is fast and too short when it is slow, so tests become slow and flaky. Let actions and assertions wait for the real condition.",
+        "For navigation, use await page.waitForURL('**/dashboard') or the assertion await expect(page).toHaveURL(/dashboard/). To wait for a network call, start waiting before the click: create the promise with page.waitForResponse(...), then click, then await the promise. If you wait after the click, the response may already be gone.",
+        "If actionability checks never pass, the action fails with a timeout error and a call log that says what it was waiting for, for example 'element is not enabled'. Read this log first. It usually tells you the real problem: wrong locator, a loader covering the button, or a disabled field."
+      ],
+      "example": "// tests/actions.spec.ts (imaginary job portal)\nimport { test, expect } from '@playwright/test';\n\ntest('fill and submit the profile form', async ({ page }) => {\n  await page.goto('https://jobs.example.com/profile');\n\n  // Text inputs\n  await page.getByLabel('Full name').fill('Asha Patil');\n  await page.getByLabel('Mobile').fill('9876543210');\n\n  // Dropdown (<select>): by value or by visible label\n  await page.getByLabel('State').selectOption('Maharashtra');\n\n  // Checkbox and radio\n  await page.getByRole('checkbox', { name: 'Open to relocate' }).check();\n  await page.getByRole('radio', { name: 'Fresher' }).check();\n\n  // File upload\n  await page.getByLabel('Upload resume').setInputFiles('files/resume.pdf');\n\n  // Live search box: type key by key, then pick a suggestion\n  await page.getByPlaceholder('Add a skill').pressSequentially('Play');\n  await page.getByRole('option', { name: 'Playwright' }).click();\n\n  // Wait for the save API: start waiting BEFORE the click\n  const responsePromise = page.waitForResponse(\n    (res) => res.url().includes('/api/profile') && res.status() === 200\n  );\n  await page.getByRole('button', { name: 'Save profile' }).click();\n  await responsePromise;\n\n  // No sleep needed: the assertion waits for the message\n  await expect(page.getByText('Profile saved')).toBeVisible();\n  await expect(page).toHaveURL(/\\/profile\\/done/);\n});",
+      "practice": "Automate any practice form with at least one text input, one dropdown, one checkbox and a submit button. Do not use waitForTimeout anywhere. End with an assertion on the success message.",
+      "quiz": [
+        {
+          "q": "Which of these is NOT one of the checks Playwright performs automatically before click()?",
+          "options": [
+            "The element is visible",
+            "The element is stable (not animating)",
+            "The element is enabled",
+            "The element has a data-testid attribute"
+          ],
+          "answer": 3,
+          "why": "Actionability checks for click are: visible, stable, receives events and enabled. A test id is not required."
+        },
+        {
+          "q": "Why should page.waitForTimeout(5000) be avoided in tests?",
+          "options": [
+            "It only works in Firefox",
+            "A fixed sleep makes tests slow and still flaky, because the real condition is not checked",
+            "It closes the browser after 5 seconds",
+            "It disables auto-waiting for the whole test"
+          ],
+          "answer": 1,
+          "why": "A fixed wait is either longer than needed or too short on a slow day. Auto-waiting actions and web-first assertions wait for the actual condition."
+        },
+        {
+          "q": "What is the difference between fill() and pressSequentially()?",
+          "options": [
+            "fill() works only on checkboxes",
+            "pressSequentially() is faster than fill()",
+            "fill() sets the whole value at once, pressSequentially() types key by key with key events",
+            "There is no difference"
+          ],
+          "answer": 2,
+          "why": "fill() clears and sets the value in one step. pressSequentially() sends each character as separate key events, needed only for special keyboard handling."
+        }
+      ]
+    },
+    {
+      "id": "play-05",
+      "level": "Intermediate",
+      "title": "Web-first assertions with expect",
+      "intro": "An assertion decides if a test passes or fails. Playwright's web-first assertions retry until the page is in the expected state. Learn the important matchers, soft assertions and the mistakes that cause flaky tests.",
+      "points": [
+        "There are two kinds of assertions. Auto-retrying (web-first) assertions take a locator or page and must be awaited: await expect(locator).toBeVisible(). Playwright re-checks until the condition is true or the expect timeout ends (5 seconds by default). Non-retrying assertions check a plain value once: expect(total).toBe(3).",
+        "Common locator assertions: toBeVisible, toBeHidden, toBeEnabled, toBeDisabled, toBeChecked, toHaveText (full text), toContainText (part of the text), toHaveValue (input value), toHaveCount (number of matched elements), toHaveAttribute and toHaveClass. Page assertions: toHaveURL and toHaveTitle. Add .not to negate: await expect(locator).not.toBeVisible().",
+        "Classic mistake: expect(await page.getByText('Saved').isVisible()).toBe(true). isVisible() returns true or false immediately with no waiting, so the test fails if the message appears 200 ms later. Correct: await expect(page.getByText('Saved')).toBeVisible(). Keep the locator inside expect and let it retry.",
+        "A normal assertion stops the test when it fails. A soft assertion, expect.soft(...), records the failure and lets the test continue, and the test is marked failed at the end. Use it to check many independent things on one page, such as all labels of a summary screen, and see all failures in one run.",
+        "You can add a custom message as the second argument: await expect(locator, 'cart badge should show 2 items').toHaveText('2'). You can change the timeout for one assertion: await expect(locator).toBeVisible({ timeout: 15_000 }). Set the global value in the config under expect: { timeout: ... }.",
+        "For values that are not locators, use expect.poll(async () => value) to re-run a function until the matcher passes, for example polling an API status. await expect(async () => { ... }).toPass() retries a whole block of code and assertions until it stops throwing.",
+        "toHaveText with a string normalises white space and must match the full text. With a regular expression it matches by pattern: toHaveText(/Total: Rs \\d+/). For a list, pass an array to check every item in order: await expect(page.getByRole('listitem')).toHaveText(['Milk', 'Bread', 'Eggs'])."
+      ],
+      "example": "// tests/assertions.spec.ts (imaginary shop)\nimport { test, expect } from '@playwright/test';\n\ntest('cart shows the right items and total', async ({ page, request }) => {\n  await page.goto('https://shop.example.com/cart');\n\n  // Web-first: each line retries for up to 5 seconds\n  await expect(page).toHaveTitle(/Cart/);\n  await expect(page.getByRole('listitem')).toHaveCount(2);\n  await expect(page.getByRole('listitem')).toHaveText([/Notebook/, /Pen/]);\n\n  // Soft: check several labels, report all failures together\n  await expect.soft(page.getByTestId('subtotal')).toHaveText('Rs 240');\n  await expect.soft(page.getByTestId('delivery')).toHaveText('Free');\n\n  // State of controls\n  const payButton = page.getByRole('button', { name: 'Pay now' });\n  await expect(payButton).toBeDisabled();\n  await page.getByRole('checkbox', { name: 'I accept the terms' }).check();\n  await expect(payButton, 'Pay must unlock after terms').toBeEnabled();\n\n  // Slow step: longer timeout for this one check\n  await payButton.click();\n  await expect(page.getByText('Paid')).toBeVisible({ timeout: 15_000 });\n\n  // Poll a non-UI value until it matches\n  await expect\n    .poll(async () => {\n      const res = await request.get('https://shop.example.com/api/order');\n      return (await res.json()).status;\n    })\n    .toBe('PAID');\n});",
+      "practice": "Take a test you wrote earlier and add five assertions: one toHaveURL or toHaveTitle, one toHaveText, one toHaveCount, one toBeEnabled or toBeDisabled and one expect.soft. Break one on purpose and read the error output.",
+      "quiz": [
+        {
+          "q": "Which assertion retries automatically until the condition is met or the timeout ends?",
+          "options": [
+            "await expect(page.getByText('Saved')).toBeVisible()",
+            "expect(await page.getByText('Saved').isVisible()).toBe(true)",
+            "expect(items.length).toBe(3)",
+            "expect(title).toContain('Cart')"
+          ],
+          "answer": 0,
+          "why": "Assertions that take a locator and are awaited are web-first and auto-retrying. The others check a plain value only once."
+        },
+        {
+          "q": "What does expect.soft() do when the assertion fails?",
+          "options": [
+            "It ignores the failure and the test passes",
+            "It retries the whole test from the start",
+            "It records the failure, continues the test and marks the test as failed at the end",
+            "It stops the test immediately"
+          ],
+          "answer": 2,
+          "why": "Soft assertions do not stop the test. All failures are collected and the test is reported as failed."
+        },
+        {
+          "q": "What is the default timeout of an auto-retrying expect assertion in Playwright Test?",
+          "options": [
+            "30 seconds",
+            "1 second",
+            "No timeout",
+            "5 seconds"
+          ],
+          "answer": 3,
+          "why": "The default expect timeout is 5 seconds. The default timeout of a whole test is 30 seconds."
+        }
+      ]
+    },
+    {
+      "id": "play-06",
+      "level": "Intermediate",
+      "title": "Test structure: describe, hooks, fixtures and annotations",
+      "intro": "As tests grow you need structure: groups, shared setup, reusable fixtures, readable steps and ways to skip or tag tests. This lesson shows the tools Playwright Test gives for that.",
+      "points": [
+        "test.describe('group name', () => { ... }) groups related tests. The group name is shown before each test title in reports. Hooks and settings declared inside a describe block apply only to the tests of that group.",
+        "Hooks: test.beforeEach runs before every test and test.afterEach after every test. They are the right place for common steps like opening a page. test.beforeAll and test.afterAll run once per worker process, and cannot use the page fixture. Prefer beforeEach so that each test stays independent.",
+        "Test isolation: each test gets a new browser context, like a fresh incognito profile. Cookies, local storage and logins from one test are not seen by another. Never write a test that depends on another test having run first. Tests must pass alone and in any order.",
+        "Fixtures are objects Playwright prepares for a test when you ask for them in the function arguments. Built-in fixtures: page, context, browser, request (API client) and browserName. Only requested fixtures are created, and each is cleaned up automatically after the test.",
+        "Create your own fixture with test.extend. A fixture function does its setup, calls await use(value) to give the value to the test, and code after use() is the teardown. Fixtures beat beforeEach hooks for reuse: any test in any file can ask for them by name, and setup and teardown stay together.",
+        "await test.step('step name', async () => { ... }) groups actions into a named step. Steps appear in the HTML report and the trace, so a failure reads like a test case: 'Add item to cart' passed, 'Pay with UPI' failed.",
+        "Annotations: test.skip() does not run the test, test.fixme() marks a test that needs repair and does not run it, test.fail() expects the test to fail, test.slow() triples the timeout, and test.only() runs only that test (never commit it). Tag tests with { tag: '@smoke' } and run them with npx playwright test --grep @smoke."
+      ],
+      "example": "// tests/cart.spec.ts\nimport { test as base, expect, type Page } from '@playwright/test';\n\n// Custom fixture: a page that is already on the cart screen\nconst test = base.extend<{ cartPage: Page }>({\n  cartPage: async ({ page }, use) => {\n    await page.goto('/cart'); // setup\n    await use(page); // the test runs here\n    await page.evaluate(() => localStorage.clear()); // teardown\n  },\n});\n\ntest.describe('shopping cart', () => {\n  test.beforeEach(async ({ page }) => {\n    await page.goto('/'); // runs before every test\n  });\n\n  test('empty cart', { tag: '@smoke' }, async ({ cartPage }) => {\n    await expect(cartPage.getByText('Your cart is empty')).toBeVisible();\n  });\n\n  test('coupon reduces the total', async ({ cartPage, browserName }) => {\n    test.skip(browserName === 'webkit', 'Safari bug SHOP-212');\n\n    await test.step('add a product', async () => {\n      await cartPage.getByRole('link', { name: 'Shop' }).click();\n      await cartPage.getByRole('button', { name: 'Add Notebook' }).click();\n    });\n\n    await test.step('apply the coupon', async () => {\n      await cartPage.goto('/cart');\n      await cartPage.getByLabel('Coupon').fill('SAVE50');\n      await cartPage.getByRole('button', { name: 'Apply' }).click();\n      await expect(cartPage.getByTestId('total')).toHaveText('Rs 150');\n    });\n  });\n\n  test.fixme('gift wrap adds Rs 30', async () => {});\n});",
+      "practice": "Put three of your tests into one test.describe block with a beforeEach that opens the start page. Wrap the actions of one test in two test.step blocks, tag one test with @smoke and run only it with --grep @smoke.",
+      "quiz": [
+        {
+          "q": "Which hook runs before every single test in its file or describe block?",
+          "options": [
+            "test.beforeAll",
+            "test.beforeEach",
+            "test.afterAll",
+            "test.step"
+          ],
+          "answer": 1,
+          "why": "test.beforeEach runs before each test. test.beforeAll runs only once per worker before all tests."
+        },
+        {
+          "q": "What is test.extend used for?",
+          "options": [
+            "Creating custom fixtures that tests can request by name",
+            "Increasing the timeout of a slow test",
+            "Running the same test in three browsers",
+            "Joining two spec files into one"
+          ],
+          "answer": 0,
+          "why": "test.extend creates a new test object with your own fixtures, each with its setup, use() and teardown."
+        },
+        {
+          "q": "What does test.fixme() do?",
+          "options": [
+            "Runs the test three times",
+            "Automatically repairs the broken locators",
+            "Runs only this test and ignores the others",
+            "Marks the test as needing a fix and does not run it"
+          ],
+          "answer": 3,
+          "why": "test.fixme marks a test as failing or incomplete. Playwright does not run it and shows it as skipped/fixme in the report."
+        }
+      ]
+    },
+    {
+      "id": "play-07",
+      "level": "Intermediate",
+      "title": "Page Object Model in TypeScript",
+      "intro": "The Page Object Model (POM) is the most asked design pattern in automation interviews. You put the locators and actions of each page in one class, so tests stay short and a UI change is fixed in one place.",
+      "points": [
+        "Problem without POM: the same locator, such as the Sign in button, is copied into 40 tests. When the button text changes, you edit 40 files. With POM each page or big component of the app has one class. Tests call its methods and never repeat locators.",
+        "A page class receives the Playwright page in its constructor and stores it. Locators are declared as readonly fields of type Locator and assigned in the constructor. This is cheap because locators are lazy: nothing is searched until an action or assertion uses them.",
+        "Methods describe what a user does, not how: login(email, password), addToCart(productName), searchFor(text). Each method is async and awaits the Playwright calls inside. Give methods clear names so a test reads like a manual test case.",
+        "Where to put assertions: keep the main checks in the test, because the test is the place that says what is expected. A page object may expose locators for the test to assert on, or small helper checks such as expectError(message). Do not hide all assertions deep inside page objects.",
+        "A method that moves to another page can return the next page object: async login(...): Promise<DashboardPage>. Shared parts such as a header or menu get their own component class, which page classes can hold as a field.",
+        "Combine POM with fixtures to remove 'new LoginPage(page)' from every test. Define a fixture loginPage with test.extend that creates the object, and tests simply ask for { loginPage }. Keep page objects in a pages folder, tests in tests and fixtures in fixtures.ts.",
+        "Keep page objects simple. No test data hard-coded inside, no waits with fixed time, no giant 'BasePage' with unrelated helpers. One class per page or component, and private details stay inside it."
+      ],
+      "example": "// pages/login-page.ts\nimport { expect, type Locator, type Page } from '@playwright/test';\n\nexport class LoginPage {\n  readonly page: Page;\n  readonly email: Locator;\n  readonly password: Locator;\n  readonly signIn: Locator;\n  readonly error: Locator;\n\n  constructor(page: Page) {\n    this.page = page;\n    this.email = page.getByLabel('Email');\n    this.password = page.getByLabel('Password');\n    this.signIn = page.getByRole('button', { name: 'Sign in' });\n    this.error = page.getByRole('alert');\n  }\n\n  async goto(): Promise<void> {\n    await this.page.goto('/login');\n  }\n\n  async login(email: string, password: string): Promise<void> {\n    await this.email.fill(email);\n    await this.password.fill(password);\n    await this.signIn.click();\n  }\n\n  async expectError(message: string): Promise<void> {\n    await expect(this.error).toHaveText(message);\n  }\n}\n\n// fixtures.ts\nimport { test as base } from '@playwright/test';\nimport { LoginPage } from './pages/login-page';\n\nexport const test = base.extend<{ loginPage: LoginPage }>({\n  loginPage: async ({ page }, use) => {\n    const loginPage = new LoginPage(page);\n    await loginPage.goto();\n    await use(loginPage);\n  },\n});\n\n// tests/login.spec.ts\nimport { test } from '../fixtures';\n\ntest('wrong password', async ({ loginPage }) => {\n  await loginPage.login('asha@test.in', 'wrong');\n  await loginPage.expectError('Invalid login');\n});",
+      "practice": "Create pages/login-page.ts for any practice site with a login form: locators as readonly fields, goto() and login() methods. Rewrite your login test to use it, then expose it as a loginPage fixture.",
+      "quiz": [
+        {
+          "q": "What is the main benefit of the Page Object Model?",
+          "options": [
+            "Tests run faster in headless mode",
+            "No assertions are needed in tests",
+            "When the UI changes, the locator is updated in one place and not in every test",
+            "Tests no longer need a browser"
+          ],
+          "answer": 2,
+          "why": "POM removes duplication of locators and actions. A UI change needs a fix in one class only, and tests stay readable."
+        },
+        {
+          "q": "In a Playwright page class, where are locators usually defined?",
+          "options": [
+            "As global variables in the config file",
+            "As readonly Locator fields assigned in the constructor",
+            "Inside every test that uses the page",
+            "In the package.json file"
+          ],
+          "answer": 1,
+          "why": "Locators are lazy, so they can be created once in the constructor as readonly fields and reused by all methods."
+        },
+        {
+          "q": "How does a page object get access to the browser page?",
+          "options": [
+            "It opens a new browser by itself",
+            "It reads the page from a global variable",
+            "It imports page from '@playwright/test'",
+            "The test or fixture passes the page into its constructor"
+          ],
+          "answer": 3,
+          "why": "The page fixture belongs to the test. It is passed to the page object's constructor and stored as a field."
+        }
+      ]
+    },
+    {
+      "id": "play-08",
+      "level": "Intermediate",
+      "title": "Configuration: projects, browsers, retries and parallel runs",
+      "intro": "playwright.config.ts controls how every test runs: which browsers, which base URL, how many workers, how many retries and what to record on failure. A tester who can read and tune this file is ready for real projects.",
+      "points": [
+        "The config file exports defineConfig({ ... }). Top-level options control the test runner: testDir, timeout, retries, workers, reporter, fullyParallel. The use block holds options for the browser and page: baseURL, headless, viewport, trace, screenshot, video, actionTimeout.",
+        "baseURL lets tests use relative paths. With baseURL 'http://localhost:3000', page.goto('/login') opens http://localhost:3000/login. Take the value from an environment variable so the same tests run on local, QA and staging without code changes.",
+        "Projects run the same tests with different settings. Each project has a name and its own use block. devices['Desktop Chrome'], devices['Desktop Firefox'], devices['Desktop Safari'] and mobile profiles such as devices['Pixel 5'] or devices['iPhone 13'] set browser, viewport and user agent. Run one project with --project=firefox.",
+        "Timeouts: the test timeout is 30 seconds by default and covers the whole test including hooks. The expect timeout is 5 seconds by default. actionTimeout and navigationTimeout have no limit by default, so they are bounded by the test timeout. Raise a timeout only with a reason. A slow test often hides a real problem.",
+        "Parallel runs: Playwright starts several worker processes, by default half of the logical CPU cores. Test files run in parallel. Tests inside one file run in order in the same worker, unless you set fullyParallel: true. Each worker has its own browser, so tests must not share data such as one user's cart.",
+        "Retries: retries: 2 re-runs a failed test up to two more times in a fresh worker. A test that fails and then passes on retry is reported as flaky, not passed. Use retries in CI to survive rare infrastructure problems, but investigate every flaky test.",
+        "Useful CI settings: forbidOnly: !!process.env.CI fails the run if someone committed test.only. The webServer option can start your application before the tests and wait until its URL responds. The reporter option takes a list, for example HTML for people and JUnit for CI tools."
+      ],
+      "example": "// playwright.config.ts\nimport { defineConfig, devices } from '@playwright/test';\n\nconst isCI = !!process.env.CI;\n\nexport default defineConfig({\n  testDir: './tests',\n  fullyParallel: true,\n  forbidOnly: isCI,\n  retries: isCI ? 2 : 0,\n  workers: isCI ? 2 : undefined, // undefined = half the CPU cores\n  timeout: 30_000,\n  expect: { timeout: 5_000 },\n  reporter: [['list'], ['html', { open: 'never' }]],\n\n  use: {\n    baseURL: process.env.BASE_URL ?? 'http://localhost:3000',\n    actionTimeout: 10_000,\n    trace: 'on-first-retry',\n    screenshot: 'only-on-failure',\n    video: 'retain-on-failure',\n  },\n\n  projects: [\n    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },\n    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },\n    { name: 'webkit', use: { ...devices['Desktop Safari'] } },\n    { name: 'mobile-chrome', use: { ...devices['Pixel 5'] } },\n  ],\n\n  // Start the app before the tests (optional)\n  webServer: {\n    command: 'npm run start',\n    url: 'http://localhost:3000',\n    reuseExistingServer: !isCI,\n  },\n});\n\n// Run examples:\n//   npx playwright test --project=chromium\n//   npx playwright test --workers=1\n//   BASE_URL=https://qa.example.com npx playwright test",
+      "practice": "In your project set a baseURL and change every page.goto to a relative path. Add a mobile project with devices['Pixel 5'], run only that project, then run all projects with --workers=1 and compare the total time.",
+      "quiz": [
+        {
+          "q": "The config has baseURL 'http://localhost:3000'. What does page.goto('/login') open?",
+          "options": [
+            "http://localhost:3000/login",
+            "file:///login",
+            "https://playwright.dev/login",
+            "It fails because the URL is not complete"
+          ],
+          "answer": 0,
+          "why": "Relative paths passed to page.goto are resolved against baseURL from the config."
+        },
+        {
+          "q": "With retries: 2, a test fails on the first attempt and passes on the second. How is it reported?",
+          "options": [
+            "Passed",
+            "Failed",
+            "Skipped",
+            "Flaky"
+          ],
+          "answer": 3,
+          "why": "A test that passes only on retry is marked flaky in the report, so that the team can investigate it."
+        },
+        {
+          "q": "How many worker processes does Playwright Test use by default?",
+          "options": [
+            "Always exactly one",
+            "Half of the number of logical CPU cores",
+            "One for every test",
+            "The same as the number of projects"
+          ],
+          "answer": 1,
+          "why": "By default the number of workers is half of the logical CPU cores. It can be changed with the workers option or --workers."
+        }
+      ]
+    },
+    {
+      "id": "play-09",
+      "level": "Advanced",
+      "title": "Debugging: UI mode, trace viewer, codegen, screenshots and video",
+      "intro": "Senior testers are known by how fast they find the cause of a failure. Playwright has strong tools for this. Learn which tool to use on your machine and which one for failures that happen only in CI.",
+      "points": [
+        "UI mode: npx playwright test --ui opens a window with all tests. You run tests one by one, watch them, and move through a timeline where every action shows a DOM snapshot before and after. It has a watch mode that re-runs a test when you save the file, and a locator picker. This is the best tool while writing tests.",
+        "The Playwright Inspector: npx playwright test --debug runs headed and pauses at the first action. You step through actions one at a time and see the highlighted element. Adding await page.pause() in a test pauses at that exact line. Remove page.pause() before you commit.",
+        "The trace is a recording of a test run: every action, DOM snapshots before and after, console logs, network requests, errors and the source line. Set trace: 'on-first-retry' in the config so a trace is recorded only when a failed test is retried. This keeps normal runs fast and still captures CI failures.",
+        "Open a trace from the HTML report by clicking the trace of a failed test, or with npx playwright show-trace path/to/trace.zip. For a CI failure, download the report or trace artifact and open it locally. You see exactly what the page looked like at the failing step, without re-running anything.",
+        "Codegen: npx playwright codegen https://your-site records your clicks and typing in a browser and writes test code with recommended locators. Use it to explore locators and to draft a test quickly. Always clean the result: add assertions, remove useless clicks and move locators into page objects.",
+        "Screenshots and video: screenshot: 'only-on-failure' and video: 'retain-on-failure' in the config keep evidence only for failed tests. In a test, await page.screenshot({ path: 'cart.png', fullPage: true }) saves a picture, and locator.screenshot() captures a single element.",
+        "A debugging routine: read the error message and call log first. Open the trace at the failing action and check the DOM snapshot. Was the element missing, covered, or was the text different? Check the network tab for a failed API. Only then change code. Useful flags: --headed, --last-failed, -g 'title' and --repeat-each=10 to reproduce a flaky test."
+      ],
+      "example": "// 1. Commands\n//   npx playwright test --ui          UI mode, time travel\n//   npx playwright test --debug       Inspector, step by step\n//   npx playwright codegen https://demo.playwright.dev/todomvc\n//   npx playwright test --last-failed re-run only failed tests\n//   npx playwright test --trace on    trace for all tests\n//   npx playwright show-trace test-results/<test-folder>/trace.zip\n//   npx playwright test -g \"adds a todo\" --repeat-each=10\n\n// 2. playwright.config.ts (use block)\n//   trace: 'on-first-retry',\n//   screenshot: 'only-on-failure',\n//   video: 'retain-on-failure',\n\n// 3. tests/todo.spec.ts\nimport { test, expect } from '@playwright/test';\n\ntest('adds a todo', async ({ page }, testInfo) => {\n  page.on('console', (msg) => {\n    if (msg.type() === 'error') console.log('Browser error: ' + msg.text());\n  });\n\n  await page.goto('https://demo.playwright.dev/todomvc');\n\n  const input = page.getByPlaceholder('What needs to be done?');\n  await input.fill('Learn the trace viewer');\n  await input.press('Enter');\n\n  // await page.pause(); // open the Inspector here while debugging\n\n  await expect(page.getByTestId('todo-title')).toHaveText([\n    'Learn the trace viewer',\n  ]);\n\n  // Attach evidence to the HTML report\n  const shot = await page.screenshot({ fullPage: true });\n  await testInfo.attach('todo-list', { body: shot, contentType: 'image/png' });\n});",
+      "practice": "Run the example with npx playwright test --trace on. Break the expected text so the test fails, open the trace from the HTML report, and find the failing action, its DOM snapshot and the network requests.",
+      "quiz": [
+        {
+          "q": "What does the setting trace: 'on-first-retry' do?",
+          "options": [
+            "Records a trace for every test on every run",
+            "Never records a trace",
+            "Records a trace only when a failed test is run again for the first retry",
+            "Records a trace only for tests that pass"
+          ],
+          "answer": 2,
+          "why": "With on-first-retry, a trace is recorded only on the first retry of a failed test, which keeps normal runs fast."
+        },
+        {
+          "q": "Which command opens Playwright UI mode?",
+          "options": [
+            "npx playwright test --ui",
+            "npx playwright show-report",
+            "npx playwright install --with-deps",
+            "npx playwright test --reporter=dot"
+          ],
+          "answer": 0,
+          "why": "The --ui flag opens UI mode with time-travel debugging, watch mode and the locator picker."
+        },
+        {
+          "q": "What does npx playwright codegen do?",
+          "options": [
+            "Converts Selenium tests to Playwright",
+            "Records your actions in a browser and generates test code with locators",
+            "Generates fake test data",
+            "Compiles TypeScript to JavaScript"
+          ],
+          "answer": 1,
+          "why": "Codegen opens a browser and the Inspector, records what you do and writes the matching test code."
+        }
+      ]
+    },
+    {
+      "id": "play-10",
+      "level": "Advanced",
+      "title": "API testing and network mocking",
+      "intro": "UI tests are slow. Advanced suites test the API directly, prepare data through the API, and mock network responses to test screens that are hard to reach. All of this is built into Playwright.",
+      "points": [
+        "The request fixture is an API client (APIRequestContext) that needs no browser. It has get, post, put, patch and delete methods. Options: data for a JSON body, params for query string, headers for headers. It uses baseURL and extraHTTPHeaders from the config.",
+        "Reading a response: response.status() gives the code, response.ok() is true for 200 to 299, await response.json() parses the body and response.headers() gives headers. Assert with expect(response.status()).toBe(201) or await expect(response).toBeOK(). Good API tests check status, body fields and one negative case.",
+        "Hybrid tests are the big win. Create test data through the API in seconds, then check it in the UI. Or do the action in the UI and verify the result by API. page.request sends API calls that share cookies with the browser page, so a logged-in page gives a logged-in API client.",
+        "Mocking: page.route(urlPattern, handler) intercepts matching requests from the page. In the handler, route.fulfill({ status, json }) answers with your own response and the real server is not called. Call page.route before the action or navigation that triggers the request.",
+        "Other handler options: route.abort() fails the request, useful to block images or test an offline error. route.continue() lets it go to the server, optionally with changed headers. const response = await route.fetch() gets the real response so you can modify the JSON and then fulfill with it.",
+        "URL patterns are glob strings such as '**/api/orders*' (** matches any characters including /), regular expressions or a function. Use context.route to mock for all pages of the context. Remove a mock with page.unroute.",
+        "When to mock: third-party services, rare states (empty list, server error 500, very long names), and slow or paid APIs. When not to mock: the main end-to-end journeys. If every API is mocked, the test proves only the front end, and a broken back end goes unnoticed. Keep a small set of full end-to-end tests."
+      ],
+      "example": "// tests/api-and-mock.spec.ts (baseURL is set in the config)\nimport { test, expect } from '@playwright/test';\n\ntest('API: create and read a product', async ({ request }) => {\n  const created = await request.post('/api/products', {\n    data: { name: 'Notebook', price: 120 },\n  });\n  expect(created.status()).toBe(201);\n  const product = await created.json();\n  expect(product.name).toBe('Notebook');\n\n  const fetched = await request.get('/api/products/' + product.id);\n  await expect(fetched).toBeOK();\n  const missing = await request.get('/api/products/999999');\n  expect(missing.status()).toBe(404);\n});\n\ntest('UI: empty state with a mocked list', async ({ page }) => {\n  await page.route('**/api/products*', async (route) => {\n    await route.fulfill({ status: 200, json: [] });\n  });\n  await page.goto('/products');\n  await expect(page.getByText('No products found')).toBeVisible();\n});\n\ntest('modify the real response', async ({ page }) => {\n  await page.route('**/api/products*', async (route) => {\n    const response = await route.fetch();\n    const list = await response.json();\n    list[0].name = 'Changed name';\n    await route.fulfill({ response, json: list });\n  });\n  await page.goto('/products');\n  await expect(page.getByRole('listitem').first()).toContainText('Changed');\n});",
+      "practice": "Using a free practice API (for example a public demo REST API), write one request test that checks status and a body field. Then pick a page that loads a list and mock its API with page.route to return an empty array.",
+      "quiz": [
+        {
+          "q": "Which built-in fixture sends HTTP requests to an API without opening a browser page?",
+          "options": [
+            "page",
+            "browserName",
+            "context",
+            "request"
+          ],
+          "answer": 3,
+          "why": "The request fixture is an APIRequestContext for direct API calls such as request.get and request.post."
+        },
+        {
+          "q": "What does route.fulfill({ status: 200, json: [] }) do inside a page.route handler?",
+          "options": [
+            "Sends the request to the server and waits for it",
+            "Blocks the request with a network error",
+            "Answers the request with the given mock response without calling the real server",
+            "Deletes the data on the server"
+          ],
+          "answer": 2,
+          "why": "fulfill completes the intercepted request with your own response. abort would fail it and continue would send it to the server."
+        },
+        {
+          "q": "When must page.route() be called for a mock to work?",
+          "options": [
+            "Before the navigation or action that triggers the request",
+            "After the page has fully loaded the data",
+            "Only inside test.afterEach",
+            "At any time, the order does not matter"
+          ],
+          "answer": 0,
+          "why": "A route only intercepts requests made after it is registered, so set it up before goto or the click that causes the call."
+        }
+      ]
+    },
+    {
+      "id": "play-11",
+      "level": "Advanced",
+      "title": "Authentication with storageState, test data and environment variables",
+      "intro": "Logging in through the UI in every test wastes minutes and makes suites flaky. Log in once, save the session and reuse it. Also learn to manage test data and keep passwords out of the code.",
+      "points": [
+        "storageState is a JSON snapshot of a browser context's cookies and local storage. After a login, save it with await page.context().storageState({ path: 'playwright/.auth/user.json' }). A new context created with that file starts already logged in.",
+        "The recommended pattern is a setup project. A file such as tests/auth.setup.ts logs in once and saves the state. In the config, a 'setup' project matches that file, and the browser projects declare dependencies: ['setup'] and use: { storageState: '<file>' }. The setup runs first, then all tests start logged in.",
+        "The auth file contains live session cookies, so add playwright/.auth to .gitignore and never commit it. For a test that must run logged out, override it: test.use({ storageState: { cookies: [], origins: [] } }).",
+        "Multiple roles: save one file per role (admin.json, user.json) in the setup, then choose per file or describe block with test.use({ storageState: 'playwright/.auth/admin.json' }). To test two roles in one test, create two contexts with browser.newContext({ storageState: ... }).",
+        "If tests change server-side data and run in parallel, one shared account causes conflicts. Give each parallel worker its own account, or make every test create its own data. Shared logins are safe only when tests do not disturb each other's state.",
+        "Secrets and settings come from environment variables: process.env.TEST_USER_PASSWORD. Locally, put them in a .env file (in .gitignore) and load it at the top of the config with the dotenv package. In CI, store them as repository secrets. Never write real passwords in spec files.",
+        "Test data rules: each test creates what it needs, ideally through the API, with unique values such as 'user-' + Date.now() so parallel tests do not clash. Clean up in a fixture teardown or use a database that is reset. For data-driven tests, loop over an array and call test() inside the loop with a unique title."
+      ],
+      "example": "// tests/auth.setup.ts\nimport { test as setup, expect } from '@playwright/test';\n\nconst authFile = 'playwright/.auth/user.json';\n\nsetup('log in once', async ({ page }) => {\n  await page.goto('/login');\n  await page.getByLabel('Email').fill(process.env.TEST_USER_EMAIL!);\n  await page.getByLabel('Password').fill(process.env.TEST_USER_PASSWORD!);\n  await page.getByRole('button', { name: 'Sign in' }).click();\n  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();\n  await page.context().storageState({ path: authFile });\n});\n\n// playwright.config.ts (important parts)\nimport 'dotenv/config'; // loads the .env file\nimport { defineConfig, devices } from '@playwright/test';\n\nexport default defineConfig({\n  use: { baseURL: process.env.BASE_URL },\n  projects: [\n    { name: 'setup', testMatch: /.*\\.setup\\.ts/ },\n    {\n      name: 'chromium',\n      use: {\n        ...devices['Desktop Chrome'],\n        storageState: 'playwright/.auth/user.json',\n      },\n      dependencies: ['setup'],\n    },\n  ],\n});\n\n// tests/orders.spec.ts - starts logged in, data-driven\nimport { test, expect } from '@playwright/test';\n\nfor (const status of ['Pending', 'Shipped']) {\n  test('filter orders by ' + status, async ({ page }) => {\n    await page.goto('/orders');\n    await page.getByLabel('Status').selectOption(status);\n    await expect(page.getByTestId('filter')).toHaveText(status);\n  });\n}",
+      "practice": "Add an auth.setup.ts to your project that logs in and saves storageState, wire it with a setup project and dependencies, move the password to a .env file, add .env and playwright/.auth to .gitignore, and check that a test opens a protected page directly.",
+      "quiz": [
+        {
+          "q": "What does a storageState file contain?",
+          "options": [
+            "The source code of the page objects",
+            "Cookies and local storage of a browser context",
+            "Screenshots of the login page",
+            "The list of installed browsers"
+          ],
+          "answer": 1,
+          "why": "storageState saves cookies and local storage, which is enough to restore a logged-in session in a new context."
+        },
+        {
+          "q": "Where should test passwords be kept?",
+          "options": [
+            "Hard-coded in the spec file",
+            "In the test title",
+            "In the committed playwright.config.ts as plain text",
+            "In environment variables: a local .env file that is not committed, and CI secrets"
+          ],
+          "answer": 3,
+          "why": "Secrets must stay out of the repository. Read them from process.env, fed by a git-ignored .env locally and by secrets in CI."
+        },
+        {
+          "q": "In the config, the chromium project has dependencies: ['setup']. What does this mean?",
+          "options": [
+            "The chromium project is skipped if setup exists",
+            "Both projects always run at the same time",
+            "The setup project runs first, and chromium tests run after it passes",
+            "The setup project runs after all chromium tests"
+          ],
+          "answer": 2,
+          "why": "Project dependencies run before the project that declares them. If the setup fails, the dependent tests do not run."
+        }
+      ]
+    },
+    {
+      "id": "play-12",
+      "level": "Advanced",
+      "title": "CI with GitHub Actions, reports, flaky tests and interviews",
+      "intro": "The last step is running tests automatically on every code change, publishing a report, keeping the suite trustworthy, and explaining all of it in an interview. This is what turns a learner into a hireable automation engineer.",
+      "points": [
+        "Continuous integration (CI) runs the tests on a server for every push or pull request. With GitHub Actions you add a YAML file in .github/workflows. The steps: check out the code, set up Node.js, npm ci, npx playwright install --with-deps (browsers plus Linux system libraries), npx playwright test, then upload the report as an artifact.",
+        "Upload the playwright-report folder with actions/upload-artifact and the condition if: ${{ !cancelled() }}, so the report is saved even when tests fail. That is when you need it most. Download it, run npx playwright show-report on the folder, and open the traces of the failed tests.",
+        "Reporters: list or line for the terminal, dot for short CI logs, html for people, junit and json for other tools, and github for annotations on pull requests. Several can be used together. Pass secrets such as passwords through the env block from GitHub repository secrets, never in the YAML itself.",
+        "Speed in CI: run in parallel with workers, and split a big suite across machines with sharding: npx playwright test --shard=1/4 runs the first quarter. Use a matrix job for the four shards, the blob reporter on each, and npx playwright merge-reports to build one HTML report.",
+        "A flaky test passes and fails without a code change. Usual causes: fixed sleeps, non-retrying checks like isVisible(), tests sharing data or accounts, dependence on test order, animations, and unstable third-party services. Each has a real fix: web-first assertions, own test data per test, isolation and mocking the third party.",
+        "Flaky-test strategy: keep retries at 1 or 2 in CI with trace: 'on-first-retry', so every flaky run leaves a trace. Review the flaky list weekly. Reproduce with --repeat-each=20. Fix the root cause, or mark the test with test.fixme and a ticket. Never add waitForTimeout and never just raise retries. A suite people do not trust is useless.",
+        "Interview points to explain clearly: why Playwright (auto-waiting, three browser engines, isolation per test, trace viewer, API testing), locator strategy (role first), POM with fixtures, storageState login, parallel workers versus projects, how you debug a CI failure with a trace, and how you handled one real flaky test. Show your GitHub repository with a passing pipeline."
+      ],
+      "example": "# .github/workflows/playwright.yml\nname: Playwright Tests\non:\n  push:\n    branches: [main]\n  pull_request:\n    branches: [main]\n\njobs:\n  test:\n    timeout-minutes: 30\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n\n      - uses: actions/setup-node@v4\n        with:\n          node-version: lts/*\n\n      - name: Install dependencies\n        run: npm ci\n\n      - name: Install Playwright browsers\n        run: npx playwright install --with-deps\n\n      - name: Run Playwright tests\n        run: npx playwright test\n        env:\n          BASE_URL: ${{ vars.BASE_URL }}\n          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}\n          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}\n\n      - name: Upload HTML report\n        uses: actions/upload-artifact@v4\n        if: ${{ !cancelled() }}\n        with:\n          name: playwright-report\n          path: playwright-report/\n          retention-days: 14\n\n# Matching settings in playwright.config.ts:\n#   forbidOnly: !!process.env.CI,\n#   retries: process.env.CI ? 2 : 0,\n#   reporter: process.env.CI\n#     ? [['github'], ['html', { open: 'never' }]]\n#     : [['list'], ['html']],\n#   use: { trace: 'on-first-retry', screenshot: 'only-on-failure' }\n#\n# Sharding on 4 machines: npx playwright test --shard=1/4",
+      "practice": "Push your Playwright project to a public GitHub repository, add the workflow file from the example, and make the pipeline green. Then break one test, push, download the report artifact and open the trace of the failure.",
+      "quiz": [
+        {
+          "q": "Which command installs the Playwright browsers together with the operating system libraries they need on a CI machine?",
+          "options": [
+            "npx playwright install --with-deps",
+            "npm ci",
+            "npx playwright test --headed",
+            "npx playwright show-report"
+          ],
+          "answer": 0,
+          "why": "The --with-deps flag installs the browsers and the Linux system dependencies required to run them."
+        },
+        {
+          "q": "A test fails about once in ten runs in CI. What is the right first response?",
+          "options": [
+            "Add page.waitForTimeout(10000) before the failing line",
+            "Increase retries to 10 so it always passes",
+            "Open the trace of a failed run, find the root cause and fix the wait, data or isolation problem",
+            "Delete the test"
+          ],
+          "answer": 2,
+          "why": "Flaky tests have real causes. The trace shows what happened. Sleeps and more retries hide the problem and reduce trust in the suite."
+        },
+        {
+          "q": "What does npx playwright test --shard=1/4 do?",
+          "options": [
+            "Runs every test four times",
+            "Splits the tests into four parts and runs only the first part on this machine",
+            "Runs the tests in four browsers",
+            "Limits the run to four workers"
+          ],
+          "answer": 1,
+          "why": "Sharding divides the suite into parts so different machines can each run one part in parallel."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1054 @@
+{
+  "id": "mechanical",
+  "title": "Mechanical Engineering and Mechanics",
+  "about": "Core mechanical engineering from engineering mechanics to design, manufacturing and quality, with a worked numerical in every lesson, for diploma and B.E./B.Tech students, freshers and technicians.",
+  "outcome": [
+    "Solve standard problems in statics, friction, kinematics and kinetics with correct SI units",
+    "Find stress, strain, bending and torsion in bars, beams and shafts and size a simple shaft and key",
+    "Apply the laws of thermodynamics, fluid mechanics and heat transfer to engines, pipes and walls",
+    "Calculate machining time, tool life, Cp and Cpk, EOQ and OEE as asked on the shop floor",
+    "Answer the most common core mechanical interview and written-test questions with confidence"
+  ],
+  "lessons": [
+    {
+      "id": "mech-01",
+      "level": "Basic",
+      "title": "Units, Vectors, Forces and Resultant",
+      "intro": "Every mechanical calculation starts with correct units and with forces handled as vectors. This lesson covers SI units, dimensions, scalars and vectors, force systems, and how to resolve forces and find their resultant.",
+      "points": [
+        "SI base units: length in metre (m), mass in kilogram (kg), time in second (s), temperature in kelvin (K), current in ampere (A). Derived units: force in newton (1 N = 1 kg m/s^2), pressure and stress in pascal (1 Pa = 1 N/m^2; 1 MPa = 1 N/mm^2), work and energy in joule (1 J = 1 N m), power in watt (1 W = 1 J/s).",
+        "Dimensions show how a quantity is built from mass M, length L and time T. Velocity is [L T^-1], force is [M L T^-2], work and energy are [M L^2 T^-2], pressure is [M L^-1 T^-2]. Both sides of a correct equation must have the same dimensions.",
+        "A scalar has only size (mass, time, temperature, energy, speed). A vector has size and direction (force, displacement, velocity, acceleration, momentum). Vectors are added by the triangle or parallelogram law, not by simple arithmetic.",
+        "A force is described by its magnitude, direction and point of application. Force systems: coplanar (all in one plane), concurrent (lines of action meet at one point), parallel, and non-concurrent. Weight W = m x g, with g = 9.81 m/s^2, so a 10 kg mass weighs 98.1 N.",
+        "Resolving a force: a force F at angle theta to the x-axis has components Fx = F cos theta and Fy = F sin theta. Take right and up as positive.",
+        "Resultant of many concurrent forces: add components. Sum Fx and Sum Fy, then R = sqrt((Sum Fx)^2 + (Sum Fy)^2) and its angle alpha from the x-axis is given by tan alpha = Sum Fy / Sum Fx.",
+        "Parallelogram law for two forces P and Q with angle theta between them: R = sqrt(P^2 + Q^2 + 2 P Q cos theta). At theta = 0 deg R = P + Q, at 90 deg R = sqrt(P^2 + Q^2), at 180 deg R = P - Q."
+      ],
+      "example": "Given: three forces act at one point O in a plane.\n  F1 = 100 N at 0 deg (along +x)\n  F2 = 150 N at 60 deg\n  F3 = 80 N at 150 deg (angles from +x, anticlockwise)\nFind: the resultant R and its direction.\n\nForce   Fx = F cos theta     Fy = F sin theta\nF1        100.00 N            0.00 N\nF2         75.00 N          129.90 N\nF3        -69.28 N           40.00 N\nSum       105.72 N          169.90 N\n\nR = sqrt(105.72^2 + 169.90^2) = 200.11 N\ntan alpha = 169.90 / 105.72 = 1.607\nalpha = 58.11 deg above the +x axis\n\nAnswer: R = 200.1 N at 58.1 deg (values to 2 decimals).",
+      "practice": "Two forces of 30 N and 40 N act at a point at right angles to each other. Find the resultant and its angle from the 30 N force. [R = 50 N at 53.13 deg]",
+      "quiz": [
+        {
+          "q": "What is the dimensional formula of force?",
+          "options": [
+            "[M L^2 T^-2]",
+            "[M L T^-1]",
+            "[M L T^-2]",
+            "[M L^-1 T^-2]"
+          ],
+          "answer": 2,
+          "why": "Force = mass x acceleration = M x L T^-2. [M L^2 T^-2] is work, [M L T^-1] is momentum and [M L^-1 T^-2] is pressure."
+        },
+        {
+          "q": "A force of 200 N acts at 30 deg to the x-axis. What is its x-component?",
+          "options": [
+            "173.2 N",
+            "100.0 N",
+            "115.5 N",
+            "200.0 N"
+          ],
+          "answer": 0,
+          "why": "Fx = F cos theta = 200 x cos 30 deg = 200 x 0.866 = 173.2 N. The 100 N value is the y-component."
+        },
+        {
+          "q": "Two forces of equal size P act at a point with 120 deg between them. What is the size of their resultant?",
+          "options": [
+            "2 P",
+            "Zero",
+            "1.73 P",
+            "P"
+          ],
+          "answer": 3,
+          "why": "R = sqrt(P^2 + P^2 + 2 P P cos 120 deg) = sqrt(2 P^2 - P^2) = P, because cos 120 deg = -0.5."
+        }
+      ]
+    },
+    {
+      "id": "mech-02",
+      "level": "Basic",
+      "title": "Equilibrium, Moments and Support Reactions",
+      "intro": "A body at rest must have balanced forces and balanced moments. This lesson teaches free-body diagrams, moments, couples, Varignon's theorem and how to find the support reactions of a beam, the first step of every beam problem.",
+      "points": [
+        "A free-body diagram (FBD) is a sketch of one body cut free from its supports, showing every force on it: weight, applied loads and support reactions. Drawing it correctly is the first step of every statics problem.",
+        "Moment of a force about a point: M = F x d, where d is the perpendicular distance from the point to the line of action of the force. Unit: N m. Choose one sense (say anticlockwise) as positive and keep it through the problem.",
+        "Conditions of equilibrium for a body in a plane: Sum Fx = 0, Sum Fy = 0 and Sum M = 0 about any point. Three equations can find at most three unknowns; such a problem is called statically determinate.",
+        "A couple is two equal, opposite and parallel forces F a distance d apart. Its resultant force is zero, but it gives a pure turning moment M = F x d that is the same about every point.",
+        "Varignon's theorem: the moment of a resultant about any point equals the sum of the moments of its components about the same point. So you can take moments of Fx and Fy separately instead of finding the perpendicular distance of F.",
+        "Supports: a roller gives 1 reaction (perpendicular to the surface), a hinge or pin gives 2 (horizontal and vertical), a fixed support gives 3 (two forces and a moment). A uniformly distributed load (UDL) of w kN/m over a length a is replaced by one load w x a at the middle of that length.",
+        "Lami's theorem: when three concurrent coplanar forces keep a body in equilibrium, each force is proportional to the sine of the angle between the other two: P / sin a = Q / sin b = R / sin c."
+      ],
+      "example": "Given: beam AB, span 6 m, hinge at A (left end) and\nroller at B (right end).\n  Point load 20 kN at 2 m from A.\n  UDL 5 kN/m on the right half (from 3 m to 6 m).\nFind: reactions RA and RB.\n\nStep 1: replace the UDL by one load.\n  W = 5 x 3 = 15 kN, acting at 3 + 1.5 = 4.5 m from A.\nStep 2: Sum M about A = 0 (RA has no moment about A).\n  RB x 6 = 20 x 2 + 15 x 4.5 = 40 + 67.5 = 107.5 kN m\n  RB = 107.5 / 6 = 17.92 kN\nStep 3: Sum Fy = 0.\n  RA = 20 + 15 - 17.92 = 17.08 kN\nCheck: Sum M about B.\n  RA x 6 = 20 x 4 + 15 x 1.5 = 102.5, RA = 17.08 kN. OK\nNo horizontal load, so the horizontal reaction at A is 0.\n\nAnswer: RA = 17.08 kN, RB = 17.92 kN (both upward).",
+      "practice": "A simply supported beam AB of span 4 m carries one point load of 10 kN at 1 m from A. Find the reactions. [RA = 7.5 kN, RB = 2.5 kN]",
+      "quiz": [
+        {
+          "q": "How many reaction components can a fixed (built-in) support give in a plane problem?",
+          "options": [
+            "One: a force perpendicular to the surface",
+            "Three: two forces and one moment",
+            "Two: a horizontal and a vertical force",
+            "Four: two forces and two moments"
+          ],
+          "answer": 1,
+          "why": "A fixed support stops movement in x and y and also stops rotation, so it gives Rx, Ry and a fixing moment."
+        },
+        {
+          "q": "A force of 50 N acts at a perpendicular distance of 0.4 m from a pivot. What is its moment about the pivot?",
+          "options": [
+            "125 N m",
+            "20 N m",
+            "50.4 N m",
+            "8 N m"
+          ],
+          "answer": 1,
+          "why": "M = F x d = 50 x 0.4 = 20 N m."
+        },
+        {
+          "q": "Lami's theorem can be applied only when a body is in equilibrium under:",
+          "options": [
+            "Any number of parallel forces",
+            "Two equal and opposite forces forming a couple",
+            "Four or more non-concurrent forces",
+            "Three concurrent coplanar forces"
+          ],
+          "answer": 3,
+          "why": "Lami's theorem relates exactly three forces that meet at a point, lie in one plane and are in equilibrium."
+        }
+      ]
+    },
+    {
+      "id": "mech-03",
+      "level": "Basic",
+      "title": "Friction: Laws, Inclined Plane, Belts and Wedges",
+      "intro": "Friction decides whether a body slides, how much force a brake or clutch can carry and how much a belt can pull. This lesson covers the laws of dry friction, angle of friction and repose, the block on an incline, and belt and wedge friction.",
+      "points": [
+        "Friction is the force that opposes relative sliding between two surfaces in contact. It acts along the surface, opposite to the direction of motion or of the tendency to move.",
+        "Static friction adjusts itself: it equals the applied force until it reaches a maximum called limiting friction, F_max = mu_s x N, where mu_s is the coefficient of static friction (no unit) and N is the normal reaction in newtons. Below this limit the body does not move.",
+        "Once sliding starts, kinetic friction acts: F_k = mu_k x N. It is slightly less than limiting friction (mu_k < mu_s). Laws of dry (Coulomb) friction: friction is proportional to N, and does not depend on the area of contact.",
+        "Angle of friction phi is the angle the total reaction makes with the normal at limiting friction: tan phi = mu. Angle of repose is the steepest slope on which a body stays at rest without sliding; it is equal to the angle of friction.",
+        "Block of weight W on an incline of angle alpha: normal reaction N = W cos alpha, pull down the slope = W sin alpha. Force parallel to the plane to move it up: P = W (sin alpha + mu cos alpha). Force to just stop it sliding down: P = W (sin alpha - mu cos alpha).",
+        "Belt friction: T1 / T2 = e^(mu x theta), where T1 is the tight-side tension, T2 the slack-side tension (N) and theta the angle of wrap in radians. More wrap or higher mu lets the belt carry more torque. Torque = (T1 - T2) x pulley radius.",
+        "A wedge is a small-angle block driven under a heavy load to lift it with a small force. Solve it with separate free-body diagrams of load and wedge; at each sliding face the reaction is tilted by the angle of friction phi from the normal. A screw jack works on the same idea."
+      ],
+      "example": "Given: a 50 kg block on a plane inclined at 30 deg.\n  mu = 0.3, g = 9.81 m/s^2.\nFind: (a) will it slide by itself? (b) force P parallel\nto the plane to move it up, (c) force to just hold it.\n\nW = m g = 50 x 9.81 = 490.5 N\nN = W cos 30 = 490.5 x 0.8660 = 424.79 N\nDown-slope pull = W sin 30 = 245.25 N\nLimiting friction = mu N = 0.3 x 424.79 = 127.44 N\n\n(a) 245.25 N > 127.44 N, so it slides.\n    Also angle of repose = atan(0.3) = 16.70 deg,\n    which is less than 30 deg.\n(b) Moving up, friction acts down the slope:\n    P = 245.25 + 127.44 = 372.69 N\n(c) Holding, friction acts up the slope:\n    P = 245.25 - 127.44 = 117.81 N\n\nAnswer: slides; P up = 372.7 N; P hold = 117.8 N.",
+      "practice": "A flat belt wraps 180 deg (pi rad) around a pulley with mu = 0.25. The slack-side tension is 500 N. Find the largest tight-side tension before the belt slips. [T1 = 500 x e^(0.25 x pi) = 1096.6 N]",
+      "quiz": [
+        {
+          "q": "A block of weight 200 N rests on a level floor with mu_s = 0.4. A horizontal push of 60 N is applied. What is the friction force?",
+          "options": [
+            "60 N",
+            "80 N",
+            "200 N",
+            "24 N"
+          ],
+          "answer": 0,
+          "why": "Limiting friction is 0.4 x 200 = 80 N. The push of 60 N is below it, so the block stays at rest and friction equals the push, 60 N."
+        },
+        {
+          "q": "The coefficient of friction between a body and a plane is 0.577. What is the angle of repose?",
+          "options": [
+            "About 45 deg",
+            "About 60 deg",
+            "About 30 deg",
+            "About 15 deg"
+          ],
+          "answer": 2,
+          "why": "Angle of repose = angle of friction = atan(mu) = atan(0.577) = 30 deg."
+        },
+        {
+          "q": "According to the laws of dry friction, limiting friction between two given surfaces does NOT depend on:",
+          "options": [
+            "The area of contact",
+            "The normal reaction",
+            "The nature (roughness) of the surfaces",
+            "The materials in contact"
+          ],
+          "answer": 0,
+          "why": "Limiting friction = mu x N. It depends on the normal reaction and on the surfaces (through mu), not on the apparent area of contact."
+        }
+      ]
+    },
+    {
+      "id": "mech-04",
+      "level": "Basic",
+      "title": "Centroid, Centre of Gravity and Moment of Inertia",
+      "intro": "Beam strength and stiffness depend on the shape of the cross-section. This lesson teaches how to locate the centroid of a section and calculate its area moment of inertia using standard formulas and the parallel axis theorem.",
+      "points": [
+        "Centre of gravity (CG) is the point where the whole weight of a body can be taken to act. Centroid is the geometric centre of an area or volume. For a uniform body they are the same point. A symmetric shape has its centroid on the axis of symmetry.",
+        "Centroids of common shapes: rectangle at half its width and half its depth; triangle at h/3 from the base; circle at its centre; semicircle at 4r / (3 pi) from the diameter (about 0.424 r).",
+        "Centroid of a composite area: split it into simple parts, then y_bar = Sum (A x y) / Sum A, where A is the area of each part and y the distance of its own centroid from a reference line. A hole is taken as a negative area.",
+        "Area moment of inertia I (second moment of area) measures how far the area is spread from an axis. Unit: mm^4 or m^4. Larger I means less bending stress and less deflection. Do not confuse it with mass moment of inertia (kg m^2).",
+        "Formulas about the centroidal axis: rectangle I = b d^3 / 12 (b = width, d = depth, axis parallel to b); triangle I = b h^3 / 36; circle I = pi d^4 / 64. About the base: rectangle b d^3 / 3, triangle b h^3 / 12.",
+        "Parallel axis theorem: I = I_G + A h^2. I_G is the moment of inertia about the centroidal axis, A the area, h the distance between the centroidal axis and a parallel axis. It is used for every built-up section.",
+        "Perpendicular axis theorem: Izz = Ixx + Iyy, so the polar moment of inertia of a circle is J = pi d^4 / 32. Radius of gyration k = sqrt(I / A), in mm; it is used in column design."
+      ],
+      "example": "A) Rectangle 60 mm wide x 120 mm deep. I about its base?\n  I_G = b d^3 / 12 = 60 x 120^3 / 12 = 8,640,000 mm^4\n  A = 7200 mm^2, h = 60 mm (centroid to base)\n  I_base = I_G + A h^2 = 8,640,000 + 7200 x 60^2\n         = 34,560,000 mm^4  (same as b d^3 / 3)\n\nB) T-section: flange 100 x 20 mm on top, web 20 x 100 mm\n   below it. Total depth 120 mm. Measure y from the bottom.\n  Web:    A1 = 2000 mm^2, y1 = 50 mm\n  Flange: A2 = 2000 mm^2, y2 = 110 mm\n  y_bar = (2000 x 50 + 2000 x 110) / 4000 = 80 mm\n  I about the horizontal centroidal axis:\n  Web:    20 x 100^3 / 12 + 2000 x 30^2\n          = 1,666,667 + 1,800,000 = 3,466,667\n  Flange: 100 x 20^3 / 12 + 2000 x 30^2\n          = 66,667 + 1,800,000 = 1,866,667\n  I = 3,466,667 + 1,866,667 = 5,333,333 mm^4\n\nAnswer: y_bar = 80 mm from bottom, I = 5.333 x 10^6 mm^4\n(rounded to the nearest mm^4).",
+      "practice": "Find the moment of inertia of a solid circular section of diameter 100 mm about its diameter, and its polar moment of inertia. [I = pi d^4 / 64 = 4.909 x 10^6 mm^4; J = 9.817 x 10^6 mm^4]",
+      "quiz": [
+        {
+          "q": "How far is the centroid of a triangle of height h from its base?",
+          "options": [
+            "h / 2",
+            "2 h / 3",
+            "h / 3",
+            "h / 4"
+          ],
+          "answer": 2,
+          "why": "The centroid of a triangle lies at one-third of the height from the base (and two-thirds from the apex)."
+        },
+        {
+          "q": "A rectangle is 40 mm wide and 60 mm deep. What is its moment of inertia about the horizontal centroidal axis?",
+          "options": [
+            "320,000 mm^4",
+            "720,000 mm^4",
+            "2,880,000 mm^4",
+            "24,000 mm^4"
+          ],
+          "answer": 1,
+          "why": "I = b d^3 / 12 = 40 x 60^3 / 12 = 720,000 mm^4. The depth, not the width, is cubed."
+        },
+        {
+          "q": "The parallel axis theorem is written as:",
+          "options": [
+            "I = I_G - A h^2",
+            "I = I_G + A h",
+            "Izz = Ixx + Iyy",
+            "I = I_G + A h^2"
+          ],
+          "answer": 3,
+          "why": "Moment of inertia about any axis = that about the parallel centroidal axis plus area times the square of the distance between the axes. Izz = Ixx + Iyy is the perpendicular axis theorem."
+        }
+      ]
+    },
+    {
+      "id": "mech-05",
+      "level": "Basic",
+      "title": "Kinematics: Linear, Angular and Projectile Motion",
+      "intro": "Kinematics describes motion without asking what causes it. This lesson gives the equations of linear and angular motion, the link between them, simple projectile motion and relative velocity, all common in written tests.",
+      "points": [
+        "Displacement s (m) is change of position, velocity v (m/s) is rate of change of displacement, acceleration a (m/s^2) is rate of change of velocity. To convert speed: 1 km/h = 1/3.6 m/s, so 72 km/h = 20 m/s.",
+        "Equations for constant acceleration: v = u + a t; s = u t + (1/2) a t^2; v^2 = u^2 + 2 a s. Here u is initial velocity, v final velocity, t time in seconds. For free fall use a = g = 9.81 m/s^2.",
+        "Angular motion uses the same pattern: omega = omega0 + alpha t; theta = omega0 t + (1/2) alpha t^2; omega^2 = omega0^2 + 2 alpha theta. theta is angle in radians, omega angular velocity in rad/s, alpha angular acceleration in rad/s^2. For a speed of N rpm, omega = 2 pi N / 60.",
+        "Link between linear and angular motion at radius r: v = r omega, tangential acceleration a_t = r alpha, and centripetal (normal) acceleration a_n = v^2 / r = r omega^2, pointing to the centre.",
+        "Projectile launched at speed u and angle theta above the horizontal (no air resistance): horizontal velocity u cos theta stays constant, vertical velocity changes by g. Time of flight T = 2 u sin theta / g, maximum height H = u^2 sin^2 theta / (2 g), range R = u^2 sin(2 theta) / g. Range is maximum at 45 deg.",
+        "Relative velocity of A with respect to B: v_AB = v_A - v_B (vector subtraction). On a straight line, bodies moving the same way subtract speeds; bodies moving in opposite directions add speeds.",
+        "Motion graphs: the slope of a displacement-time graph is velocity, the slope of a velocity-time graph is acceleration, and the area under a velocity-time graph is displacement."
+      ],
+      "example": "A) A car starts from rest with a = 2 m/s^2 for 10 s.\n  v = u + a t = 0 + 2 x 10 = 20 m/s (72 km/h)\n  s = u t + (1/2) a t^2 = 0 + 0.5 x 2 x 10^2 = 100 m\n\nB) A ball is thrown at u = 40 m/s, 30 deg above level\n   ground. Find time of flight, max height and range.\n  u sin theta = 40 x 0.5 = 20 m/s\n  T = 2 u sin theta / g = 2 x 20 / 9.81 = 4.08 s\n  H = (u sin theta)^2 / (2 g) = 400 / 19.62 = 20.39 m\n  R = u^2 sin(2 theta) / g = 1600 x sin 60 / 9.81\n    = 1600 x 0.8660 / 9.81 = 141.25 m\n\nAnswer: T = 4.08 s, H = 20.39 m, R = 141.25 m\n(rounded to 2 decimals).",
+      "practice": "A flywheel speeds up uniformly from 300 rpm to 600 rpm in 10 s. Find the angular acceleration and the number of revolutions made in this time. [alpha = 3.142 rad/s^2; 75 revolutions]",
+      "quiz": [
+        {
+          "q": "A car moving at 72 km/h is braked uniformly and stops in 50 m. What is its deceleration?",
+          "options": [
+            "2 m/s^2",
+            "8 m/s^2",
+            "4 m/s^2",
+            "51.8 m/s^2"
+          ],
+          "answer": 2,
+          "why": "u = 72 / 3.6 = 20 m/s. From v^2 = u^2 + 2 a s: 0 = 400 + 2 a (50), so a = -4 m/s^2."
+        },
+        {
+          "q": "For a given launch speed on level ground with no air resistance, the range of a projectile is maximum at a launch angle of:",
+          "options": [
+            "45 deg",
+            "30 deg",
+            "60 deg",
+            "90 deg"
+          ],
+          "answer": 0,
+          "why": "R = u^2 sin(2 theta) / g is largest when sin(2 theta) = 1, that is 2 theta = 90 deg, theta = 45 deg."
+        },
+        {
+          "q": "Two trains run on parallel tracks in opposite directions at 60 km/h and 40 km/h. What is the speed of one relative to the other?",
+          "options": [
+            "20 km/h",
+            "50 km/h",
+            "2400 km/h",
+            "100 km/h"
+          ],
+          "answer": 3,
+          "why": "For opposite directions the relative speed is the sum: 60 + 40 = 100 km/h. They would subtract (20 km/h) only if moving the same way."
+        }
+      ]
+    },
+    {
+      "id": "mech-06",
+      "level": "Basic",
+      "title": "Kinetics: Newton's Laws, Work, Energy and Power",
+      "intro": "Kinetics links forces to the motion they cause. This lesson covers Newton's laws, the work-energy principle, impulse and momentum, and power, with the formulas used every day for engines, motors, hoists and brakes.",
+      "points": [
+        "Newton's laws: (1) a body stays at rest or in uniform motion unless a net force acts on it (inertia); (2) net force F = m a, with F in N, m in kg, a in m/s^2; (3) every action has an equal and opposite reaction, acting on the other body.",
+        "D'Alembert's principle: add an imaginary inertia force (- m a) to the real forces and the moving body can be treated as if it were in equilibrium. For rotation, torque T = I alpha, where I is the mass moment of inertia in kg m^2.",
+        "Work W = F x s x cos theta, in joules, where theta is the angle between force and displacement. Kinetic energy KE = (1/2) m v^2. Potential energy PE = m g h. Rotating body: KE = (1/2) I omega^2.",
+        "Work-energy principle: net work done on a body equals its change in kinetic energy. It is the fastest way to solve problems that give distance instead of time. If only gravity does work, KE + PE stays constant.",
+        "Impulse = F x t (N s) = change in momentum = m (v - u). When no external force acts, total momentum is conserved: m1 u1 + m2 u2 = m1 v1 + m2 v2. Coefficient of restitution e = relative speed of separation / relative speed of approach; e = 1 perfectly elastic, e = 0 perfectly plastic (bodies stick).",
+        "Power is the rate of doing work: P = W / t = F x v, in watts. For a rotating shaft P = T x omega = 2 pi N T / 60, with torque T in N m and speed N in rpm. 1 kW = 1000 W; 1 horsepower (hp) = 746 W (metric hp = 735.5 W).",
+        "Efficiency = useful output / input, always less than 1 for a real machine because of friction and other losses. Motor input power = output power / efficiency."
+      ],
+      "example": "A) A 1200 kg car moving at 54 km/h is braked to rest in\n   30 m. Find the braking force and the stopping time.\n  u = 54 / 3.6 = 15 m/s\n  KE = (1/2) m u^2 = 0.5 x 1200 x 15^2 = 135000 J\n  Work-energy: F x s = KE\n  F = 135000 / 30 = 4500 N\n  a = F / m = 4500 / 1200 = 3.75 m/s^2 (deceleration)\n  t = u / a = 15 / 3.75 = 4 s\n  Check by impulse: F t = 4500 x 4 = 18000 N s\n                    m u = 1200 x 15 = 18000 kg m/s. OK\n\nB) An engine gives 150 N m torque at 3000 rpm. Power?\n  P = 2 pi N T / 60 = 2 x pi x 3000 x 150 / 60\n    = 47124 W = 47.12 kW\n\nAnswer: F = 4.5 kN, t = 4 s; P = 47.12 kW.",
+      "practice": "A 2 kg block is dropped from rest from a height of 5 m. Ignoring air resistance, find its speed and kinetic energy just before it hits the ground. [v = sqrt(2 g h) = 9.90 m/s; KE = m g h = 98.1 J]",
+      "quiz": [
+        {
+          "q": "A net force of 50 N acts on a 10 kg body. What is its acceleration?",
+          "options": [
+            "500 m/s^2",
+            "5 m/s^2",
+            "0.2 m/s^2",
+            "49.05 m/s^2"
+          ],
+          "answer": 1,
+          "why": "From Newton's second law, a = F / m = 50 / 10 = 5 m/s^2."
+        },
+        {
+          "q": "A 2 kg trolley moving at 6 m/s hits a 4 kg trolley at rest and they move on together. What is their common speed?",
+          "options": [
+            "3 m/s",
+            "2 m/s",
+            "6 m/s",
+            "1.5 m/s"
+          ],
+          "answer": 1,
+          "why": "Momentum is conserved: 2 x 6 + 4 x 0 = (2 + 4) v, so v = 12 / 6 = 2 m/s."
+        },
+        {
+          "q": "What power is needed to lift a 500 kg load at a steady speed of 2 m/s (ignore losses)?",
+          "options": [
+            "1.00 kW",
+            "4.91 kW",
+            "2.45 kW",
+            "9.81 kW"
+          ],
+          "answer": 3,
+          "why": "P = F v = m g v = 500 x 9.81 x 2 = 9810 W = 9.81 kW."
+        }
+      ]
+    },
+    {
+      "id": "mech-07",
+      "level": "Basic",
+      "title": "Engineering Materials and Heat Treatment",
+      "intro": "Choosing the right material and heat treatment is a daily job in design, production and quality. This lesson covers the main metals, steels and cast irons by carbon content, mechanical properties, heat treatment and the tensile test of mild steel.",
+      "points": [
+        "Ferrous metals contain iron: steels and cast irons. Non-ferrous metals do not: aluminium (light, resists corrosion), copper (best common conductor), brass (copper + zinc), bronze (copper + tin). Other groups are polymers, ceramics and composites.",
+        "Plain carbon steels by carbon content: low carbon or mild steel up to about 0.25 percent (ductile, weldable; sheets, structures), medium carbon 0.25 to 0.6 percent (shafts, gears, axles), high carbon 0.6 to about 1.5 percent (springs, cutting tools). Stainless steel has at least about 10.5 percent chromium.",
+        "Cast iron has more than about 2 percent carbon (usually 2.5 to 4). Grey cast iron has graphite flakes: strong in compression, damps vibration, used for machine beds. White cast iron is very hard and brittle. Spheroidal graphite (SG, nodular or ductile) iron has graphite as balls and is tough: crankshafts, pipes.",
+        "Mechanical properties: strength (resists load), hardness (resists indentation and wear), ductility (can be drawn into wire), malleability (can be beaten into sheet), toughness (energy absorbed before fracture), brittleness (breaks with little deformation), fatigue (failure under repeated load below yield), creep (slow strain under steady load at high temperature).",
+        "Heat treatment of steel. Annealing: heat, soak, cool slowly in the furnace; gives a soft, ductile, stress-free steel. Normalising: cool in still air; refines the grain, a little harder than annealed. Hardening: heat and quench in water or oil; forms hard, brittle martensite. Tempering: reheat hardened steel below 727 deg C to cut brittleness and add toughness.",
+        "Case hardening gives a hard, wear-resistant skin on a tough core, as needed for gears and camshafts. Methods: carburising (adds carbon), nitriding (adds nitrogen), cyaniding, and induction or flame hardening.",
+        "Stress-strain curve of mild steel in tension: straight line up to the proportional limit (Hooke's law), elastic limit, upper and lower yield points, strain hardening up to the ultimate tensile strength (UTS), then necking and fracture. Typical values: yield about 250 MPa, UTS about 410 MPa, E = 200 GPa."
+      ],
+      "example": "Tensile test on a mild steel specimen.\nGiven: diameter 10 mm, gauge length 50 mm,\n  load at yield = 20 kN, maximum load = 34 kN,\n  final gauge length = 62 mm, neck diameter = 6.5 mm.\nFind: yield strength, UTS, percent elongation and\npercent reduction in area.\n\nArea A = pi d^2 / 4 = pi x 10^2 / 4 = 78.54 mm^2\nYield strength = 20000 / 78.54 = 254.6 MPa\nUTS = 34000 / 78.54 = 432.9 MPa\nElongation = (62 - 50) / 50 x 100 = 24 percent\nReduction in area = (1 - (6.5 / 10)^2) x 100\n                  = (1 - 0.4225) x 100 = 57.75 percent\n\nAnswer: yield 254.6 MPa, UTS 432.9 MPa,\nelongation 24 percent, reduction in area 57.75 percent.\nHigh elongation and reduction in area show a ductile\nmaterial. (1 N/mm^2 = 1 MPa; values to 1 or 2 decimals.)",
+      "practice": "A steel bar of 16 mm diameter breaks in a tensile test after reaching a maximum load of 90 kN. Find its ultimate tensile strength. [A = 201.06 mm^2; UTS = 447.6 MPa]",
+      "quiz": [
+        {
+          "q": "Brass is mainly an alloy of:",
+          "options": [
+            "Copper and zinc",
+            "Copper and tin",
+            "Iron and carbon",
+            "Aluminium and copper"
+          ],
+          "answer": 0,
+          "why": "Brass = copper + zinc. Copper + tin is bronze, iron + carbon is steel or cast iron."
+        },
+        {
+          "q": "Why is steel tempered after hardening?",
+          "options": [
+            "To add carbon to the surface",
+            "To make it as hard as possible",
+            "To reduce brittleness and internal stress and improve toughness",
+            "To melt and recast the surface layer"
+          ],
+          "answer": 2,
+          "why": "Quenched martensite is hard but brittle. Reheating below 727 deg C (tempering) gives up a little hardness for much better toughness."
+        },
+        {
+          "q": "A specimen with a gauge length of 50 mm measures 60 mm after fracture. What is the percent elongation?",
+          "options": [
+            "20 percent",
+            "10 percent",
+            "16.7 percent",
+            "120 percent"
+          ],
+          "answer": 0,
+          "why": "Elongation = (60 - 50) / 50 x 100 = 20 percent. It is based on the original gauge length."
+        }
+      ]
+    },
+    {
+      "id": "mech-08",
+      "level": "Intermediate",
+      "title": "Strength of Materials 1: Stress, Strain and Elastic Constants",
+      "intro": "Strength of materials tells you whether a part will break or deform too much under load. This lesson covers stress, strain, Hooke's law, the elastic constants and their relations, factor of safety and thermal stress.",
+      "points": [
+        "Stress is the internal resisting force per unit area: sigma = P / A. P is the load in N, A the cross-section area in mm^2, sigma in N/mm^2 = MPa. Normal stress is tensile or compressive; shear stress tau = shear force / area acts along the surface.",
+        "Strain is deformation per unit original size and has no unit. Longitudinal strain = dL / L. Hooke's law: within the elastic limit, stress is proportional to strain, sigma = E x strain. E is Young's modulus (about 200 GPa for steel, 70 GPa for aluminium).",
+        "Change in length of a uniform bar under axial load: dL = P L / (A E). Use consistent units: P in N, L in mm, A in mm^2, E in N/mm^2 give dL in mm. The product A E is called axial rigidity.",
+        "Poisson's ratio nu = lateral strain / longitudinal strain (about 0.3 for steel). A bar pulled in tension gets longer and thinner. Shear modulus G = shear stress / shear strain. Bulk modulus K = pressure / volumetric strain.",
+        "Relations between the elastic constants: E = 2 G (1 + nu), E = 3 K (1 - 2 nu), and E = 9 K G / (3 K + G). If any two constants are known the others can be found.",
+        "Factor of safety (FOS) = failure stress / working (allowable) stress. For ductile materials failure stress is the yield strength, for brittle materials the ultimate strength. FOS covers uncertain loads, material defects and stress concentration.",
+        "Thermal stress: a free bar heated by dT expands by dL = alpha x dT x L with no stress. If expansion is fully prevented, stress = E x alpha x dT (compressive on heating). alpha is the coefficient of linear expansion, about 12 x 10^-6 per deg C for steel."
+      ],
+      "example": "Given: steel bar, diameter 20 mm, length 2 m, axial pull\n  50 kN. E = 200 GPa, nu = 0.3, yield strength 250 MPa.\nFind: stress, strain, elongation, change in diameter, FOS.\n\nA = pi x 20^2 / 4 = 314.16 mm^2\nsigma = P / A = 50000 / 314.16 = 159.15 MPa\nstrain = sigma / E = 159.15 / 200000 = 7.958 x 10^-4\ndL = strain x L = 7.958 x 10^-4 x 2000 = 1.592 mm\nlateral strain = 0.3 x 7.958 x 10^-4 = 2.387 x 10^-4\nchange in diameter = 2.387 x 10^-4 x 20\n                   = 0.00477 mm (decrease)\nFOS on yield = 250 / 159.15 = 1.57\n\nThermal part: the same bar is fixed between rigid walls\nand heated by 40 deg C. alpha = 12 x 10^-6 per deg C.\nsigma = E alpha dT = 200000 x 12 x 10^-6 x 40 = 96 MPa\n(compressive). Force on walls = 96 x 314.16 = 30.16 kN\n\nAnswer: 159.15 MPa, dL = 1.592 mm, FOS = 1.57;\nthermal stress 96 MPa compressive.",
+      "practice": "A material has E = 200 GPa and Poisson's ratio 0.25. Find the shear modulus G and the bulk modulus K. [G = E / (2 (1 + nu)) = 80 GPa; K = E / (3 (1 - 2 nu)) = 133.3 GPa]",
+      "quiz": [
+        {
+          "q": "A square bar of 25 mm x 25 mm carries an axial pull of 100 kN. What is the tensile stress?",
+          "options": [
+            "4 MPa",
+            "250 MPa",
+            "160 MPa",
+            "62.5 MPa"
+          ],
+          "answer": 2,
+          "why": "sigma = P / A = 100000 N / (25 x 25 mm^2) = 100000 / 625 = 160 N/mm^2 = 160 MPa."
+        },
+        {
+          "q": "Which relation between Young's modulus E, shear modulus G and Poisson's ratio nu is correct?",
+          "options": [
+            "E = 3 G (1 - 2 nu)",
+            "E = 2 G (1 + nu)",
+            "E = G (1 + 2 nu)",
+            "E = 2 G (1 - nu)"
+          ],
+          "answer": 1,
+          "why": "The standard relation is E = 2 G (1 + nu). The form with 3 and (1 - 2 nu) uses the bulk modulus K, not G."
+        },
+        {
+          "q": "A steel bar that is completely free to expand is heated uniformly by 50 deg C. What thermal stress is set up in it?",
+          "options": [
+            "120 MPa compressive",
+            "120 MPa tensile",
+            "60 MPa compressive",
+            "Zero"
+          ],
+          "answer": 3,
+          "why": "Thermal stress appears only when expansion or contraction is prevented. A free bar simply gets longer, with no stress."
+        }
+      ]
+    },
+    {
+      "id": "mech-09",
+      "level": "Intermediate",
+      "title": "Strength of Materials 2: Beams, Bending and Torsion",
+      "intro": "Beams and shafts are the most common machine and structural members. This lesson covers shear force and bending moment for standard beams, the bending equation, the torsion equation and the sizing of a beam and a shaft.",
+      "points": [
+        "Shear force (SF) at a section is the sum of the vertical forces on one side of it. Bending moment (BM) is the sum of the moments of those forces about the section. Sagging (beam bends like a cup) is taken as positive. Plotted along the beam they give the SF and BM diagrams.",
+        "Useful rules: dM/dx = V (the slope of the BM diagram is the shear force), so the bending moment is maximum where the shear force is zero or changes sign. A point load gives a step in the SF diagram; a uniformly distributed load (UDL) gives a sloping SF line and a parabolic BM curve.",
+        "Maximum BM for standard cases (W = point load, w = UDL per metre, L = span): simply supported with central load W L / 4; simply supported with full UDL w L^2 / 8; cantilever with end load W L; cantilever with full UDL w L^2 / 2. For a cantilever the maximum is at the fixed end.",
+        "Bending equation: M / I = sigma / y = E / R. M is bending moment (N mm), I the moment of inertia about the neutral axis (mm^4), sigma the bending stress (MPa) at distance y (mm) from the neutral axis, R the radius of curvature. Stress is zero at the neutral axis and maximum at the outer fibre.",
+        "Section modulus Z = I / y_max, so sigma_max = M / Z. Rectangle Z = b d^2 / 6; solid circle Z = pi d^3 / 32. Depth matters most, which is why beams are placed with the deeper side vertical and why I-sections are used.",
+        "Torsion equation: T / J = tau / r = G theta / L. T is torque (N mm), J the polar moment of inertia (pi d^4 / 32 for a solid shaft), tau the shear stress at radius r, G the shear modulus, theta the angle of twist in radians over length L. For a solid shaft tau_max = 16 T / (pi d^3).",
+        "Shaft power: P = 2 pi N T / 60 (P in W, N in rpm, T in N m). Maximum deflections: simply supported with central load W L^3 / (48 E I); simply supported with UDL 5 w L^4 / (384 E I); cantilever with end load W L^3 / (3 E I)."
+      ],
+      "example": "A) Beam: simply supported, span 4 m, UDL 10 kN/m over the\n   whole span. Section 100 mm wide x 200 mm deep.\n  Reactions RA = RB = 10 x 4 / 2 = 20 kN\n  SF: +20 kN at A, falls in a straight line to -20 kN\n      at B, zero at mid-span (2 m).\n  M_max = w L^2 / 8 = 10 x 4^2 / 8 = 20 kN m at mid-span\n  Z = b d^2 / 6 = 100 x 200^2 / 6 = 666667 mm^3\n  sigma_max = M / Z = 20 x 10^6 / 666667 = 30 MPa\n  (tension at the bottom, compression at the top)\n\nB) Shaft: solid, transmits 30 kW at 300 rpm.\n   Allowable shear stress 60 MPa. Find the diameter.\n  T = 60 P / (2 pi N) = 60 x 30000 / (2 pi x 300)\n    = 954.93 N m = 954930 N mm\n  d^3 = 16 T / (pi tau) = 16 x 954930 / (pi x 60)\n      = 81057 mm^3\n  d = 43.28 mm, so choose a standard 45 mm shaft.\n\nAnswer: beam stress 30 MPa; shaft diameter 43.3 mm\n(use 45 mm).",
+      "practice": "A cantilever 2 m long carries a 5 kN load at its free end. The section is a solid circle of 80 mm diameter. Find the maximum bending stress. [M = 10 kN m; Z = pi d^3 / 32 = 50265 mm^3; sigma = 198.9 MPa]",
+      "quiz": [
+        {
+          "q": "A simply supported beam of span 6 m carries a point load of 40 kN at mid-span. What is the maximum bending moment?",
+          "options": [
+            "240 kN m",
+            "120 kN m",
+            "60 kN m",
+            "180 kN m"
+          ],
+          "answer": 2,
+          "why": "For a central point load M_max = W L / 4 = 40 x 6 / 4 = 60 kN m, under the load."
+        },
+        {
+          "q": "In a beam under pure bending, where is the bending stress zero?",
+          "options": [
+            "At the neutral axis",
+            "At the top fibre",
+            "At the bottom fibre",
+            "At the supports only"
+          ],
+          "answer": 0,
+          "why": "From sigma = M y / I, stress is proportional to the distance y from the neutral axis, so it is zero there and maximum at the outer fibres."
+        },
+        {
+          "q": "The diameter of a solid shaft is doubled. For the same allowable shear stress, the torque it can carry becomes:",
+          "options": [
+            "2 times",
+            "4 times",
+            "16 times",
+            "8 times"
+          ],
+          "answer": 3,
+          "why": "T = tau x pi d^3 / 16, so torque capacity varies with d^3. Doubling d gives 2^3 = 8 times."
+        }
+      ]
+    },
+    {
+      "id": "mech-10",
+      "level": "Intermediate",
+      "title": "Thermodynamics 1: First Law and Ideal Gas Processes",
+      "intro": "Thermodynamics is the base of engines, boilers, compressors and refrigeration. This lesson covers systems and properties, the zeroth and first laws, work and heat, the steady-flow energy equation and the ideal gas processes.",
+      "points": [
+        "A system is the matter under study; everything else is the surroundings. Closed system: energy crosses the boundary but mass does not (gas in a piston-cylinder). Open system: both cross (turbine, pump, nozzle). Isolated system: neither crosses.",
+        "A property describes the state of a system. Intensive properties do not depend on mass (pressure, temperature, density); extensive properties do (volume, energy, entropy). Zeroth law: if two bodies are each in thermal equilibrium with a third, they are in equilibrium with each other. It is the basis of temperature measurement.",
+        "First law (energy conservation) for a closed system: Q - W = dU. Q is heat added to the system, W is work done by the system, dU the change in internal energy, all in kJ. Over a complete cycle, net heat = net work. Heat and work are path functions; internal energy is a property.",
+        "Ideal gas: p V = m R T, with p in kPa, V in m^3, m in kg, T in kelvin (K = deg C + 273). For air R = 0.287 kJ/kg K, cp = 1.005 kJ/kg K, cv = 0.718 kJ/kg K, gamma = cp / cv = 1.4, and cp - cv = R. dU = m cv dT and dH = m cp dT.",
+        "Processes and work (W = integral of p dV). Constant volume: W = 0, Q = m cv dT. Constant pressure: W = p (V2 - V1), Q = m cp dT. Isothermal (constant T): W = Q = p1 V1 ln(V2 / V1). Reversible adiabatic (Q = 0): p V^gamma = constant, W = (p1 V1 - p2 V2) / (gamma - 1). Polytropic: p V^n = constant.",
+        "For a reversible adiabatic process T2 / T1 = (p2 / p1)^((gamma - 1) / gamma) = (V1 / V2)^(gamma - 1). Compressing a gas raises its temperature; expanding it cools it.",
+        "Steady-flow energy equation (SFEE) per kg for an open system: q - w = (h2 - h1) + (V2^2 - V1^2) / 2 + g (z2 - z1). h is specific enthalpy (h = u + p v). Turbine: w = h1 - h2. Nozzle: V2 = sqrt(2 (h1 - h2)) with h in J/kg. Throttling valve: h1 = h2."
+      ],
+      "example": "Given: 1 kg of air at 100 kPa and 300 K.\nR = 0.287, cp = 1.005, cv = 0.718 kJ/kg K, gamma = 1.4.\n\nA) Heated at constant pressure to 450 K. Find W, Q, dU.\n  V1 = m R T1 / p = 1 x 0.287 x 300 / 100 = 0.861 m^3\n  V2 = V1 x T2 / T1 = 0.861 x 450 / 300 = 1.2915 m^3\n  W = p (V2 - V1) = 100 x 0.4305 = 43.05 kJ\n  Q = m cp dT = 1 x 1.005 x 150 = 150.75 kJ\n  dU = m cv dT = 1 x 0.718 x 150 = 107.7 kJ\n  Check: Q - W = 150.75 - 43.05 = 107.7 kJ = dU. OK\n\nB) Instead, compressed reversibly and adiabatically from\n   100 kPa, 300 K to 800 kPa. Find T2 and the work.\n  T2 = 300 x 8^(0.4 / 1.4) = 300 x 1.8114 = 543.4 K\n  W = m R (T1 - T2) / (gamma - 1)\n    = 0.287 x (300 - 543.4) / 0.4 = -174.7 kJ\n  The minus sign means work is done on the air.\n\nAnswer: A) W = 43.05 kJ, Q = 150.75 kJ, dU = 107.7 kJ.\nB) T2 = 543.4 K, work input = 174.7 kJ.",
+      "practice": "0.2 m^3 of air at 500 kPa expands isothermally to 1.0 m^3. Find the work done and the heat supplied. [W = p1 V1 ln(V2 / V1) = 500 x 0.2 x ln 5 = 160.9 kJ; Q = 160.9 kJ because dU = 0]",
+      "quiz": [
+        {
+          "q": "A closed system receives 80 kJ of heat and does 30 kJ of work. What is the change in its internal energy?",
+          "options": [
+            "+110 kJ",
+            "+50 kJ",
+            "-50 kJ",
+            "+30 kJ"
+          ],
+          "answer": 1,
+          "why": "First law: dU = Q - W = 80 - 30 = +50 kJ. Internal energy rises by 50 kJ."
+        },
+        {
+          "q": "Which property stays constant in a throttling process (flow through a partly open valve)?",
+          "options": [
+            "Pressure",
+            "Enthalpy",
+            "Entropy",
+            "Temperature for every fluid"
+          ],
+          "answer": 1,
+          "why": "With no work, no heat transfer and small velocity change, the SFEE gives h1 = h2. Pressure drops and entropy rises."
+        },
+        {
+          "q": "Which of these is an intensive property?",
+          "options": [
+            "Volume",
+            "Total internal energy",
+            "Mass",
+            "Pressure"
+          ],
+          "answer": 3,
+          "why": "Intensive properties do not depend on the amount of matter. Pressure is the same for half the system; volume, energy and mass are halved."
+        }
+      ]
+    },
+    {
+      "id": "mech-11",
+      "level": "Intermediate",
+      "title": "Thermodynamics 2: Second Law, Cycles and Refrigeration",
+      "intro": "The second law sets the limit on how much heat can become work. This lesson covers its statements, the Carnot cycle, entropy, the Otto and Diesel cycles, the Rankine cycle and the vapour-compression refrigeration cycle with COP.",
+      "points": [
+        "Second law. Kelvin-Planck statement: no engine working in a cycle can convert all the heat it takes from one reservoir into work; some heat must be rejected. Clausius statement: heat cannot flow by itself from a colder body to a hotter body; work input is needed.",
+        "Heat engine efficiency eta = W_net / Q_in = 1 - Q_out / Q_in. The Carnot cycle (two isothermal and two reversible adiabatic processes) gives the highest possible value between two temperatures: eta = 1 - T_L / T_H, with temperatures in kelvin.",
+        "Entropy S is a property that measures disorder; dS = dQ_rev / T, in kJ/K. In a reversible adiabatic (isentropic) process entropy stays constant. The entropy of an isolated system never decreases; friction and heat transfer across a temperature difference increase it.",
+        "Otto cycle (petrol, spark-ignition engine; heat added at constant volume): eta = 1 - 1 / r^(gamma - 1), where r is the compression ratio V1 / V2. Typical r is 8 to 12, limited by knocking.",
+        "Diesel cycle (compression-ignition; heat added at constant pressure): eta = 1 - (1 / r^(gamma - 1)) x (rc^gamma - 1) / (gamma (rc - 1)), where rc is the cut-off ratio. For the same r Otto is more efficient, but diesel engines run at r of 16 to 22, so in practice they are more efficient.",
+        "Rankine cycle (steam power plant): pump, boiler, turbine, condenser. eta = (W_turbine - W_pump) / Q_boiler. Superheating, reheating and feed-water heating (regeneration) raise the efficiency.",
+        "Vapour-compression refrigeration: compressor, condenser, expansion valve (throttling), evaporator. Coefficient of performance COP = refrigerating effect / work = (h1 - h4) / (h2 - h1). Carnot COP = T_L / (T_H - T_L). Heat pump COP = refrigerator COP + 1. One tonne of refrigeration (TR) = 3.517 kW."
+      ],
+      "example": "Air-standard efficiencies, gamma = 1.4.\n\nA) Otto cycle, compression ratio r = 8.\n  r^(gamma - 1) = 8^0.4 = 2.2974\n  eta = 1 - 1 / 2.2974 = 0.5647 = 56.47 percent\n\nB) Diesel cycle, r = 18, cut-off ratio rc = 2.\n  r^(gamma - 1) = 18^0.4 = 3.1777\n  rc^gamma = 2^1.4 = 2.6390\n  factor = (2.6390 - 1) / (1.4 x (2 - 1)) = 1.1707\n  eta = 1 - 1.1707 / 3.1777 = 0.6316 = 63.16 percent\n\nC) Carnot engine between 1227 deg C and 27 deg C.\n  T_H = 1500 K, T_L = 300 K\n  eta = 1 - 300 / 1500 = 80.0 percent\n\nAnswer: Otto 56.5 percent, Diesel 63.2 percent,\nCarnot 80.0 percent. Real engines give much less\nbecause of friction, heat loss and incomplete combustion.",
+      "practice": "In a vapour-compression refrigerator the enthalpies are: leaving evaporator h1 = 390 kJ/kg, leaving compressor h2 = 430 kJ/kg, leaving condenser h3 = h4 = 250 kJ/kg. Find the COP. [COP = (390 - 250) / (430 - 390) = 3.5]",
+      "quiz": [
+        {
+          "q": "A Carnot engine works between 400 K and 300 K. What is its efficiency?",
+          "options": [
+            "25 percent",
+            "75 percent",
+            "33 percent",
+            "100 percent"
+          ],
+          "answer": 0,
+          "why": "eta = 1 - T_L / T_H = 1 - 300 / 400 = 0.25 = 25 percent."
+        },
+        {
+          "q": "A machine has a COP of 4 when used as a refrigerator. What is its COP when used as a heat pump between the same temperatures?",
+          "options": [
+            "3",
+            "4",
+            "5",
+            "0.25"
+          ],
+          "answer": 2,
+          "why": "COP of heat pump = COP of refrigerator + 1 = 4 + 1 = 5, because Q_H = Q_L + W."
+        },
+        {
+          "q": "For the SAME compression ratio and heat input, which air-standard cycle has the higher efficiency?",
+          "options": [
+            "Otto cycle",
+            "Diesel cycle",
+            "Both are always equal",
+            "Neither; it depends only on the fuel"
+          ],
+          "answer": 0,
+          "why": "At the same compression ratio Otto efficiency is higher. Diesel engines win in practice only because they can use a much higher compression ratio."
+        }
+      ]
+    },
+    {
+      "id": "mech-12",
+      "level": "Intermediate",
+      "title": "Fluid Mechanics: Pressure, Bernoulli, Pipes and Machines",
+      "intro": "Pumps, pipelines, hydraulics and turbines all run on fluid mechanics. This lesson covers fluid properties, pressure and manometers, continuity, Bernoulli's equation, Reynolds number, pipe losses and the selection of pumps and turbines.",
+      "points": [
+        "Properties: density rho = mass / volume (water 1000 kg/m^3); specific weight = rho g (water 9810 N/m^3); specific gravity = density of fluid / density of water. Viscosity is resistance to flow: Newton's law tau = mu du/dy, with dynamic viscosity mu in Pa s. Kinematic viscosity nu = mu / rho in m^2/s.",
+        "Pressure at depth h in a liquid at rest: p = rho g h (Pa). Pascal's law: pressure applied to a confined fluid acts equally in all directions (hydraulic press, brakes). Absolute pressure = atmospheric + gauge. Standard atmosphere = 101.325 kPa = 760 mm of mercury = 10.33 m of water.",
+        "A manometer measures pressure by the height of a liquid column: pressure difference = rho g h of the manometer liquid. A U-tube with mercury (specific gravity 13.6) is used for larger pressures; a piezometer is a simple open tube.",
+        "Continuity (mass conservation) for an incompressible fluid: Q = A1 V1 = A2 V2. Q is discharge in m^3/s, A the flow area in m^2, V the mean velocity in m/s. Where the pipe narrows, the velocity rises.",
+        "Bernoulli's equation for steady, incompressible, frictionless flow along a streamline: p / (rho g) + V^2 / (2 g) + z = constant. The three terms are pressure head, velocity head and datum head, each in metres. It is used in the venturimeter, orifice meter and pitot tube.",
+        "Reynolds number Re = rho V D / mu (no unit) is the ratio of inertia force to viscous force. In a pipe, flow is laminar below about 2000 and turbulent above about 4000. Darcy-Weisbach head loss: hf = f L V^2 / (2 g D), with f the Darcy friction factor (64 / Re for laminar flow). Some textbooks write 4 f L V^2 / (2 g D) with a smaller f.",
+        "Machines. Centrifugal pump: large flow, low to medium head. Reciprocating pump: small flow, high head. Pelton turbine: impulse type, high head and low flow. Francis: reaction type, medium head. Kaplan: axial-flow reaction type, low head and large flow. Cavitation is the forming and collapse of vapour bubbles where pressure falls below vapour pressure."
+      ],
+      "example": "Given: water flows through a horizontal pipe that narrows\nfrom 200 mm diameter (section 1) to 100 mm (section 2).\n  Q = 0.03 m^3/s, p1 = 200 kPa, rho = 1000 kg/m^3.\nFind: V1, V2 and p2 (ignore losses).\n\nA1 = pi x 0.2^2 / 4 = 0.03142 m^2\nA2 = pi x 0.1^2 / 4 = 0.00785 m^2\nV1 = Q / A1 = 0.03 / 0.03142 = 0.955 m/s\nV2 = Q / A2 = 0.03 / 0.00785 = 3.820 m/s\n\nBernoulli with z1 = z2:\n  p2 = p1 + (rho / 2) (V1^2 - V2^2)\n     = 200000 + 500 x (0.912 - 14.590)\n     = 200000 - 6839 = 193161 Pa = 193.16 kPa\n\nFlow type at section 1 (mu = 0.001 Pa s):\n  Re = 1000 x 0.955 x 0.2 / 0.001 = 190986\n  Re > 4000, so the flow is turbulent.\n\nAnswer: V1 = 0.955 m/s, V2 = 3.820 m/s, p2 = 193.2 kPa.\nVelocity rises 4 times and pressure falls in the throat.",
+      "practice": "Water flows at 2 m/s through a pipe 100 m long and 0.1 m in diameter. The Darcy friction factor is 0.02. Find the head loss due to friction. [hf = f L V^2 / (2 g D) = 0.02 x 100 x 2^2 / (2 x 9.81 x 0.1) = 4.08 m]",
+      "quiz": [
+        {
+          "q": "What is the gauge pressure 10 m below the free surface of water (rho = 1000 kg/m^3, g = 9.81 m/s^2)?",
+          "options": [
+            "9.81 kPa",
+            "981 kPa",
+            "98.1 kPa",
+            "10.0 kPa"
+          ],
+          "answer": 2,
+          "why": "p = rho g h = 1000 x 9.81 x 10 = 98100 Pa = 98.1 kPa."
+        },
+        {
+          "q": "Which turbine is the usual choice for a very high head and a small discharge?",
+          "options": [
+            "Kaplan turbine",
+            "Pelton wheel",
+            "Francis turbine",
+            "Propeller turbine"
+          ],
+          "answer": 1,
+          "why": "The Pelton wheel is an impulse turbine for high head and low flow. Francis suits medium head; Kaplan and propeller turbines suit low head and large flow."
+        },
+        {
+          "q": "Water flows full through a pipe. If the diameter is halved at a section, the mean velocity there becomes:",
+          "options": [
+            "2 times",
+            "Half",
+            "8 times",
+            "4 times"
+          ],
+          "answer": 3,
+          "why": "Q = A V is constant and area varies with d^2. Halving d makes the area one-fourth, so velocity becomes 4 times."
+        }
+      ]
+    },
+    {
+      "id": "mech-13",
+      "level": "Intermediate",
+      "title": "Heat Transfer: Conduction, Convection and Radiation",
+      "intro": "Furnaces, engines, radiators and heat exchangers are sized using heat transfer. This lesson covers the three modes with their laws, thermal resistance, a composite wall problem, and heat exchangers with the log mean temperature difference.",
+      "points": [
+        "Heat flows from high to low temperature in three modes: conduction (through a solid or still fluid by molecular contact), convection (between a surface and a moving fluid) and radiation (by electromagnetic waves; needs no medium).",
+        "Fourier's law of conduction for a plane wall: Q = k A (T1 - T2) / L. Q is heat rate in watts, k thermal conductivity in W/m K, A area in m^2, L thickness in m. Metals have high k (copper about 385, steel about 45); insulators have low k (glass wool about 0.04).",
+        "Thermal resistance idea: Q = dT / R, like current = voltage / resistance. Plane wall R = L / (k A); convection R = 1 / (h A); hollow cylinder R = ln(r2 / r1) / (2 pi k L). Layers in series add: R_total = R1 + R2 + ...",
+        "Newton's law of cooling for convection: Q = h A (Ts - Tf), where h is the heat transfer coefficient in W/m^2 K, Ts the surface temperature and Tf the fluid temperature. Forced convection (fan, pump) gives a much higher h than natural convection.",
+        "Radiation, Stefan-Boltzmann law: a black body emits E = sigma T^4 per unit area, with sigma = 5.67 x 10^-8 W/m^2 K^4 and T in kelvin. For a real surface of emissivity e in large surroundings: Q = e sigma A (T1^4 - T2^4).",
+        "Overall heat transfer coefficient U combines all resistances: Q = U A dT, with 1 / U = 1 / h1 + L / k + 1 / h2 for a plane wall. Fins add surface area to raise heat transfer on the side with low h (air side).",
+        "Heat exchangers: parallel flow (both fluids enter at the same end) and counter flow (opposite ends). Q = U A x LMTD, where log mean temperature difference LMTD = (dT1 - dT2) / ln(dT1 / dT2), and dT1, dT2 are the temperature differences at the two ends. Counter flow gives a higher LMTD, so it needs less area."
+      ],
+      "example": "Given: a furnace wall has two layers.\n  Firebrick:       0.2 m thick, k = 1.0 W/m K\n  Insulating brick: 0.1 m thick, k = 0.2 W/m K\n  Inside surface 800 deg C, outside surface 60 deg C.\nFind: heat loss per m^2 and the interface temperature.\n\nResistances for A = 1 m^2:\n  R1 = L1 / k1 = 0.2 / 1.0 = 0.2 m^2 K/W\n  R2 = L2 / k2 = 0.1 / 0.2 = 0.5 m^2 K/W\n  R_total = 0.2 + 0.5 = 0.7 m^2 K/W\n\nq = dT / R_total = (800 - 60) / 0.7 = 1057.14 W/m^2\n\nInterface temperature (drop across the firebrick):\n  Ti = 800 - q x R1 = 800 - 1057.14 x 0.2\n     = 588.57 deg C\nCheck from outside: 60 + 1057.14 x 0.5 = 588.57. OK\n\nAnswer: q = 1057 W/m^2, interface at 588.6 deg C.\nThe thin insulating layer takes most of the temperature\ndrop because its resistance is higher.",
+      "practice": "In a counter-flow heat exchanger the hot fluid cools from 120 to 80 deg C and the cold fluid is heated from 30 to 60 deg C. Find the LMTD. [dT1 = 120 - 60 = 60, dT2 = 80 - 30 = 50; LMTD = (60 - 50) / ln(60 / 50) = 54.85 deg C]",
+      "quiz": [
+        {
+          "q": "A wall 0.25 m thick with k = 0.8 W/m K and area 10 m^2 has a temperature difference of 25 deg C across it. What is the heat flow rate?",
+          "options": [
+            "50 W",
+            "200 W",
+            "800 W",
+            "3200 W"
+          ],
+          "answer": 2,
+          "why": "Q = k A dT / L = 0.8 x 10 x 25 / 0.25 = 800 W."
+        },
+        {
+          "q": "The absolute temperature of a black body is doubled. Its emissive power becomes:",
+          "options": [
+            "16 times",
+            "2 times",
+            "4 times",
+            "8 times"
+          ],
+          "answer": 0,
+          "why": "Stefan-Boltzmann law: E = sigma T^4. Doubling T gives 2^4 = 16 times the emissive power."
+        },
+        {
+          "q": "Which mode of heat transfer can take place through a vacuum?",
+          "options": [
+            "Conduction",
+            "Natural convection",
+            "Forced convection",
+            "Radiation"
+          ],
+          "answer": 3,
+          "why": "Radiation travels as electromagnetic waves and needs no medium. Conduction and convection both need matter."
+        }
+      ]
+    },
+    {
+      "id": "mech-14",
+      "level": "Intermediate",
+      "title": "Theory of Machines: Mechanisms, Gears and Vibration",
+      "intro": "Theory of machines explains how parts move and transmit motion. This lesson covers links, pairs and mechanisms, degrees of freedom, gear trains, cams, governors and flywheels, balancing and the natural frequency of vibration.",
+      "points": [
+        "A link is a rigid member; a kinematic pair is a joint between two links. Lower pairs have surface contact (turning pair like a pin joint, sliding pair like a piston in a cylinder). Higher pairs have line or point contact (cam and follower, gear teeth). A chain with one link fixed is a mechanism.",
+        "Degrees of freedom (DOF) of a plane mechanism, Kutzbach equation: F = 3 (n - 1) - 2 j - h, with n = number of links including the fixed one, j = lower pairs, h = higher pairs. F = 1 means one input fully controls the motion. Gruebler's equation is the case F = 1, h = 0: 3 n - 2 j - 4 = 0.",
+        "An inversion is obtained by fixing a different link of the same chain. Four-bar chain: crank-rocker, double crank, double rocker. Slider-crank chain: reciprocating engine, Whitworth quick-return mechanism, oscillating cylinder engine, hand pump. Grashof's law: a link can rotate fully if shortest + longest <= sum of the other two.",
+        "Gears: module m = pitch circle diameter / number of teeth (mm). Velocity ratio N1 / N2 = T2 / T1 (N = speed in rpm, T = teeth). In a simple train, idler gears change only the direction. Compound train: speed ratio = product of driven teeth / product of driver teeth. Involute teeth with a 20 deg pressure angle are standard.",
+        "A cam turns rotary motion into a set follower motion (engine valves). A flywheel stores energy and smooths speed changes within one cycle. A governor keeps the mean speed steady when the load changes, by adjusting the fuel supply. They are not substitutes for each other.",
+        "Balancing: an unbalanced mass m at radius r turning at omega gives a centrifugal force m r omega^2 that shakes the bearings. Static balance puts the centre of mass on the axis; dynamic balance also removes the unbalanced couple.",
+        "Vibration: for a mass m (kg) on a spring of stiffness k (N/m), natural frequency omega_n = sqrt(k / m) rad/s and f_n = omega_n / (2 pi) Hz. Also omega_n = sqrt(g / delta), where delta is the static deflection in metres. Resonance, with large amplitude, occurs when the forcing frequency equals f_n; damping limits it."
+      ],
+      "example": "A) Degrees of freedom, F = 3 (n - 1) - 2 j - h\n  Four-bar chain: n = 4, j = 4, h = 0\n    F = 3 x 3 - 2 x 4 = 1  (one input needed)\n  Five-bar chain: n = 5, j = 5, h = 0\n    F = 3 x 4 - 2 x 5 = 2  (two inputs needed)\n\nB) Compound gear train. Gear A (20 teeth) drives gear B\n   (60 teeth). Gear C (25 teeth) is on the same shaft as\n   B and drives gear D (75 teeth). A runs at 900 rpm.\n  Ratio N_A / N_D = (T_B x T_D) / (T_A x T_C)\n                  = (60 x 75) / (20 x 25) = 9\n  N_D = 900 / 9 = 100 rpm\n\nC) A 10 kg mass hangs on a spring of k = 4000 N/m.\n  omega_n = sqrt(k / m) = sqrt(4000 / 10) = 20 rad/s\n  f_n = 20 / (2 pi) = 3.18 Hz\n  Static deflection = m g / k = 98.1 / 4000 = 24.5 mm\n\nAnswer: F = 1 and 2; N_D = 100 rpm; f_n = 3.18 Hz.",
+      "practice": "A pinion with 30 teeth and module 4 mm runs at 1200 rpm and drives a gear with 90 teeth. Find the gear speed and the centre distance. [N2 = 1200 x 30 / 90 = 400 rpm; centre distance = m (T1 + T2) / 2 = 240 mm]",
+      "quiz": [
+        {
+          "q": "Which of these is a higher pair?",
+          "options": [
+            "A pin joint between two links",
+            "A cam and its follower",
+            "A piston sliding in a cylinder",
+            "A nut on a screw"
+          ],
+          "answer": 1,
+          "why": "A cam and follower touch along a line or at a point, which makes a higher pair. The other three have surface contact and are lower pairs."
+        },
+        {
+          "q": "What is the main job of a governor on an engine?",
+          "options": [
+            "To store energy and smooth the speed within each cycle",
+            "To keep the mean speed nearly constant when the load changes, by controlling the fuel supply",
+            "To balance the reciprocating masses",
+            "To open and close the valves at the right time"
+          ],
+          "answer": 1,
+          "why": "The governor senses speed and adjusts fuel as load changes. Smoothing the speed within a cycle is the job of the flywheel."
+        },
+        {
+          "q": "A 20 kg machine rests on springs of total stiffness 8000 N/m. What is its natural frequency?",
+          "options": [
+            "20.00 Hz",
+            "63.66 Hz",
+            "400.00 Hz",
+            "3.18 Hz"
+          ],
+          "answer": 3,
+          "why": "omega_n = sqrt(k / m) = sqrt(8000 / 20) = 20 rad/s, and f_n = 20 / (2 pi) = 3.18 Hz."
+        }
+      ]
+    },
+    {
+      "id": "mech-15",
+      "level": "Advanced",
+      "title": "Machine Design: Failure Theories, Fatigue, Shafts and Bearings",
+      "intro": "Machine design turns loads into safe sizes for real parts. This lesson covers the design procedure, theories of failure, stress concentration, fatigue, the design of a shaft and key, bearing life and the basics of bolts and welds.",
+      "points": [
+        "Design procedure: define the need and the loads; choose the mechanism and material; find the forces on each part; size each part so that stress <= allowable stress = strength / factor of safety (FOS); check stiffness, wear and life; pick standard sizes and parts as per Bureau of Indian Standards (IS) codes; make drawings with tolerances.",
+        "Theories of failure for combined stress. Maximum principal stress (Rankine): used for brittle materials. Maximum shear stress (Tresca or Guest): tau_max <= Syt / (2 x FOS), for ductile materials, on the safe side. Distortion energy (von Mises): sqrt(sigma^2 + 3 tau^2) <= Syt / FOS, the most accurate for ductile materials. Syt is the tensile yield strength.",
+        "Stress concentration: stress rises locally at holes, keyways, grooves and sharp shoulders. Theoretical factor Kt = maximum local stress / nominal stress. Reduce it with generous fillet radii and gradual changes of section. It matters most under fatigue loading and in brittle materials.",
+        "Fatigue: parts under repeated loading fail below the yield strength. The S-N curve plots stress amplitude S against cycles to failure N. Steel shows an endurance limit Se (about 0.5 x ultimate strength Sut for a polished specimen) below which life is infinite. Goodman line: sigma_a / Se + sigma_m / Sut = 1 / n, with sigma_a the stress amplitude, sigma_m the mean stress, n the FOS.",
+        "Shaft with bending moment M and torque T: equivalent torque Te = sqrt(M^2 + T^2) and d^3 = 16 Te / (pi tau). Key of width w, height h, length L on a shaft of diameter d: shear stress tau = 2 T / (d w L); crushing stress sigma_c = 4 T / (d h L). The key is made the weakest, cheapest part.",
+        "Rolling bearing life: L10 = (C / P)^k million revolutions. C is the basic dynamic load rating and P the equivalent load (same units); k = 3 for ball bearings and 10/3 for roller bearings. L10 is the life that 90 percent of bearings reach. Life in hours = L10 x 10^6 / (60 N), N in rpm.",
+        "Fasteners and welds: M12 means a metric thread of 12 mm nominal diameter; a bolt in tension is checked on its tensile stress area (near the core area). In a fillet weld the throat = 0.707 x leg size h, and the load one weld of length L can carry in shear is P = 0.707 h L tau."
+      ],
+      "example": "Given: a shaft transmits 20 kW at 500 rpm and carries a\nbending moment of 300 N m. Allowable shear stress 50 MPa.\nFind: the shaft diameter and the key length.\n\nT = 60 P / (2 pi N) = 60 x 20000 / (2 pi x 500) = 381.97 N m\nTe = sqrt(M^2 + T^2) = sqrt(300^2 + 381.97^2) = 485.70 N m\nd^3 = 16 Te / (pi tau) = 16 x 485698 / (pi x 50)\n    = 49473 mm^3, so d = 36.71 mm\nChoose a standard d = 40 mm.\n\nKey for a 40 mm shaft: w = 12 mm, h = 8 mm (standard).\nAllowable: shear 40 MPa, crushing 100 MPa.\nShear:    L = 2 T / (d w tau) = 2 x 381972 / (40 x 12 x 40)\n            = 39.79 mm\nCrushing: L = 4 T / (d h sigma_c)\n            = 4 x 381972 / (40 x 8 x 100) = 47.75 mm\nTake the larger value and round up.\n\nAnswer: shaft 40 mm diameter; key 12 x 8 x 50 mm long.",
+      "practice": "A ball bearing has a dynamic load rating C = 20 kN and carries an equivalent load P = 4 kN at 1000 rpm. Find its L10 life in million revolutions and in hours. [L10 = (20 / 4)^3 = 125 million rev; 125 x 10^6 / (60 x 1000) = 2083 hours]",
+      "quiz": [
+        {
+          "q": "Which theory of failure agrees best with tests on ductile materials such as mild steel?",
+          "options": [
+            "Distortion energy (von Mises) theory",
+            "Maximum principal stress (Rankine) theory",
+            "Maximum principal strain (St. Venant) theory",
+            "No theory is needed for ductile materials"
+          ],
+          "answer": 0,
+          "why": "Ductile materials fail by yielding in shear. The distortion energy theory matches test results best; Rankine's theory suits brittle materials."
+        },
+        {
+          "q": "A part has endurance limit Se = 200 MPa and ultimate strength Sut = 500 MPa. It carries a mean stress of 100 MPa and a stress amplitude of 60 MPa. What is the factor of safety by the Goodman line?",
+          "options": [
+            "1.25",
+            "3.33",
+            "2",
+            "5"
+          ],
+          "answer": 2,
+          "why": "1 / n = sigma_a / Se + sigma_m / Sut = 60 / 200 + 100 / 500 = 0.3 + 0.2 = 0.5, so n = 2."
+        },
+        {
+          "q": "A fillet weld has a leg size of 10 mm. What is its throat thickness?",
+          "options": [
+            "7.07 mm",
+            "10.00 mm",
+            "14.14 mm",
+            "5.00 mm"
+          ],
+          "answer": 0,
+          "why": "Throat = 0.707 x leg = 0.707 x 10 = 7.07 mm. The weld is assumed to fail in shear across the throat."
+        }
+      ]
+    },
+    {
+      "id": "mech-16",
+      "level": "Advanced",
+      "title": "Manufacturing 1: Casting, Forming and Welding",
+      "intro": "Every part starts as a casting, a formed shape or a welded assembly. This lesson explains how each process works, its allowances and defects, the simple calculations asked in tests, and when each process is chosen.",
+      "points": [
+        "Casting: molten metal is poured into a mould cavity made with a pattern. A sand mould has a cope (top) and drag (bottom), cores for holes, a gating system (sprue, runner, gate) and a riser that feeds metal as the casting shrinks. Sand casting suits any size at low cost; die casting suits high-volume aluminium and zinc parts; investment casting gives complex, accurate parts.",
+        "Pattern allowances: shrinkage allowance (about 10 mm per metre for grey cast iron, 13 for aluminium, 20 for steel), machining allowance (extra metal to be cut away), draft (a taper of 1 to 3 deg so the pattern comes out), shake or rapping allowance (negative) and distortion allowance. So the pattern is made slightly bigger than the casting.",
+        "Chvorinov's rule: solidification time t = B (V / A)^2, with V the volume, A the surface area and B the mould constant. A riser must have a larger V / A than the casting so that it freezes last. Casting defects: blow holes and porosity (trapped gas), shrinkage cavity, cold shut and misrun (metal too cold), hot tears, sand inclusions.",
+        "Forming shapes metal without melting. Hot working is done above the recrystallisation temperature: low forces, large deformation, but scale and poorer accuracy. Cold working is done below it: good finish and accuracy, and strain hardening raises strength. Forging (crankshafts, connecting rods), rolling (plates, rails), extrusion (aluminium sections), wire drawing.",
+        "Sheet metal: blanking (the cut-out piece is the product), punching or piercing (the hole is the product), bending and deep drawing (cups, cans). Cutting force F = cut perimeter x sheet thickness x shear strength.",
+        "Welding processes. Shielded metal arc (stick): cheap, used on site. MIG (metal inert gas): continuous consumable wire, fast, for production. TIG (tungsten inert gas): non-consumable tungsten electrode, best quality on thin stainless steel and aluminium. Gas (oxy-acetylene): thin sheet and repair. Resistance spot: car body panels, heat H = I^2 R t joules.",
+        "Welding defects: porosity, undercut, lack of fusion, incomplete penetration, cracks, slag inclusion, spatter and distortion. They are found by visual, dye-penetrant, ultrasonic or radiographic testing. Brazing (filler melts above 450 deg C) and soldering (below 450 deg C) join parts without melting the base metal."
+      ],
+      "example": "A) Solidification time, t = B (V / A)^2, B = 2 min/cm^2.\n  Slab 200 x 100 x 50 mm:\n    V = 1000000 mm^3, A = 70000 mm^2\n    V / A = 14.29 mm = 1.4286 cm\n    t = 2 x 1.4286^2 = 4.08 min\n  Cube of 100 mm side (same volume):\n    A = 6 x 100^2 = 60000 mm^2, V / A = 1.6667 cm\n    t = 2 x 1.6667^2 = 5.56 min\n  The compact cube freezes later than the thin slab.\n\nB) Pattern size. A grey cast iron casting must be 250 mm\n   long. Shrinkage allowance 10 mm per metre.\n   Pattern length = 250 x (1 + 10 / 1000) = 252.5 mm\n\nC) Spot weld. I = 10000 A, R = 100 micro-ohm, t = 0.2 s.\n   H = I^2 R t = 10000^2 x 0.0001 x 0.2 = 2000 J\n\nAnswer: A) 4.08 min and 5.56 min; B) 252.5 mm;\nC) 2000 J.",
+      "practice": "A disc of 50 mm diameter is blanked from a 2 mm thick sheet with a shear strength of 300 MPa. Find the blanking force. [F = pi d t tau = pi x 50 x 2 x 300 = 94248 N = 94.25 kN]",
+      "quiz": [
+        {
+          "q": "By Chvorinov's rule, if the ratio V / A (volume / surface area) of a casting is doubled, its solidification time becomes:",
+          "options": [
+            "2 times",
+            "Half",
+            "4 times",
+            "8 times"
+          ],
+          "answer": 2,
+          "why": "Solidification time t = B (V / A)^2, so doubling V / A gives 2^2 = 4 times the time."
+        },
+        {
+          "q": "Which welding process is the best choice for a high-quality joint in thin stainless steel sheet?",
+          "options": [
+            "Oxy-acetylene gas cutting",
+            "TIG (tungsten inert gas) welding",
+            "Forge welding",
+            "Submerged arc welding"
+          ],
+          "answer": 1,
+          "why": "TIG uses a non-consumable tungsten electrode and argon shielding, giving precise heat control and clean welds on thin stainless steel and aluminium."
+        },
+        {
+          "q": "An aluminium casting must be 400 mm long. With a shrinkage allowance of 13 mm per metre, what should the pattern length be?",
+          "options": [
+            "394.8 mm",
+            "413.0 mm",
+            "400.0 mm",
+            "405.2 mm"
+          ],
+          "answer": 3,
+          "why": "Pattern = 400 x (1 + 13 / 1000) = 405.2 mm. The pattern is bigger because the metal shrinks as it cools."
+        }
+      ]
+    },
+    {
+      "id": "mech-17",
+      "level": "Advanced",
+      "title": "Manufacturing 2: Machining, Tool Life, CNC and Modern Methods",
+      "intro": "Machining gives parts their final size and finish. This lesson covers the main machine tools, cutting speed, feed and depth of cut, machining time, Taylor's tool life equation, the basics of CNC and the non-traditional processes.",
+      "points": [
+        "Machine tools. Lathe: the work rotates against a single-point tool (turning, facing, taper turning, threading, boring). Milling: a rotating multi-tooth cutter makes flats, slots and gears. Drilling: a twist drill (118 deg point angle) makes holes. Grinding: an abrasive wheel removes very little metal and gives a fine finish and close tolerance.",
+        "Cutting parameters in turning. Cutting speed V = pi D N / 1000 in m/min, with D the work diameter in mm and N the spindle speed in rpm. Feed f is the tool advance per revolution in mm/rev. Depth of cut d = (D1 - D2) / 2 in mm.",
+        "Machining time for one pass t = L / (f N) minutes, where L is the length of cut in mm (add approach and over-travel if given). Material removal rate MRR = 1000 V f d in mm^3/min.",
+        "Taylor's tool life equation: V T^n = C. V is cutting speed in m/min, T tool life in minutes, n depends on tool material (about 0.1 to 0.15 for high speed steel (HSS), 0.2 to 0.3 for carbide, 0.4 to 0.6 for ceramics), C is the speed for 1 minute of life. Cutting speed affects tool life most, then feed, then depth of cut.",
+        "Tools and chips. Tool materials in rising hot hardness: HSS, cemented carbide, ceramics, cubic boron nitride, diamond. A larger rake angle cuts more freely but weakens the edge. Chips are continuous (ductile metals, high speed), discontinuous (brittle metals) or continuous with a built-up edge. Cutting fluid cools and lubricates.",
+        "CNC (computer numerical control) machines follow a part program. G-codes control motion: G00 rapid move, G01 straight cut at feed rate, G02 and G03 clockwise and anticlockwise arcs. M-codes control machine functions: M03 spindle on clockwise, M05 spindle stop, M06 tool change, M30 program end. CNC gives repeatable accuracy and complex shapes.",
+        "Non-traditional machining for hard materials and complex shapes. EDM (electrical discharge machining): sparks erode a conductive workpiece in a dielectric; dies and moulds. ECM (electrochemical machining): metal dissolves by electrolysis, almost no tool wear. Laser beam: melts and vaporises. Water jet and abrasive water jet: no heat-affected zone."
+      ],
+      "example": "A) Turning. A 50 mm diameter bar is turned over a length\n   of 200 mm. V = 100 m/min, f = 0.2 mm/rev, depth 2 mm.\n  N = 1000 V / (pi D) = 1000 x 100 / (pi x 50) = 636.6 rpm\n  Time t = L / (f N) = 200 / (0.2 x 636.6) = 1.57 min\n  MRR = 1000 V f d = 1000 x 100 x 0.2 x 2 = 40000 mm^3/min\n      = 40 cm^3/min\n\nB) Tool life. For a carbide tool n = 0.25. At 100 m/min\n   the tool lasts 60 min. Find the life at 150 m/min.\n  C = V T^n = 100 x 60^0.25 = 100 x 2.7832 = 278.3\n  T2 = (C / V2)^(1/n) = (278.3 / 150)^4 = 11.85 min\n  Short way: T2 = T1 x (V1 / V2)^(1/n)\n            = 60 x (100 / 150)^4 = 11.85 min\n\nAnswer: N = 637 rpm, t = 1.57 min, MRR = 40 cm^3/min.\nTool life falls from 60 min to 11.9 min: a 50 percent\nrise in speed cuts tool life by about 80 percent.",
+      "practice": "A 20 mm drill makes a through hole in a 40 mm thick plate at 500 rpm with a feed of 0.2 mm/rev. Ignoring approach, find the cutting speed and the drilling time. [V = pi x 20 x 500 / 1000 = 31.42 m/min; t = 40 / (0.2 x 500) = 0.4 min = 24 s]",
+      "quiz": [
+        {
+          "q": "In a CNC part program, what does the code G01 do?",
+          "options": [
+            "Moves the tool at rapid speed without cutting",
+            "Starts the spindle clockwise",
+            "Moves the tool in a straight line at the programmed feed rate (cutting move)",
+            "Ends the program and rewinds it"
+          ],
+          "answer": 2,
+          "why": "G01 is linear interpolation at feed rate. G00 is the rapid move, M03 starts the spindle and M30 ends the program."
+        },
+        {
+          "q": "A tool follows V T^n = C with n = 0.5. If the cutting speed is halved, the tool life becomes:",
+          "options": [
+            "4 times",
+            "2 times",
+            "Half",
+            "1.41 times"
+          ],
+          "answer": 0,
+          "why": "T2 / T1 = (V1 / V2)^(1/n) = 2^(1/0.5) = 2^2 = 4. Lower speed gives a much longer tool life."
+        },
+        {
+          "q": "What must be true of the workpiece for electrical discharge machining (EDM)?",
+          "options": [
+            "It must be softer than the tool",
+            "It must be non-metallic",
+            "It must be magnetic",
+            "It must conduct electricity"
+          ],
+          "answer": 3,
+          "why": "EDM removes metal by sparks between tool and work, so the work must be electrically conductive. Its hardness does not matter."
+        }
+      ]
+    },
+    {
+      "id": "mech-18",
+      "level": "Advanced",
+      "title": "Metrology and Quality: Measurement, Fits and Quality Tools",
+      "intro": "Quality engineers measure parts and control processes. This lesson covers the least count of vernier and micrometer, gauges, limits and fits, surface roughness and GD&T awareness, and the quality tools used on every shop floor.",
+      "points": [
+        "Least count (LC) is the smallest value an instrument can read. Vernier caliper: LC = smallest main scale division / number of vernier divisions, for example 1 mm / 50 = 0.02 mm. Micrometer: LC = pitch / thimble divisions = 0.5 mm / 50 = 0.01 mm. Reading = main scale reading + (coinciding division x LC).",
+        "Gauges check size without giving a reading. Plug gauges check holes; snap and ring gauges check shafts. A limit gauge has a Go end (must enter; checks the maximum material limit) and a No-Go end (must not enter). Slip gauges are length standards; a dial indicator shows small deviations; a coordinate measuring machine (CMM) measures in 3D.",
+        "Limits and fits: tolerance = upper limit - lower limit. Clearance fit: the shaft is always smaller than the hole (H7/g6, running parts). Interference fit: the shaft is always larger (H7/p6, press fits). Transition fit: either may occur (H7/k6, location). In the hole basis system the hole H has a zero lower deviation.",
+        "Surface roughness Ra is the average height of surface irregularities in micrometres; grinding gives a lower Ra than turning. GD&T (geometric dimensioning and tolerancing) controls shape and position as well as size: flatness, straightness, circularity, cylindricity, parallelism, perpendicularity, position and runout, measured from datums.",
+        "The 7 QC (quality control) tools: check sheet, histogram, Pareto chart (the vital few causes give most defects, the 80/20 rule), cause-and-effect or fishbone (Ishikawa) diagram, scatter diagram, control chart and stratification (some lists use a flow chart). A control chart plots samples against limits at mean +/- 3 sigma to show when a process drifts.",
+        "Process capability: Cp = (USL - LSL) / (6 sigma) compares the tolerance with the process spread. Cpk = the smaller of (USL - mean) / (3 sigma) and (mean - LSL) / (3 sigma); it also penalises an off-centre process. USL and LSL are the upper and lower specification limits. 1.33 or more is usually required. Six Sigma aims at 3.4 defects per million opportunities using DMAIC.",
+        "Shop-floor methods. 5S: Sort, Set in order, Shine, Standardise, Sustain. Kaizen: continuous small improvements by everyone. Poka-yoke: mistake-proofing so that an error cannot be made or is caught at once. FMEA (failure mode and effects analysis): risk priority number RPN = severity x occurrence x detection, each rated 1 to 10."
+      ],
+      "example": "A) Vernier caliper: 1 main scale division = 1 mm, the\n   vernier has 50 divisions. LC = 1 / 50 = 0.02 mm.\n   Main scale reads 23 mm, 17th vernier line coincides.\n   Reading = 23 + 17 x 0.02 = 23.34 mm\n\nB) Micrometer: pitch 0.5 mm, 50 thimble divisions.\n   LC = 0.5 / 50 = 0.01 mm. Sleeve 7.5 mm, thimble 22.\n   Reading = 7.5 + 22 x 0.01 = 7.72 mm\n\nC) Fit 25 H7/g6. Hole 25.000 to 25.021 mm,\n   shaft 24.980 to 24.993 mm.\n   Max clearance = 25.021 - 24.980 = 0.041 mm\n   Min clearance = 25.000 - 24.993 = 0.007 mm\n   Both positive, so it is a clearance fit.\n\nD) Capability. USL = 50.10, LSL = 49.90, mean = 50.02,\n   sigma = 0.025 mm.\n   Cp = 0.20 / (6 x 0.025) = 1.33\n   Upper: (50.10 - 50.02) / 0.075 = 1.07\n   Lower: (50.02 - 49.90) / 0.075 = 1.60\n   Cpk = smaller value = 1.07\n\nAnswer: 23.34 mm; 7.72 mm; clearance fit; Cp = 1.33,\nCpk = 1.07 (spread is fine, but the mean is off-centre).",
+      "practice": "A process has USL = 10.5 mm, LSL = 9.5 mm, mean = 10.1 mm and sigma = 0.1 mm. Find Cp and Cpk. [Cp = 1.0 / 0.6 = 1.67; Cpk = smaller of 0.4 / 0.3 and 0.6 / 0.3 = 1.33]",
+      "quiz": [
+        {
+          "q": "A vernier caliper has a least count of 0.02 mm. The main scale reads 12 mm and the 8th vernier division coincides. What is the reading?",
+          "options": [
+            "12.08 mm",
+            "12.16 mm",
+            "12.80 mm",
+            "20.02 mm"
+          ],
+          "answer": 1,
+          "why": "Reading = main scale + coinciding division x LC = 12 + 8 x 0.02 = 12.16 mm."
+        },
+        {
+          "q": "What does poka-yoke mean?",
+          "options": [
+            "Sorting and cleaning the workplace",
+            "Mistake-proofing: designing the process so an error cannot happen or is caught at once",
+            "A chart that ranks defects from most to least frequent",
+            "Checking every finished part by 100 percent inspection"
+          ],
+          "answer": 1,
+          "why": "Poka-yoke is mistake-proofing, for example a fixture that accepts the part only the right way round. Sorting and cleaning belong to 5S; the ranking chart is a Pareto chart."
+        },
+        {
+          "q": "A process has Cp = 1.5 but Cpk = 0.8. What does this tell you?",
+          "options": [
+            "The process spread is wider than the tolerance",
+            "The measuring instrument is faulty",
+            "The process is perfectly centred and capable",
+            "The spread is small enough, but the process mean is off-centre"
+          ],
+          "answer": 3,
+          "why": "Cp looks only at spread; Cpk also looks at centring. A good Cp with a poor Cpk means the mean has shifted towards one limit. Re-centre the process."
+        }
+      ]
+    },
+    {
+      "id": "mech-19",
+      "level": "Advanced",
+      "title": "Industrial Engineering, Lean and Maintenance",
+      "intro": "Plants are judged on output, cost, delivery and uptime. This lesson covers production planning, inventory and EOQ, lean manufacturing and its wastes, OEE, the types of maintenance and the safety basics every engineer must know.",
+      "points": [
+        "Production planning and control (PPC) has four steps: routing (the path and sequence of operations), scheduling (when each job runs), dispatching (releasing work orders) and follow-up or expediting. Production types: job (one-off), batch (lots) and mass or flow production (continuous, high volume).",
+        "Inventory: the economic order quantity EOQ = sqrt(2 D S / H) gives the lowest total cost. D is annual demand in units, S the ordering cost per order, H the holding cost per unit per year. At EOQ, yearly ordering cost = yearly holding cost. Reorder point = daily demand x lead time + safety stock. ABC analysis: A items are few but carry most of the value.",
+        "Lean manufacturing removes waste (muda). The 7 wastes, remembered as TIMWOOD: Transport, Inventory, Motion, Waiting, Over-production, Over-processing, Defects. Tools: just-in-time (JIT), Kanban pull cards, value stream mapping, single-minute exchange of die (SMED). Takt time = available time / customer demand.",
+        "Overall equipment effectiveness: OEE = Availability x Performance x Quality. Availability = run time / planned production time. Performance = (ideal cycle time x total count) / run time. Quality = good count / total count. About 85 percent is called world class.",
+        "Maintenance types. Breakdown: repair after failure; fine for cheap, non-critical items. Preventive: planned by time or usage (oil change, belt replacement). Predictive or condition-based: act on measured condition, using vibration analysis, thermography and oil analysis. Total productive maintenance (TPM) involves operators through autonomous maintenance.",
+        "Reliability measures: MTBF (mean time between failures) = total run time / number of failures. MTTR (mean time to repair) = total repair time / number of repairs. Availability = MTBF / (MTBF + MTTR). Raise MTBF with better maintenance; cut MTTR with spares, training and easy access.",
+        "Safety basics: wear personal protective equipment (PPE: helmet, shoes, goggles, gloves); lock out and tag out (LOTO) the energy source before working on a machine; take a work permit for hot work, height and confined spaces; never remove machine guards; report near misses. Find root causes with the 5-why method."
+      ],
+      "example": "A) EOQ. Annual demand D = 12000 units, ordering cost\n   S = Rs 150 per order, holding cost H = Rs 4 per unit\n   per year.\n  EOQ = sqrt(2 D S / H) = sqrt(2 x 12000 x 150 / 4)\n      = sqrt(900000) = 948.7 units (about 949)\n  Orders per year = 12000 / 948.7 = 12.65\n  Ordering cost = 12.65 x 150 = Rs 1897\n  Holding cost = (948.7 / 2) x 4 = Rs 1897\n  Total = Rs 3795 per year (both costs are equal)\n\nB) OEE. Shift 480 min, planned breaks 30 min, breakdowns\n   45 min. Ideal cycle time 1 min per part. 364 parts\n   made, 14 rejected.\n  Planned time = 480 - 30 = 450 min; run time = 405 min\n  Availability = 405 / 450 = 90.00 percent\n  Performance = (1 x 364) / 405 = 89.88 percent\n  Quality = 350 / 364 = 96.15 percent\n  OEE = 0.9000 x 0.8988 x 0.9615 = 77.78 percent\n  Check: good parts / planned time = 350 / 450 = 77.78\n\nAnswer: EOQ = 949 units; OEE = 77.8 percent.",
+      "practice": "A machine ran for 570 hours in a quarter and failed 3 times; the total repair time was 30 hours. Find MTBF, MTTR and availability. [MTBF = 570 / 3 = 190 h; MTTR = 30 / 3 = 10 h; availability = 190 / 200 = 95 percent]",
+      "quiz": [
+        {
+          "q": "A machine has Availability 90 percent, Performance 95 percent and Quality 98 percent. What is its OEE?",
+          "options": [
+            "83.8 percent",
+            "94.3 percent",
+            "90.0 percent",
+            "98.0 percent"
+          ],
+          "answer": 0,
+          "why": "OEE = 0.90 x 0.95 x 0.98 = 0.8379 = 83.8 percent. It is the product, not the average, of the three."
+        },
+        {
+          "q": "A bearing is replaced because vibration readings show that its condition is getting worse. Which type of maintenance is this?",
+          "options": [
+            "Breakdown maintenance",
+            "Time-based preventive maintenance",
+            "Predictive (condition-based) maintenance",
+            "Design-out maintenance"
+          ],
+          "answer": 2,
+          "why": "Acting on the measured condition of the machine (vibration, temperature, oil analysis) is predictive maintenance. Preventive maintenance follows a fixed time or usage plan."
+        },
+        {
+          "q": "If the annual demand becomes 4 times, with ordering and holding costs unchanged, the EOQ becomes:",
+          "options": [
+            "2 times",
+            "4 times",
+            "16 times",
+            "Half"
+          ],
+          "answer": 0,
+          "why": "EOQ = sqrt(2 D S / H) varies with the square root of demand, and sqrt(4) = 2."
+        }
+      ]
+    },
+    {
+      "id": "mech-20",
+      "level": "Advanced",
+      "title": "Interview Guide: Top 30 Questions, Project and Written Tests",
+      "intro": "Core-company interviews repeat the same basics. This lesson gives the 30 most asked mechanical questions with short model answers (20 concept questions in the points, 10 quick numericals in the example), how to explain your project, and what written tests ask.",
+      "points": [
+        "Q1 Stress vs strain? Stress is internal resisting force per unit area (MPa); strain is change in length / original length (no unit). Q2 Hooke's law? Within the elastic limit stress is proportional to strain; the constant is Young's modulus E. Q3 Factor of safety? Failure stress / working stress. Q4 Why I-section beams? Most material is far from the neutral axis: high I, low weight.",
+        "Q5 First law of thermodynamics? Energy is conserved: Q - W = dU. Q6 Second law? Heat cannot be fully converted to work; no engine beats the Carnot efficiency 1 - TL / TH. Q7 Petrol vs diesel engine? Petrol: spark ignition, compression ratio 8 to 12. Diesel: compression ignition, 16 to 22, more efficient. Q8 2-stroke vs 4-stroke? One power stroke per revolution vs one per two revolutions.",
+        "Q9 Bernoulli's theorem? In ideal steady flow, pressure head + velocity head + datum head is constant. Q10 Cavitation? Vapour bubbles form where pressure falls below vapour pressure, then collapse and pit pump or turbine blades. Q11 Laminar vs turbulent flow? Reynolds number below 2000 vs above 4000 in a pipe. Q12 Modes of heat transfer? Conduction, convection, radiation.",
+        "Q13 Flywheel vs governor? A flywheel smooths speed within a cycle; a governor holds mean speed as load changes. Q14 Why involute gear teeth? Constant velocity ratio even with a small centre-distance error, and easy to make. Q15 What is fatigue? Failure under repeated load below yield strength. Q16 Hardening vs tempering? Quenching makes steel hard and brittle; tempering reheats it to restore toughness.",
+        "Q17 MIG vs TIG welding? MIG feeds a consumable wire and is fast; TIG uses a non-consumable tungsten electrode and gives the best quality. Q18 Clearance vs interference fit? Shaft smaller than hole vs shaft larger than hole. Q19 Least count of a micrometer? 0.01 mm (vernier caliper 0.02 mm). Q20 Preventive vs predictive maintenance? Fixed schedule vs measured condition.",
+        "Explaining your final-year project (about two minutes): the problem and why it matters; your own role in the team; the method (design calculations, material choice, software such as CAD or analysis tools, fabrication, testing); the result with numbers; one difficulty and how you solved it; what you would improve. Know every formula and assumption in your report.",
+        "Written tests usually have aptitude (percentages, ratios, time and work, speed, data interpretation), reasoning, English and technical multiple-choice questions on strength of materials, thermodynamics, fluid mechanics, theory of machines and manufacturing. GATE-style papers add engineering mathematics and negative marking, so practise short numericals with units and do not guess blindly."
+      ],
+      "example": "Quick numericals (Q21 to Q30), g = 9.81 m/s^2:\nQ21 Torque of a 10 kW motor at 1000 rpm?\n    T = 60 P / (2 pi N) = 95.49 N m\nQ22 Stress in a 20 mm diameter rod pulled by 40 kN?\n    sigma = P / A = 40000 / 314.16 = 127.3 MPa\nQ23 Otto cycle efficiency at r = 10, gamma = 1.4?\n    1 - 1 / 10^0.4 = 60.2 percent\nQ24 Carnot efficiency between 600 K and 300 K?\n    1 - 300 / 600 = 50 percent\nQ25 Cutting speed of a 50 mm bar at 400 rpm?\n    V = pi D N / 1000 = 62.83 m/min\nQ26 Gauge pressure under 5 m of water?\n    p = rho g h = 1000 x 9.81 x 5 = 49.05 kPa\nQ27 Max bending moment, 8 kN at centre of a 3 m span?\n    M = W L / 4 = 6 kN m\nQ28 OEE if A = 90, P = 90, Q = 95 percent?\n    0.90 x 0.90 x 0.95 = 76.95 percent\nQ29 A 20-tooth pinion at 1200 rpm drives 80 teeth?\n    N2 = 1200 x 20 / 80 = 300 rpm\nQ30 Conversions to remember?\n    1 bar = 10^5 Pa = 100 kPa; 1 hp = 746 W;\n    1 kW h = 3.6 MJ; 1 TR = 3.517 kW; 1 MPa = 1 N/mm^2",
+      "practice": "A motor shaft transmits 7.5 kW at 1440 rpm. Find the torque, and say out loud in one sentence what the formula means. [T = 60 P / (2 pi N) = 60 x 7500 / (2 pi x 1440) = 49.74 N m]",
+      "quiz": [
+        {
+          "q": "What is the best way to explain your final-year project in an interview?",
+          "options": [
+            "Read out the project title and the names of all team members",
+            "Say that the guide did most of the work, so you know only your part",
+            "State the problem, your own role, the method and calculations, the result with numbers and what you learned",
+            "Describe only the software screens, without any calculations"
+          ],
+          "answer": 2,
+          "why": "Interviewers check that you understand your own work. A clear problem, your role, the method, numbers and lessons show real knowledge."
+        },
+        {
+          "q": "A single-cylinder 4-stroke engine runs at 3000 rpm. How many power strokes does it make per minute?",
+          "options": [
+            "3000",
+            "1500",
+            "6000",
+            "750"
+          ],
+          "answer": 1,
+          "why": "A 4-stroke engine has one power stroke in every two crank revolutions, so 3000 / 2 = 1500 per minute. A 2-stroke engine would give 3000."
+        },
+        {
+          "q": "Aptitude: A can finish a job in 10 days and B in 15 days. Working together, how many days will they take?",
+          "options": [
+            "12.5 days",
+            "25 days",
+            "5 days",
+            "6 days"
+          ],
+          "answer": 3,
+          "why": "In one day they do 1/10 + 1/15 = 5/30 = 1/6 of the job, so together they need 6 days."
+        }
+      ]
+    }
+  ]
+}

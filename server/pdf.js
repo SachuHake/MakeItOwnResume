@@ -67,4 +67,57 @@ async function resumePdf(data, template) {
   }
 }
 
-module.exports = { resumePdf, templates };
+// A letter or email as a plain A4 page (career tools). The text is escaped: nothing in it runs or loads.
+async function textPdf(text) {
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const html = `<!doctype html><html><head><meta charset="utf-8">${fontsLink()}
+    <style>@page { size: A4; margin: 22mm 22mm 20mm; } html, body { margin: 0; }
+      body { font: 11.5pt/1.6 Inter, Arial, sans-serif; color: #111827; white-space: pre-wrap; overflow-wrap: anywhere; }</style></head><body>${esc(text)}</body></html>`;
+  return lockedPdf(html);
+}
+// Our own HTML as a PDF, with scripts off and nothing loaded except the fonts.
+async function lockedPdf(html, landscape = false) {
+  const b = await browser();
+  const page = await b.newPage();
+  try {
+    await page.setJavaScriptEnabled(false);
+    await page.setRequestInterception(true);
+    page.on('request', (rq) => {
+      const u = rq.url();
+      if (u.startsWith('data:') || u === 'about:blank' || /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u)) rq.continue();
+      else rq.abort('blockedbyclient');
+    });
+    await page.setContent(html, { waitUntil: 'networkidle0', timeout: 30000 });
+    await page.waitForNetworkIdle({ idleTime: 200, timeout: 10000 }).catch(() => {});
+    return await page.pdf({ format: 'A4', landscape, printBackground: true, preferCSSPageSize: true });
+  } finally {
+    await page.close();
+  }
+}
+// A course certificate (Education): one landscape A4 page. Every value is escaped.
+async function certificatePdf({ name, course, date, code, site }) {
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const html = `<!doctype html><html><head><meta charset="utf-8">${fontsLink()}
+    <style>@page { size: A4 landscape; margin: 0; } html, body { margin: 0; height: 100%; }
+      body { font-family: Inter, Arial, sans-serif; color: #1e1b4b; background: #fff; }
+      .frame { position: absolute; inset: 10mm; border: 2.5pt solid #6d28d9; border-radius: 6mm; }
+      .frame::after { content: ''; position: absolute; inset: 2.2mm; border: .8pt solid #c4b5fd; border-radius: 4.5mm; }
+      .in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 30mm; }
+      .brand { font-weight: 800; letter-spacing: .32em; font-size: 15pt; color: #6d28d9; }
+      h1 { font-size: 34pt; margin: 7mm 0 2mm; letter-spacing: .02em; }
+      .sub { font-size: 12pt; color: #64748b; }
+      .name { font-size: 30pt; font-weight: 700; margin: 9mm 0 3mm; padding: 0 12mm 3mm; border-bottom: 1.2pt solid #c4b5fd; overflow-wrap: anywhere; }
+      .course { font-size: 19pt; font-weight: 700; color: #6d28d9; margin: 3mm 0 0; }
+      .meta { margin-top: 12mm; font-size: 10.5pt; color: #475569; display: flex; gap: 22mm; }
+      .meta b { display: block; color: #1e1b4b; font-size: 12pt; }
+      .note { position: absolute; bottom: 17mm; left: 0; right: 0; font-size: 8.5pt; color: #94a3b8; }</style></head>
+    <body><div class="frame"></div><div class="in">
+      <div class="brand">OWNOVA</div><h1>Certificate of Completion</h1><div class="sub">This certifies that</div>
+      <div class="name">${esc(name)}</div><div class="sub">has completed every lesson and passed every quiz of the course</div>
+      <div class="course">${esc(course)}</div>
+      <div class="meta"><div><b>${esc(date)}</b>Date completed</div><div><b>${esc(code)}</b>Certificate number</div></div>
+      <div class="note">Course completion certificate from ${esc(site)}. It is not a certificate from an examination board or a software vendor.</div></div></body></html>`;
+  return lockedPdf(html, true);
+}
+
+module.exports = { resumePdf, textPdf, certificatePdf, templates };

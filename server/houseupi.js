@@ -71,7 +71,7 @@ function mount(app, d) {
     const u = db.prepare('SELECT name, email, phone FROM users WHERE id = ?').get(o.user_id) || {};
     const to = db.prepare("SELECT email FROM users WHERE role = 'superadmin'").all().map((r) => r.email).join(', ');
     if (!to) return;
-    const what = o.plan === 'single' ? 'One resume' : 'Pass';
+    const what = d.planLabel(o.plan);
     const link = `${d.siteUrl(req)}/#/admin`;
     const rows = [['Amount', `₹${rupees(o.amount_paise)}`], ['UTR (UPI reference)', o.claimed_utr], ['Order', o.code], ['For', what],
       ['Customer', `${u.name || ''} <${u.email || ''}>`], ['Mobile', u.phone || '—']];
@@ -95,15 +95,18 @@ function mount(app, d) {
     const link = `${d.siteUrl(req)}/#/dashboard`;
     const what = o.plan === 'single'
       ? `Your resume${title ? ` "${title}"` : ''} is unlocked. You can download it now. Any changes you made while waiting are included.`
-      : `Your ${d.settings().passDays}-day pass is active from now. You can download your resumes now.`;
-    const text = `Hi ${u.name},\n\nWe have received your payment of ₹${rupees(o.amount_paise)} (order ${o.code}).\n${what}\n\nDownload here: ${link}\n\nThank you!\n`;
+      : o.plan === 'pass15' ? `Your ${d.settings().passDays}-day pass is active from now. You can download your resumes now.`
+      : o.plan === 'credits' ? `Your ${d.planLabel(o.plan)} have been added to your account.`
+      : `Your ${d.planLabel(o.plan).toLowerCase()} is active from now: unlimited career tools, premium templates and downloads.`;
+    const tools = o.plan !== 'single' && o.plan !== 'pass15';     // credits or membership: nothing to download
+    const text = `Hi ${u.name},\n\nWe have received your payment of ₹${rupees(o.amount_paise)} (order ${o.code}).\n${what}\n\n${tools ? 'Open your account' : 'Download here'}: ${link}\n\nThank you!\n`;
     const html = `<div style="font-family:Arial,Helvetica,sans-serif;color:#0f172a;max-width:480px">
-      <h2 style="margin:0 0 8px">Payment received. You can download now.</h2>
+      <h2 style="margin:0 0 8px">${tools ? 'Payment received. Thank you!' : 'Payment received. You can download now.'}</h2>
       <p style="margin:0 0 10px">Hi ${esc(u.name)},</p>
       <p style="color:#475569;margin:0 0 10px">We have received your payment of <b>₹${esc(rupees(o.amount_paise))}</b> (order ${esc(o.code)}).</p>
       <p style="color:#475569;margin:0 0 16px">${esc(what)}</p>
-      <p style="margin:0"><a href="${esc(link)}" style="background:#4f46e5;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Download my resume</a></p></div>`;
-    sendMail({ to: u.email, subject: `Payment received: your resume is ready to download (${o.code})`, text, html })
+      <p style="margin:0"><a href="${esc(link)}" style="background:#4f46e5;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">${tools ? 'Open my account' : 'Download my resume'}</a></p></div>`;
+    sendMail({ to: u.email, subject: tools ? `Payment received: ${d.planLabel(o.plan)} (${o.code})` : `Payment received: your resume is ready to download (${o.code})`, text, html })
       .catch((e) => console.error('[houseupi] customer email failed:', e.message));
   }
 
@@ -123,6 +126,7 @@ function mount(app, d) {
       r = db.prepare('SELECT * FROM resumes WHERE id = ? AND user_id = ?').get(req.body.resumeId, req.user.id);
       if (!r) return res.status(400).json({ error: 'Resume not found.' });
       if (d.resumeAccess(r, req.user).paidVersion) return res.status(400).json({ error: 'This resume is already unlocked.' });
+      if (d.premiumLocked(r, req.user)) return res.status(400).json({ error: d.PREMIUM_ONLY });
       resumeId = r.id; title = r.title; tplLvl = d.tplLevel(r.template);
     }
     const st = d.settings();
@@ -142,7 +146,7 @@ function mount(app, d) {
     }
     let code;
     do { code = 'MIOR-' + d.randCode(6); } while (db.prepare('SELECT 1 FROM payment_orders WHERE code = ?').get(code));
-    const note = plan === 'single' ? `Resume ${code}` : `Pass ${code}`;
+    const note = plan === 'single' ? `Resume ${code}` : plan === 'pass15' ? `Pass ${code}` : `OWNOVA ${code}`;
     const link = upiLink({ vpa: c.vpa, name: c.payee, amountPaise: amount, code, note });
     db.prepare(`INSERT INTO payment_orders (code, user_id, plan, resume_id, amount_paise, expires_at, tpl_level)
       VALUES (?, ?, ?, ?, ?, datetime('now', ?), ?)`).run(code, req.user.id, plan, resumeId, amount, `+${PAY_MINUTES} minutes`, tplLvl);

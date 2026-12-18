@@ -1,0 +1,839 @@
+{
+ "id": "mechatronics",
+ "title": "Mechatronics",
+ "about": "Learn mechatronics from zero: electronics for mechanical engineers, sensors, signal conditioning, motors, pneumatics, hydraulics, drives, Arduino, PLC overview, PID control, robotics, CNC and Industry 4.0.",
+ "outcome": [
+  "Explain the sensor, controller, actuator and mechanism of any machine in an interview",
+  "Select sensors, motors, pneumatic cylinders and screw drives using simple calculations",
+  "Read an analog sensor and drive a motor from an Arduino, and write a basic PID loop",
+  "Describe how PLC, HMI, SCADA, robots and CNC machines work together on a production line",
+  "Plan and present a working mechatronics project on your resume"
+ ],
+ "exam": "Safety first: electricity, compressed air, hydraulic pressure and moving machines can injure. Do practical work only by lab and site safety rules, under qualified supervision. For employers, a working project you can explain is the best proof of skill.",
+ "lessons": [
+  {
+   "id": "mtx-01",
+   "level": "Basic",
+   "title": "What Mechatronics Is",
+   "intro": "Modern machines are not purely mechanical. A washing machine, a car brake and a robot all mix mechanics, electronics and software. This lesson gives you the big picture and the five building blocks you will meet in every later lesson and in every interview.",
+   "points": [
+    "Mechatronics is the combined design of mechanical parts, electronics, control and computing so that they work as one system. The word joins \"mechanics\" and \"electronics\". It was first used in Japan in 1969 by an engineer of Yaskawa Electric.",
+    "Every mechatronic system has five elements. Sensor: measures a physical quantity such as position or temperature. Signal conditioning: cleans and scales the sensor signal. Controller: decides what to do (microcontroller, PLC or computer). Actuator: produces motion or force (motor, cylinder, valve). Mechanism: the mechanical structure that does the useful work (gears, screws, links, frame).",
+    "The signal flows in a loop. The sensor measures the machine, the controller compares the measurement with the wanted value, the actuator corrects the machine, and the sensor measures again. This loop is called feedback or closed-loop control. It is what makes a machine \"smart\".",
+    "Everyday examples. Automatic washing machine: water-level sensor, door lock switch, controller board, motor, inlet and drain valves. ABS (anti-lock braking system): wheel-speed sensors, ECU (electronic control unit), hydraulic valves that release and re-apply brake pressure many times per second so the wheel does not lock.",
+    "Industrial examples. A CNC (computer numerical control) machine moves each axis with a servo motor and ball screw and checks position with an encoder. A robot arm has a motor, gearbox and encoder at every joint, all coordinated by one robot controller.",
+    "Why companies want this skill: one sensor and a few lines of code can replace complex cams and linkages, and the machine becomes more accurate, flexible and easier to diagnose. A mechanical engineer who can also read a sensor datasheet, a wiring diagram and simple control logic fits jobs in automation, robotics, automotive and maintenance."
+   ],
+   "example": "The five elements in three machines\n\nElement       Washing machine     ABS brake         CNC axis\n------------  ------------------  ----------------  ---------\nSensor        water level sensor  wheel speed       encoder\nConditioning  filter on board     pulse shaping     counter\nController    microcontroller     ECU               CNC unit\nActuator      motor, valves       hydraulic valves  servo\nMechanism     drum, belt, tub     caliper, disc     ball screw\n\nWashing machine \"fill\" step as a feedback loop\n1. Controller opens the water inlet valve (actuator).\n2. Level sensor measures the water height in the tub.\n3. Controller compares the level with the selected level.\n4. When they match, controller closes the valve.\n5. If the level never rises in the set time, it shows an\n   error code. A purely mechanical timer could not do this.",
+   "practice": "Pick one machine near you (lift, ATM, printer, water purifier or automatic door). Write its five elements in one line each: sensor, signal conditioning, controller, actuator, mechanism. Then write the feedback loop of one function in four steps.",
+   "quiz": [
+    {
+     "q": "In a mechatronic system, which element decides what the actuator should do?",
+     "options": [
+      "The sensor",
+      "The controller",
+      "The mechanism",
+      "The power supply"
+     ],
+     "answer": 1,
+     "why": "The sensor only measures and the actuator only acts. The controller compares the measurement with the wanted value and decides."
+    },
+    {
+     "q": "In an anti-lock braking system (ABS), what is the job of the wheel-speed sensors?",
+     "options": [
+      "To increase the brake pressure directly",
+      "To measure the fuel level",
+      "To cool the brake disc",
+      "To tell the ECU when a wheel is about to lock so that brake pressure can be released"
+     ],
+     "answer": 3,
+     "why": "ABS is a feedback loop: sensors measure wheel speed, the ECU decides, and hydraulic valves change the brake pressure."
+    },
+    {
+     "q": "Interview question: what is mechatronics?",
+     "options": [
+      "The combined design of mechanical parts, electronics, control and computing as one system",
+      "Another name for electrical wiring of machines",
+      "The study of metals and their heat treatment",
+      "Only the programming of industrial robots"
+     ],
+     "answer": 0,
+     "why": "Mechatronics is the integration of mechanical, electronic, control and computer engineering, not any single one of them."
+    }
+   ]
+  },
+  {
+   "id": "mtx-02",
+   "level": "Basic",
+   "title": "Electrical and Electronics Essentials",
+   "intro": "You cannot select a sensor, wire a motor or read a machine drawing without basic electricity. This lesson covers the minimum every mechanical engineer needs: voltage, current, resistance, power, a few key components and safe use of a multimeter.",
+   "points": [
+    "Voltage (V, volt) is the electrical push. Current (I, ampere) is the flow of charge. Resistance (R, ohm) opposes the flow. Ohm's law: V = I x R. Power in watt: P = V x I = I x I x R = V x V / R. Think of water: voltage is pressure, current is flow rate, resistance is a narrow pipe.",
+    "Series: the same current flows through all parts and R = R1 + R2. Parallel: the same voltage is across all parts and 1/R = 1/R1 + 1/R2. Example: 100 ohm and 150 ohm give 250 ohm in series and 60 ohm in parallel. A parallel result is always smaller than the smallest resistor.",
+    "DC (direct current) flows in one direction: batteries, 5 V and 24 V control circuits. AC (alternating current) changes direction many times per second. Indian mains is 230 V, 50 Hz single-phase; factories use three-phase supply of about 400 to 415 V for motors. Most industrial sensors and PLC inputs work on 24 V DC.",
+    "A diode lets current pass in one direction only; a silicon diode drops about 0.7 V. A transistor is used as an electronic switch: a small signal at the base (or gate, in a MOSFET) switches a much larger load current, so a 5 V controller pin can switch a 24 V load.",
+    "A relay is an electrically operated switch. Current in its coil makes a magnet that moves the contacts: NO (normally open) contacts close and NC (normally closed) contacts open. It isolates the small control circuit from the big load circuit. A diode across a DC coil (flyback diode) absorbs the voltage spike when the coil is switched off.",
+    "An op-amp (operational amplifier) is a ready-made high-gain amplifier chip. Two resistors set its gain: a non-inverting amplifier has gain = 1 + Rf/R1, so Rf = 90 kilo-ohm and R1 = 10 kilo-ohm give a gain of 10. It is used to amplify weak sensor signals and as a comparator.",
+    "Multimeter rules. Measure voltage in parallel (across the part). Measure current in series (break the circuit and insert the meter). Measure resistance and continuity only with power OFF. Start on the highest range, use the correct sockets, and never touch mains wiring without training and supervision."
+   ],
+   "example": "Worked example: resistor for an indicator LED on 24 V DC\n\nGiven\n  Supply voltage        = 24 V DC\n  LED forward voltage   = 2 V\n  LED current wanted    = 10 mA = 0.010 A\nFind\n  Series resistor and the power it must handle\nSolution\n  Voltage across resistor = 24 - 2 = 22 V\n  R = V / I = 22 / 0.010 = 2200 ohm\n  P = V x I = 22 x 0.010 = 0.22 W\nAnswer\n  Use a 2.2 kilo-ohm resistor rated 0.5 W\n  (choose a power rating about double the calculated value).\n\nReading the circuit in words\n  +24 V -> resistor -> LED anode -> LED cathode -> 0 V.\n  It is one series loop, so the same 10 mA flows through\n  the resistor and the LED. If the LED is reversed, the\n  diode blocks and no current flows.",
+   "practice": "A 240 ohm relay coil is connected to 12 V DC. Find the coil current and the power it uses. (Answer: I = 12/240 = 0.05 A = 50 mA; P = 12 x 0.05 = 0.6 W.)",
+   "quiz": [
+    {
+     "q": "A heater draws 10 A from a 230 V supply. What is its power?",
+     "options": [
+      "23 W",
+      "240 W",
+      "2300 W",
+      "23000 W"
+     ],
+     "answer": 2,
+     "why": "P = V x I = 230 x 10 = 2300 W, which is 2.3 kW."
+    },
+    {
+     "q": "Why is a diode connected across the coil of a DC relay or solenoid?",
+     "options": [
+      "To absorb the voltage spike produced when the coil is switched off",
+      "To make the coil pull harder",
+      "To convert the DC supply into AC",
+      "To reduce the coil resistance"
+     ],
+     "answer": 0,
+     "why": "A coil stores energy in its magnetic field. At switch-off it produces a high voltage spike; the flyback diode gives it a safe path and protects the transistor."
+    },
+    {
+     "q": "How do you connect a multimeter to measure the current taken by a motor?",
+     "options": [
+      "In parallel across the motor terminals",
+      "Across the supply with the motor removed",
+      "Between the motor body and earth",
+      "In series with the motor, so that the motor current flows through the meter"
+     ],
+     "answer": 3,
+     "why": "Current is measured in series. Voltage is measured in parallel. Putting a meter set to current across a supply causes a short circuit."
+    }
+   ]
+  },
+  {
+   "id": "mtx-03",
+   "level": "Basic",
+   "title": "Sensors 1: Position and Proximity",
+   "intro": "A machine must know where its parts are before it can move safely. This lesson covers the sensors that detect presence and measure position, and shows how to calculate encoder resolution, a favourite interview question.",
+   "points": [
+    "A limit switch is a mechanical switch pressed by the moving part. It is cheap and simple but it wears because it touches. Proximity sensors detect without touching, so they last longer and work faster.",
+    "An inductive proximity sensor detects only metal, at a short range of a few millimetres. A capacitive sensor detects metal and also non-metal such as plastic, wood, liquid and powder, even through a thin container wall. Both give an ON/OFF output.",
+    "A photoelectric sensor uses a light beam. Through-beam: separate emitter and receiver, longest range. Retro-reflective: emitter and receiver in one body with a reflector opposite. Diffuse: light bounces off the object itself, shortest range. Typical 3-wire DC sensors use brown = +24 V, blue = 0 V, black = output; a PNP type switches +24 V to the load and an NPN type switches 0 V.",
+    "An ultrasonic sensor sends a sound pulse and times the echo. Distance = speed of sound x time / 2 (divide by 2 because the sound goes and returns). With sound at about 343 m/s in air, an echo time of 5 ms means 343 x 0.005 / 2 = 0.8575 m, about 86 cm.",
+    "A potentiometer is a variable resistor used as a voltage divider: output voltage = supply x (position / full travel). A 100 mm linear potentiometer on 5 V gives 1.75 V at 35 mm. It is simple, but the sliding contact wears.",
+    "A rotary encoder converts shaft rotation into pulses. An incremental encoder gives a fixed number of pulses per revolution (PPR) on two channels, A and B, shifted by a quarter cycle so the controller can tell direction, plus one index pulse (Z) per turn. It loses its position at power-off and needs homing. An absolute encoder gives a unique code for every position and knows it immediately at power-on.",
+    "An LVDT (linear variable differential transformer) measures small linear movement. It has one primary coil, two secondary coils and a free-moving iron core. With AC on the primary, the difference of the two secondary voltages is proportional to core displacement. There is no rubbing contact, so it has very long life and fine resolution."
+   ],
+   "example": "Worked example: resolution of an incremental encoder\n\nGiven\n  Encoder               = 1000 PPR, channels A and B\n  Controller counts all 4 edges (x4 quadrature decoding)\n  Encoder is on a ball screw with a lead of 5 mm per rev\nFind\n  Angular and linear resolution\nSolution\n  Angle per pulse  = 360 / 1000        = 0.36 deg\n  Counts per rev   = 1000 x 4         = 4000 counts\n  Angle per count  = 360 / 4000        = 0.09 deg\n  Travel per count = 5 mm / 4000       = 0.00125 mm\nAnswer\n  0.09 deg per count, or 1.25 micrometre of table travel\n\nChoosing a sensor\n  Object to detect              Good first choice\n  ----------------------------  ---------------------\n  Steel part, 2 mm away         inductive\n  Plastic bottle or liquid      capacitive\n  Carton on a conveyor, 1 m     photoelectric\n  Tank level or distance        ultrasonic\n  Shaft angle and speed         encoder",
+   "practice": "An incremental encoder has 2500 PPR and the drive uses x4 decoding. Find the counts per revolution and the angle per count. (Answer: 10000 counts per revolution; 360 / 10000 = 0.036 deg per count.)",
+   "quiz": [
+    {
+     "q": "Which sensor would you choose to detect an aluminium part passing 3 mm from the sensor face, in a dusty and oily area?",
+     "options": [
+      "Inductive proximity sensor",
+      "Diffuse photoelectric sensor",
+      "Limit switch with roller lever",
+      "Thermocouple"
+     ],
+     "answer": 0,
+     "why": "Inductive sensors detect metal at short range without contact and are not disturbed by dust or oil, which can block a light beam."
+    },
+    {
+     "q": "An incremental encoder has 360 PPR and is read with x4 quadrature decoding. What is the angle per count?",
+     "options": [
+      "1 deg",
+      "4 deg",
+      "0.25 deg",
+      "0.1 deg"
+     ],
+     "answer": 2,
+     "why": "Counts per revolution = 360 x 4 = 1440. Angle per count = 360 / 1440 = 0.25 deg."
+    },
+    {
+     "q": "What is the main advantage of an absolute encoder over an incremental encoder?",
+     "options": [
+      "It is always cheaper",
+      "It knows the true position immediately at power-on, without a homing move",
+      "It needs no power supply",
+      "It can measure temperature as well"
+     ],
+     "answer": 1,
+     "why": "An absolute encoder outputs a unique code for each position. An incremental encoder only counts pulses, so the count is lost when power is removed."
+    }
+   ]
+  },
+  {
+   "id": "mtx-04",
+   "level": "Basic",
+   "title": "Sensors 2: Temperature, Force, Pressure, Flow",
+   "intro": "Process machines measure temperature, pressure, force, flow and level all the time. This lesson explains how these sensors work, how a strain gauge bridge gives a signal, and the words used in every datasheet: range, accuracy, resolution, sensitivity, repeatability and hysteresis.",
+   "points": [
+    "Temperature. Thermocouple: two different metal wires joined at one end give a small voltage that rises with temperature (type K: roughly 41 microvolt per deg C); rugged, works past 1000 deg C. RTD (resistance temperature detector) such as Pt100: platinum, 100 ohm at 0 deg C, R = 100 x (1 + 0.00385 x T); accurate and stable. Thermistor (usually NTC: resistance falls as temperature rises): cheap, sensitive, non-linear.",
+    "A strain gauge is a thin metal foil whose resistance changes slightly when stretched. Gauge factor GF = (change in R / R) / strain, about 2 for metal foil. The change is tiny, so gauges are wired in a Wheatstone bridge: four resistors in a diamond, fed by an excitation voltage Vex, with zero output when balanced. For one active gauge, Vout = Vex x GF x strain / 4. With 5 V, GF 2 and 500 microstrain, Vout = 1.25 mV.",
+    "A load cell is a metal body with four strain gauges in a full bridge. Its sensitivity is given in mV/V: millivolt of output per volt of excitation at full load. Pressure sensors work the same way: pressure bends a thin diaphragm that carries strain gauges or piezoresistive elements. Gauge pressure is measured relative to the atmosphere, absolute pressure relative to vacuum.",
+    "Flow and level. Flow meters: turbine (rotor speed), electromagnetic (for conductive liquids), differential pressure across an orifice, and ultrasonic. Level: float switch, capacitive probe, ultrasonic from the top, or pressure at the bottom of the tank, P = density x g x h. For 2 m of water, P = 1000 x 9.81 x 2 = 19620 Pa = 19.62 kPa.",
+    "An accelerometer measures acceleration, usually with a tiny MEMS (micro-electro-mechanical system) chip. It is used to measure vibration of machines, tilt angle (using gravity), shock and impact. Phones, airbags and condition-monitoring units all use them.",
+    "Sensor characteristics 1. Range: minimum to maximum value it can measure. Accuracy: how close the reading is to the true value. Resolution: the smallest change it can show. Sensitivity: output change per unit of input, for example 10 mV per deg C.",
+    "Sensor characteristics 2. Repeatability: how close repeated readings are for the same input under the same conditions. Hysteresis: the reading differs for the same input depending on whether the input was rising or falling. A sensor can be repeatable but inaccurate; such an error can be corrected by calibration."
+   ],
+   "example": "Worked example 1: Pt100 resistance\nGiven   Pt100, alpha = 0.00385 per deg C, T = 60 deg C\nFind    Resistance at 60 deg C\nSolution R = 100 x (1 + 0.00385 x 60)\n           = 100 x 1.231 = 123.1 ohm\nAnswer  123.1 ohm\n\nWorked example 2: load cell output\nGiven   Capacity 50 kg, sensitivity 2 mV/V,\n        excitation 10 V, load on the cell 20 kg\nFind    Output voltage\nSolution Full-load output = 2 mV/V x 10 V = 20 mV\n         Output at 20 kg  = 20 x 20 / 50 = 8 mV\nAnswer  8 mV. This is very small, so it needs an\n        amplifier before the controller (next lesson).\n\nTemperature sensor comparison\nType          Range (approx)     Good point      Weak point\n------------  -----------------  --------------  ----------\nThermocouple  very wide, hot     rugged, cheap   low signal\nRTD (Pt100)   -200 to 600 deg C  accurate        costlier\nThermistor    -50 to 150 deg C   very sensitive  non-linear",
+   "practice": "A Pt100 probe reads 119.25 ohm. Using R = 100 x (1 + 0.00385 x T), find the temperature. (Answer: T = (119.25/100 - 1) / 0.00385 = 50 deg C.)",
+   "quiz": [
+    {
+     "q": "Why are strain gauges connected in a Wheatstone bridge?",
+     "options": [
+      "To make the gauge stronger mechanically",
+      "To protect the gauge from heat only",
+      "To convert AC supply into DC",
+      "Because the resistance change is very small and the bridge converts it into a measurable voltage"
+     ],
+     "answer": 3,
+     "why": "A strain gauge changes resistance by a fraction of a percent. A bridge gives zero output when balanced and a voltage proportional to that small change."
+    },
+    {
+     "q": "A 100 kg load cell has a sensitivity of 3 mV/V and is excited with 10 V. What is the output at 50 kg?",
+     "options": [
+      "30 mV",
+      "15 mV",
+      "3 mV",
+      "150 mV"
+     ],
+     "answer": 1,
+     "why": "Full-load output = 3 x 10 = 30 mV. At 50 kg, which is half load, output = 15 mV."
+    },
+    {
+     "q": "A scale shows 10.2 kg every time a true 10.0 kg mass is placed on it. How would you describe it?",
+     "options": [
+      "Good accuracy but poor repeatability",
+      "Poor resolution",
+      "Good repeatability but poor accuracy",
+      "High hysteresis"
+     ],
+     "answer": 2,
+     "why": "The readings agree with each other (repeatable) but differ from the true value (inaccurate). Calibration can remove this fixed error."
+    }
+   ]
+  },
+  {
+   "id": "mtx-05",
+   "level": "Basic",
+   "title": "Signal Conditioning and Data Acquisition",
+   "intro": "A raw sensor signal is often too small, too noisy or of the wrong type for a controller. This lesson explains amplification, filtering, analog-to-digital conversion, sampling and the 4-20 mA current loop used all over Indian process plants.",
+   "points": [
+    "Signal conditioning makes a sensor signal fit for the controller. Amplification raises a small signal (a 20 mV load cell output) to a useful level (0 to 5 V). Filtering removes unwanted noise. Isolation protects the controller from high voltages. Conversion changes the signal type, for example resistance to voltage or current to voltage.",
+    "A low-pass filter passes slow changes and blocks fast noise. The simplest is one resistor and one capacitor (RC). Cut-off frequency fc = 1 / (2 x pi x R x C). With R = 10 kilo-ohm and C = 0.1 microfarad, fc = 159 Hz, so it still passes 50 Hz mains hum. To clean a slow temperature signal, choose a cut-off of a few hertz.",
+    "An ADC (analog-to-digital converter) turns a voltage into a number. An n-bit ADC has 2^n levels. Resolution (one step) = reference voltage / 2^n. 10-bit on 5 V: 5 / 1024 = 4.88 mV per step. 12-bit on 10 V: 10 / 4096 = 2.44 mV per step. More bits mean finer steps.",
+    "Sampling is how often the ADC measures. The sampling rate must be more than twice the highest frequency in the signal (Nyquist rule); in practice use 5 to 10 times. If you sample too slowly, a fast signal appears as a false slow one. This is aliasing: a 60 Hz signal sampled at 80 Hz looks like a 20 Hz signal. An anti-aliasing low-pass filter before the ADC prevents it.",
+    "In a 4-20 mA current loop the transmitter sends a current proportional to the measurement: 4 mA = lowest value, 20 mA = highest value. Measured value = minimum + (I - 4) / 16 x span. A 250 ohm resistor at the controller converts 4-20 mA into 1-5 V.",
+    "Why 4-20 mA is used. Current is the same everywhere in a series loop, so long cables and their resistance do not change the reading. Current signals resist electrical noise better than small voltages. The \"live zero\" of 4 mA means 0 mA shows a broken wire or dead transmitter. Many transmitters are powered by the same two wires."
+   ],
+   "example": "Worked example 1: reading a temperature with a 10-bit ADC\nGiven   Sensor gives 10 mV per deg C\n        ADC is 10-bit with a 5 V reference (Arduino Uno)\n        ADC reading = 62\nFind    Temperature\nSolution Voltage = 62 x 5 / 1024 = 0.3027 V = 302.7 mV\n         Temperature = 302.7 mV / 10 mV = 30.3 deg C\nAnswer  About 30.3 deg C. One ADC step is 4.88 mV, so\n        the reading can only change in steps of 0.49 deg C.\n\nWorked example 2: 4-20 mA pressure transmitter\nGiven   Range 0 to 10 bar, loop current = 12 mA\nFind    Pressure, and voltage across a 250 ohm resistor\nSolution Pressure = 0 + (12 - 4) / 16 x 10 = 5.0 bar\n         Voltage  = 0.012 A x 250 ohm = 3.0 V\nAnswer  5.0 bar and 3.0 V\n\nADC resolution table\nBits  Levels  Step on 5 V   Step on 10 V\n----  ------  -----------   ------------\n   8     256  19.53 mV      39.06 mV\n  10    1024   4.88 mV       9.77 mV\n  12    4096   1.22 mV       2.44 mV",
+   "practice": "A temperature transmitter has a range of 0 to 200 deg C and gives 4-20 mA. The loop current is 16 mA. Find the temperature. (Answer: (16 - 4) / 16 x 200 = 150 deg C.) Also find the step size of a 12-bit ADC on 3.3 V. (Answer: 3.3 / 4096 = 0.81 mV.)",
+   "quiz": [
+    {
+     "q": "A 4-20 mA loop shows 0 mA at the controller. What does this most likely mean?",
+     "options": [
+      "The measured value is exactly zero",
+      "A broken wire or a failed transmitter, because a healthy loop never goes below 4 mA",
+      "The measured value is at maximum",
+      "The ADC has too many bits"
+     ],
+     "answer": 1,
+     "why": "The lowest valid signal is 4 mA (live zero). A reading of 0 mA can only come from a fault, so faults are easy to detect."
+    },
+    {
+     "q": "How many different levels can a 10-bit ADC give?",
+     "options": [
+      "10",
+      "100",
+      "256",
+      "1024"
+     ],
+     "answer": 3,
+     "why": "2 to the power 10 = 1024 levels, numbered 0 to 1023."
+    },
+    {
+     "q": "A vibration signal contains frequencies up to 500 Hz. What is the minimum sampling rate by the Nyquist rule?",
+     "options": [
+      "More than 1000 samples per second",
+      "More than 250 samples per second",
+      "Exactly 500 samples per second",
+      "More than 50 samples per second"
+     ],
+     "answer": 0,
+     "why": "The sampling rate must be more than twice the highest frequency: 2 x 500 = 1000 Hz. In practice 5 to 10 times is used."
+    }
+   ]
+  },
+  {
+   "id": "mtx-06",
+   "level": "Intermediate",
+   "title": "Electrical Actuators: Motors and Solenoids",
+   "intro": "Actuators turn the controller's decision into motion. This lesson compares DC, brushless, stepper, servo and AC induction motors and solenoids, and shows the torque, speed and power calculation used to choose a motor.",
+   "points": [
+    "Brushed DC motor: speed rises with voltage and torque rises with current. It is cheap and easy to control. Speed is set by PWM (pulse width modulation) and direction by an H-bridge driver that reverses the polarity. The brushes wear out. A brushless DC (BLDC) motor has no brushes; an electronic drive switches the coils using rotor position. It is efficient, quiet and long-lived: drones, electric vehicles, fans.",
+    "Stepper motor: it turns in fixed steps, one step per pulse, so position can be controlled without a feedback sensor (open loop). Steps per revolution = 360 / step angle. A 1.8 deg motor has 200 steps per revolution. Microstepping divides each step: 1/8 microstepping gives 1600 steps per revolution. Torque falls at high speed, and if overloaded it loses steps without the controller knowing.",
+    "Servo motor: a motor with a position sensor (encoder) and a drive that keeps correcting the error (closed loop). It gives high speed, high torque and exact position, and is used on CNC axes and robots. A small hobby servo is commanded by a pulse of about 1 to 2 ms repeated every 20 ms; 1.5 ms is the centre position.",
+    "AC induction motor: the rugged workhorse of industry for pumps, fans and conveyors. Synchronous speed Ns = 120 x f / P in rpm (f = frequency in Hz, P = number of poles). A 4-pole motor on 50 Hz has Ns = 1500 rpm; with 4% slip the shaft turns at 1440 rpm. A VFD (variable frequency drive) changes the supply frequency and voltage to control speed and gives soft starting.",
+    "Solenoid: a coil that pulls an iron plunger when energised. It gives short, on/off linear motion. It is used in door locks and, above all, to shift pneumatic and hydraulic valves.",
+    "Choosing a motor. Find the load torque T (N.m) and speed N (rpm). Angular speed w = 2 x pi x N / 60 (rad/s). Power P = T x w (watt). Linear motion: P = F x v. Then divide by the efficiency of the drive train and add a safety margin. Also check starting torque, duty cycle, supply voltage and the environment."
+   ],
+   "example": "Worked example 1: motor for a small hoist\nGiven   Load mass = 20 kg, drum radius = 0.05 m,\n        lifting speed = 0.5 m/s, drive efficiency = 70%\nFind    Torque, speed and motor power\nSolution Force   F = m x g = 20 x 9.81 = 196.2 N\n         Torque  T = F x r = 196.2 x 0.05 = 9.81 N.m\n         Speed   w = v / r = 0.5 / 0.05 = 10 rad/s\n                 N = w x 60 / (2 x pi) = 95.5 rpm\n         Power   P = T x w = 9.81 x 10 = 98.1 W\n         Motor power = 98.1 / 0.7 = 140.1 W\nAnswer  About 9.8 N.m at 95 rpm at the drum. Choose a\n        geared motor of at least 140 W; in practice 180 W.\n\nWorked example 2: stepper on a lead screw\nGiven   Step angle 1.8 deg, 1/8 microstepping,\n        screw lead 8 mm per revolution\nFind    Travel per microstep and pulses to move 40 mm\nSolution Steps per rev  = 360 / 1.8 = 200\n         Microsteps/rev = 200 x 8 = 1600\n         Travel/step    = 8 / 1600 = 0.005 mm\n         Pulses         = 40 / 0.005 = 8000\nAnswer  0.005 mm per microstep; 8000 pulses for 40 mm",
+   "practice": "A motor must give 5 N.m at 1500 rpm. Find the output power. (Answer: P = 2 x pi x 1500 x 5 / 60 = 785.4 W, about 0.79 kW.) Also find the synchronous speed of a 6-pole motor on 50 Hz. (Answer: 120 x 50 / 6 = 1000 rpm.)",
+   "quiz": [
+    {
+     "q": "A stepper motor has a step angle of 0.9 deg. How many full steps make one revolution?",
+     "options": [
+      "200",
+      "900",
+      "400",
+      "360"
+     ],
+     "answer": 2,
+     "why": "Steps per revolution = 360 / step angle = 360 / 0.9 = 400."
+    },
+    {
+     "q": "How does a VFD (variable frequency drive) control the speed of an AC induction motor?",
+     "options": [
+      "By changing the frequency (and voltage) of the supply to the motor",
+      "By adding resistance in series with the motor",
+      "By changing the number of poles of the motor",
+      "By applying a mechanical brake"
+     ],
+     "answer": 0,
+     "why": "Synchronous speed = 120 x f / P. The poles are fixed by construction, so the drive changes the frequency f."
+    },
+    {
+     "q": "What is the key difference between a stepper motor system and a servo motor system?",
+     "options": [
+      "A stepper always gives more torque at high speed",
+      "A servo cannot hold a position",
+      "A stepper needs AC mains and a servo needs a battery",
+      "A servo uses position feedback and corrects errors; a basic stepper runs open loop and can lose steps unnoticed"
+     ],
+     "answer": 3,
+     "why": "The servo drive compares encoder feedback with the command all the time. A plain stepper just counts pulses sent, not steps actually made."
+    }
+   ]
+  },
+  {
+   "id": "mtx-07",
+   "level": "Intermediate",
+   "title": "Pneumatics: Cylinders, Valves and Circuits",
+   "intro": "Compressed air drives most clamping, pushing and pick-and-place motions in Indian factories because it is clean, fast and cheap. This lesson covers the air preparation unit, cylinders, how to read valve notation such as 5/2, the cylinder force formula and a complete basic circuit.",
+   "points": [
+    "Pneumatics uses compressed air, usually at about 6 bar. Useful units: 1 bar = 100000 Pa = 0.1 MPa = 0.1 N/mm2. A compressor fills a receiver tank; the air is dried and piped to the machine. Air is compressible, so motion is fast but not stiff, and exact mid-stroke positioning is difficult.",
+    "The FRL unit prepares air at each machine. Filter: removes water and dirt. Regulator: sets and holds the working pressure (with a gauge). Lubricator: adds a fine oil mist for older valves and cylinders; many modern components are lubricated for life and do not need it.",
+    "Cylinders. Single-acting: air pushes the piston one way and a spring returns it; one port; used for clamping and ejecting. Double-acting: air drives both the extend and retract strokes; two ports; the most common type. Force F = p x A. Extending, A = pi x D2 / 4 (D = bore). Retracting, the rod reduces the area: A = pi x (D2 - d2) / 4, where D2 and d2 mean D squared and d squared.",
+    "Directional control valves (DCV) are named \"ports/positions\". A 3/2 valve has 3 ports and 2 positions and controls a single-acting cylinder. A 5/2 valve has 5 ports and 2 positions and controls a double-acting cylinder. Port numbers: 1 = air supply, 2 and 4 = working ports to the cylinder, 3 and 5 = exhausts, 12 and 14 = control (pilot) signals.",
+    "In a valve symbol each square is one position. Arrows inside a square show the flow paths and a \"T\" shows a blocked port. The symbols on the two ends show how the valve is operated: push button, roller, solenoid, air pilot, or spring return. A single-solenoid valve returns by spring when power is off; a double-solenoid valve stays in its last position (it has memory).",
+    "Speed is set with a one-way flow control valve: a throttle with a bypass check valve, so it restricts flow in one direction only. For a double-acting cylinder, throttle the air leaving the cylinder (meter-out); this gives smoother, steadier motion. Reed switches on the cylinder body sense the magnetic piston to confirm the end positions."
+   ],
+   "example": "Worked example: force of a double-acting cylinder\nGiven   Bore D = 50 mm, rod d = 20 mm, pressure = 6 bar\nFind    Theoretical extend and retract force\nSolution p = 6 bar = 0.6 N/mm2\n  Extend area   = pi x 50^2 / 4 = 1963.5 mm2\n  Extend force  = 0.6 x 1963.5 = 1178.1 N\n  Retract area  = pi x (50^2 - 20^2) / 4 = 1649.3 mm2\n  Retract force = 0.6 x 1649.3 = 989.6 N\nAnswer  About 1178 N extending and 990 N retracting.\n        Allow about 10% loss for friction in practice.\n\nA basic circuit, step by step\nParts: FRL, 5/2 single-solenoid spring-return valve,\ndouble-acting cylinder, two one-way flow control valves.\n1. FRL outlet goes to valve port 1. Ports 3 and 5 exhaust.\n2. Port 4 goes to the cap end, port 2 to the rod end.\n3. Solenoid OFF: spring position, air flows 1 to 2, the\n   cap end exhausts 4 to 5. Cylinder stays retracted.\n4. Solenoid ON: air flows 1 to 4, the rod end exhausts\n   2 to 3. Cylinder extends.\n5. Solenoid OFF again: spring shifts the valve back and\n   the cylinder retracts. On power failure it retracts too.\n6. Each flow control valve throttles the exhaust air of\n   one stroke, so extend and retract speed are set apart.",
+   "practice": "A pneumatic cylinder has a bore of 40 mm and works at 5 bar. Find the theoretical extending force. (Answer: A = pi x 40^2 / 4 = 1256.6 mm2; F = 0.5 N/mm2 x 1256.6 = 628.3 N.)",
+   "quiz": [
+    {
+     "q": "What does \"5/2\" mean for a directional control valve?",
+     "options": [
+      "5 ports and 2 switching positions",
+      "5 bar pressure and 2 outlets",
+      "5 positions and 2 ports",
+      "5 mm port size and 2 solenoids"
+     ],
+     "answer": 0,
+     "why": "Valves are named ports/positions. A 5/2 valve has five ports (1, 2, 3, 4, 5) and two positions."
+    },
+    {
+     "q": "A cylinder with a 100 mm bore works at 6 bar. What is the theoretical extending force? (Use pi = 3.1416.)",
+     "options": [
+      "About 600 N",
+      "About 1885 N",
+      "About 4712 N",
+      "About 47124 N"
+     ],
+     "answer": 2,
+     "why": "Area = pi x 100^2 / 4 = 7854.0 mm2. Force = 0.6 N/mm2 x 7854.0 mm2 = 4712.4 N."
+    },
+    {
+     "q": "Which valve is normally used to operate a single-acting, spring-return cylinder?",
+     "options": [
+      "A 5/2 valve",
+      "A 3/2 valve",
+      "A pressure relief valve",
+      "A 4/3 valve"
+     ],
+     "answer": 1,
+     "why": "A single-acting cylinder has one port. A 3/2 valve either connects it to supply (1 to 2) or to exhaust (2 to 3)."
+    }
+   ]
+  },
+  {
+   "id": "mtx-08",
+   "level": "Intermediate",
+   "title": "Hydraulics and Choosing a Drive Technology",
+   "intro": "When a machine needs very high force, such as a press, an injection moulding machine or an excavator, oil under pressure does the job. This lesson explains Pascal's law, the parts of a hydraulic system, the force and power calculations, and how to choose between pneumatic, hydraulic and electric drives.",
+   "points": [
+    "Pascal's law: pressure applied to a confined fluid is transmitted equally in all directions. Pressure p = F / A. So a small force on a small piston creates a large force on a large piston: F2 = F1 x A2 / A1. Example: 200 N on a 20 mm piston gives 6.37 bar, and a 100 mm piston then lifts 200 x (100/20)^2 = 5000 N. The big piston moves a much smaller distance, so energy is conserved.",
+    "Hydraulic oil is almost incompressible, so the motion is stiff, smooth and can be held under load. Working pressures are typically 100 to 300 bar, far above the 6 bar of pneumatics, so small cylinders give very large forces.",
+    "The power pack. Reservoir: stores, cools and settles the oil. Strainer and filter: keep the oil clean; dirty oil is the main cause of failures. Pump (gear, vane or piston type) driven by an electric motor or engine. Important: a pump produces flow, not pressure. Pressure appears only when the load or a restriction resists the flow.",
+    "Valves. The pressure relief valve limits the maximum pressure and protects the system; it is the main safety part. Directional control valves start, stop and reverse the actuator; a 4/3 valve (4 ports, 3 positions) with a centre position is common. Check valves allow flow one way only. Flow control valves set the speed.",
+    "Actuators and formulas. Cylinders give linear force: F = p x A. Hydraulic motors give rotation. Piston speed v = Q / A, where Q is flow. Hydraulic power = p x Q; in practical units, power in kW = pressure in bar x flow in L/min / 600. An accumulator stores oil under pressure to absorb shocks and cover peak demand.",
+    "Safety: oil at high pressure can pierce skin and a burst hose can whip. Never check for leaks with your hand, release the pressure (including the accumulator) before opening any fitting, and support raised loads mechanically before working under them."
+   ],
+   "example": "Worked example: a hydraulic press cylinder\nGiven   Bore = 80 mm, pressure = 150 bar, pump flow = 20 L/min\nFind    Force, extending speed and hydraulic power\nSolution p = 150 bar = 15 N/mm2\n  Area  A = pi x 80^2 / 4 = 5026.5 mm2\n  Force F = 15 x 5026.5 = 75398 N = 75.4 kN\n  Flow  Q = 20 L/min = 333.3 cm3/s\n  Speed v = Q / A = 333.3 / 50.27 cm2 = 6.63 cm/s\n  Power   = 150 x 20 / 600 = 5.0 kW\nAnswer  75.4 kN (about 7.7 tonne-force), 66 mm/s, 5.0 kW\n\nPneumatic vs hydraulic vs electric\nPoint        Pneumatic     Hydraulic       Electric\n-----------  ------------  --------------  -------------\nMedium       air, 6 bar    oil, 100+ bar   current\nForce        low-medium    very high       medium-high\nSpeed        very fast     slow-medium     fast\nPositioning  end stops     good            excellent\nCleanliness  clean         leaks possible  clean\nCost         low           high            medium-high\nTypical use  clamp, eject  press, lift     robot, CNC",
+   "practice": "A hydraulic cylinder has a bore of 63 mm and works at 100 bar. Find the extending force. (Answer: A = pi x 63^2 / 4 = 3117.2 mm2; F = 10 N/mm2 x 3117.2 = 31172 N, about 31.2 kN.)",
+   "quiz": [
+    {
+     "q": "Interview question: what does a hydraulic pump produce?",
+     "options": [
+      "Pressure directly, whether or not there is a load",
+      "Heat for warming the oil",
+      "Compressed air for the valves",
+      "Flow; pressure appears only when the flow meets resistance from the load"
+     ],
+     "answer": 3,
+     "why": "A pump moves a volume of oil per minute. The pressure rises only as high as the load or restriction demands, up to the relief valve setting."
+    },
+    {
+     "q": "A pump delivers 30 L/min at 200 bar. What is the hydraulic power?",
+     "options": [
+      "6 kW",
+      "10 kW",
+      "60 kW",
+      "100 kW"
+     ],
+     "answer": 1,
+     "why": "Power in kW = bar x L/min / 600 = 200 x 30 / 600 = 10 kW."
+    },
+    {
+     "q": "Which part protects a hydraulic system from too much pressure?",
+     "options": [
+      "The reservoir",
+      "The check valve",
+      "The pressure relief valve",
+      "The flow control valve"
+     ],
+     "answer": 2,
+     "why": "When pressure reaches its setting, the relief valve opens and sends oil back to the tank, so pressure cannot rise further."
+    }
+   ]
+  },
+  {
+   "id": "mtx-09",
+   "level": "Intermediate",
+   "title": "Mechanical Transmission: Gears, Belts and Screws",
+   "intro": "A motor rarely gives the speed, torque or type of motion the job needs. Gears, belts and screws match the motor to the load. This lesson covers gear ratio, belt and chain drives, lead screws and ball screws, guides, couplings and backlash.",
+   "points": [
+    "Gear ratio i = teeth on driven gear / teeth on driving gear = input speed / output speed. A reduction (i more than 1) lowers the speed and raises the torque: output torque = input torque x i x efficiency. Power stays the same apart from losses. Planetary gearboxes are compact; worm gearboxes give a large ratio in one stage.",
+    "Belts and chains carry motion between shafts that are apart. A V-belt can slip, which protects against overload but is not exact. A timing belt has teeth, so it does not slip and is used for positioning in 3D printers and robots. A chain carries high torque without slip but is noisy and needs lubrication.",
+    "Screws convert rotation into linear motion. Lead = linear travel per revolution. Lead = pitch x number of starts. Linear speed = lead x rpm. A lead screw has sliding contact: simple, cheap, often self-locking, but its efficiency is low (roughly 20 to 50%). A rack and pinion travels pi x pitch diameter per revolution: a 40 mm pinion gives 125.7 mm.",
+    "A ball screw has steel balls rolling between screw and nut. Efficiency is about 90%, wear is low and, with a preloaded nut, backlash is almost zero, so CNC machines use it. Because friction is so low it can be back-driven by the load, so a vertical axis needs a motor brake. Torque to produce a thrust F: T = F x lead / (2 x pi x efficiency).",
+    "Linear guides carry the moving table: round shafts with linear bearings for light duty, and profiled rail guides with recirculating-ball blocks for machine tools. Couplings join the motor shaft to the screw; flexible types (jaw, bellows, disc) allow small misalignment without loading the bearings.",
+    "Backlash is the lost motion when the direction reverses, caused by clearance between mating teeth or between screw and nut. The motor turns a little before the load moves, which gives position error. It is reduced by preloaded ball nuts, anti-backlash gears and nuts, and by backlash compensation in the controller."
+   ],
+   "example": "Worked example 1: gear reduction\nGiven   Motor 1440 rpm, 2 N.m. Pinion 20 teeth drives a\n        gear of 80 teeth. Efficiency 95%.\nFind    Output speed and torque\nSolution Ratio  i = 80 / 20 = 4\n         Speed    = 1440 / 4 = 360 rpm\n         Torque   = 2 x 4 x 0.95 = 7.6 N.m\nAnswer  360 rpm and 7.6 N.m\n\nWorked example 2: ball screw axis\nGiven   Lead = 5 mm, motor speed = 1200 rpm,\n        thrust needed = 1000 N, efficiency = 90%\nFind    Table speed and motor torque\nSolution Speed  = 5 x 1200 = 6000 mm/min = 100 mm/s\n         Torque = F x lead / (2 x pi x eff)\n                = 1000 x 0.005 / (2 x pi x 0.9)\n                = 0.884 N.m\nAnswer  100 mm/s and about 0.88 N.m (before any\n        safety margin and acceleration torque)\n\nWith a 200 step/rev stepper on this screw, one full step\nmoves the table 5 / 200 = 0.025 mm.",
+   "practice": "A lead screw has 2 starts and a pitch of 4 mm. It turns at 300 rpm. Find the lead and the linear speed of the nut. (Answer: lead = 2 x 4 = 8 mm; speed = 8 x 300 = 2400 mm/min = 40 mm/s.)",
+   "quiz": [
+    {
+     "q": "Why do CNC machines use ball screws instead of ordinary lead screws?",
+     "options": [
+      "Ball screws are cheaper",
+      "Rolling balls give high efficiency (about 90%), low wear and almost no backlash",
+      "Ball screws are always self-locking",
+      "Ball screws need no lubrication or guides"
+     ],
+     "answer": 1,
+     "why": "Rolling contact has far less friction than sliding contact, and a preloaded ball nut removes clearance, so positioning is accurate."
+    },
+    {
+     "q": "What is backlash?",
+     "options": [
+      "Extra torque produced by a gearbox",
+      "The bending of a shaft under load",
+      "The noise made by a chain drive",
+      "Lost motion when the drive reverses direction, caused by clearance between mating parts"
+     ],
+     "answer": 3,
+     "why": "Because of clearance, the driving part must first cross the gap before the driven part moves. That gap is backlash."
+    },
+    {
+     "q": "A motor running at 1200 rpm has a 15-tooth pinion driving a 60-tooth gear. What is the output speed?",
+     "options": [
+      "300 rpm",
+      "4800 rpm",
+      "600 rpm",
+      "80 rpm"
+     ],
+     "answer": 0,
+     "why": "Gear ratio = 60 / 15 = 4. Output speed = 1200 / 4 = 300 rpm."
+    }
+   ]
+  },
+  {
+   "id": "mtx-10",
+   "level": "Intermediate",
+   "title": "Microcontrollers and Embedded Basics with Arduino",
+   "intro": "The controller is the brain of a mechatronic product, and a microcontroller is the cheapest brain. This lesson uses the Arduino Uno to teach digital and analog I/O, PWM, why motors need a driver, and the serial buses UART, I2C, SPI and CAN.",
+   "points": [
+    "A microcontroller (MCU) is a complete small computer on one chip: CPU, program memory, RAM, timers and I/O pins. It runs one dedicated control program. A microprocessor (MPU) is only the CPU; it needs external memory and chips, runs an operating system and suits heavy computing (PC, Raspberry Pi).",
+    "The Arduino Uno is the usual learning board. It has an 8-bit ATmega328P at 16 MHz, works at 5 V, and has 14 digital pins (0 to 13) and 6 analog inputs (A0 to A5). A program is called a sketch: setup() runs once and loop() runs again and again.",
+    "Digital I/O is ON or OFF. pinMode(pin, OUTPUT) with digitalWrite(pin, HIGH) gives 5 V. pinMode(pin, INPUT_PULLUP) with digitalRead(pin) reads a switch wired between the pin and GND: it reads HIGH when open and LOW when pressed. Analog input: analogRead(A0) converts 0 to 5 V into 0 to 1023 (10-bit).",
+    "PWM (pulse width modulation) switches a pin ON and OFF very fast. Duty cycle = ON time / period. The average voltage = duty x 5 V, so a motor or LED behaves as if the voltage were lower. analogWrite(pin, value) takes 0 to 255 on pins 3, 5, 6, 9, 10 and 11. analogWrite(9, 64) is 64/255 = 25.1% duty, an average of 1.25 V.",
+    "A pin can supply only about 20 mA, but a motor needs hundreds of mA or more. So the pin commands a driver: a MOSFET for one direction, or an H-bridge module such as L298N for both directions. The motor gets its own supply, and the grounds of the Arduino and the motor supply must be joined.",
+    "UART: two wires (TX, RX), no clock, both ends set the same baud rate, one device to one device; used by Serial.print. I2C: two wires (SDA data, SCL clock) shared by many devices, each with an address. SPI: four wires (MOSI, MISO, SCK and one select line per device); the fastest of the three.",
+    "CAN (controller area network) is the bus of vehicles and many machines. All units share one twisted pair carrying a differential signal, which resists electrical noise. Each message has an identifier that also sets its priority. An Uno needs an add-on CAN module to use it."
+   ],
+   "example": "// Potentiometer sets the speed of a DC motor (L298N).\n// Pot wiper -> A0. Switch between pin 2 and GND.\n// L298N: ENA -> pin 9 (PWM), IN1 -> pin 7, IN2 -> pin 8.\nconst int POT_PIN = A0;\nconst int DIR_PIN = 2;\nconst int ENA_PIN = 9;\nconst int IN1_PIN = 7;\nconst int IN2_PIN = 8;\n\nvoid setup() {\n  pinMode(DIR_PIN, INPUT_PULLUP);\n  pinMode(ENA_PIN, OUTPUT);\n  pinMode(IN1_PIN, OUTPUT);\n  pinMode(IN2_PIN, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int pot = analogRead(POT_PIN);         // 0 to 1023\n  int duty = map(pot, 0, 1023, 0, 255);  // 0 to 255\n  bool forward = (digitalRead(DIR_PIN) == HIGH);\n  digitalWrite(IN1_PIN, forward ? HIGH : LOW);\n  digitalWrite(IN2_PIN, forward ? LOW : HIGH);\n  analogWrite(ENA_PIN, duty);            // motor speed\n  Serial.print(\"pot=\");\n  Serial.print(pot);\n  Serial.print(\" duty=\");\n  Serial.println(duty);\n  delay(100);\n}",
+   "practice": "In the sketch above, the potentiometer gives analogRead = 512. What duty value does map() return and what is the duty cycle? (Answer: 512 x 255 / 1023 = 127 after integer division; 127/255 = 49.8% duty.) Then change the sketch so the motor stops when the pot reading is below 50.",
+   "quiz": [
+    {
+     "q": "An Arduino Uno analog input receives 2.5 V (5 V reference). What does analogRead() return?",
+     "options": [
+      "About 255",
+      "About 1023",
+      "About 512",
+      "About 25"
+     ],
+     "answer": 2,
+     "why": "The 10-bit ADC maps 0 to 5 V onto 0 to 1023. 2.5 V is half of the range: 2.5 x 1024 / 5 = 512."
+    },
+    {
+     "q": "Why must a DC motor be connected through a driver and not directly to an Arduino pin?",
+     "options": [
+      "A pin can supply only about 20 mA, far less than a motor needs, and the motor could damage the pin",
+      "Because a motor works only on AC",
+      "Because pins cannot produce PWM",
+      "Because the motor would run too fast"
+     ],
+     "answer": 0,
+     "why": "The pin only gives the command signal. The driver (MOSFET or H-bridge) switches the large motor current from a separate supply."
+    },
+    {
+     "q": "Which serial bus is the standard for communication between the control units of a car?",
+     "options": [
+      "I2C",
+      "SPI",
+      "UART",
+      "CAN"
+     ],
+     "answer": 3,
+     "why": "CAN uses a differential twisted pair with message priorities and error checking, so it is robust in the electrically noisy vehicle environment."
+    }
+   ]
+  },
+  {
+   "id": "mtx-11",
+   "level": "Intermediate",
+   "title": "PLCs in Mechatronic Systems: An Overview",
+   "intro": "Factory machines are controlled by PLCs, not hobby boards. This lesson gives the overview a mechatronics engineer must have: what a PLC is, its scan cycle, the start-stop seal-in rung, and PLC versus microcontroller. The PLC and HMI Programming course on this site teaches the subject in depth.",
+   "points": [
+    "A PLC (programmable logic controller) is a rugged industrial computer made to control machines. It tolerates heat, dust, vibration and electrical noise, runs for years without stopping, and its I/O is ready for industrial signals: 24 V DC sensors and switches, relays, 4-20 mA and 0-10 V. Common makes in India: Siemens, Allen-Bradley, Mitsubishi, Delta, Schneider, Omron.",
+    "Hardware: power supply, CPU, input modules, output modules and communication ports. Inputs are push buttons, limit switches, proximity sensors and transmitters. Outputs drive contactors, solenoid valves, lamps and drives. Digital I/O is ON/OFF; analog I/O carries a value.",
+    "The scan cycle repeats continuously: 1) read all inputs into memory, 2) execute the program from top to bottom, 3) write the results to all outputs, 4) do communication and self-checks. One scan usually takes a few milliseconds. An input change is seen only at the next scan.",
+    "Ladder logic looks like a relay wiring diagram, so electricians can read it. Each rung is one logic line between two power rails. -| |- is a normally open (NO) contact: it passes when its bit is ON. -|/|- is a normally closed (NC) contact: it passes when its bit is OFF. -( )- is a coil: the output that is switched ON when the rung is true. Series contacts mean AND; parallel branches mean OR.",
+    "The seal-in (latch) rung is the most common rung in industry. A momentary Start button turns the motor ON, and a contact of the motor output, placed in parallel with Start, keeps it ON after the button is released. Pressing Stop breaks the rung. Other PLC languages are function block diagram, structured text and sequential function chart (IEC 61131-3).",
+    "PLC or microcontroller? Use a PLC for factory machines: it is certified, modular, easy to wire, change and diagnose by maintenance staff, and has standard networks. Use a microcontroller inside mass-produced products (appliance, car unit, drone) where cost, size and power matter and custom electronics is designed once."
+   ],
+   "example": "Start-stop seal-in rung for a motor\n\n  I0.0 = Start push button (NO type, wired to input 0)\n  I0.1 = Stop push button  (NC type, wired to input 1)\n  Q0.0 = Motor contactor coil\n\n  +24V rail                                   0V rail\n   |      Stop       Start          Motor        |\n   |      I0.1       I0.0           Q0.0         |\n   |------| |----+---| |---+--------( )----------|\n   |             |         |                     |\n   |             | Q0.0    |                     |\n   |             +---| |---+                     |\n   |              (seal-in)                      |\n\nHow it works\n1. Stop is an NC button, so input I0.1 is ON while nobody\n   presses it. Its contact in the rung passes.\n2. Press Start: I0.0 turns ON, the rung is true, Q0.0 = ON.\n3. Release Start: the Q0.0 contact in the parallel branch\n   is now ON and keeps the rung true. The motor is latched.\n4. Press Stop: I0.1 turns OFF, the rung is false, Q0.0 =\n   OFF, and the seal-in contact opens. The motor stays off.\n5. If the Stop wire breaks, I0.1 goes OFF and the motor\n   stops. This is why Stop buttons are wired NC (fail-safe).",
+   "practice": "Redraw the seal-in rung on paper and add an overload relay input I0.2 (NC type, ON when healthy) so that an overload also stops the motor. Where does its contact go, and of which type is it? (Answer: a -| |- contact of I0.2 in series with the Stop contact, before the Start branch.)",
+   "quiz": [
+    {
+     "q": "What is the correct order of a PLC scan cycle?",
+     "options": [
+      "Read inputs, execute program, update outputs, communication and diagnostics",
+      "Update outputs, read inputs, execute program",
+      "Execute program, read inputs, update outputs",
+      "Read inputs, update outputs, execute program"
+     ],
+     "answer": 0,
+     "why": "The PLC first copies the inputs into memory, then solves the logic, then writes the outputs, and then does housekeeping before the next scan."
+    },
+    {
+     "q": "In the start-stop rung, what is the job of the motor contact placed in parallel with the Start button?",
+     "options": [
+      "It stops the motor when Start is pressed twice",
+      "It protects the motor from overload",
+      "It keeps the rung true after the Start button is released (seal-in)",
+      "It makes the motor run in reverse"
+     ],
+     "answer": 2,
+     "why": "Start is momentary. The output's own contact bypasses the Start button, so the output holds itself ON until Stop breaks the rung."
+    },
+    {
+     "q": "Why is a Stop push button wired with a normally closed (NC) contact?",
+     "options": [
+      "Because NC buttons are cheaper",
+      "So that a broken wire or loose terminal stops the machine instead of making Stop useless",
+      "Because the PLC cannot read NO contacts",
+      "To make the motor start faster"
+     ],
+     "answer": 1,
+     "why": "With an NC stop circuit the input is normally ON. Any break in the wire looks like a Stop command, so the fault is safe."
+    }
+   ]
+  },
+  {
+   "id": "mtx-12",
+   "level": "Advanced",
+   "title": "Control Systems 1: Feedback and System Response",
+   "intro": "Control theory explains why a machine reaches its target smoothly, slowly, or with oscillation. This lesson covers open and closed loop, block diagrams, the transfer function idea, the first-order response with its time constant, steady-state error and stability, in plain words with numbers.",
+   "points": [
+    "Open loop: the controller sends a command and does not check the result. Examples: a toaster timer, a stepper motor without an encoder. It is simple and cheap but cannot correct disturbances. Closed loop: a sensor measures the output and feeds it back. Error = setpoint - measured value, and the controller acts to make the error zero. Examples: an air conditioner thermostat, a servo axis, cruise control.",
+    "A block diagram shows the loop. Summing point: subtracts the feedback from the setpoint to give the error. Controller: turns the error into a command. Plant (or process): the thing being controlled, such as a motor with its load or a heater. Sensor: sits in the feedback path. A disturbance is an unwanted input such as a load change.",
+    "A transfer function describes a block as output divided by input, written with the Laplace variable s, for example G(s). You can treat it as a gain that depends on how fast the signal changes. For forward path G and feedback H with negative feedback, closed-loop transfer function = G / (1 + G x H).",
+    "Many systems (heater, tank level, motor speed) are roughly first-order: G(s) = K / (tau x s + 1). K is the gain and tau is the time constant in seconds. For a step input the output is y(t) = final value x (1 - e^(-t/tau)). It reaches 63.2% of the final value after one tau and is within 2% of it after about 4 tau.",
+    "Steady-state error is the error left after everything settles. With only a proportional controller of gain Kp on a first-order plant of gain K, the output settles at Kp x K / (1 + Kp x K) of the setpoint, so some error always remains. With Kp x K = 4 the error is 20%; with Kp x K = 9 it is 10%. Higher gain reduces it but never removes it; integral action does (next lesson).",
+    "Stability: a stable system settles after a change; an unstable one oscillates more and more or runs away. Too much controller gain, and delay in the loop (slow sensor, transport delay, backlash), push a system towards instability. Words used for a response: rise time, overshoot (how far it goes past the target), settling time and damping."
+   ],
+   "example": "Worked example 1: first-order step response of a heater\nGiven   Final temperature rise = 80 deg C, tau = 120 s\nFind    Rise after 120 s, 240 s and 480 s\nSolution rise(t) = 80 x (1 - e^(-t/120))\n  t = 120 s (1 tau): 80 x 0.6321 = 50.6 deg C\n  t = 240 s (2 tau): 80 x 0.8647 = 69.2 deg C\n  t = 480 s (4 tau): 80 x 0.9817 = 78.5 deg C\nAnswer  63.2% after one time constant, 98.2% after four.\n        So the heater needs about 8 minutes to settle.\n\nWorked example 2: closing the loop with gain only\nGiven   Same plant with K = 1, proportional gain Kp = 4\nFind    Steady-state output, error and new time constant\nSolution Output/setpoint = Kp x K / (1 + Kp x K)\n                         = 4 / 5 = 0.80\n         Steady-state error = 1 / 5 = 0.20 = 20%\n         Closed-loop tau = 120 / 5 = 24 s\nAnswer  The loop is 5 times faster (24 s instead of 120 s)\n        but settles 20% below the setpoint.",
+   "practice": "A motor speed loop behaves as a first-order system with tau = 5 s and a final speed of 100 rpm. Find the speed after 5 s and the time to come within 2% of the final speed. (Answer: 63.2 rpm after 5 s; about 4 x 5 = 20 s to settle.)",
+   "quiz": [
+    {
+     "q": "Which statement correctly describes a closed-loop control system?",
+     "options": [
+      "The controller sends a command and never checks the result",
+      "It has no sensor",
+      "It can never become unstable",
+      "The output is measured and fed back, and the controller acts on the error"
+     ],
+     "answer": 3,
+     "why": "Feedback of the measured output and correction based on error = setpoint - measurement is what defines closed-loop control."
+    },
+    {
+     "q": "A first-order system has a time constant of 3 s. About what percentage of its final value does it reach 3 s after a step input?",
+     "options": [
+      "50%",
+      "63.2%",
+      "98.2%",
+      "100%"
+     ],
+     "answer": 1,
+     "why": "After one time constant the response is 1 - e^(-1) = 0.632 of the final value."
+    },
+    {
+     "q": "A forward path has gain G = 10 and the feedback is H = 1 (negative feedback). What is the closed-loop gain?",
+     "options": [
+      "11",
+      "10",
+      "0.909",
+      "0.1"
+     ],
+     "answer": 2,
+     "why": "Closed-loop gain = G / (1 + G x H) = 10 / 11 = 0.909."
+    }
+   ]
+  },
+  {
+   "id": "mtx-13",
+   "level": "Advanced",
+   "title": "Control Systems 2: PID Control",
+   "intro": "PID is the controller used in the great majority of industrial loops: temperature, speed, position, pressure, flow. This lesson explains what the P, I and D terms each do, how to tune them, the usual problems, and a complete Arduino PID loop.",
+   "points": [
+    "PID output: u = Kp x e + Ki x (integral of e) + Kd x (rate of change of e), where e = setpoint - measured value. P looks at the present error, I at the accumulated past error and D at the trend of the error. The three gains Kp, Ki and Kd are tuned for each machine.",
+    "P (proportional): output proportional to the error. Higher Kp gives a faster response but more overshoot, and too much makes the loop oscillate. P alone leaves a steady-state error (offset), because some error is needed to produce any output.",
+    "I (integral): adds up the error over time, so even a small lasting error grows into enough output to remove the offset. Too much Ki causes slow oscillation and overshoot. D (derivative): reacts to how fast the error is changing, acts like a brake, reduces overshoot and adds damping. It amplifies sensor noise, so it is filtered or left at zero; many loops are just PI.",
+    "Integral windup: when the actuator is already at its limit (heater at 100%), the error persists and the integral keeps growing. When the target is finally reached, the huge stored integral keeps the output high and causes a big overshoot. Fix (anti-windup): clamp the integral or stop integrating while the output is saturated.",
+    "Manual tuning. 1) Set Ki = 0 and Kd = 0. 2) Raise Kp until the response is fast with a small steady oscillation, then reduce it to about half. 3) Raise Ki until the offset disappears in reasonable time. 4) Add a little Kd if overshoot must be reduced. Change one gain at a time and test with a step change.",
+    "Ziegler-Nichols method: with P only, raise the gain until the loop oscillates steadily. That gain is Ku and the oscillation period is Tu. Then Kp = 0.6 x Ku, Ti = Tu / 2, Td = Tu / 8, with Ki = Kp / Ti and Kd = Kp x Td. For Ku = 8 and Tu = 4 s: Kp = 4.8, Ti = 2 s, Td = 0.5 s. It gives an aggressive starting point to refine, and must not be tried on a process that cannot safely oscillate.",
+    "One cycle by hand with Kp = 20, Ki = 0.5, Kd = 5 and a sample time of 0.2 s: error now = 10, previous error = 12, stored integral = 30. New integral = 30 + 10 x 0.2 = 32. Derivative = (10 - 12) / 0.2 = -10. Output = 20 x 10 + 0.5 x 32 + 5 x (-10) = 166. The derivative term is negative because the error is falling, so it brakes."
+   ],
+   "example": "// PID temperature control on an Arduino Uno.\n// Sensor: 10 mV per deg C on A0. Heater MOSFET on pin 9.\nconst int SENSOR_PIN = A0;\nconst int HEATER_PIN = 9;\nconst float SETPOINT = 60.0;      // deg C\nconst float KP = 20.0;\nconst float KI = 0.5;\nconst float KD = 5.0;\nconst unsigned long DT_MS = 200;  // sample time\nfloat integral = 0.0;\nfloat lastError = 0.0;\nunsigned long lastTime = 0;\n\nvoid setup() {\n  pinMode(HEATER_PIN, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  if (now - lastTime < DT_MS) return;\n  lastTime = now;\n  float dt = DT_MS / 1000.0;\n  float volts = analogRead(SENSOR_PIN) * 5.0 / 1024.0;\n  float tempC = volts * 100.0;\n  float error = SETPOINT - tempC;\n  integral += error * dt;\n  integral = constrain(integral, -200.0, 200.0);\n  float deriv = (error - lastError) / dt;\n  lastError = error;\n  float out = KP * error + KI * integral + KD * deriv;\n  out = constrain(out, 0.0, 255.0);  // PWM limits\n  analogWrite(HEATER_PIN, (int)out);\n}",
+   "practice": "Using the Ziegler-Nichols values in this lesson (Ku = 8, Tu = 4 s), calculate Ki and Kd. (Answer: Ki = Kp / Ti = 4.8 / 2 = 2.4 per second; Kd = Kp x Td = 4.8 x 0.5 = 2.4 seconds.) Then find the line in the sketch that prevents integral windup.",
+   "quiz": [
+    {
+     "q": "Which PID term removes the steady-state error (offset) left by proportional control?",
+     "options": [
+      "The derivative term",
+      "The integral term",
+      "The proportional term",
+      "The sampling time"
+     ],
+     "answer": 1,
+     "why": "The integral keeps growing while any error remains, so the output keeps changing until the error is zero."
+    },
+    {
+     "q": "What is integral windup?",
+     "options": [
+      "The derivative term amplifying sensor noise",
+      "A motor winding overheating",
+      "The sensor cable picking up noise",
+      "The integral grows very large while the actuator is saturated and then causes a large overshoot"
+     ],
+     "answer": 3,
+     "why": "While the output is at its limit the error cannot be corrected, but the integral still accumulates. Clamping the integral (anti-windup) solves it."
+    },
+    {
+     "q": "A PI controller has Kp = 2 and Ki = 0.5 per second. The error has been constant at 4 for 2 s, starting with zero integral. What is the output?",
+     "options": [
+      "12",
+      "8",
+      "4",
+      "16"
+     ],
+     "answer": 0,
+     "why": "P term = 2 x 4 = 8. Integral = 4 x 2 = 8, so I term = 0.5 x 8 = 4. Output = 8 + 4 = 12."
+    }
+   ]
+  },
+  {
+   "id": "mtx-14",
+   "level": "Advanced",
+   "title": "Robotics: Types, Kinematics and Safety",
+   "intro": "Industrial robots weld car bodies, load machines and pack products in Indian plants every day. This lesson covers robot types, degrees of freedom, work envelope, end effectors, forward and inverse kinematics with a worked two-link example, programming methods and safety.",
+   "points": [
+    "Robot types. Cartesian (gantry): three linear axes; box-shaped work space. SCARA: two rotary joints with vertical axes plus a vertical stroke; very fast for assembly and pick-and-place in a plane. Articulated: usually six rotary joints like a human arm; welding, painting. Delta: three light parallel arms above the work; fastest for small parts. Cobot (collaborative robot): force-limited to work near people.",
+    "A joint is revolute (R, rotation) or prismatic (P, sliding). Degrees of freedom (DOF) is the number of independent motions; usually it equals the number of joints. Six DOF are needed to place a tool at any position (x, y, z) with any orientation (three angles). A SCARA has 4 DOF, which is enough for vertical insertion.",
+    "Work envelope: all the points the wrist can reach. Other datasheet terms: payload (maximum mass at the wrist, including the gripper), reach (maximum distance from the base), and repeatability (how closely it returns to the same taught point, often a few hundredths of a millimetre). Repeatability matters more than accuracy for taught programs.",
+    "The end effector is the tool at the wrist: two-finger or three-finger gripper (pneumatic or electric), vacuum cup, magnetic gripper, welding torch, spray gun, screwdriver, camera. Its mass counts against the payload.",
+    "Forward kinematics: joint angles are known, find the tool position; there is one answer. For a planar arm with links L1 and L2 and joint angles t1 and t2 (t2 measured from link 1): x = L1 cos(t1) + L2 cos(t1 + t2), y = L1 sin(t1) + L2 sin(t1 + t2). Inverse kinematics: tool position is known, find the joint angles; harder, often with more than one answer (elbow up or elbow down) or none if the point is out of reach.",
+    "Programming. Teach pendant: jog the robot to each point, record it and add motion commands (joint move, linear move). Offline programming: build and test the program in simulation software and download it, so production does not stop. Hand guiding: move a cobot by hand to teach points.",
+    "Safety. An industrial robot is fast, strong and can move unexpectedly. Its cell is guarded by fences with interlocked gates, light curtains or laser scanners, and emergency stops. Teaching is done at reduced speed (maximum 250 mm/s) with an enabling switch held. Never enter a cell in automatic mode; follow lockout procedure for maintenance. ISO 10218 is the robot safety standard."
+   ],
+   "example": "Worked example: forward kinematics of a 2-link planar arm\n\nSet-up in words: link 1 is pinned to the base at the\norigin. Link 2 is pinned to the end of link 1. Angle t1 is\nmeasured from the X axis to link 1. Angle t2 is measured\nfrom the line of link 1 to link 2. Both anticlockwise.\n\nGiven\n  L1 = 300 mm, L2 = 200 mm, t1 = 30 deg, t2 = 45 deg\nFind\n  Position (x, y) of the tool point\nSolution\n  t1 + t2 = 75 deg\n  x = 300 cos(30) + 200 cos(75)\n    = 259.81 + 51.76 = 311.57 mm\n  y = 300 sin(30) + 200 sin(75)\n    = 150.00 + 193.19 = 343.19 mm\nAnswer\n  Tool point is at (311.6, 343.2) mm\n\nCheck\n  Distance from base = sqrt(x^2 + y^2) = 463.5 mm.\n  It must lie between L1 - L2 = 100 mm and\n  L1 + L2 = 500 mm. It does, so the answer is sensible.\n  The work envelope of this arm is a ring: inner radius\n  100 mm, outer radius 500 mm (if joints turn fully).",
+   "practice": "A 2-link planar arm has L1 = L2 = 250 mm, t1 = 0 deg and t2 = 90 deg. Find the tool position. (Answer: x = 250 cos(0) + 250 cos(90) = 250 mm; y = 250 sin(0) + 250 sin(90) = 250 mm.)",
+   "quiz": [
+    {
+     "q": "Which robot type is the usual choice for very fast pick-and-place and assembly of small parts on a flat plane, with vertical insertion?",
+     "options": [
+      "Six-axis articulated welding robot",
+      "Hydraulic gantry crane",
+      "SCARA robot",
+      "Automated guided vehicle"
+     ],
+     "answer": 2,
+     "why": "A SCARA is rigid vertically and fast horizontally, which suits planar assembly and pick-and-place."
+    },
+    {
+     "q": "A 2-link planar arm has L1 = 400 mm, L2 = 300 mm, t1 = 90 deg and t2 = -90 deg (t2 measured from link 1). Where is the tool point?",
+     "options": [
+      "x = 300 mm, y = 400 mm",
+      "x = 400 mm, y = 300 mm",
+      "x = 0 mm, y = 700 mm",
+      "x = 700 mm, y = 0 mm"
+     ],
+     "answer": 0,
+     "why": "t1 + t2 = 0 deg. x = 400 cos(90) + 300 cos(0) = 300. y = 400 sin(90) + 300 sin(0) = 400."
+    },
+    {
+     "q": "How many degrees of freedom does a robot need to place a tool at any position with any orientation in space?",
+     "options": [
+      "3",
+      "4",
+      "2",
+      "6"
+     ],
+     "answer": 3,
+     "why": "Three DOF set the position (x, y, z) and three more set the orientation (rotation about three axes)."
+    }
+   ]
+  },
+  {
+   "id": "mtx-15",
+   "level": "Advanced",
+   "title": "CNC, Industrial Automation and Industry 4.0",
+   "intro": "A CNC machine and an automated production line are complete mechatronic systems. This lesson shows how axes, drives and feedback form a CNC machine, how sensors, PLC, HMI and SCADA fit together in a plant, and what IIoT, predictive maintenance, digital twin and machine vision mean.",
+   "points": [
+    "A CNC (computer numerical control) machine moves a tool along programmed paths. Each axis (X, Y, Z) has a servo motor, a ball screw, linear guides and an encoder or linear scale for position feedback. The CNC controller reads the part program, calculates the path and sends commands to the servo drives, which close the position loop thousands of times per second.",
+    "The part program is written in G-code. G00 = rapid move, G01 = straight cut at feed rate F, G02 and G03 = clockwise and anticlockwise arcs, M03 = spindle on clockwise with speed S, M05 = spindle stop, M30 = end of program. At power-on each axis is homed against a reference switch unless it has absolute encoders. Spindle speed N = 1000 x V / (pi x D), with cutting speed V in m/min and diameter D in mm.",
+    "The automation pyramid. Field level: sensors and actuators. Control level: PLCs, drives, robot and CNC controllers. Supervisory level: HMI (human machine interface, the operator screen at the machine) and SCADA (supervisory control and data acquisition, plant-wide monitoring, alarms, trends and data logging). Above them: MES (manufacturing execution system) for production tracking and ERP for business planning.",
+    "Devices talk over industrial networks such as Modbus, Profinet, EtherNet/IP and EtherCAT. Industry 4.0 means connecting machines, products and software so that data drives decisions. IIoT (industrial internet of things) is the connected sensors and machines that send that data, often using the OPC UA and MQTT protocols, to plant servers or the cloud.",
+    "Maintenance strategies. Reactive: repair after breakdown. Preventive: service at fixed intervals whether needed or not. Predictive: monitor condition (vibration, temperature, motor current, oil quality) and repair just before a failure is expected. Predictive maintenance cuts unplanned stoppage, which is why vibration sensors are fitted to motors, pumps and spindles.",
+    "A digital twin is a live software model of a machine or line, fed by real data, used to test changes, commission virtually and predict behaviour. Machine vision uses a camera, lens, controlled lighting and software to inspect parts, measure, read codes and guide robots. Good lighting is usually the hardest part of a vision job.",
+    "OEE (overall equipment effectiveness) is the standard measure of how well a machine is used: OEE = availability x performance x quality. With 90% availability, 95% performance and 98% quality, OEE = 83.8%."
+   ],
+   "example": "Worked example 1: resolution and rapid speed of a CNC axis\nGiven   Servo encoder 2500 PPR with x4 decoding,\n        ball screw lead 10 mm, maximum motor speed 3000 rpm\nFind    Travel per count and rapid traverse rate\nSolution Counts per rev   = 2500 x 4 = 10000\n         Travel per count = 10 / 10000 = 0.001 mm\n         Rapid rate = 10 x 3000 = 30000 mm/min\nAnswer  1 micrometre per count and 30 m/min\n\nWorked example 2: spindle speed\nGiven   Cutting speed V = 120 m/min, cutter D = 40 mm\nSolution N = 1000 x 120 / (pi x 40) = 955 rpm\n\nA short G-code program, read line by line\n  G21 G90        ; millimetre units, absolute positions\n  M03 S955       ; spindle on clockwise at 955 rpm\n  G00 X0 Y0 Z5   ; rapid to start, 5 mm above the part\n  G01 Z-2 F100   ; feed down 2 mm into the part\n  G01 X50 F300   ; cut a 50 mm straight slot\n  G00 Z5         ; rapid up, clear of the part\n  M05            ; spindle stop\n  M30            ; end of program",
+   "practice": "A machine has 85% availability, 90% performance and 96% quality. Find its OEE. (Answer: 0.85 x 0.9 x 0.96 = 0.7344 = 73.44%.) Then write the G-code line that cuts in a straight line to X80 Y20 at a feed of 250 mm/min. (Answer: G01 X80 Y20 F250)",
+   "quiz": [
+    {
+     "q": "A machine has availability 90%, performance 80% and quality 95%. What is its OEE?",
+     "options": [
+      "68.4%",
+      "88.3%",
+      "80.0%",
+      "95.0%"
+     ],
+     "answer": 0,
+     "why": "OEE = 0.9 x 0.8 x 0.95 = 0.684 = 68.4%."
+    },
+    {
+     "q": "What is predictive maintenance?",
+     "options": [
+      "Repairing a machine only after it breaks down",
+      "Replacing all parts every month",
+      "Monitoring the condition of a machine and repairing it just before a failure is expected",
+      "Running the machine without any maintenance"
+     ],
+     "answer": 2,
+     "why": "Condition data such as vibration and temperature show a fault developing, so the repair can be planned before a breakdown."
+    },
+    {
+     "q": "What is the role of SCADA in a plant?",
+     "options": [
+      "Cutting metal on a CNC machine",
+      "Plant-wide monitoring, alarms, trends and data logging above the PLC level",
+      "Switching the motor current inside a drive",
+      "Measuring temperature at the sensor"
+     ],
+     "answer": 1,
+     "why": "SCADA is the supervisory level: it collects data from many PLCs and lets operators watch and control the whole plant from screens."
+    }
+   ]
+  },
+  {
+   "id": "mtx-16",
+   "level": "Advanced",
+   "title": "Design Project and Interview Guide",
+   "intro": "Employers hire freshers who can show one working project and explain every choice in it. This lesson gives a step-by-step design method, applies it to an automatic conveyor sorting system with calculations, lists project ideas for your resume and gives model answers to the top interview questions.",
+   "points": [
+    "Design method. 1) Requirements: what, how fast, how accurate, budget, safety. 2) Concept: sketch the mechanism and list the sensors, actuators and controller. 3) Calculations: forces, torques, speeds, then choose parts from datasheets. 4) Control design: I/O list, sequence or flow chart, then code. 5) Integration: wiring, mounting, power. 6) Testing: each part alone, then the whole, then with faults.",
+    "Good habits. Write an I/O list (every sensor and actuator with its signal type and pin or address). Draw a wiring diagram before wiring. Give every sequence a safe state: decide what happens at power loss, emergency stop and sensor failure. Test with low speed and low pressure first. Record results with numbers: cycle time, accuracy, rejects.",
+    "Project ideas that impress. Conveyor sorting by metal, colour or height. Line-following or obstacle-avoiding robot. Pick-and-place arm with a gripper. PID temperature chamber or motor speed control with logged graphs. Two-axis CNC plotter. Electro-pneumatic stamping station with PLC. IoT machine monitor sending vibration and temperature to a dashboard.",
+    "On your resume, write each project as: problem, what you built, parts used, your role and the measured result. Example: \"Built an Arduino conveyor sorter with inductive and photoelectric sensors and a pneumatic pusher; sorted 30 parts per minute with 98% correct sorting in 500 trials\". Keep a short video and the code on GitHub.",
+    "Model answers 1. Sensor vs actuator: a sensor measures and gives a signal; an actuator takes a signal and produces motion or force. Open vs closed loop: closed loop measures the output and corrects the error. Stepper vs servo: a stepper moves in fixed steps, usually open loop, cheap and good at low speed; a servo has encoder feedback, more speed and torque, and never loses position silently.",
+    "Model answers 2. PNP vs NPN sensor: PNP switches +24 V to the input (sourcing); NPN switches 0 V (sinking). Why 4-20 mA: immune to cable resistance and noise, and 0 mA reveals a broken wire. Pneumatic vs hydraulic: air is clean, fast and cheap at about 6 bar; oil at 100 bar or more gives very high force and holds position. PID: P for the present error, I to remove offset, D to damp overshoot.",
+    "Model answers 3. PLC vs microcontroller: PLC is rugged, modular and standard for factory machines; a microcontroller is cheap and compact for products. Encoder types: incremental counts pulses and needs homing; absolute knows position at power-on. In every answer, end with a real example from your own project."
+   ],
+   "example": "Worked case: conveyor that sorts metal from plastic parts\n\nRequirement: 30 parts/min, parts 200 mm apart on the belt,\nat most 5 kg on the belt, drive roller diameter 50 mm.\n\nConcept: photoelectric sensor sees every part. Inductive\nsensor at the same place is ON only for metal. A pneumatic\npusher 150 mm downstream pushes metal parts into a bin.\n\nCalculations\n  Belt speed  = 30 x 200 = 6000 mm/min = 0.1 m/s\n  Roller rpm  = v x 60 / (pi x D)\n              = 0.1 x 60 / (pi x 0.05) = 38.2 rpm\n  Belt pull   = mu x m x g = 0.3 x 5 x 9.81 = 14.71 N\n  Torque      = F x D / 2 = 14.71 x 0.025 = 0.368 N.m\n  Power       = F x v = 14.71 x 0.1 = 1.47 W\n  Push delay  = 150 mm / 100 mm/s = 1.5 s\n\nSelection\n  Geared DC motor: about 38 rpm, torque at least\n  0.74 N.m (safety factor 2). Pusher: small double-\n  acting cylinder with a 5/2 single-solenoid valve.\n\nControl sequence (Arduino for a model, PLC in a factory)\n  1. Part detected: read the inductive sensor.\n  2. If metal: wait 1.5 s, extend pusher 0.3 s, retract.\n  3. If plastic: do nothing; it falls off the belt end.\n  4. Count both types. Stop the belt on emergency stop.",
+   "practice": "Redesign the conveyor for 40 parts per minute with parts 150 mm apart. Find the belt speed and the time a part takes to travel 300 mm from the sensor to the pusher. (Answer: 150 x 40 = 6000 mm/min = 0.1 m/s; time = 0.3 / 0.1 = 3 s.)",
+   "quiz": [
+    {
+     "q": "In the conveyor sorter, why is the pusher fired after a delay and not at the moment the sensor detects a metal part?",
+     "options": [
+      "To let the sensor cool down",
+      "Because pneumatic valves need a few seconds to warm up",
+      "To save compressed air",
+      "Because the part needs time to travel from the sensor to the pusher: delay = distance / belt speed"
+     ],
+     "answer": 3,
+     "why": "The sensor is upstream of the pusher. With 150 mm between them and a belt speed of 100 mm/s, the part arrives 1.5 s after detection."
+    },
+    {
+     "q": "Interview question: what is the difference between a PNP and an NPN proximity sensor output?",
+     "options": [
+      "PNP detects metal and NPN detects plastic",
+      "PNP switches the positive supply to the load (sourcing); NPN switches the load to 0 V (sinking)",
+      "PNP is for AC supply and NPN is for DC supply",
+      "PNP is analog and NPN is digital"
+     ],
+     "answer": 1,
+     "why": "Both are transistor outputs of a 3-wire DC sensor. The type must match the PLC input card: sourcing sensors for sinking inputs and the reverse."
+    },
+    {
+     "q": "Which resume line describes a project best?",
+     "options": [
+      "Did a project on mechatronics in final year",
+      "Good knowledge of sensors and motors",
+      "Built an Arduino conveyor sorter with inductive sensor and pneumatic pusher; 30 parts/min with 98% correct sorting",
+      "Team project, got good marks"
+     ],
+     "answer": 2,
+     "why": "A strong project line states what was built, the parts used and a measured result. Vague lines give the interviewer nothing to ask about."
+    }
+   ]
+  }
+ ]
+}

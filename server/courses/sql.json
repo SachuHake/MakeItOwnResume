@@ -1,0 +1,456 @@
+{
+  "id": "sql",
+  "title": "SQL: Basic to Advanced",
+  "about": "Learn SQL step by step on one sample company database, from your first SELECT to joins, window functions, indexes and transactions, for MySQL 8 and PostgreSQL.",
+  "outcome": [
+    "Create tables with the right keys, data types and constraints",
+    "Write queries with filters, joins, grouping and subqueries",
+    "Use window functions and CTEs for ranking and reporting",
+    "Read a query plan and speed up slow queries with indexes",
+    "Answer classic SQL interview queries with confidence"
+  ],
+  "lessons": [
+    {
+      "id": "sql-01",
+      "level": "Basic",
+      "title": "Databases, Tables, Keys and Data Types",
+      "intro": "A database stores data in an organised way so it can be found and changed quickly. This lesson explains tables, rows, columns, keys and data types, and creates the sample database used in the whole course.",
+      "points": [
+        "A relational database stores data in tables. A table has columns (the fields, like name and salary) and rows (one record each, like one employee). SQL (Structured Query Language) is the language used to work with this data.",
+        "MySQL and PostgreSQL are two popular free database systems (RDBMS). Most SQL is the same in both. This course uses standard SQL and tells you where the two differ.",
+        "A primary key is a column (or set of columns) that identifies each row. It must be unique and can never be NULL. A table can have only one primary key. Example: emp_id in employees.",
+        "A foreign key is a column that points to the primary key of another table. It links tables together. employees.dept_id points to departments.dept_id, so the database rejects an employee with a department that does not exist.",
+        "Every column has a data type. Common types: INT for whole numbers, DECIMAL(10,2) for exact amounts like money, VARCHAR(50) for text up to 50 characters, DATE for dates, TIMESTAMP for date with time, BOOLEAN for true/false.",
+        "NULL means 'no value' or 'unknown'. It is not zero and not an empty string. A column marked NOT NULL must always have a value.",
+        "Our sample company has three tables: departments (4 rows), employees (6 rows, each may belong to a department and may have a manager who is also an employee) and orders (5 sales orders, each made by an employee)."
+      ],
+      "example": "CREATE TABLE departments (\n  dept_id   INT PRIMARY KEY,\n  dept_name VARCHAR(50) NOT NULL,\n  city      VARCHAR(50)\n);\n\nCREATE TABLE employees (\n  emp_id     INT PRIMARY KEY,\n  name       VARCHAR(50) NOT NULL,\n  dept_id    INT,\n  salary     DECIMAL(10,2),\n  hire_date  DATE,\n  manager_id INT,\n  FOREIGN KEY (dept_id) REFERENCES departments(dept_id),\n  FOREIGN KEY (manager_id) REFERENCES employees(emp_id)\n);\n\nCREATE TABLE orders (\n  order_id   INT PRIMARY KEY,\n  emp_id     INT NOT NULL,\n  customer   VARCHAR(50) NOT NULL,\n  amount     DECIMAL(10,2) NOT NULL,\n  order_date DATE NOT NULL,\n  FOREIGN KEY (emp_id) REFERENCES employees(emp_id)\n);\n\n-- Auto-generated ids differ between systems:\n--   MySQL:      emp_id INT AUTO_INCREMENT PRIMARY KEY\n--   PostgreSQL: emp_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+      "practice": "Install MySQL or PostgreSQL, or open a free online SQL playground. Run the three CREATE TABLE statements from the example. Then write on paper which column is the primary key and which are foreign keys in each table.",
+      "quiz": [
+        {
+          "q": "Which statement about a primary key is correct?",
+          "options": ["It can contain NULL but not duplicates", "It must be unique and cannot be NULL", "A table can have many primary keys", "It must always be a number"],
+          "answer": 1,
+          "why": "A primary key identifies each row, so every value must be present and unique. A table has only one primary key (it may use several columns)."
+        },
+        {
+          "q": "Which data type is the best choice for storing a salary like 45000.50 exactly?",
+          "options": ["VARCHAR(10)", "INT", "DECIMAL(10,2)", "BOOLEAN"],
+          "answer": 2,
+          "why": "DECIMAL stores exact numbers with a fixed number of decimal places, which is right for money. INT has no decimals and VARCHAR is text."
+        },
+        {
+          "q": "What is the job of a foreign key?",
+          "options": ["It links a row to a row in another table and blocks values that do not exist there", "It makes queries run faster", "It encrypts the column", "It gives every row a unique number"],
+          "answer": 0,
+          "why": "A foreign key refers to a key of another table. The database refuses values that have no matching row, which keeps the data consistent."
+        }
+      ]
+    },
+    {
+      "id": "sql-02",
+      "level": "Basic",
+      "title": "SELECT, WHERE, ORDER BY and LIMIT",
+      "intro": "Reading data is the most common task in SQL. This lesson teaches you to pick columns, filter rows, sort the result and limit how many rows come back. The employee data used here is loaded in the next lesson's example.",
+      "points": [
+        "SELECT chooses columns and FROM names the table: SELECT name, salary FROM employees; SELECT * returns all columns. In real projects list the columns you need, because * is slower and breaks when the table changes.",
+        "WHERE keeps only rows that match a condition. Comparison operators: =, <> (not equal), <, >, <=, >=. Combine conditions with AND, OR and NOT. Text and dates go in single quotes: WHERE name = 'Asha'.",
+        "Useful filters: BETWEEN 50000 AND 75000 (both ends included), IN (1, 2) for a list of values, LIKE for patterns where % means any number of characters and _ means exactly one. LIKE 'A%' finds names starting with A.",
+        "NULL cannot be tested with =. WHERE dept_id = NULL returns nothing. Always write IS NULL or IS NOT NULL.",
+        "ORDER BY sorts the result. ASC (smallest first) is the default, DESC is largest first. You can sort by several columns: ORDER BY salary DESC, name. Without ORDER BY the order of rows is not guaranteed.",
+        "LIMIT n returns only the first n rows and OFFSET m skips m rows first. Both work in MySQL and PostgreSQL. DISTINCT removes duplicate rows from the result: SELECT DISTINCT salary FROM employees;",
+        "Difference to know: LIKE is case-insensitive in MySQL with its default collation, but case-sensitive in PostgreSQL. PostgreSQL has ILIKE for a case-insensitive match."
+      ],
+      "example": "-- employees: (1 Asha 90000) (2 Ravi 75000) (3 Meena 60000)\n--            (4 Karan 60000) (5 Divya 50000) (6 Imran 45000, dept_id NULL)\n\nSELECT name, salary\nFROM employees\nWHERE salary >= 60000\nORDER BY salary DESC, name;\n-- Asha  90000\n-- Ravi  75000\n-- Karan 60000\n-- Meena 60000\n\nSELECT name FROM employees WHERE dept_id IS NULL;\n-- Imran\n\nSELECT name FROM employees WHERE name LIKE '%a';\n-- Asha, Meena, Divya   (names ending with a)\n\nSELECT name FROM employees\nWHERE dept_id IN (1, 3) AND salary BETWEEN 50000 AND 75000;\n-- Ravi, Divya\n\nSELECT name FROM employees ORDER BY salary DESC LIMIT 2;\n-- Asha, Ravi   (top 2 salaries)\n\nSELECT name FROM employees ORDER BY hire_date LIMIT 2 OFFSET 2;\n-- Meena, Karan   (3rd and 4th people to join)\n\nSELECT DISTINCT salary FROM employees ORDER BY salary DESC;\n-- 90000, 75000, 60000, 50000, 45000",
+      "practice": "After loading the sample data from lesson 3, write queries for: all employees hired after 2021-01-01; employees whose name starts with 'M' or 'K'; the 3 lowest-paid employees; all orders above 10000 sorted by newest first.",
+      "quiz": [
+        {
+          "q": "Which query correctly finds employees who have no department?",
+          "options": ["SELECT * FROM employees WHERE dept_id = NULL;", "SELECT * FROM employees WHERE dept_id = 0;", "SELECT * FROM employees WHERE dept_id == NULL;", "SELECT * FROM employees WHERE dept_id IS NULL;"],
+          "answer": 3,
+          "why": "NULL means unknown, so = NULL is never true. Only IS NULL and IS NOT NULL can test for NULL."
+        },
+        {
+          "q": "What does WHERE name LIKE '_a%' match?",
+          "options": ["Names where the second letter is a", "Names that start with a", "Names that end with a", "Names that contain _a"],
+          "answer": 0,
+          "why": "_ stands for exactly one character, then comes a, and % allows anything after it. So the second letter must be a, like Karan or Ravi."
+        },
+        {
+          "q": "Interview question: you run SELECT name FROM employees; twice without ORDER BY. Is the row order guaranteed to be the same?",
+          "options": ["Yes, always in primary key order", "Yes, always in insertion order", "No, without ORDER BY the database may return rows in any order", "No, the order is alphabetical only in MySQL"],
+          "answer": 2,
+          "why": "SQL tables have no built-in order. Only ORDER BY guarantees the order of the result."
+        }
+      ]
+    },
+    {
+      "id": "sql-03",
+      "level": "Basic",
+      "title": "INSERT, UPDATE, DELETE and DELETE vs TRUNCATE vs DROP",
+      "intro": "Now you change data: add rows, edit them and remove them. You also learn the difference between DELETE, TRUNCATE and DROP, one of the most common SQL interview questions. The example loads the sample data for the whole course.",
+      "points": [
+        "INSERT adds rows: INSERT INTO table (columns) VALUES (values); Always list the column names. You can insert many rows in one statement by separating value groups with commas. Columns you leave out get NULL or their default value.",
+        "UPDATE changes existing rows: UPDATE employees SET salary = 52000 WHERE emp_id = 5; You can set several columns, separated by commas, and use the old value: SET salary = salary * 1.10.",
+        "DELETE removes rows: DELETE FROM orders WHERE order_id = 104; The table and its structure stay.",
+        "Danger: UPDATE or DELETE without WHERE changes every row in the table. Run a SELECT with the same WHERE first to see which rows will be affected.",
+        "DELETE is a DML command. It removes rows one by one, can use WHERE, fires delete triggers and can be rolled back inside a transaction.",
+        "TRUNCATE TABLE removes all rows at once. It has no WHERE, is much faster on big tables and resets auto-increment counters in MySQL. In MySQL it commits automatically and cannot be rolled back. In PostgreSQL it can be rolled back inside a transaction.",
+        "DROP TABLE removes the whole table: the data, the structure and its indexes. After DROP the table no longer exists. Short form: DELETE removes some or all rows, TRUNCATE empties the table, DROP removes the table itself."
+      ],
+      "example": "INSERT INTO departments (dept_id, dept_name, city) VALUES\n  (1, 'Engineering', 'Pune'),\n  (2, 'Sales',       'Mumbai'),\n  (3, 'HR',          'Bengaluru'),\n  (4, 'Finance',     'Delhi');\n\nINSERT INTO employees (emp_id, name, dept_id, salary, hire_date, manager_id) VALUES\n  (1, 'Asha',  1,    90000, '2019-04-01', NULL),\n  (2, 'Ravi',  1,    75000, '2020-07-15', 1),\n  (3, 'Meena', 2,    60000, '2021-01-10', 1),\n  (4, 'Karan', 2,    60000, '2022-03-05', 3),\n  (5, 'Divya', 3,    50000, '2023-06-20', 1),\n  (6, 'Imran', NULL, 45000, '2024-02-01', 3);\n\nINSERT INTO orders (order_id, emp_id, customer, amount, order_date) VALUES\n  (101, 3, 'Tata Traders', 12000, '2024-01-05'),\n  (102, 3, 'Zen Stores',    8000, '2024-01-20'),\n  (103, 4, 'Tata Traders', 15000, '2024-02-11'),\n  (104, 4, 'Om Mart',       5000, '2024-02-25'),\n  (105, 3, 'Om Mart',      20000, '2024-03-02');\n\n-- Try on a test row, so the sample data stays the same:\nINSERT INTO employees (emp_id, name, salary) VALUES (99, 'Test', 10000);\nUPDATE employees SET salary = salary + 5000 WHERE emp_id = 99;  -- now 15000\nDELETE FROM employees WHERE emp_id = 99;                        -- row removed",
+      "practice": "Load the sample data. Insert yourself as employee 50 in department 1. Give yourself a 10 percent raise with UPDATE. Check with SELECT, then DELETE your row. Before each UPDATE and DELETE, run a SELECT with the same WHERE.",
+      "quiz": [
+        {
+          "q": "What happens when you run UPDATE employees SET salary = 0; with no WHERE clause?",
+          "options": ["Only the first row is updated", "Every row in the table gets salary 0", "The database refuses to run it", "Only rows with NULL salary are updated"],
+          "answer": 1,
+          "why": "Without WHERE the statement applies to all rows. That is why you should always check the WHERE condition with a SELECT first."
+        },
+        {
+          "q": "Interview question: which command removes all rows but keeps the table structure, and cannot take a WHERE clause?",
+          "options": ["DELETE", "DROP", "REMOVE", "TRUNCATE"],
+          "answer": 3,
+          "why": "TRUNCATE empties the whole table quickly and keeps the structure. DELETE can filter with WHERE, and DROP removes the table itself."
+        },
+        {
+          "q": "After DROP TABLE orders; what is true?",
+          "options": ["The table, its data and its indexes are gone", "The table is empty but still exists", "Only rows older than one year are removed", "The table is hidden until the next restart"],
+          "answer": 0,
+          "why": "DROP removes the object completely. To use the table again you must create it again and reload the data."
+        }
+      ]
+    },
+    {
+      "id": "sql-04",
+      "level": "Basic",
+      "title": "Aggregate Functions, GROUP BY and HAVING",
+      "intro": "Reports need totals, averages and counts, not single rows. Aggregate functions turn many rows into one value, GROUP BY makes one result per group, and HAVING filters the groups. This is the base of every business report.",
+      "points": [
+        "The five main aggregate functions: COUNT (how many), SUM (total), AVG (average), MIN (smallest) and MAX (largest). SELECT MAX(salary) FROM employees; returns one row.",
+        "COUNT(*) counts all rows. COUNT(column) counts only rows where that column is not NULL. COUNT(DISTINCT column) counts different values. All aggregates except COUNT(*) ignore NULLs.",
+        "GROUP BY makes one result row for each different value of a column. SELECT dept_id, COUNT(*) FROM employees GROUP BY dept_id; gives one row per department.",
+        "Rule: every column in SELECT must either be in GROUP BY or be inside an aggregate function. SELECT dept_id, name, COUNT(*) ... GROUP BY dept_id is an error, because one group has many names.",
+        "WHERE filters rows before grouping. HAVING filters groups after grouping. So aggregate conditions go in HAVING: HAVING COUNT(*) >= 2. You cannot write WHERE COUNT(*) >= 2.",
+        "Logical order of a query: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT. This explains why a column alias created in SELECT cannot be used in WHERE."
+      ],
+      "example": "SELECT COUNT(*) AS total_rows,        -- 6\n       COUNT(dept_id) AS with_dept,   -- 5  (Imran has NULL)\n       COUNT(DISTINCT salary) AS pay_levels,  -- 5\n       SUM(salary) AS total_pay,      -- 380000\n       MAX(salary) AS top_pay,        -- 90000\n       MIN(salary) AS low_pay         -- 45000\nFROM employees;\n\nSELECT dept_id, COUNT(*) AS people, AVG(salary) AS avg_pay\nFROM employees\nGROUP BY dept_id\nORDER BY avg_pay DESC;\n-- dept_id  people  avg_pay\n-- 1        2       82500\n-- 2        2       60000\n-- 3        1       50000\n-- NULL     1       45000\n\n-- Only departments with 2 or more people:\nSELECT dept_id, COUNT(*) AS people\nFROM employees\nWHERE dept_id IS NOT NULL        -- filters rows first\nGROUP BY dept_id\nHAVING COUNT(*) >= 2;            -- then filters groups\n-- 1  2\n-- 2  2\n\nSELECT emp_id, COUNT(*) AS orders, SUM(amount) AS sales\nFROM orders\nGROUP BY emp_id;\n-- 3  3  40000\n-- 4  2  20000",
+      "practice": "Write queries for: total order amount per customer; the customer with the highest total; number of employees hired in each year; departments whose average salary is above 55000.",
+      "quiz": [
+        {
+          "q": "employees has 6 rows and one of them has dept_id NULL. What does SELECT COUNT(dept_id) FROM employees; return?",
+          "options": ["6", "1", "5", "NULL"],
+          "answer": 2,
+          "why": "COUNT(column) skips NULL values, so the row without a department is not counted. COUNT(*) would return 6."
+        },
+        {
+          "q": "Interview question: what is the difference between WHERE and HAVING?",
+          "options": ["WHERE filters rows before grouping; HAVING filters groups after grouping and can use aggregates", "HAVING is just the older name for WHERE", "WHERE works on numbers, HAVING on text", "WHERE is used with joins only"],
+          "answer": 0,
+          "why": "WHERE runs before GROUP BY on single rows. HAVING runs after grouping, so it can test values like COUNT(*) or SUM(amount)."
+        },
+        {
+          "q": "Why does SELECT dept_id, name, COUNT(*) FROM employees GROUP BY dept_id; fail in PostgreSQL and in MySQL's default mode?",
+          "options": ["COUNT(*) cannot be used with GROUP BY", "dept_id is a foreign key", "GROUP BY needs an ORDER BY", "name is not in GROUP BY and not inside an aggregate, so its value for the group is unclear"],
+          "answer": 3,
+          "why": "One group has several names, so the database cannot know which one to show. Each selected column must be grouped or aggregated."
+        }
+      ]
+    },
+    {
+      "id": "sql-05",
+      "level": "Intermediate",
+      "title": "Joins: Inner, Left, Right, Full, Self and Cross",
+      "intro": "Data lives in several tables, and joins bring it together. This lesson explains every join type with the same employees and departments data, so you can see exactly which rows appear and which do not.",
+      "points": [
+        "A join combines rows from two tables using a condition, usually foreign key = primary key: employees e JOIN departments d ON e.dept_id = d.dept_id. The short names e and d are table aliases.",
+        "INNER JOIN (or just JOIN) returns only rows that match in both tables. Imran has no department and Finance has no employees, so neither appears. Result: 5 rows.",
+        "LEFT JOIN returns all rows from the left table, plus matches from the right. Where there is no match, the right-side columns are NULL. employees LEFT JOIN departments keeps Imran with dept_name NULL. Result: 6 rows.",
+        "RIGHT JOIN is the mirror: all rows from the right table. employees RIGHT JOIN departments keeps Finance with employee columns NULL. FULL OUTER JOIN keeps unmatched rows from both sides: 7 rows here. MySQL has no FULL OUTER JOIN; use a LEFT JOIN UNION a RIGHT JOIN.",
+        "A self join joins a table to itself, using two aliases. It is used for hierarchy: employees e LEFT JOIN employees m ON e.manager_id = m.emp_id gives each employee with the manager's name.",
+        "CROSS JOIN returns every combination of rows, with no condition. 6 employees CROSS JOIN 4 departments gives 24 rows. It is useful for generating combinations, and dangerous by accident on big tables.",
+        "Interview trick: a filter on the right table inside WHERE turns a LEFT JOIN into an inner join, because NULL rows fail the test. Put such a filter in the ON clause to keep unmatched left rows. To find rows with no match, use LEFT JOIN ... WHERE right_key IS NULL."
+      ],
+      "example": "SELECT e.name, d.dept_name\nFROM employees e\nINNER JOIN departments d ON e.dept_id = d.dept_id;\n-- Asha Engineering | Ravi Engineering | Meena Sales\n-- Karan Sales | Divya HR                       (5 rows)\n\nSELECT e.name, d.dept_name\nFROM employees e\nLEFT JOIN departments d ON e.dept_id = d.dept_id;\n-- the same 5 rows + Imran NULL                 (6 rows)\n\n-- Departments with no employees:\nSELECT d.dept_name\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.dept_id\nWHERE e.emp_id IS NULL;\n-- Finance\n\n-- FULL OUTER JOIN (PostgreSQL). In MySQL use UNION:\nSELECT e.name, d.dept_name FROM employees e\nLEFT JOIN departments d ON e.dept_id = d.dept_id\nUNION\nSELECT e.name, d.dept_name FROM employees e\nRIGHT JOIN departments d ON e.dept_id = d.dept_id;\n-- 5 matches + Imran NULL + NULL Finance        (7 rows)\n\n-- Self join: employee and manager\nSELECT e.name AS employee, m.name AS manager\nFROM employees e\nLEFT JOIN employees m ON e.manager_id = m.emp_id;\n-- Asha NULL | Ravi Asha | Meena Asha | Karan Meena\n-- Divya Asha | Imran Meena\n\n-- Three tables: sales by city\nSELECT d.city, SUM(o.amount) AS sales\nFROM orders o\nJOIN employees e ON o.emp_id = e.emp_id\nJOIN departments d ON e.dept_id = d.dept_id\nGROUP BY d.city;\n-- Mumbai 60000",
+      "practice": "Write queries for: every order with the employee name and department name; all employees with their number of orders, showing 0 for employees with none (LEFT JOIN with COUNT(o.order_id)); managers with the number of people who report to them.",
+      "quiz": [
+        {
+          "q": "employees has 6 rows (one with dept_id NULL), departments has 4 rows (one with no employees). How many rows does employees LEFT JOIN departments ON dept_id return?",
+          "options": ["5", "6", "7", "24"],
+          "answer": 1,
+          "why": "LEFT JOIN keeps every row of the left table: 5 employees with a match plus Imran with NULL department. Finance is not shown because it is on the right side."
+        },
+        {
+          "q": "Interview question: how do you find departments that have no employees?",
+          "options": ["departments INNER JOIN employees, then WHERE emp_id IS NULL", "departments CROSS JOIN employees", "departments LEFT JOIN employees ON dept_id, then WHERE e.emp_id IS NULL", "SELECT * FROM departments WHERE dept_id = NULL"],
+          "answer": 2,
+          "why": "LEFT JOIN keeps departments without a match and fills employee columns with NULL. Filtering on that NULL leaves only unmatched departments."
+        },
+        {
+          "q": "Which join type would you use to list each employee next to the name of their manager, when both are stored in the employees table?",
+          "options": ["Self join", "Cross join", "Full outer join with departments", "No join is possible on one table"],
+          "answer": 0,
+          "why": "A self join uses the same table twice with two aliases, matching e.manager_id to m.emp_id."
+        }
+      ]
+    },
+    {
+      "id": "sql-06",
+      "level": "Intermediate",
+      "title": "Subqueries, EXISTS and IN vs EXISTS",
+      "intro": "A subquery is a query inside another query. It lets you use the result of one question to answer another, such as 'who earns more than the average?'. You also learn EXISTS and a dangerous NULL trap with NOT IN.",
+      "points": [
+        "A subquery is written in brackets and runs to give a value or a set to the outer query. A scalar subquery returns one value: WHERE salary > (SELECT AVG(salary) FROM employees).",
+        "A subquery can return a list for IN: WHERE emp_id IN (SELECT emp_id FROM orders). It can also be used in FROM as a temporary table (a derived table). It must have an alias: FROM (SELECT ...) AS t.",
+        "A correlated subquery uses a column from the outer query, so it is logically evaluated once for each outer row. Example: employees who earn more than the average of their own department.",
+        "EXISTS (subquery) is true when the subquery returns at least one row. It does not care about the values, so SELECT 1 is commonly written inside. It can stop at the first match. NOT EXISTS is true when there are no rows.",
+        "IN vs EXISTS: IN compares a value with a list. EXISTS checks if a related row exists. For positive checks, modern MySQL and PostgreSQL usually run both equally well. EXISTS is often preferred when the subquery is correlated or returns many rows.",
+        "The NOT IN trap: if the subquery list contains even one NULL, NOT IN returns no rows at all, because value <> NULL is unknown. NOT EXISTS has no such problem. Prefer NOT EXISTS, or add WHERE column IS NOT NULL inside the subquery."
+      ],
+      "example": "-- Above the company average (63333.33):\nSELECT name, salary FROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees);\n-- Asha 90000 | Ravi 75000\n\n-- Correlated: above the average of their own department\nSELECT e.name FROM employees e\nWHERE e.salary > (SELECT AVG(e2.salary) FROM employees e2\n                  WHERE e2.dept_id = e.dept_id);\n-- Asha   (90000 > 82500; in Sales both earn exactly the average)\n\n-- Employees who have at least one order:\nSELECT e.name FROM employees e\nWHERE EXISTS (SELECT 1 FROM orders o WHERE o.emp_id = e.emp_id);\n-- Meena | Karan\n\n-- Departments with no employees:\nSELECT d.dept_name FROM departments d\nWHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.dept_id);\n-- Finance\n\n-- The NOT IN trap: Imran's dept_id is NULL\nSELECT dept_name FROM departments\nWHERE dept_id NOT IN (SELECT dept_id FROM employees);\n-- (no rows!)\n\n-- Derived table: best total sales of one employee\nSELECT MAX(t.sales) AS best\nFROM (SELECT emp_id, SUM(amount) AS sales\n      FROM orders GROUP BY emp_id) AS t;\n-- 40000",
+      "practice": "Write queries for: employees who have never made an order (use NOT EXISTS); orders bigger than the average order amount; the employee or employees with the highest salary, using a subquery with MAX.",
+      "quiz": [
+        {
+          "q": "What is a correlated subquery?",
+          "options": ["A subquery that returns exactly one column", "A subquery inside the FROM clause", "A subquery that joins three tables", "A subquery that uses a value from the outer query, so it depends on the current outer row"],
+          "answer": 3,
+          "why": "Correlated means it refers to the outer query. It cannot run alone, and logically it is evaluated again for each outer row."
+        },
+        {
+          "q": "Interview question: the subquery in WHERE dept_id NOT IN (SELECT dept_id FROM employees) returns 1, 2, 3 and NULL. What does the outer query return?",
+          "options": ["All departments except 1, 2 and 3", "No rows", "Only departments with NULL id", "An error"],
+          "answer": 1,
+          "why": "x NOT IN (1, 2, 3, NULL) can never be true, because x <> NULL is unknown. So no row passes. NOT EXISTS avoids this problem."
+        },
+        {
+          "q": "What does EXISTS check?",
+          "options": ["Whether the subquery returns at least one row", "Whether the subquery returns exactly one row", "Whether the table exists in the database", "Whether all values in the subquery are equal"],
+          "answer": 0,
+          "why": "EXISTS only tests for the presence of rows. The selected values do not matter, which is why SELECT 1 is used."
+        }
+      ]
+    },
+    {
+      "id": "sql-07",
+      "level": "Intermediate",
+      "title": "Constraints, Normalisation (1NF to 3NF) and Table Design",
+      "intro": "Good tables prevent bad data. Constraints are rules the database enforces, and normalisation is the method of splitting data into tables so nothing is stored twice. Interviewers often ask you to design or fix a table.",
+      "points": [
+        "Constraints are rules on columns. NOT NULL: a value is required. UNIQUE: no duplicate values. PRIMARY KEY: unique and not null. FOREIGN KEY: the value must exist in the parent table. CHECK: a condition must be true. DEFAULT: the value used when none is given.",
+        "PRIMARY KEY vs UNIQUE: a table has one primary key and it allows no NULL. A table can have many UNIQUE constraints, and a unique column can hold NULL. A foreign key can also set what happens when the parent row is deleted: ON DELETE CASCADE, SET NULL or RESTRICT.",
+        "Normalisation removes repeated data. Repeated data causes anomalies: updating a city in one row but not in another, or losing department details when the last employee is deleted.",
+        "1NF: each column holds one single value, with no lists and no repeating columns like phone1, phone2. A skills column with 'SQL, Java' breaks 1NF. Fix: a separate table with one skill per row.",
+        "2NF: be in 1NF, and every non-key column must depend on the whole primary key. It matters when the key has several columns. In order_items(order_id, product_id, product_name), product_name depends only on product_id, so move it to a products table.",
+        "3NF: be in 2NF, and non-key columns must not depend on other non-key columns. If employees stored dept_name and dept_city, they would depend on dept_id, not on emp_id. That is why our design keeps them in departments.",
+        "Sometimes teams denormalise on purpose (store a copy of data) to make reports faster. It is a trade: faster reads, but more work to keep the copies correct."
+      ],
+      "example": "-- All constraint types in one table:\nCREATE TABLE customers (\n  customer_id INT PRIMARY KEY,\n  full_name   VARCHAR(50)  NOT NULL,\n  email       VARCHAR(100) UNIQUE,\n  city        VARCHAR(50)  DEFAULT 'Pune',\n  credit      DECIMAL(10,2) CHECK (credit >= 0)\n);\n\nINSERT INTO customers (customer_id, full_name, email)\nVALUES (1, 'Tata Traders', 'buy@tata.example');\n-- city becomes 'Pune' (default), credit is NULL\n\nINSERT INTO customers (customer_id, full_name, email)\nVALUES (2, 'Zen Stores', 'buy@tata.example');\n-- Error: duplicate value breaks the UNIQUE constraint\n\nALTER TABLE employees\n  ADD CONSTRAINT chk_salary CHECK (salary > 0);\n\nUPDATE employees SET dept_id = 9 WHERE emp_id = 2;\n-- Error: foreign key fails, department 9 does not exist\n\n-- Not normalised (breaks 1NF and 3NF):\n--   emp_id | name | skills      | dept_name   | dept_city\n--   2      | Ravi | 'SQL, Java' | Engineering | Pune\n-- Normalised:\n--   employees(emp_id, name, dept_id)\n--   departments(dept_id, dept_name, city)\n--   employee_skills(emp_id, skill)   one row per skill,\n--                                    primary key (emp_id, skill)",
+      "practice": "A college stores this in one table: student_id, student_name, course_names ('SQL, Java'), teacher_name, teacher_phone. Redesign it into tables in 3NF. Write the CREATE TABLE statements with primary keys, foreign keys and at least one CHECK.",
+      "quiz": [
+        {
+          "q": "A column phone_numbers stores '98xxxx, 97xxxx' in one field. Which normal form does this break first?",
+          "options": ["2NF", "3NF", "1NF", "No normal form is broken"],
+          "answer": 2,
+          "why": "1NF requires one single (atomic) value per column. A list of values in one field breaks it."
+        },
+        {
+          "q": "Interview question: what is one difference between PRIMARY KEY and UNIQUE?",
+          "options": ["UNIQUE columns cannot be indexed", "A table can have only one primary key and it cannot be NULL; it can have many UNIQUE constraints", "PRIMARY KEY allows duplicate values", "UNIQUE works only on number columns"],
+          "answer": 1,
+          "why": "Both stop duplicates, but there is one primary key per table and it is always NOT NULL. Several UNIQUE constraints are allowed."
+        },
+        {
+          "q": "employees(emp_id, name, dept_id, dept_name): dept_name depends on dept_id, which is not the key. Which rule does this break?",
+          "options": ["1NF, because the values are not atomic", "2NF, because the key has two columns", "The foreign key rule", "3NF, because a non-key column depends on another non-key column"],
+          "answer": 3,
+          "why": "This is a transitive dependency: emp_id decides dept_id, and dept_id decides dept_name. 3NF moves dept_name to the departments table."
+        }
+      ]
+    },
+    {
+      "id": "sql-08",
+      "level": "Intermediate",
+      "title": "String and Date Functions, CASE and NULL Handling",
+      "intro": "Real data is messy. You need to clean text, work with dates, create labels with conditions and deal with missing values. This lesson covers the built-in functions used daily, and where MySQL and PostgreSQL differ.",
+      "points": [
+        "String functions that work in both systems: UPPER, LOWER, TRIM (removes outer spaces), CHAR_LENGTH (number of characters), SUBSTRING(text, start, length) with positions starting at 1, REPLACE(text, from, to) and CONCAT(a, b).",
+        "Joining text: PostgreSQL also uses the || operator, 'a' || 'b'. In default MySQL || means OR, so use CONCAT. With a NULL argument, MySQL CONCAT returns NULL, while PostgreSQL CONCAT skips the NULL.",
+        "Date basics for both: CURRENT_DATE gives today, and EXTRACT(YEAR FROM hire_date) gives a part of a date (also MONTH and DAY). Write date values as 'YYYY-MM-DD'.",
+        "Date arithmetic differs. Add a month: MySQL uses DATE_ADD(d, INTERVAL 1 MONTH), PostgreSQL uses d + INTERVAL '1 month'. Days between two dates: MySQL uses DATEDIFF(later, earlier), PostgreSQL uses later - earlier.",
+        "CASE is the if/else of SQL: CASE WHEN condition THEN value WHEN ... ELSE value END. The first true condition wins. Without ELSE, the result is NULL when nothing matches. CASE works in SELECT, ORDER BY and inside aggregates.",
+        "NULL rules: any arithmetic or comparison with NULL gives NULL (unknown). 5 + NULL is NULL and NULL = NULL is not true. COALESCE(a, b, c) returns the first non-NULL value, which is ideal for defaults. NULLIF(a, b) returns NULL when a equals b, which is useful to avoid division by zero: x / NULLIF(y, 0).",
+        "Conditional counting is a popular interview pattern: SUM(CASE WHEN salary >= 60000 THEN 1 ELSE 0 END) counts only the matching rows inside one query."
+      ],
+      "example": "SELECT name,\n       UPPER(name) AS big,\n       SUBSTRING(name, 1, 3) AS short_name,\n       EXTRACT(YEAR FROM hire_date) AS join_year,\n       CASE\n         WHEN salary >= 75000 THEN 'High'\n         WHEN salary >= 55000 THEN 'Medium'\n         ELSE 'Low'\n       END AS band,\n       COALESCE(dept_id, 0) AS dept\nFROM employees\nORDER BY emp_id;\n-- Asha   ASHA   Ash  2019  High    1\n-- Ravi   RAVI   Rav  2020  High    1\n-- Meena  MEENA  Mee  2021  Medium  2\n-- Karan  KARAN  Kar  2022  Medium  2\n-- Divya  DIVYA  Div  2023  Low     3\n-- Imran  IMRAN  Imr  2024  Low     0\n\nSELECT CONCAT(name, ' joined in ', EXTRACT(YEAR FROM hire_date)) AS note\nFROM employees WHERE emp_id = 1;\n-- Asha joined in 2019\n\n-- Conditional counting in one row:\nSELECT SUM(CASE WHEN salary >= 60000 THEN 1 ELSE 0 END) AS sixty_plus,\n       SUM(CASE WHEN salary <  60000 THEN 1 ELSE 0 END) AS below_sixty\nFROM employees;\n-- 4  2\n\n-- Days from the first order to the second order:\n--   MySQL:      SELECT DATEDIFF('2024-01-20', '2024-01-05');       -- 15\n--   PostgreSQL: SELECT DATE '2024-01-20' - DATE '2024-01-05';      -- 15",
+      "practice": "Write a query that shows each employee's name in lower case, the month they joined, a column 'Senior' if hired before 2021 else 'Junior', and the manager_id with 0 shown instead of NULL. Then count Seniors and Juniors in one row.",
+      "quiz": [
+        {
+          "q": "What does SELECT COALESCE(NULL, NULL, 7, 9); return?",
+          "options": ["7", "NULL", "9", "16"],
+          "answer": 0,
+          "why": "COALESCE returns the first value in the list that is not NULL. The first two are NULL, so the answer is 7."
+        },
+        {
+          "q": "A CASE expression has no ELSE and no WHEN condition is true. What is the result?",
+          "options": ["0", "An empty string", "An error", "NULL"],
+          "answer": 3,
+          "why": "When nothing matches and ELSE is missing, CASE returns NULL. Add an ELSE when you need a default label."
+        },
+        {
+          "q": "Interview question: how can you safely compute total / quantity when quantity may be 0?",
+          "options": ["total / COALESCE(quantity, 0)", "total / quantity IS NOT NULL", "total / NULLIF(quantity, 0)", "total / CASE quantity END"],
+          "answer": 2,
+          "why": "NULLIF(quantity, 0) turns 0 into NULL, and dividing by NULL gives NULL instead of a division-by-zero error."
+        }
+      ]
+    },
+    {
+      "id": "sql-09",
+      "level": "Advanced",
+      "title": "Window Functions: Ranking, LAG/LEAD and Running Totals",
+      "intro": "Window functions calculate across related rows while keeping every row, which GROUP BY cannot do. They solve ranking, running total and previous-row problems in a few lines and are a must in advanced SQL interviews.",
+      "points": [
+        "A window function has an OVER clause: function() OVER (PARTITION BY ... ORDER BY ...). Unlike GROUP BY, the rows are not collapsed. Each row stays and gets an extra calculated value. They work in MySQL 8+ and PostgreSQL.",
+        "PARTITION BY splits rows into groups (windows) and the function restarts in each group. ORDER BY inside OVER sets the order within the window. Without PARTITION BY, the whole result is one window.",
+        "ROW_NUMBER gives 1, 2, 3, 4 with no repeats, even for ties. RANK gives the same number to ties and then skips: 1, 2, 3, 3, 5. DENSE_RANK gives the same number to ties with no gaps: 1, 2, 3, 3, 4.",
+        "LAG(column) reads the value from the previous row and LEAD(column) from the next row, in the window order. The first row has no previous row, so LAG gives NULL. Use them for growth and difference between consecutive rows.",
+        "Aggregates can be window functions too. SUM(amount) OVER (ORDER BY order_date) is a running total. AVG(salary) OVER (PARTITION BY dept_id) puts the department average next to each employee.",
+        "With ORDER BY, the default frame runs from the first row to the current row and includes rows tied with the current one. For an exact row-by-row frame, write ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW. For a moving average of 3 rows: ROWS BETWEEN 2 PRECEDING AND CURRENT ROW.",
+        "Window functions are calculated after WHERE, GROUP BY and HAVING, so you cannot use them in WHERE. To filter on a rank, calculate it in a subquery or CTE and filter outside."
+      ],
+      "example": "SELECT name, salary,\n       ROW_NUMBER() OVER (ORDER BY salary DESC) AS rn,\n       RANK()       OVER (ORDER BY salary DESC) AS rnk,\n       DENSE_RANK() OVER (ORDER BY salary DESC) AS drnk\nFROM employees;\n-- name   salary  rn  rnk  drnk\n-- Asha   90000   1   1    1\n-- Ravi   75000   2   2    2\n-- Meena  60000   3   3    3\n-- Karan  60000   4   3    3     (tie; rn order of ties is not fixed)\n-- Divya  50000   5   5    4\n-- Imran  45000   6   6    5\n\nSELECT order_id, amount,\n       SUM(amount) OVER (ORDER BY order_date) AS running_total,\n       LAG(amount) OVER (ORDER BY order_date) AS prev_amount\nFROM orders;\n-- 101  12000  12000  NULL\n-- 102   8000  20000  12000\n-- 103  15000  35000   8000\n-- 104   5000  40000  15000\n-- 105  20000  60000   5000\n\n-- Top earner of each department (filter outside):\nSELECT name, dept_id, salary\nFROM (SELECT name, dept_id, salary,\n             ROW_NUMBER() OVER (PARTITION BY dept_id\n                                ORDER BY salary DESC) AS rn\n      FROM employees\n      WHERE dept_id IS NOT NULL) AS t\nWHERE rn = 1;\n-- Asha 1 90000 | Meena or Karan 2 60000 | Divya 3 50000",
+      "practice": "Write queries for: each order with the running total of its own employee (PARTITION BY emp_id); each employee with the difference between their salary and the department average; each order with the change in amount from the previous order.",
+      "quiz": [
+        {
+          "q": "Salaries are 90000, 75000, 60000, 60000, 50000. What does DENSE_RANK() OVER (ORDER BY salary DESC) give for 50000?",
+          "options": ["5", "4", "3", "6"],
+          "answer": 1,
+          "why": "DENSE_RANK gives ties the same rank and leaves no gap: 1, 2, 3, 3, 4. RANK would give 5 because it skips after a tie."
+        },
+        {
+          "q": "Interview question: what is the key difference between GROUP BY and a window function with PARTITION BY?",
+          "options": ["PARTITION BY works only on dates", "GROUP BY is slower in every case", "GROUP BY returns one row per group; a window function keeps every row and adds the calculated value to each", "There is no difference in the output"],
+          "answer": 2,
+          "why": "GROUP BY collapses rows into groups. A window function calculates over the group but still returns all the detail rows."
+        },
+        {
+          "q": "Why does WHERE ROW_NUMBER() OVER (ORDER BY salary DESC) = 1 fail?",
+          "options": ["ROW_NUMBER needs PARTITION BY", "ROW_NUMBER starts from 0", "ORDER BY is not allowed inside OVER", "Window functions are calculated after WHERE, so they cannot be used inside it"],
+          "answer": 3,
+          "why": "WHERE runs before window functions are computed. Calculate the row number in a subquery or CTE and filter in the outer query."
+        }
+      ]
+    },
+    {
+      "id": "sql-10",
+      "level": "Advanced",
+      "title": "CTEs, Recursive Queries and Views",
+      "intro": "Long queries become hard to read. A CTE lets you name a step and build a query like a story. Recursive CTEs walk through hierarchies such as manager chains, and views save a query for reuse.",
+      "points": [
+        "A CTE (Common Table Expression) is a named temporary result written with WITH before the main query: WITH name AS (SELECT ...) SELECT ... FROM name. It exists only for that one statement.",
+        "CTEs make queries readable. You can define several, separated by commas, and a later CTE can use an earlier one. The same CTE can be used more than once in the main query, which a derived table cannot do.",
+        "A recursive CTE refers to itself. It has two parts joined by UNION ALL: the anchor query (the starting rows) and the recursive query (which adds the next level using the previous level). It stops when the recursive part returns no rows.",
+        "Write WITH RECURSIVE in both MySQL 8 and PostgreSQL. Typical uses: an organisation chart, category trees, and generating a series of numbers or dates. Always make sure there is a stop condition, or the query can loop forever.",
+        "A view is a saved query with a name: CREATE VIEW v AS SELECT .... You query it like a table. It stores no data itself; it runs the query each time. Views hide complex joins and can hide sensitive columns such as salary from some users.",
+        "A materialized view stores the result physically and must be refreshed. PostgreSQL has CREATE MATERIALIZED VIEW and REFRESH MATERIALIZED VIEW. MySQL has no materialized views; teams use a summary table instead.",
+        "CTE vs view vs temporary table: a CTE lives for one statement, a temporary table lives for the session, and a view is saved in the database for everyone with permission."
+      ],
+      "example": "-- Two CTEs: sales per employee, then compare with the average\nWITH sales AS (\n  SELECT emp_id, SUM(amount) AS total\n  FROM orders GROUP BY emp_id\n),\navg_sales AS (\n  SELECT AVG(total) AS avg_total FROM sales\n)\nSELECT e.name, s.total\nFROM sales s\nJOIN employees e ON e.emp_id = s.emp_id\nCROSS JOIN avg_sales a\nWHERE s.total > a.avg_total;\n-- Meena 40000     (average of 40000 and 20000 is 30000)\n\n-- Recursive CTE: organisation chart with levels\nWITH RECURSIVE org AS (\n  SELECT emp_id, name, 1 AS lvl\n  FROM employees WHERE manager_id IS NULL        -- anchor: the top boss\n  UNION ALL\n  SELECT e.emp_id, e.name, o.lvl + 1\n  FROM employees e\n  JOIN org o ON e.manager_id = o.emp_id          -- next level down\n)\nSELECT name, lvl FROM org ORDER BY lvl, name;\n-- Asha 1 | Divya 2 | Meena 2 | Ravi 2 | Imran 3 | Karan 3\n\n-- Recursive CTE: numbers 1 to 5\nWITH RECURSIVE nums AS (\n  SELECT 1 AS n\n  UNION ALL\n  SELECT n + 1 FROM nums WHERE n < 5\n)\nSELECT n FROM nums;      -- 1 2 3 4 5\n\n-- A view that hides salary:\nCREATE VIEW employee_directory AS\nSELECT e.emp_id, e.name, d.dept_name\nFROM employees e LEFT JOIN departments d ON e.dept_id = d.dept_id;\n\nSELECT * FROM employee_directory WHERE dept_name = 'Sales';\n-- 3 Meena Sales | 4 Karan Sales",
+      "practice": "Write a CTE that ranks employees by salary inside each department and then select only rank 1. Then write a recursive CTE that lists every person under Meena (emp_id 3) at any level, and one that generates all dates of January 2024.",
+      "quiz": [
+        {
+          "q": "How long does a CTE exist?",
+          "options": ["Until the database restarts", "Only for the single statement in which it is defined", "Until the session ends", "Permanently, like a table"],
+          "answer": 1,
+          "why": "A CTE is part of one statement. After that statement finishes it is gone. A view is the permanent, saved form."
+        },
+        {
+          "q": "Interview question: what are the two parts of a recursive CTE?",
+          "options": ["An anchor query for the starting rows and a recursive query that refers to the CTE itself, joined by UNION ALL", "A view and a trigger", "A GROUP BY part and a HAVING part", "An INSERT part and a SELECT part"],
+          "answer": 0,
+          "why": "The anchor gives the first rows. The recursive member uses the previous result to add the next level, and it repeats until no new rows come."
+        },
+        {
+          "q": "Which statement about a normal (non-materialized) view is correct?",
+          "options": ["It stores a copy of the data on disk", "It must be refreshed manually every day", "It stores only the query; the data is read from the base tables each time", "It exists only in MySQL"],
+          "answer": 2,
+          "why": "A normal view is a saved SELECT. Each time you query it, the database runs that SELECT on the real tables, so the data is always current."
+        }
+      ]
+    },
+    {
+      "id": "sql-11",
+      "level": "Advanced",
+      "title": "Indexes, Query Plans (EXPLAIN) and Performance Tuning",
+      "intro": "A query that is fast on 100 rows can take minutes on 10 million. Indexes and query plans are how you find and fix slow queries. This is the topic that separates a beginner from an experienced SQL developer.",
+      "points": [
+        "An index is a sorted structure (usually a B-tree) that lets the database jump to matching rows instead of reading the whole table. It is like the index at the back of a book. Without one, the database does a full table scan.",
+        "Create one with CREATE INDEX idx_name ON table (column). The primary key and UNIQUE columns are indexed automatically. MySQL (InnoDB) also indexes foreign key columns automatically; PostgreSQL does not, so add those yourself.",
+        "Indexes are not free. Each index uses disk space and makes INSERT, UPDATE and DELETE slower, because the index must be updated too. Index columns that are often used in WHERE, JOIN and ORDER BY, and that have many different values.",
+        "A composite index covers several columns: (emp_id, order_date). The leftmost prefix rule: it helps queries that filter on emp_id, or on emp_id and order_date, but not queries that filter only on order_date.",
+        "Some conditions stop index use. A function on the column: WHERE EXTRACT(YEAR FROM order_date) = 2024. Fix it with a range: order_date >= '2024-01-01' AND order_date < '2025-01-01'. A leading wildcard, LIKE '%mart', also cannot use a normal index, but LIKE 'Om%' can.",
+        "EXPLAIN shows the plan the database will use, without running the query. In MySQL look at the type column (ALL means full scan; ref, range and const are good), key (index used) and rows. In PostgreSQL look for Seq Scan versus Index Scan. EXPLAIN ANALYZE runs the query and shows real times.",
+        "Tuning checklist: select only the columns you need, filter early, index join and filter columns, avoid functions on indexed columns, avoid SELECT * and check the plan before and after. On very small tables the database may choose a full scan, because that is cheaper."
+      ],
+      "example": "-- Before: no index on order_date\nEXPLAIN SELECT order_id, amount FROM orders\nWHERE order_date >= '2024-02-01' AND order_date < '2024-03-01';\n-- MySQL:      type = ALL, key = NULL      (full table scan)\n-- PostgreSQL: Seq Scan on orders\n\nCREATE INDEX idx_orders_date ON orders (order_date);\n\n-- After, on a large table:\n-- MySQL:      type = range, key = idx_orders_date\n-- PostgreSQL: Index Scan (or Bitmap Index Scan) using idx_orders_date\n\n-- Bad: the function hides the column from the index\nSELECT order_id FROM orders\nWHERE EXTRACT(YEAR FROM order_date) = 2024;\n\n-- Good: the same result with a range on the plain column\nSELECT order_id FROM orders\nWHERE order_date >= '2024-01-01' AND order_date < '2025-01-01';\n\n-- Composite index and the leftmost prefix rule\nCREATE INDEX idx_orders_emp_date ON orders (emp_id, order_date);\n-- Can use it:    WHERE emp_id = 3\n-- Can use it:    WHERE emp_id = 3 AND order_date >= '2024-02-01'\n-- Cannot seek:   WHERE order_date >= '2024-02-01'   (emp_id missing)\n\n-- Real run time and row counts (this executes the query):\nEXPLAIN ANALYZE SELECT * FROM orders WHERE emp_id = 3;\n\nDROP INDEX idx_orders_date ON orders;   -- MySQL\n-- DROP INDEX idx_orders_date;          -- PostgreSQL",
+      "practice": "Run EXPLAIN on a query that filters orders by customer. Note the scan type. Create an index on orders(customer), run EXPLAIN again and compare. Then rewrite WHERE UPPER(customer) = 'OM MART' in a way that can use the index.",
+      "quiz": [
+        {
+          "q": "There is an index on (emp_id, order_date). Which query can NOT use it to seek directly to the rows?",
+          "options": ["WHERE emp_id = 3", "WHERE emp_id = 3 AND order_date = '2024-01-05'", "WHERE emp_id = 4 AND order_date >= '2024-02-01'", "WHERE order_date = '2024-01-05'"],
+          "answer": 3,
+          "why": "A composite index is sorted by its first column first. Without a condition on emp_id, the leftmost column, the database cannot seek in it."
+        },
+        {
+          "q": "Interview question: why not create an index on every column?",
+          "options": ["Each index takes space and slows down INSERT, UPDATE and DELETE because it must be maintained", "A table can have only one index", "Indexes make SELECT queries slower", "Indexes are deleted on every restart"],
+          "answer": 0,
+          "why": "Indexes speed up reads but cost storage and write time. You index the columns that queries actually filter, join or sort on."
+        },
+        {
+          "q": "In MySQL, EXPLAIN shows type = ALL for a query on a big table. What does it mean?",
+          "options": ["All indexes are being used", "The database reads every row of the table (full table scan)", "The query returns all columns", "The query is already fully optimised"],
+          "answer": 1,
+          "why": "type = ALL is a full table scan. On a big table it usually means a helpful index is missing or cannot be used."
+        }
+      ]
+    },
+    {
+      "id": "sql-12",
+      "level": "Advanced",
+      "title": "Transactions, ACID, Isolation Levels and Interview Queries",
+      "intro": "Transactions keep data correct when several changes must succeed together and when many users work at once. This lesson covers ACID, isolation levels, a short look at procedures and triggers, and the classic interview queries.",
+      "points": [
+        "A transaction is a group of statements that succeed or fail as one unit. Start with START TRANSACTION (or BEGIN), then COMMIT to save all changes or ROLLBACK to undo all of them. Example: moving money must debit one account and credit another, never only one.",
+        "ACID: Atomicity means all or nothing. Consistency means the data moves from one valid state to another and all rules still hold. Isolation means transactions running together do not disturb each other. Durability means committed data survives a crash.",
+        "Read problems: a dirty read sees uncommitted data of another transaction. A non-repeatable read gets a different value when reading the same row twice. A phantom read finds new rows when running the same query twice.",
+        "Isolation levels from weakest to strongest: READ UNCOMMITTED (dirty reads possible), READ COMMITTED (no dirty reads), REPEATABLE READ (also no non-repeatable reads), SERIALIZABLE (as if transactions ran one after another). Stronger levels are safer but allow less work in parallel.",
+        "Defaults differ: MySQL InnoDB uses REPEATABLE READ and PostgreSQL uses READ COMMITTED. A deadlock happens when two transactions each wait for a lock held by the other; the database stops one of them, and the application should retry it.",
+        "A stored procedure is a named block of SQL saved in the database and run with CALL. A trigger runs automatically BEFORE or AFTER an INSERT, UPDATE or DELETE on a table, for example to write an audit row. The syntax differs between MySQL and PostgreSQL (PL/pgSQL).",
+        "Classic interview queries: second highest salary, duplicate values and the Nth highest salary per department. Use MAX with a subquery, GROUP BY with HAVING COUNT(*) > 1, and DENSE_RANK with PARTITION BY. DENSE_RANK is preferred because ties share a rank and no rank is skipped."
+      ],
+      "example": "-- Transaction: both updates or none\nSTART TRANSACTION;\nUPDATE employees SET salary = salary - 5000 WHERE emp_id = 1;\nUPDATE employees SET salary = salary + 5000 WHERE emp_id = 5;\nROLLBACK;          -- undo both (use COMMIT to save both)\n\n-- 1) Second highest salary\nSELECT MAX(salary) FROM employees\nWHERE salary < (SELECT MAX(salary) FROM employees);\n-- 75000\n\n-- 2) Duplicate values and how many times they appear\nSELECT salary, COUNT(*) AS times\nFROM employees\nGROUP BY salary\nHAVING COUNT(*) > 1;\n-- 60000  2\n\n-- 3) Nth highest salary in each department (here N = 2)\nWITH ranked AS (\n  SELECT name, dept_id, salary,\n         DENSE_RANK() OVER (PARTITION BY dept_id\n                            ORDER BY salary DESC) AS rnk\n  FROM employees\n  WHERE dept_id IS NOT NULL\n)\nSELECT name, dept_id, salary FROM ranked WHERE rnk = 2;\n-- Ravi 1 75000\n-- (Sales has two people on 60000, both rank 1, so it has no rank 2)\n\n-- 4) Employees who earn more than their manager\nSELECT e.name\nFROM employees e\nJOIN employees m ON e.manager_id = m.emp_id\nWHERE e.salary > m.salary;\n-- (no rows in our data)\n\n-- 5) Third highest distinct salary using LIMIT\nSELECT DISTINCT salary FROM employees\nORDER BY salary DESC LIMIT 1 OFFSET 2;\n-- 60000",
+      "practice": "Start a transaction, delete all rows from orders, run SELECT COUNT(*), then ROLLBACK and count again. After that, write from memory: the second highest order amount, customers with more than one order, and the top order of each employee.",
+      "quiz": [
+        {
+          "q": "In ACID, what does Atomicity mean?",
+          "options": ["Each column holds one value", "Committed data survives a power failure", "All statements of a transaction succeed, or none of them is applied", "Transactions cannot see each other"],
+          "answer": 2,
+          "why": "Atomicity is all or nothing. If any step fails, the whole transaction is rolled back and no partial change remains."
+        },
+        {
+          "q": "Interview question: which query returns the second highest salary correctly, even when the top salary is shared by two people?",
+          "options": ["SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees);", "SELECT salary FROM employees ORDER BY salary DESC LIMIT 2;", "SELECT MIN(salary) FROM employees;", "SELECT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 1;"],
+          "answer": 0,
+          "why": "It takes the biggest salary below the maximum, so ties at the top do not matter. LIMIT 1 OFFSET 1 without DISTINCT would return the shared top salary again."
+        },
+        {
+          "q": "Which isolation level allows a transaction to read uncommitted changes of another transaction (a dirty read)?",
+          "options": ["SERIALIZABLE", "REPEATABLE READ", "READ COMMITTED", "READ UNCOMMITTED"],
+          "answer": 3,
+          "why": "READ UNCOMMITTED is the weakest level and permits dirty reads. READ COMMITTED and all stronger levels prevent them."
+        }
+      ]
+    }
+  ]
+}

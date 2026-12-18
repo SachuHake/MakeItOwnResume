@@ -1,0 +1,950 @@
+{
+  "id": "plc",
+  "title": "PLC and HMI Programming",
+  "about": "Learn PLC and HMI programming step by step, from field wiring and ladder logic to PID, drives, industrial networks, SCADA and commissioning, written for electrical and electronics engineers.",
+  "outcome": [
+    "Read a wiring diagram and an I/O list, and wire PNP/NPN sensors to the right input type",
+    "Write ladder and Structured Text programs for motors, timers, counters and step sequences",
+    "Scale 4-20 mA signals, set up a basic PID loop and control a drive from the PLC",
+    "Read Modbus registers and build HMI screens with tags, alarms, trends and recipes",
+    "Follow safe commissioning and fault-finding steps and answer common PLC interview questions"
+  ],
+  "exam": "Vendor certificates (for example Siemens SITRAIN or Rockwell Automation) are given only by those vendors, not by this website. Real machines can injure people, so wiring and commissioning must be done under qualified supervision, following the site's safety rules.",
+  "lessons": [
+    {
+      "id": "plc-01",
+      "level": "Basic",
+      "title": "Industrial Automation and Where the PLC Fits",
+      "intro": "This lesson explains what a PLC (Programmable Logic Controller) is, why it replaced relay panels, and how it differs from DCS and SCADA. Almost every automation interview starts with these questions.",
+      "points": [
+        "A PLC (Programmable Logic Controller) is a rugged industrial computer. It reads inputs such as push buttons and sensors, runs a stored program, and switches outputs such as contactors, valves and lamps. It is built to work 24 hours a day in dust, heat, vibration and electrical noise.",
+        "Before PLCs, control was done with hard-wired relay logic: relays, timers and contactors wired together. To change the sequence you had to rewire the panel. In a PLC the logic is software, so a change takes minutes, the panel is smaller, and fault finding is easier because you can watch the logic live on a laptop.",
+        "A DCS (Distributed Control System) is used for large continuous process plants such as refineries, power plants and chemical plants. It handles thousands of analog loops and comes with built-in operator stations and redundancy. A PLC is the usual choice for machines and fast on/off control, such as packaging lines and conveyors. Today the two overlap a lot.",
+        "SCADA (Supervisory Control And Data Acquisition) is software on a computer. It collects data from many PLCs, shows it to operators, stores it and raises alarms. SCADA supervises; the PLC does the real-time control. An HMI (Human Machine Interface) is a local operator panel, usually for one machine.",
+        "The automation pyramid, from bottom to top: field level (sensors and actuators), control level (PLC, DCS), supervisory level (HMI, SCADA), MES (Manufacturing Execution System) level, and ERP (Enterprise Resource Planning) level such as SAP. Measured data moves up. Production orders and commands move down.",
+        "Common PLC brands and their software: Siemens (S7-1200/1500, TIA Portal), Allen-Bradley by Rockwell Automation (CompactLogix/ControlLogix, Studio 5000), Mitsubishi (FX, Q, iQ-R, GX Works), Delta (DVP, ISPSoft or WPLSoft), Schneider Electric (Modicon, EcoStruxure) and Omron (CP, NJ/NX, CX-Programmer or Sysmac Studio). The concepts are the same in all of them.",
+        "Typical job roles: panel wiring and testing technician, PLC programmer, commissioning engineer (starts up machines at the customer site), maintenance engineer (keeps the plant running) and HMI/SCADA engineer. Freshers often start in panel testing, site commissioning or plant maintenance."
+      ],
+      "example": "THE AUTOMATION PYRAMID (top = business, bottom = plant)\n\n            /  ERP  \\          orders, stock, accounts\n           /   MES   \\         scheduling, tracking\n          / SCADA,HMI \\        supervise, alarms, trends\n         /  PLC , DCS  \\       real-time control\n        / sensors,motors \\     field devices\n\nRELAY LOGIC vs PLC\nPoint            Relay panel        PLC\nLogic change     Rewire the panel   Edit the program\nPanel size       Large              Small\nFault finding    Trace wires        Watch logic online\nTimers/counters  One device each    Software, almost free\nCommunication    None               Ethernet, serial\nBest for         Very small jobs    Most machines",
+      "practice": "Choose one machine you know, for example a water pump with an overhead tank. On paper, list its inputs (buttons, level switches), its outputs (motor, lamp) and three decisions the PLC must make. Mark each item as field, control or supervisory level.",
+      "quiz": [
+        {
+          "q": "What is the main advantage of a PLC over hard-wired relay logic?",
+          "options": [
+            "It does not need any power supply",
+            "The control logic can be changed in software without rewiring the panel",
+            "It needs no input or output wiring at all",
+            "It can only be used in very small machines"
+          ],
+          "answer": 1,
+          "why": "In a PLC the sequence is a program. A change is an edit and download, not a rewiring job."
+        },
+        {
+          "q": "Which system is the usual choice for a large refinery with thousands of analog control loops?",
+          "options": [
+            "A single compact PLC",
+            "A relay panel",
+            "An HMI panel alone",
+            "DCS (Distributed Control System)"
+          ],
+          "answer": 3,
+          "why": "A DCS is designed for large continuous process plants with many analog loops, operator stations and redundancy."
+        },
+        {
+          "q": "Interview question: in the automation pyramid, which level sits directly above the PLC (control) level?",
+          "options": [
+            "Supervisory level (HMI and SCADA)",
+            "Field level (sensors and actuators)",
+            "ERP level",
+            "MES level"
+          ],
+          "answer": 0,
+          "why": "The order from the bottom is field, control, supervisory, MES, ERP. So HMI/SCADA is directly above the PLC."
+        }
+      ]
+    },
+    {
+      "id": "plc-02",
+      "level": "Basic",
+      "title": "PLC Hardware and the Scan Cycle",
+      "intro": "You will learn the parts of a PLC and the scan cycle: how the PLC reads inputs, runs the program and updates outputs again and again. The scan cycle explains many strange program behaviours and is a favourite interview topic.",
+      "points": [
+        "Power supply: converts mains (230 V AC) into the voltage the PLC needs, usually 24 V DC. A separate 24 V DC supply often feeds the sensors and output loads. Always compare the supply rating with the total load current.",
+        "CPU (Central Processing Unit): the brain. It stores the program and data, executes the logic and handles communication. It has RUN and STOP modes. Its status LEDs (RUN, STOP, ERROR or fault) are the first thing to look at when something is wrong.",
+        "Digital modules: a digital input (DI) reads on/off signals, typically 24 V DC. A digital output (DO) switches loads. Output types: relay (AC or DC, slow, contacts wear out), transistor (DC only, fast, long life) and triac (AC only). Field signals are normally isolated from the CPU electronics by optocouplers.",
+        "Analog modules: an analog input (AI) reads a varying signal such as 4-20 mA or 0-10 V and converts it into a number. An analog output (AO) does the reverse, for example to position a control valve. Communication modules add networks such as Profinet, EtherNet/IP, Modbus or Profibus.",
+        "Compact or modular: a compact PLC has the power supply, CPU and some fixed I/O in one unit and accepts a few expansion modules. It is cheap and suits small machines (Siemens S7-1200, Delta DVP, Mitsubishi FX). A modular PLC has separate modules on a rack or rail, expands easily and suits big plants (Siemens S7-1500, ControlLogix).",
+        "The scan cycle: the PLC repeats one loop for ever. Step 1: read all inputs into a memory area called the input image. Step 2: execute the program from top to bottom using that image. Step 3: copy the output image to the real outputs. Step 4: communication and self-diagnostics. Then it starts again.",
+        "Scan time is the time for one loop, usually from about one millisecond to a few tens of milliseconds. It grows with program size. An input pulse shorter than one scan can be missed, so fast signals need interrupt inputs or high-speed counters. A watchdog timer stops the CPU with a fault if one scan takes too long."
+      ],
+      "example": "THE SCAN CYCLE\n\n  +--> 1. Read inputs  -> input image\n  |    2. Execute program (top to bottom)\n  |    3. Output image -> real outputs\n  +--- 4. Communication + self-test\n\nWHY A SHORT PULSE IS MISSED\nScan time 20 ms. A sensor gives a 5 ms pulse.\nIf the pulse comes and goes between two \"read inputs\"\nsteps, the PLC never sees it.\n\nWORST-CASE RESPONSE TIME (rule of thumb)\nThe input may change just after it was read, so:\nresponse = input filter + 2 x scan time + output delay\n\nTransistor output: 5 ms + 2 x 10 ms + 1 ms  = 26 ms\nRelay output:      5 ms + 2 x 10 ms + 10 ms = 35 ms",
+      "practice": "Draw the scan cycle from memory with its four steps. Then calculate the worst-case response time for a PLC with a 3 ms input filter, a 15 ms scan time and a 1 ms transistor output, using the rule: filter + 2 x scan + output delay.",
+      "quiz": [
+        {
+          "q": "What is the correct order of the PLC scan cycle?",
+          "options": [
+            "Update outputs, read inputs, execute program, communication",
+            "Execute program, read inputs, communication, update outputs",
+            "Read inputs, execute program, update outputs, communication and diagnostics",
+            "Read inputs, update outputs, execute program, communication"
+          ],
+          "answer": 2,
+          "why": "The PLC first copies inputs to the input image, then solves the logic, then writes the outputs, then does housekeeping."
+        },
+        {
+          "q": "The scan time is 20 ms. A sensor gives a 5 ms pulse on a normal digital input. What can happen?",
+          "options": [
+            "The PLC always counts the pulse four times",
+            "The CPU goes to STOP mode",
+            "The PLC may miss the pulse completely",
+            "The pulse is stretched to 20 ms automatically"
+          ],
+          "answer": 2,
+          "why": "Inputs are read once per scan. A pulse shorter than the scan can start and end between two reads, so it is never seen."
+        },
+        {
+          "q": "Which output type is best for switching a 24 V DC load several times every second?",
+          "options": [
+            "Transistor output",
+            "Relay output",
+            "Triac output",
+            "Analog output"
+          ],
+          "answer": 0,
+          "why": "Transistor outputs are fast and have no moving contacts. Relay contacts wear out quickly with frequent switching, and triacs are for AC only."
+        }
+      ]
+    },
+    {
+      "id": "plc-03",
+      "level": "Basic",
+      "title": "Field Devices and 24 V DC Control Wiring",
+      "intro": "A PLC is useless without correctly wired field devices. This lesson covers push buttons, sensors, relays, contactors, solenoid valves, PNP/NPN and sinking/sourcing, so that you can read a wiring diagram and an I/O list.",
+      "points": [
+        "Contacts: an NO (normally open) contact is open at rest and closes when operated. An NC (normally closed) contact is closed at rest and opens when operated. 'Normal' means the unoperated state. Start buttons use NO contacts. Stop and emergency stop buttons use NC contacts. A selector switch stays in its position (for example Auto/Manual).",
+        "Sensors: a limit switch is operated mechanically. An inductive proximity sensor detects metal. A capacitive sensor also detects liquids, plastic and powder. A photoelectric sensor uses a light beam. A 3-wire DC sensor has brown = +24 V, blue = 0 V and black = signal output.",
+        "PNP and NPN: a PNP sensor switches +24 V onto its output wire when it detects a target, so it sources current. An NPN sensor connects its output wire to 0 V, so it sinks current. Memory aid: PNP switches Positive, NPN switches Negative.",
+        "Sinking and sourcing: current flows out of a sourcing device into a sinking device. A PNP (sourcing) sensor needs a sinking input, whose common terminal is at 0 V. An NPN sensor needs a sourcing input, whose common is at +24 V. PNP is the usual standard in Europe and most Indian plants. With PNP, a signal wire shorted to earth cannot create a false ON signal.",
+        "Output devices: a relay uses a small coil to operate contacts. A contactor is a heavy-duty relay for motor power, with main contacts and auxiliary contacts. A PLC output usually drives a small interposing relay, and that relay's contact switches the contactor coil. A solenoid valve uses a coil to direct air or oil to a cylinder. Fit a freewheel diode across DC coils.",
+        "24 V DC is the standard control voltage because it is much safer than 230 V AC and suits electronic sensors. Protect each circuit with a fuse or MCB (miniature circuit breaker). Use ferrules and wire numbers, keep signal cables away from power cables, and earth the panel properly.",
+        "Reading a wiring diagram: follow each circuit from +24 V, through the device, to the PLC terminal and back to 0 V. Every wire has a number, every device has a tag (S1, K1, KM1, Y1) and every terminal has a number (X1:5). The I/O list maps each PLC address to its device. It is the main document for programming and testing."
+      ],
+      "example": "INPUT WIRING (sinking inputs, common M at 0 V)\n\n+24V --[ S1 Start, NO ]---------------- I0.0\n+24V --[ S2 Stop,  NC ]---------------- I0.1\n+24V --[ F1 Overload aux, NC ]--------- I0.2\n+24V --(brown) B1 PNP sensor (black)--- I0.3\n  0V --(blue)  B1\n\nOUTPUT WIRING\n\nQ0.0 --[ K1 relay coil 24 V DC ]-- 0V\n230V AC --[ K1 contact ]--[ KM1 contactor coil ]-- N\nQ0.1 --[ H1 Run lamp ]-- 0V\n\nI/O LIST\nAddress  Tag        Device                 Signal = 1\nI0.0     Start_PB   S1 push button (NO)    pressed\nI0.1     Stop_OK    S2 push button (NC)    not pressed\nI0.2     OL_OK      F1 overload (NC)       healthy\nI0.3     Box_Sens   B1 inductive, PNP      box present\nQ0.0     Motor      K1 -> KM1 contactor    motor on\nQ0.1     Run_Lamp   H1 green lamp          lamp on",
+      "practice": "Make an I/O list on paper for a conveyor with: start button, stop button, emergency stop feedback, overload contact, one PNP photo sensor, a motor contactor and a red fault lamp. Give each a Siemens-style address, a tag name, the contact type (NO/NC) and what a signal of 1 means.",
+      "quiz": [
+        {
+          "q": "A PNP proximity sensor detects a target. What appears on its black output wire?",
+          "options": [
+            "0 V, because a PNP sensor sinks current",
+            "230 V AC",
+            "A 4-20 mA analog signal",
+            "+24 V, because a PNP sensor sources current"
+          ],
+          "answer": 3,
+          "why": "PNP switches the positive supply to the output wire. NPN is the type that pulls the output to 0 V."
+        },
+        {
+          "q": "Interview question: why is a stop push button wired with an NC contact?",
+          "options": [
+            "NC contacts are cheaper than NO contacts",
+            "If the wire breaks or a terminal comes loose, the signal is lost and the machine stops (fail-safe)",
+            "NC contacts make the PLC scan faster",
+            "An NC contact uses no current, so it saves energy"
+          ],
+          "answer": 1,
+          "why": "With NC wiring, the healthy state is a signal of 1. Any broken wire looks the same as pressing Stop, so the fault is safe."
+        },
+        {
+          "q": "Which type of PLC digital input does a PNP sensor need?",
+          "options": [
+            "A sourcing input, with its common terminal connected to +24 V",
+            "A sinking input, with its common terminal connected to 0 V",
+            "An analog input module",
+            "A relay output module"
+          ],
+          "answer": 1,
+          "why": "A PNP sensor sources +24 V. The current must flow into a sinking input and return through the common at 0 V."
+        }
+      ]
+    },
+    {
+      "id": "plc-04",
+      "level": "Basic",
+      "title": "Number Systems, Data Types and Addressing",
+      "intro": "PLCs store everything as bits. Here you learn binary and hexadecimal, the common data types, and how memory addresses are written in Siemens, Allen-Bradley and Mitsubishi PLCs. You need this to read any PLC program.",
+      "points": [
+        "Binary uses only 0 and 1. Each digit is a bit. From the right, the bit weights are 1, 2, 4, 8, 16 and so on. So binary 1101 = 8 + 4 + 0 + 1 = 13. Hexadecimal (base 16) uses 0-9 and A-F. One hex digit equals 4 bits, so 1101 is D and 1111 1111 is FF (255). In IEC and Siemens style, hex is written as 16#FF.",
+        "Sizes: a bit is one on/off value. A byte is 8 bits (0 to 255). A word is 16 bits (0 to 65535). A double word is 32 bits.",
+        "Data types: BOOL (TRUE or FALSE), INT (16-bit signed, -32768 to 32767), DINT (32-bit signed, about -2.1 billion to +2.1 billion), REAL (32-bit floating point, for values with decimals such as 36.5) and TIME (for example T#5S). If the type is too small the value overflows: 32767 + 1 does not fit in an INT.",
+        "Siemens: I = input, Q = output, M = memory bit. I0.0 means byte 0, bit 0. Bits in a byte are numbered 0 to 7, so after I0.7 comes I1.0. MB10 is a byte, MW10 is a word (bytes 10 and 11), MD10 is a double word (bytes 10 to 13). In a data block (DB): DB1.DBX0.0 is a bit and DB1.DBW2 is a word. In TIA Portal you normally use symbolic names.",
+        "Overlap trap in Siemens: MW10 uses bytes 10 and 11, and MW11 uses bytes 11 and 12. They share MB11, so writing one corrupts the other. Use even addresses for words (MW10, MW12) and steps of four for double words (MD20, MD24). The high byte is stored first: if MW10 = 16#1234, then MB10 = 16#12 and MB11 = 16#34.",
+        "Allen-Bradley: older SLC 500 and MicroLogix PLCs use file addresses such as I:0/0 (input, slot 0, bit 0), O:0/0 (output), B3:0/0 (bit), N7:0 (integer), F8:0 (float), T4:0 (timer) and C5:0 (counter). ControlLogix and CompactLogix in Studio 5000 are tag-based: you create names such as Motor_Run, and I/O looks like Local:1:I.Data.0.",
+        "Mitsubishi: X = inputs, Y = outputs, M = internal relays, D = 16-bit data registers, T = timers, C = counters. In the FX series, X and Y are numbered in octal: X0 to X7, then X10 to X17. There is no X8 or X9, so X10 is the ninth input."
+      ],
+      "example": "Decimal  Binary      Hex\n5        0000 0101   05\n13       0000 1101   0D\n182      1011 0110   B6\n255      1111 1111   FF\n\nWorking for 1011 0110:\n128 + 0 + 32 + 16 + 0 + 4 + 2 + 0 = 182\n\nType   Bits  Range\nBOOL   1     FALSE / TRUE\nBYTE   8     0 .. 255\nWORD   16    0 .. 65535\nINT    16    -32768 .. 32767\nDINT   32    -2147483648 .. 2147483647\nREAL   32    decimals, about 6 to 7 digits\n\nSame signal in three brands (first input, first output):\nSiemens         I0.0     Q0.0\nAllen-Bradley   I:0/0    O:0/0   (SLC / MicroLogix)\nMitsubishi      X0       Y0\n\nSiemens byte order: MW10 = 16#1234 (decimal 4660)\nMB10 = 16#12 (high byte)   MB11 = 16#34 (low byte)",
+      "practice": "Convert decimal 100 to binary and to hex, and convert binary 0110 1001 to decimal. Then answer: if MD20 is used in a Siemens program, which memory words (MW) must you not use for anything else?",
+      "quiz": [
+        {
+          "q": "What is binary 1011 0110 in decimal?",
+          "options": [
+            "166",
+            "178",
+            "214",
+            "182"
+          ],
+          "answer": 3,
+          "why": "128 + 32 + 16 + 4 + 2 = 182. In hex this is B6."
+        },
+        {
+          "q": "In a Siemens PLC, MW10 is already used. Which address overlaps it and must not be used for other data?",
+          "options": [
+            "MW11",
+            "MW12",
+            "MW14",
+            "MW20"
+          ],
+          "answer": 0,
+          "why": "MW10 uses bytes 10 and 11. MW11 uses bytes 11 and 12, so both share MB11. MW12 starts at byte 12 and is safe."
+        },
+        {
+          "q": "In a Mitsubishi FX PLC, which input address comes directly after X7?",
+          "options": [
+            "X8, because numbering is decimal",
+            "X1.0, as in Siemens",
+            "X10, because X and Y are numbered in octal",
+            "XA, because numbering is hexadecimal"
+          ],
+          "answer": 2,
+          "why": "FX series inputs and outputs use octal numbers: X0 to X7, then X10 to X17. X8 and X9 do not exist."
+        }
+      ]
+    },
+    {
+      "id": "plc-05",
+      "level": "Basic",
+      "title": "Ladder Logic Basics: Contacts, Coils and Latching",
+      "intro": "Ladder diagram is the most used PLC language in India and the one interviewers ask you to draw. You will learn contacts, coils, AND/OR logic, the start-stop seal-in circuit, and how an NC-wired stop button is handled in the program.",
+      "points": [
+        "A ladder diagram (LD) looks like a relay drawing. The left rail is the 'power' side. Each horizontal line is a rung: conditions (contacts) are on the left and the action (coil) is on the right. The PLC solves rungs from left to right and top to bottom, every scan.",
+        "An NO contact --[ ]-- passes logic when its bit is 1. An NC contact --[/]-- passes logic when its bit is 0. A coil --( )-- writes 1 to its bit when the rung is true and 0 when it is false. Allen-Bradley calls these XIC (Examine If Closed), XIO (Examine If Open) and OTE (Output Energize).",
+        "Contacts in series make AND logic: all must be true. Contacts in parallel make OR logic: any one is enough. An NC contact gives NOT logic.",
+        "Key point: a contact in the program tests the bit in the PLC, not the type of the physical contact. A stop button wired NC gives the input a 1 while it is not pressed. So you program it as an NO contact --[ ]--. Logic flows while the button is released and healthy, and breaks when it is pressed or its wire breaks.",
+        "Seal-in (latching or holding) circuit: Start is a momentary button. A contact of the Motor coil in parallel with Start keeps the rung true after Start is released. The stop contact in series breaks the rung. Because Stop is in series with both branches, Stop wins if both buttons are pressed. This is the safe, stop-dominant design.",
+        "Set and Reset coils: --(S)-- turns a bit on and it stays on even when the rung goes false. --(R)-- turns it off. Allen-Bradley names are OTL (latch) and OTU (unlatch). If both rungs are true, the one later in the program wins, so place the reset rung last for a safe, reset-dominant result.",
+        "Use each normal output coil only once. If the same coil appears on two rungs (a double coil), the last rung overwrites the earlier one and the output behaves strangely. Safety: a PLC stop is only for normal stopping. An emergency stop must be hard-wired through a safety relay that removes power, and must not rely only on PLC code."
+      ],
+      "example": "START-STOP SEAL-IN (Stop and overload are wired NC)\n\n|--[ Start_PB ]--+--[ Stop_OK ]--[ OL_OK ]--( Motor )--|\n|                |\n|--[ Motor ]-----+\n\nStop_OK = 1 while Stop is NOT pressed (NC wiring).\nOL_OK   = 1 while the overload relay is healthy.\n\n1. Press Start: Start_PB = 1, rung true, Motor = 1.\n2. Release Start: the Motor contact holds the rung.\n3. Press Stop (or wire breaks): Stop_OK = 0,\n   rung false, Motor = 0 and the seal-in is lost.\n\nLogic: Motor = (Start_PB OR Motor) AND Stop_OK AND OL_OK\n\nSAME FUNCTION WITH SET / RESET (reset rung last)\n\n|--[ Start_PB ]-------------------------( S  Motor )--|\n|--[/ Stop_OK ]--+----------------------( R  Motor )--|\n|--[/ OL_OK ]----+",
+      "practice": "On paper, draw a seal-in rung for a pump with a start button, an NC-wired stop button and an NC-wired low-level float switch (Level_OK = 1 when there is water). Then build it in CODESYS or OpenPLC and test: start, release, stop, and 'wire break' by setting Stop_OK to 0.",
+      "quiz": [
+        {
+          "q": "A stop button is wired NC to input I0.1. Which ladder contact of I0.1 must be in series in the start-stop rung?",
+          "options": [
+            "An NC contact --[/]--, because the button is NC",
+            "A set coil --(S)--",
+            "An NO contact --[ ]--, because I0.1 is 1 while Stop is not pressed",
+            "No contact is needed for Stop"
+          ],
+          "answer": 2,
+          "why": "The program contact tests the input bit. NC wiring gives 1 in the healthy state, so an NO contact passes logic until Stop is pressed or the wire breaks."
+        },
+        {
+          "q": "Two contacts drawn in series on a rung form which logic?",
+          "options": [
+            "AND: both must be true",
+            "OR: any one must be true",
+            "NOT: the result is inverted",
+            "XOR: exactly one must be true"
+          ],
+          "answer": 0,
+          "why": "Series contacts are like switches in series: the rung is true only when all of them pass logic. Parallel contacts form OR."
+        },
+        {
+          "q": "The same output coil Q0.0 is written by normal coils on two different rungs. What happens?",
+          "options": [
+            "The PLC ORs both rungs automatically",
+            "The output switches on twice as fast",
+            "The CPU always goes to STOP with a fault",
+            "The rung executed last decides the output, so the earlier rung seems to be ignored"
+          ],
+          "answer": 3,
+          "why": "Each coil overwrites the bit in the output image. Outputs are sent out only at the end of the scan, so the last write wins."
+        }
+      ]
+    },
+    {
+      "id": "plc-06",
+      "level": "Basic",
+      "title": "Timers and Counters",
+      "intro": "Almost every machine needs delays and counting. This lesson teaches the standard timers TON, TOF and TP, retentive timers, and the counters CTU, CTD and CTUD, with their typical uses.",
+      "points": [
+        "TON (on-delay timer): when input IN becomes true, the elapsed time ET starts counting. Output Q becomes true when ET reaches the preset time PT. If IN goes false at any moment, Q and ET reset at once. Uses: delayed start, alarm delay, ignoring a flickering sensor.",
+        "TOF (off-delay timer): Q becomes true immediately when IN becomes true. When IN goes false, Q stays true for the time PT and then goes false. Uses: a cooling fan that runs for two minutes after the motor stops, or a staircase light.",
+        "TP (pulse timer): a rising edge on IN makes Q true for exactly the time PT, however long or short IN is. Use: a fixed 3 second horn before a conveyor starts.",
+        "Retentive timer: it adds up time while IN is true and keeps the value when IN goes false. It needs a separate reset. Siemens calls it TONR; Allen-Bradley calls it RTO and resets it with RES. Use: motor running hours. Allen-Bradley timers have the bits EN (enabled), TT (timing) and DN (done), with preset .PRE and accumulated value .ACC.",
+        "Counters: CTU counts up by 1 on each rising edge (0 to 1 change) at CU. Q is true when the count CV is equal to or above the preset PV. R resets it to 0. CTD counts down from PV; LD loads PV, and Q is true when CV is 0 or less. CTUD does both. Uses: parts per box (CTU), items remaining (CTD), cars in a parking area (CTUD).",
+        "A counter counts edges, not levels: a sensor that stays on is counted once. A normal counter is limited by the scan. The pulse must stay on for at least one scan and off for at least one scan. Faster pulses, such as from an encoder, need a high-speed counter.",
+        "Time values in IEC format: T#500MS, T#5S, T#1M30S. Example from practice: in a star-delta starter the star timer is commonly set to about 5 to 10 seconds, depending on how long the motor takes to speed up."
+      ],
+      "example": "TON, PT = 5 s  (on-delay)\nIN  ____|^^^^^^^^^^^^^^|________\nQ   _________|^^^^^^^^^|________\n        <-5s->\n\nTOF, PT = 5 s  (off-delay)\nIN  ____|^^^^^^^^|______________\nQ   ____|^^^^^^^^^^^^^|_________\n                 <-5s->\n\nTP, PT = 5 s   (pulse)\nIN  ____|^^|____________________\nQ   ____|^^^^^|_________________\n        <-5s->\n\nDELAY START in Structured Text (horn first, then motor)\nHornTimer(IN := Run_Request, PT := T#3S);\nHorn  := Run_Request AND NOT HornTimer.Q;\nMotor := HornTimer.Q;\n\nBATCH COUNTING: 12 bottles per box\nBoxCount(CU := Bottle_Sensor, R := Box_Changed, PV := 12);\nBox_Full := BoxCount.Q;       (* TRUE when CV >= 12 *)",
+      "practice": "In CODESYS or OpenPLC, make a TON with PT = T#5S that switches a lamp on 5 seconds after a switch closes. Then change it to TOF and note the difference. Finally add a CTU that counts 5 presses of a button and switches on a second lamp.",
+      "quiz": [
+        {
+          "q": "A TON has PT = 10 s. Its input IN is true for 6 s and then goes false. What does output Q do?",
+          "options": [
+            "Q becomes true after 6 s",
+            "Q never becomes true, and the elapsed time resets to zero",
+            "Q becomes true 4 s after IN goes false",
+            "Q stays true for 10 s"
+          ],
+          "answer": 1,
+          "why": "A TON needs IN to stay true for the full preset. If IN drops earlier, the timer resets and Q stays false."
+        },
+        {
+          "q": "A cooling fan must keep running for 2 minutes after the main motor stops. Which timer fits best?",
+          "options": [
+            "TON (on-delay), with the motor signal as IN",
+            "TOF (off-delay), with the motor signal as IN",
+            "CTU (up counter)",
+            "CTD (down counter)"
+          ],
+          "answer": 1,
+          "why": "A TOF output comes on with its input and stays on for the preset time after the input goes off."
+        },
+        {
+          "q": "A CTU counter has PV = 12. When is its output Q true?",
+          "options": [
+            "Only while the count input CU is true",
+            "When CV is 0",
+            "Only exactly at the 12th pulse, for one scan",
+            "When the count value CV is 12 or more"
+          ],
+          "answer": 3,
+          "why": "CTU sets Q whenever CV is greater than or equal to PV, and Q stays true until the counter is reset."
+        }
+      ]
+    },
+    {
+      "id": "plc-07",
+      "level": "Intermediate",
+      "title": "Compare, Math, Move, Edge Detection and Scaling",
+      "intro": "Real programs work with numbers, not only bits. You will learn compare, math and move instructions, why one-shot (edge) instructions are needed, and the general scaling formula.",
+      "points": [
+        "Compare instructions test two values and give true or false: equal, not equal, greater than, greater or equal, less than, less or equal. Allen-Bradley names are EQU, NEQ, GRT, GEQ, LES and LEQ. Example: Level > 80.0 switches on a high alarm. Do not test REAL values for exact equality; use >= or a range.",
+        "Math instructions: ADD, SUB, MUL, DIV and others such as MOD, ABS and SQRT. Watch the data types. Integer division drops the fraction: 7 / 2 gives 3. Convert to REAL first if you need 3.5. Guard against division by zero and against overflow.",
+        "MOVE copies a value from a source to a destination (MOV in Allen-Bradley). The source does not change. It is used to load presets and setpoints or to copy recipe values.",
+        "Edge detection (one-shot): a rising-edge instruction is true for exactly one scan when a signal changes from 0 to 1. A falling edge is the 1 to 0 change. IEC 61131-3 provides the function blocks R_TRIG and F_TRIG. Siemens ladder has the contacts --|P|-- and --|N|--. Allen-Bradley has ONS, OSR and OSF.",
+        "Why one-shots matter: a math instruction on a true rung executes every scan. If you add 1 while a button is held for half a second and the scan time is 10 ms, the value jumps by about 50. With a one-shot it increases by exactly 1 per press.",
+        "Scaling changes one range into another in a straight line: Out = (In - InMin) x (OutMax - OutMin) / (InMax - InMin) + OutMin. Siemens S7-1200/1500 uses NORM_X followed by SCALE_X. Allen-Bradley SLC and MicroLogix have SCP (Scale with Parameters). Analog details come in a later lesson.",
+        "Always limit values that come from an operator or a calculation. The IEC function LIMIT(MN, IN, MX) keeps IN between a minimum and a maximum. Example: clamp a speed setpoint to 0 to 50 Hz so that a typing mistake cannot send a drive out of range."
+      ],
+      "example": "(* Count boxes: one count per box, not per scan *)\nR1(CLK := Box_Sensor);          (* R1 is an R_TRIG *)\nIF R1.Q THEN\n  Count := Count + 1;\nEND_IF;\n\n(* Compare: a pallet holds 24 boxes *)\nPallet_Full := (Count >= 24);\n\n(* Math with type conversion: average weight *)\nIF Count > 0 THEN\n  Avg_Wt := Total_Wt / INT_TO_REAL(Count);\nEND_IF;\n\n(* Scaling: raw 0..27648 to 0..100 percent *)\nPercent := INT_TO_REAL(Raw) * 100.0 / 27648.0;\n(* Raw = 6912 -> 6912 * 100 / 27648 = 25.0 percent *)\n\n(* Limit an operator setpoint to 0..50 Hz *)\nSpeed_SP := LIMIT(0.0, Speed_HMI, 50.0);\n\nDeclarations: R1 : R_TRIG; Count, Raw : INT;\nTotal_Wt, Avg_Wt, Percent, Speed_HMI, Speed_SP : REAL;",
+      "practice": "In a simulator, make a button add 1 to a counter variable using ADD without an edge instruction and watch the value run away. Then add R_TRIG (or a P contact) and confirm that one press adds exactly 1. Finally clamp the value to a maximum of 10 with LIMIT.",
+      "quiz": [
+        {
+          "q": "A button is held for 1 second. The scan time is 10 ms. An ADD instruction on that rung has no one-shot. About how many times does it execute?",
+          "options": [
+            "About 100 times",
+            "Exactly once",
+            "About 10 times",
+            "Never, because ADD needs a one-shot"
+          ],
+          "answer": 0,
+          "why": "The rung is true for 1000 ms and is solved every 10 ms, so the ADD runs about 100 times. A one-shot makes it run once."
+        },
+        {
+          "q": "Both operands are INT. What is the result of 7 / 2?",
+          "options": [
+            "3.5",
+            "4",
+            "3",
+            "0"
+          ],
+          "answer": 2,
+          "why": "Integer division drops the fraction. Convert the values to REAL first to get 3.5."
+        },
+        {
+          "q": "Which IEC 61131-3 function block detects a rising edge?",
+          "options": [
+            "TOF",
+            "CTD",
+            "R_TRIG",
+            "F_TRIG"
+          ],
+          "answer": 2,
+          "why": "R_TRIG gives a one-scan pulse on a 0 to 1 change. F_TRIG is for the falling edge; TOF is a timer and CTD a counter."
+        }
+      ]
+    },
+    {
+      "id": "plc-08",
+      "level": "Intermediate",
+      "title": "Motor Control Programs: DOL, Forward-Reverse, Star-Delta",
+      "intro": "Motor starters are the daily work of a PLC engineer in India. You will program a DOL starter, a forward-reverse starter with interlocking and a star-delta starter, and learn how overload and emergency stop must be handled.",
+      "points": [
+        "DOL (Direct On Line) starter: one contactor connects the motor directly to full voltage. Parts: a breaker or fuses, the contactor and an overload relay. Starting current is about 6 to 8 times the full-load current, so DOL is used for small motors (often up to about 5 HP; the limit depends on site rules). The PLC program is the start-stop seal-in with the overload signal in series.",
+        "Overload handling: the thermal overload relay trips on long over-current. Its NC contact should open the contactor coil circuit directly (hard-wired protection), and an auxiliary contact goes to a PLC input. Wire it so that 1 means healthy (OL_OK). Also monitor the contactor feedback: if the output is on but feedback does not arrive within about 2 seconds, raise a fault.",
+        "Forward-reverse: two contactors, where the reverse one swaps two of the three phases. If both close together there is a phase-to-phase short circuit. So interlock in three places: in the PLC program (NC contact of the opposite direction), electrically (NC auxiliary contact of each contactor in the other coil circuit) and mechanically. Never rely on software alone.",
+        "Star-delta starter: reduces starting current for larger motors. In star, each winding gets line voltage / 1.732, so on a 415 V supply about 240 V. Starting current and torque are about one third of the DOL values. When the motor is near full speed it is switched to delta for full voltage. It needs three contactors: main, star and delta.",
+        "Star-delta sequence: on Start, the main and star contactors close and timer T1 starts (for example 8 s). When T1 is done, star opens. After a short pause T2 (about 50 to 100 ms), delta closes. The pause lets the star contactor open fully. Star and delta together is a short circuit, so interlock them in software, electrically and mechanically.",
+        "Emergency stop: the button is wired NC, normally with two channels, to a safety relay that removes power from the contactor coils directly. The PLC gets only a copy of the signal, to drop its logic and show a message. After the e-stop is released the machine must not restart by itself. It needs a reset and a new start command.",
+        "Restart after power failure: a seal-in is lost when power fails, so the motor stays off until someone presses Start. That is the safe behaviour. Be careful with retentive memory or set coils for run commands, because they can restart a motor unexpectedly when power returns."
+      ],
+      "example": "FORWARD - REVERSE WITH INTERLOCK\n\n|--[ Stop_OK ]--[ OL_OK ]--[ EStop_OK ]---( Permit )--|\n\n|--[ Fwd_PB ]--+--[ Permit ]--[/ Rev ]----( Fwd )-----|\n|--[ Fwd ]-----+\n\n|--[ Rev_PB ]--+--[ Permit ]--[/ Fwd ]----( Rev )-----|\n|--[ Rev ]-----+\n\n[/ Rev ] blocks Fwd while Rev is on, and the opposite.\nTo change direction: press Stop first, then the other\nbutton. NC auxiliary contacts and a mechanical\ninterlock on the contactors are still required.\n\nSTAR - DELTA SEQUENCE\nKM1 = main, KM2 = star, KM3 = delta\n\nStep      KM1 KM2 KM3  Goes to next step when\n0 Idle     0   0   0   Start pressed\n1 Star     1   1   0   T1 = 8 s done\n2 Pause    1   0   0   T2 = 100 ms done\n3 Delta    1   0   1   runs until stop or trip\n\nStop, overload or e-stop from any step -> step 0.",
+      "practice": "Program the forward-reverse logic in a simulator and test that pressing Rev_PB while Fwd is running does nothing. Then write the star-delta sequence using two TON timers (T1 = 8 s, T2 = 100 ms) and check that KM2 and KM3 are never on together.",
+      "quiz": [
+        {
+          "q": "In star connection on a 415 V three-phase supply, about what voltage is across each motor winding?",
+          "options": [
+            "About 240 V (415 / 1.732)",
+            "415 V",
+            "About 719 V (415 x 1.732)",
+            "About 138 V (415 / 3)"
+          ],
+          "answer": 0,
+          "why": "In star, each winding gets the line voltage divided by root 3. 415 / 1.732 is about 240 V, which reduces the starting current."
+        },
+        {
+          "q": "Why is there a short pause between opening the star contactor and closing the delta contactor?",
+          "options": [
+            "To let the motor cool down",
+            "To save energy during the changeover",
+            "Because PLC timers cannot run back to back",
+            "So the star contactor is fully open and its arc is out before delta closes, which avoids a short circuit"
+          ],
+          "answer": 3,
+          "why": "If delta closes while the star contacts are still conducting, the supply is short-circuited. A pause of about 50 to 100 ms prevents this."
+        },
+        {
+          "q": "Interview question: what is the correct way to interlock forward and reverse contactors?",
+          "options": [
+            "Software interlock in the PLC only",
+            "Software interlock, electrical interlock with NC auxiliary contacts, and a mechanical interlock",
+            "No interlock is needed if the operator is trained",
+            "A longer scan time"
+          ],
+          "answer": 1,
+          "why": "A welded contact or a program error can defeat one method. Because both contactors together cause a short circuit, all three layers are used."
+        }
+      ]
+    },
+    {
+      "id": "plc-09",
+      "level": "Intermediate",
+      "title": "Sequencing with Steps and State Machines",
+      "intro": "Most machines work in steps: fill, mix, drain. You will learn to write a sequence as a state machine, which is the cleanest way to program and to troubleshoot a machine.",
+      "points": [
+        "A state machine means the machine is always in exactly one step (state). Each step has its actions (which outputs are on) and a transition condition that moves the sequence to the next step. This is much clearer than many scattered latches.",
+        "The common method is an integer Step variable. Number the steps with gaps: 0, 10, 20, 30. Then you can insert step 15 later without renumbering. Step 0 is normally idle. Another method uses one bit per step with set and reset, with only one bit on at a time.",
+        "Keep transitions and outputs separate. One section decides when the step changes. Another section drives the outputs from the step number, for example Fill_Valve := (Step = 10). Each output is then written in one place only. This avoids double-coil bugs and makes fault finding easy.",
+        "Every step needs a safe way out. A stop, fault or e-stop signal must send the sequence to idle or to a defined safe step from anywhere. Add a timeout to each step: if filling takes more than 120 seconds, raise a 'Fill timeout' alarm. The alarm tells maintenance which valve or sensor to check.",
+        "Ready-made tools: SFC (Sequential Function Chart) is a graphical language of steps and transitions (S7-GRAPH in Siemens). Allen-Bradley has SQO (Sequencer Output), which steps through a table of output patterns. The CASE statement in Structured Text works in almost every modern PLC.",
+        "Modes: Auto runs the sequence. Manual lets the operator run each actuator from the HMI (Human Machine Interface). Interlocks that protect people and equipment must stay active in every mode, including manual."
+      ],
+      "example": "(* Tank: fill, mix 30 s, drain. Step is an INT.     *)\n(* Level_Low is TRUE while liquid covers the switch. *)\n\nMixTimer(IN := (Step = 20), PT := T#30S);\nFillWatch(IN := (Step = 10), PT := T#120S);\n\nCASE Step OF\n  0:  (* Idle *)\n      IF Start_PB AND Tank_Ready THEN Step := 10; END_IF;\n  10: (* Filling *)\n      IF Level_High THEN Step := 20; END_IF;\n  20: (* Mixing *)\n      IF MixTimer.Q THEN Step := 30; END_IF;\n  30: (* Draining *)\n      IF NOT Level_Low THEN Step := 0; END_IF;\nEND_CASE;\n\n(* Stop or fault from any step *)\nIF NOT Stop_OK OR NOT EStop_OK THEN Step := 0; END_IF;\n\n(* Outputs: each one written once *)\nFill_Valve   := (Step = 10);\nMixer        := (Step = 20);\nDrain_Valve  := (Step = 30);\nFill_Timeout := FillWatch.Q;\n\nStep  Action   Leaves when\n0     none     Start_PB AND Tank_Ready\n10    fill     Level_High\n20    mix      30 s done\n30    drain    tank empty",
+      "practice": "Write a state table (step, outputs on, transition condition) for a traffic light: red 20 s, red+yellow 2 s, green 15 s, yellow 3 s. Then program it with a Step variable and one TON per step in CODESYS or OpenPLC.",
+      "quiz": [
+        {
+          "q": "Why are steps often numbered 0, 10, 20, 30 instead of 0, 1, 2, 3?",
+          "options": [
+            "Because the PLC runs faster with bigger numbers",
+            "So that new steps can be inserted later without renumbering the others",
+            "Because step numbers must be multiples of the scan time",
+            "Because INT variables cannot hold the values 1, 2 and 3"
+          ],
+          "answer": 1,
+          "why": "Gaps leave room. If a new step is needed between 10 and 20, it becomes step 15 and the rest of the program is unchanged."
+        },
+        {
+          "q": "In a simple state machine sequence, how many steps are active at one time?",
+          "options": [
+            "None while outputs are on",
+            "All steps up to the current one",
+            "Two: the current step and the next one",
+            "Exactly one"
+          ],
+          "answer": 3,
+          "why": "The machine is always in one state. That is why looking at the step number tells you at once what the machine is doing or waiting for."
+        },
+        {
+          "q": "What is the purpose of a timeout on each step?",
+          "options": [
+            "To detect a step that is stuck and raise an alarm that points to the failed device",
+            "To make the sequence run faster",
+            "To replace the emergency stop",
+            "To reduce the PLC scan time"
+          ],
+          "answer": 0,
+          "why": "If the transition condition never comes, a valve or sensor has probably failed. The timeout alarm names the step, so the fault is found quickly."
+        }
+      ]
+    },
+    {
+      "id": "plc-10",
+      "level": "Intermediate",
+      "title": "The IEC 61131-3 Programming Languages",
+      "intro": "IEC 61131-3 is the international standard for PLC programming. You will learn its languages, Ladder, Function Block Diagram, Structured Text and Sequential Function Chart, and when to use each one.",
+      "points": [
+        "IEC 61131-3 defines common data types, program units (programs, function blocks and functions) and the programming languages. Because of it, skills move from one brand to another. CODESYS-based PLCs follow it closely. Siemens and Rockwell follow it with their own variations.",
+        "Ladder Diagram (LD) is graphical and looks like relay circuits. It is best for on/off logic, interlocks and motor control. Electricians and maintenance staff read it easily, which matters during a night-shift breakdown. It is weak for heavy math and loops.",
+        "Function Block Diagram (FBD) shows blocks such as AND, OR, timers and PID connected by lines, with signals flowing from left to right. It is good for analog and process control and is popular in process industries.",
+        "Structured Text (ST) is a text language similar to Pascal, with IF, CASE, FOR and WHILE. It is best for math, arrays, strings, recipes and complex algorithms. Each statement ends with a semicolon. The assignment operator is := and the comparison for equality is a single =.",
+        "Sequential Function Chart (SFC) shows a sequence as steps and transitions, like a flow chart. It is best for step-by-step machines and batch processes. The actions and transitions inside it are written in LD, FBD or ST.",
+        "Instruction List (IL) is a low-level text language similar to assembly code. It was deprecated in the third edition of the standard (2013), so do not use it for new projects. You may still see it, or the similar Siemens STL, in old machines.",
+        "Choosing: follow the customer's or plant's standard first. A typical mix is LD for interlocks and motors, FBD for analog loops, ST for calculations and SFC for sequences. Siemens names are LAD, FBD, SCL (which is ST) and GRAPH (which is SFC). Rockwell offers ladder, FBD, ST and SFC."
+      ],
+      "example": "THE SAME START-STOP LOGIC IN THREE LANGUAGES\n\n1) Ladder Diagram (LD)\n|--[ Start_PB ]--+--[ Stop_OK ]--[ OL_OK ]--( Motor )--|\n|                |\n|--[ Motor ]-----+\n\n2) Structured Text (ST), one line\nMotor := (Start_PB OR Motor) AND Stop_OK AND OL_OK;\n\n   Structured Text with IF (stop has priority)\nIF NOT Stop_OK OR NOT OL_OK THEN\n  Motor := FALSE;\nELSIF Start_PB THEN\n  Motor := TRUE;\nEND_IF;\n\n3) Function Block Diagram (FBD), drawn with text\nStart_PB --+------+\n           |  OR  |----+-------+\nMotor -----+------+    |       |\nStop_OK ---------------|  AND  |---- Motor\nOL_OK -----------------|       |\n                       +-------+\n\nAll three give: Motor on after Start, held on, and off\nwhen Stop is pressed or the overload trips.",
+      "practice": "Take the logic Lamp = (Switch_A AND Switch_B) OR Test_Button. Write it in ladder on paper and as one line of Structured Text. Then rewrite the ST using IF ... THEN ... ELSE ... END_IF and check that both versions give the same result for all input combinations.",
+      "quiz": [
+        {
+          "q": "In Structured Text, which operator assigns a value to a variable?",
+          "options": [
+            "=",
+            "==",
+            ":=",
+            "->"
+          ],
+          "answer": 2,
+          "why": "ST uses := for assignment and a single = for comparison. Example: Motor := TRUE; and IF Step = 10 THEN."
+        },
+        {
+          "q": "Which IEC 61131-3 language is deprecated and should not be used for new projects?",
+          "options": [
+            "Ladder Diagram (LD)",
+            "Structured Text (ST)",
+            "Instruction List (IL)",
+            "Function Block Diagram (FBD)"
+          ],
+          "answer": 2,
+          "why": "IL was deprecated in the third edition of the standard in 2013. The other languages remain in use."
+        },
+        {
+          "q": "Which language is the best choice for a recipe calculation that uses arrays, loops and many formulas?",
+          "options": [
+            "Structured Text (ST)",
+            "Ladder Diagram (LD)",
+            "Sequential Function Chart (SFC)",
+            "Instruction List (IL)"
+          ],
+          "answer": 0,
+          "why": "ST handles math, FOR loops and arrays in a few readable lines. The same logic in ladder would need many rungs."
+        }
+      ]
+    },
+    {
+      "id": "plc-11",
+      "level": "Intermediate",
+      "title": "Analog Signals, Transmitters and Scaling",
+      "intro": "Temperature, pressure, level and flow are analog values. You will learn the 4-20 mA and 0-10 V standards, common sensors, raw counts and resolution, and how to scale a raw value to engineering units with a worked example.",
+      "points": [
+        "An analog signal changes continuously. The two industry standards are 4-20 mA (current) and 0-10 V (voltage). A transmitter converts a measurement into the standard signal. Example: a pressure transmitter with range 0 to 10 bar gives 4 mA at 0 bar and 20 mA at 10 bar.",
+        "Why 4-20 mA is preferred: the current is the same everywhere in the loop, so long cables do not cause errors, and it resists electrical noise well. It has a 'live zero': 4 mA means 0 percent, so 0 mA means a broken wire or a dead transmitter, and the PLC can detect that. 0-10 V is simpler but suits only short distances.",
+        "Sensors: an RTD (Resistance Temperature Detector) such as Pt100 has 100 ohm at 0 degrees C and its resistance rises with temperature; it is accurate. A thermocouple (for example type K) produces millivolts from two different metals and covers very high temperatures. Level is measured by ultrasonic, radar or differential pressure transmitters; flow by magnetic or differential pressure flow meters.",
+        "Resolution: the module's ADC (analog to digital converter) turns the signal into an integer called raw counts. An n-bit converter has 2 to the power n steps: 12 bits give 4096 steps and 16 bits give 65536. For 0-10 V at 12 bits, one step is about 2.44 mV. Siemens S7 modules present the nominal range as 0 to 27648. Other brands use other ranges, so check the manual.",
+        "Scaling formula: EU = (Raw - RawMin) x (EUMax - EUMin) / (RawMax - RawMin) + EUMin, where EU is the value in engineering units such as bar or metres. For a Siemens 4-20 mA input, RawMin = 0 (4 mA) and RawMax = 27648 (20 mA).",
+        "Analog outputs work in reverse. The program writes a number and the module produces 4-20 mA or 0-10 V for a control valve or a drive speed reference: Raw = (EU - EUMin) x (RawMax - RawMin) / (EUMax - EUMin) + RawMin.",
+        "Good practice: use shielded twisted-pair cable, earth the shield at one end only, and keep it away from power cables. Check loops with a loop calibrator or a multimeter in series on the mA range. Program alarms for a signal far below 4 mA (wire break) and well above 20 mA (over-range)."
+      ],
+      "example": "LEVEL TRANSMITTER LT201: 0 to 5 m  ->  4 to 20 mA\nSiemens analog input: 4 mA = 0, 20 mA = 27648\n\nRaw value read = 20736\n\nLevel = (Raw - RawMin) x (EUMax - EUMin)\n        / (RawMax - RawMin) + EUMin\n      = (20736 - 0) x (5.0 - 0.0) / (27648 - 0) + 0.0\n      = 0.75 x 5.0\n      = 3.75 m\n\nLoop current = 4 + 0.75 x 16 = 16 mA\n\nIn Structured Text:\nLevel := INT_TO_REAL(Raw) * 5.0 / 27648.0;\n\nANALOG OUTPUT: open a control valve to 40 percent\nRaw = 40 / 100 x 27648 = 11059  (11059.2 rounded)\nLoop current = 4 + 0.40 x 16 = 10.4 mA\n\nQUICK CHECKS\n12 mA = (12 - 4) / 16 = 50 percent of range\nA 250 ohm resistor turns 4-20 mA into 1-5 V",
+      "practice": "A temperature transmitter has range 0 to 200 degrees C and gives 4-20 mA to a Siemens input (raw 0 to 27648). Calculate the temperature and the loop current for raw = 6912 and for raw = 13824. Then write the one-line Structured Text scaling statement.",
+      "quiz": [
+        {
+          "q": "A 4-20 mA pressure transmitter has range 0 to 10 bar. The loop current is 12 mA. What is the pressure?",
+          "options": [
+            "6 bar",
+            "12 bar",
+            "7.5 bar",
+            "5 bar"
+          ],
+          "answer": 3,
+          "why": "(12 - 4) / 16 = 0.5, which is 50 percent of the range. 50 percent of 10 bar is 5 bar."
+        },
+        {
+          "q": "Interview question: why does the standard signal start at 4 mA and not at 0 mA?",
+          "options": [
+            "Because PLCs cannot measure currents below 4 mA",
+            "So a broken wire or dead transmitter (0 mA) can be told apart from a true zero reading (4 mA)",
+            "To save power in the transmitter",
+            "Because 4 mA is easier to convert to binary"
+          ],
+          "answer": 1,
+          "why": "This is called live zero. A healthy loop never goes below 4 mA, so 0 mA clearly means a fault."
+        },
+        {
+          "q": "How many steps (counts) does a 12-bit analog to digital converter have?",
+          "options": [
+            "1024",
+            "4096",
+            "12000",
+            "27648"
+          ],
+          "answer": 1,
+          "why": "An n-bit converter has 2 to the power n steps. 2 to the power 12 is 4096."
+        }
+      ]
+    },
+    {
+      "id": "plc-12",
+      "level": "Intermediate",
+      "title": "Structured Programming: Blocks, Data and Naming",
+      "intro": "A plant with 50 motors cannot be programmed as one long list of rungs. You will learn functions, function blocks, user-defined data types and program organisation in Siemens and Rockwell, and the naming habits that employers expect.",
+      "points": [
+        "Structured programming means: write the logic once as a block, test it once and reuse it for every similar device. A motor block used 50 times gives 50 motors that behave the same. The work is faster, there are fewer bugs and fault finding is easier.",
+        "A function (FC) has no memory of its own: the same inputs always give the same outputs. Use it for calculations such as scaling. A function block (FB) has its own memory, called instance data, which is kept between scans. So it can contain timers, latches and step numbers. Each use is an instance, for example Pump1 and Pump2 of type FB_Motor.",
+        "Siemens organisation: an OB (Organization Block) is called by the operating system. OB1 is the main cyclic program, OB100 runs once at startup, and cyclic interrupt OBs (such as OB30 or OB35) run at a fixed interval. FCs and FBs hold the logic. A DB (Data Block) holds data: an instance DB is the memory of one FB, and a global DB is shared data.",
+        "Rockwell organisation (Studio 5000): a Task (continuous, periodic or event) contains Programs, and Programs contain Routines written in ladder, FBD, ST or SFC. The main routine calls the others with JSR (Jump To Subroutine). An AOI (Add-On Instruction) is a reusable block like an FB. Tags are controller-scoped (global) or program-scoped (local).",
+        "A UDT (user-defined data type) groups related data under one name. Example: a type Motor_Data with Run, Fault, Current and Hours. You then read Pump1.Fault or Pump2.Current, and can build arrays such as Motors[1..50]. HMI faceplates use the same structure.",
+        "Naming and comments: use meaningful, consistent tag names that match the electrical drawings, for example P101_Run_Cmd, LT201_Level, XV305_Open_FB. Fix one pattern, such as Equipment_Signal, and keep to it. Comment each rung or network with why it exists. The next engineer must understand it during a breakdown.",
+        "Organisation tips: split the program by plant area and function, such as input mapping, alarms, each machine section and output mapping. Map physical I/O to internal tags in one place, so a damaged channel can be moved with one edit."
+      ],
+      "example": "FUNCTION_BLOCK FB_Motor\nVAR_INPUT\n  Start      : BOOL;   (* momentary start command *)\n  StopOK     : BOOL;   (* 1 = stop not pressed    *)\n  OverloadOK : BOOL;   (* 1 = overload healthy    *)\n  Feedback   : BOOL;   (* contactor aux contact   *)\n  Reset      : BOOL;\nEND_VAR\nVAR_OUTPUT\n  Run   : BOOL;\n  Fault : BOOL;\nEND_VAR\nVAR\n  FbTimer : TON;\nEND_VAR\n\nIF Reset THEN Fault := FALSE; END_IF;\nFbTimer(IN := Run AND NOT Feedback, PT := T#2S);\nIF FbTimer.Q THEN Fault := TRUE; END_IF;\nRun := (Start OR Run) AND StopOK AND OverloadOK\n       AND NOT Fault;\nEND_FUNCTION_BLOCK\n\n(* Use: one instance per motor, declared as        *)\n(* Pump1 : FB_Motor;  Pump2 : FB_Motor;            *)\nPump1(Start := P101_Start, StopOK := P101_Stop_OK,\n      OverloadOK := P101_OL_OK, Feedback := P101_FB,\n      Reset := Alarm_Reset);\nP101_Run_Cmd := Pump1.Run;",
+      "practice": "In CODESYS, create the function block FB_Motor from the example. Make two instances, Pump1 and Pump2, and test each one alone. Then force the Feedback input to stay FALSE while a pump runs and confirm that Fault comes on after 2 seconds.",
+      "quiz": [
+        {
+          "q": "Interview question: what is the main difference between a function (FC) and a function block (FB)?",
+          "options": [
+            "An FC can be called only once in a program",
+            "An FB cannot have inputs or outputs",
+            "An FC is always written in ladder and an FB in Structured Text",
+            "An FB has its own memory (instance data) that is kept between scans; an FC has none"
+          ],
+          "answer": 3,
+          "why": "Because an FB keeps its data, it can hold timers, latches and states. An FC only calculates outputs from its present inputs."
+        },
+        {
+          "q": "In a Siemens PLC, which block is the main program that runs cyclically?",
+          "options": [
+            "OB1",
+            "DB1",
+            "FC1",
+            "OB100"
+          ],
+          "answer": 0,
+          "why": "OB1 is called by the operating system in every scan. OB100 runs only once at startup, and DBs hold data, not logic."
+        },
+        {
+          "q": "In Rockwell Studio 5000, what is the reusable user-made block that is similar to a function block?",
+          "options": [
+            "JSR (Jump To Subroutine)",
+            "OTE (Output Energize)",
+            "AOI (Add-On Instruction)",
+            "RES (Reset)"
+          ],
+          "answer": 2,
+          "why": "An AOI packs logic and its data into one instruction that can be reused many times. JSR only calls another routine."
+        }
+      ]
+    },
+    {
+      "id": "plc-13",
+      "level": "Advanced",
+      "title": "PID Control: Closed-Loop Basics and Tuning",
+      "intro": "PID is the standard method to hold a temperature, level, pressure or flow at a setpoint. You will learn what P, I and D do in plain words, the main block parameters, manual and auto modes, and a safe way to start tuning.",
+      "points": [
+        "Closed loop: the setpoint (SP) is the value you want. The process value (PV) is the measured value. Error = SP - PV. The controller changes its output (0 to 100 percent) to bring the error to zero. Example: SP is 60 degrees C and the output drives a heater. Simple on/off control swings around the setpoint; PID is smooth.",
+        "P (proportional): the output is proportional to the present error, P = Kp x error. A higher gain Kp reacts faster but can cause oscillation. P alone usually leaves a small permanent error called offset, because it needs some error to produce any output.",
+        "I (integral): adds up the error over time and keeps moving the output until the error is zero. It removes the offset. It is set as the integral time Ti in seconds (a smaller Ti means stronger action) or as a gain Ki. Too much integral action causes overshoot and slow oscillation.",
+        "D (derivative): reacts to how fast the error is changing, so it acts like a brake before overshoot happens. It helps slow processes such as temperature. It amplifies measurement noise, so it is often set to zero for flow and pressure. Many industrial loops are PI only.",
+        "PID block parameters: SP, PV, output, Kp, Ti, Td, output limits, sample time and manual/auto mode. Action: heating is reverse acting (PV rises, output falls); cooling is direct acting. Siemens has PID_Compact; Rockwell has PID and PIDE. Run the PID at a fixed interval (cyclic interrupt or periodic task), not in the free-running scan.",
+        "Manual and auto: in manual the operator sets the output directly; in auto the PID sets it. The change-over should be bumpless, meaning the output does not jump. Integral windup: if the output is stuck at 100 percent while the error remains, the I term keeps growing and causes a large overshoot. Anti-windup stops integration at the limits.",
+        "Tuning basics: use auto-tune if the block has it. By hand: switch I and D off and raise Kp until the PV responds quickly with slight oscillation, then reduce Kp to about half. Add integral action until the offset disappears. Add a little D only if needed. Change one value at a time, watch the trend, and tune only with the process owner's permission."
+      ],
+      "example": "TEMPERATURE LOOP TIC101\nSP = 60.0 C, PV = 50.0 C\nerror = SP - PV = 10.0\n\nP only, Kp = 3.0\n  Output = Kp x error = 3.0 x 10.0 = 30.0 percent\n\nPI, Kp = 2.0, Ti = 20 s, error stays at 5.0 for 10 s\n  P part = 2.0 x 5.0                   = 10.0 percent\n  I part = (Kp / Ti) x error x time\n         = (2.0 / 20) x 5.0 x 10       =  5.0 percent\n  Output = 10.0 + 5.0                  = 15.0 percent\n  The I part keeps rising while any error remains.\n\nSIGNAL PATH\nTT101 (Pt100 transmitter, 4-20 mA)\n   -> analog input -> scaling -> PV\nHMI setpoint entry            -> SP\nPID output 0-100 percent\n   -> scaling -> analog output -> heater power unit\n\nMODES\nManual: operator types the output (for example 35)\nAuto:   PID calculates the output from SP and PV",
+      "practice": "A level loop has SP = 3.0 m and PV = 2.6 m. Calculate the output of a P-only controller with Kp = 25 (percent per metre). Then explain in two sentences why this loop will not reach exactly 3.0 m without integral action.",
+      "quiz": [
+        {
+          "q": "Which part of a PID controller removes the steady-state error (offset)?",
+          "options": [
+            "The proportional (P) part",
+            "The derivative (D) part",
+            "The integral (I) part",
+            "The output limit"
+          ],
+          "answer": 2,
+          "why": "The integral part keeps adding up the error and moving the output until the error is zero. P alone leaves an offset."
+        },
+        {
+          "q": "A P-only controller has Kp = 2.5. SP = 80 and PV = 72. What is the output?",
+          "options": [
+            "20 percent",
+            "8 percent",
+            "32 percent",
+            "152 percent"
+          ],
+          "answer": 0,
+          "why": "Error = 80 - 72 = 8. Output = Kp x error = 2.5 x 8 = 20 percent."
+        },
+        {
+          "q": "Interview question: what is integral windup?",
+          "options": [
+            "The D term amplifying noise on the measurement",
+            "The PV sensor wire breaking",
+            "The PID block running in manual mode",
+            "The I term keeps growing while the output is stuck at a limit, which causes a large overshoot later"
+          ],
+          "answer": 3,
+          "why": "When the output is saturated the error cannot be corrected, but the integral keeps adding it up. Anti-windup stops this."
+        }
+      ]
+    },
+    {
+      "id": "plc-14",
+      "level": "Advanced",
+      "title": "Drives and Motion Basics: VFD, Encoders and Servo",
+      "intro": "Most motors in modern plants run from drives. You will learn the important VFD parameters, how a PLC controls a drive by wires and by communication, how speed references are scaled, and the basics of encoders, high-speed counters and servos.",
+      "points": [
+        "A VFD (Variable Frequency Drive) controls AC motor speed by changing the frequency and voltage. Synchronous speed is Ns = 120 x f / P, where f is the frequency in Hz and P is the number of poles. A 4-pole motor gives 1500 rpm at 50 Hz and 750 rpm at 25 Hz. The real speed is slightly lower because of slip.",
+        "Basic parameters: motor nameplate data (voltage, current, frequency, speed, power), minimum and maximum frequency, acceleration and deceleration ramp times, the command source (keypad, terminals or communication) and the speed reference source. Wrong nameplate data gives poor motor protection. Parameter numbers differ by brand, so use the manual.",
+        "Control by terminals: PLC digital outputs give Run forward, Run reverse and Fault reset. A PLC analog output (0-10 V or 4-20 mA) gives the speed reference. The drive returns a Running or Fault contact to a PLC input. This method is simple and works with any brand.",
+        "Control by communication (Modbus RTU, Profinet, EtherNet/IP): the PLC sends a control word (bits for run, direction, reset) and a speed reference, and reads back a status word, actual speed, current and fault code. This needs less wiring and gives more diagnostics. In Siemens drive telegrams, 16384 (16#4000) means 100 percent of the reference speed.",
+        "Encoders: an incremental encoder gives a fixed number of pulses per revolution (PPR) on channels A and B, which are shifted by 90 degrees so that direction can be detected. Counting every edge of A and B (x4) gives four counts per pulse. An absolute encoder reports the real position even after power-off. Encoder pulses are too fast for normal inputs, so use an HSC (high-speed counter).",
+        "Servo basics: a servo motor, its drive and its encoder form a closed loop for position, speed and torque. It is used where accuracy matters, such as pick-and-place and packaging. Steps: enable the drive, home the axis to find the reference position, then make absolute or relative moves. PLCopen motion blocks have names like MC_Power, MC_Home and MC_MoveAbsolute.",
+        "Safety: a drive's normal stop command is not safe isolation. For emergency stop, use the drive's STO (Safe Torque Off) input through a safety relay. Before touching power terminals, isolate, lock off and wait for the DC bus capacitors to discharge as stated on the drive label."
+      ],
+      "example": "MOTOR SPEED (4-pole motor, 50 Hz supply)\nNs = 120 x f / P = 120 x 50 / 4 = 1500 rpm\nAt 30 Hz:          120 x 30 / 4 =  900 rpm\n\nANALOG SPEED REFERENCE: 0-10 V = 0-50 Hz\nFor 30 Hz: 30 / 50 x 10 V = 6.0 V\nSiemens AO raw value (0..27648):\n30 / 50 x 27648 = 16589  (16588.8 rounded)\n\nREFERENCE BY COMMUNICATION (Siemens style)\n16384 (16#4000) = 100 percent = 50 Hz\nFor 25 Hz = 50 percent -> send 8192\n\nENCODER: 1024 PPR on a shaft at 1500 rpm\n1500 / 60 = 25 revolutions per second\n25 x 1024 = 25600 pulses per second\nOne pulse lasts about 39 microseconds, far shorter\nthan a PLC scan -> a high-speed counter is needed.\n\nx4 counting: 1024 x 4 = 4096 counts per revolution\nBall screw with 5 mm pitch:\n5 / 4096 = 0.0012 mm per count\n\nTYPICAL TERMINAL CONTROL I/O\nQ0.0 Run forward    Q0.1 Run reverse   Q0.2 Reset\nAQ   Speed 0-10 V   I0.4 Drive running I0.5 Drive OK",
+      "practice": "A 6-pole motor runs from a VFD with a 0-10 V reference for 0-50 Hz. Calculate the synchronous speed at 50 Hz and at 20 Hz, the reference voltage needed for 20 Hz, and the Siemens raw value (0 to 27648) the PLC must write for 20 Hz.",
+      "quiz": [
+        {
+          "q": "What is the synchronous speed of a 6-pole motor at 50 Hz?",
+          "options": [
+            "1500 rpm",
+            "1000 rpm",
+            "3000 rpm",
+            "750 rpm"
+          ],
+          "answer": 1,
+          "why": "Ns = 120 x f / P = 120 x 50 / 6 = 1000 rpm."
+        },
+        {
+          "q": "An incremental encoder has 1024 pulses per revolution. With x4 (quadrature) counting, how many counts are there per revolution?",
+          "options": [
+            "1024",
+            "4096",
+            "2048",
+            "256"
+          ],
+          "answer": 1,
+          "why": "x4 counting counts both edges of both channels A and B, so each pulse gives four counts: 1024 x 4 = 4096."
+        },
+        {
+          "q": "Why are encoder signals connected to high-speed counter (HSC) inputs and not to normal digital inputs?",
+          "options": [
+            "Normal inputs cannot accept 24 V signals",
+            "HSC inputs use less power",
+            "Encoders give analog signals",
+            "The pulses are much shorter than the scan time, so a normal input would miss them"
+          ],
+          "answer": 3,
+          "why": "At thousands of pulses per second, each pulse lasts microseconds. HSC hardware counts independently of the program scan."
+        }
+      ]
+    },
+    {
+      "id": "plc-15",
+      "level": "Advanced",
+      "title": "Industrial Communication: Modbus, Profinet, EtherNet/IP, OPC UA",
+      "intro": "PLCs talk to drives, remote I/O, HMIs and other PLCs over networks. You will learn RS-485 and Ethernet basics, Modbus RTU and TCP with a worked example, and where Profibus, Profinet, EtherNet/IP and OPC UA are used.",
+      "points": [
+        "Physical layers: RS-485 is a serial bus on a twisted pair. Many devices share one cable (up to 32 standard devices per segment), it can run to about 1200 m at low speed, and it needs a 120 ohm termination resistor at both ends. Industrial Ethernet is much faster, uses switches in a star layout and allows 100 m per copper cable.",
+        "Modbus RTU is a simple, open protocol, usually on RS-485. One master (client) asks, and slaves (servers) with addresses 1 to 247 answer. All devices on the bus must use the same baud rate, parity and stop bits. A frame holds the slave address, a function code, data and a CRC (cyclic redundancy check) for error detection.",
+        "Modbus data areas: coils (1 bit, read/write, 0xxxx), discrete inputs (1 bit, read only, 1xxxx), input registers (16 bit, read only, 3xxxx) and holding registers (16 bit, read/write, 4xxxx). Function codes: 01 read coils, 02 read discrete inputs, 03 read holding registers, 04 read input registers, 05 write single coil, 06 write single register, 16 write multiple registers.",
+        "Addressing trap: register 40001 is sent in the frame as address 0, so 40011 is address 10. Many 'off by one' problems come from this. A 32-bit value uses two registers, and the word order differs between devices. Modbus TCP carries the same function codes over Ethernet on TCP port 502. It has no CRC, because TCP already checks for errors.",
+        "Profibus DP is a fast fieldbus on RS-485, common on older Siemens plants; devices are described by GSD files. Profinet is its Ethernet-based successor and uses device names and GSDML files. EtherNet/IP is the main Rockwell network; here IP means Industrial Protocol, and devices are described by EDS files. EtherCAT is popular for motion control.",
+        "Remote I/O: an I/O station is placed near the machine and linked to the PLC by one network cable instead of hundreds of wires (for example Siemens ET 200 or Rockwell POINT I/O). It saves cable and time. The program must handle a lost station, and outputs must go to a safe state when communication fails.",
+        "OPC UA (Open Platform Communications Unified Architecture) is a vendor-neutral, secure standard that connects PLCs to SCADA, MES and IT systems. Its default port is 4840, and it supports certificates and encryption. It is for exchanging data upward, not for fast real-time I/O."
+      ],
+      "example": "TASK: read temperature and pressure from slave 1\nDevice manual: 40011 = temperature x 10\n               40012 = pressure x 100\n\nFunction code = 03 (read holding registers)\nStart address = 40011 - 40001 = 10 = 16#000A\nQuantity      = 2 registers\n\nREQUEST (hex):  01 03 00 0A 00 02 E4 09\n  01      slave address\n  03      function code\n  00 0A   start address 10\n  00 02   number of registers\n  E4 09   CRC, low byte first\n\nREPLY (hex):    01 03 04 01 0B 02 26 0A B7\n  01      slave address\n  03      function code\n  04      byte count (2 registers x 2 bytes)\n  01 0B   = 267  -> 267 / 10  = 26.7 C\n  02 26   = 550  -> 550 / 100 = 5.50 bar\n  0A B7   CRC\n\nRS-485 CHECKLIST WHEN THERE IS NO REPLY\nSame baud rate, parity and stop bits on all devices\nUnique slave address      A and B wires not swapped\n120 ohm at both ends      Correct register offset",
+      "practice": "A meter's manual says holding register 40101 holds the voltage x 10. Write the 6 data bytes (without CRC) of the Modbus RTU request to read this one register from slave 5. If the reply data is 09 60 (hex), what is the voltage?",
+      "quiz": [
+        {
+          "q": "Which Modbus function code reads holding registers?",
+          "options": [
+            "03",
+            "01",
+            "05",
+            "16"
+          ],
+          "answer": 0,
+          "why": "Function 03 reads holding registers. 01 reads coils, 05 writes a single coil and 16 writes multiple registers."
+        },
+        {
+          "q": "Holding register 40021 must be read. What start address is sent in the Modbus frame?",
+          "options": [
+            "21",
+            "40021",
+            "20",
+            "4"
+          ],
+          "answer": 2,
+          "why": "Register 40001 is address 0, so the address is the register number minus 40001: 40021 - 40001 = 20."
+        },
+        {
+          "q": "What is the standard TCP port for Modbus TCP?",
+          "options": [
+            "80",
+            "4840",
+            "502",
+            "102"
+          ],
+          "answer": 2,
+          "why": "Modbus TCP uses port 502. Port 4840 is the OPC UA default and port 80 is HTTP."
+        }
+      ]
+    },
+    {
+      "id": "plc-16",
+      "level": "Advanced",
+      "title": "HMI Programming 1: Tags, Screens and Good Design",
+      "intro": "The HMI is what the operator and the customer actually see. You will learn how an HMI links to PLC tags, the basic screen objects, momentary and toggle buttons, navigation, and the design ideas of ISA-101 for clear screens.",
+      "points": [
+        "An HMI (Human Machine Interface) is a touch panel or PC screen where the operator sees the machine status and gives commands. It replaces many push buttons, lamps and meters. The HMI does not control the machine. It reads and writes PLC tags, and the PLC decides. If the HMI fails, the PLC keeps controlling the process.",
+        "Brands and software: Siemens panels use WinCC inside TIA Portal. Rockwell PanelView uses FactoryTalk View ME (Machine Edition). Weintek uses EasyBuilder Pro. Delta DOP panels use DOPSoft. Mitsubishi GOT uses GT Designer3. The work flow is the same everywhere: set the PLC connection, create tags, draw screens, download and test.",
+        "Connection and tags: first define the PLC connection (driver and IP address, or serial settings). Then create HMI tags, each linked to a PLC address or symbol with the same data type. Example: Tank_Level links to DB10.DBD0 as REAL. A wrong address or data type is the most common reason for wrong values or ##### on the screen.",
+        "Basic objects: button, indicator (colour or text changes with a bit), numeric display, numeric input (always set minimum and maximum limits), text list (0 = Stopped, 1 = Running, 2 = Fault), bar graph, and screen-change buttons.",
+        "Button types: a momentary button writes 1 while pressed and 0 when released, like a push button. A toggle button changes the bit on every press (Auto/Manual). Risk: if communication fails while a momentary button is pressed, the bit can stay 1 in the PLC. A safer pattern: the HMI only sets the bit, and the PLC uses it and resets it.",
+        "Navigation: plan the screen tree first: overview, area screens, detail pop-ups, alarms, trends, settings. Keep a fixed header (screen title, time, user, latest alarm) and a fixed navigation bar on every screen. Any screen should be reachable in about three touches.",
+        "Design ideas from the ISA-101 standard: use a calm grey background and dull colours for normal states. Keep bright colours such as red and yellow for alarms and abnormal states, so that they stand out. Do not rely on colour alone; add text or shape. Show units, use large touch targets and confirm critical actions. An HMI stop button is never an emergency stop."
+      ],
+      "example": "HMI TAG TABLE (Siemens style addresses)\nHMI tag       PLC address  Type  Screen object\nPump1_Start   M10.0        BOOL  Button: set bit\nPump1_Stop    M10.1        BOOL  Button: set bit\nMode_Auto     M10.2        BOOL  Toggle button\nPump1_Run     Q0.0         BOOL  Status text\nPump1_Fault   M11.0        BOOL  Red indicator\nTank_Level    DB10.DBD0    REAL  Display 0.00 m\nLevel_SP      DB10.DBD4    REAL  Input 0.50-4.50 m\n\nPLC SIDE: the PLC uses and resets the HMI bits\nStart_Cmd   := Pump1_Start;   (* true for one scan *)\nStop_Cmd    := Pump1_Stop;\nPump1_Start := FALSE;         (* PLC resets HMI bit *)\nPump1_Stop  := FALSE;\nPump1_Run   := (Start_Cmd OR Pump1_Run)\n               AND NOT Stop_Cmd AND Stop_OK AND OL_OK;\n\nSCREEN TREE\nOverview -> Filling -> Pump 1 pop-up\n         -> Alarms     -> Trends     -> Settings\n\nStop_OK is the hard-wired stop button (NC). The\nemergency stop is hard-wired too, never only on the HMI.",
+      "practice": "Sketch on paper an overview screen for a tank with one pump: header, level bar graph with value and unit, pump status text, Start and Stop buttons, setpoint input and a navigation bar. Then write the tag table for it with PLC address, data type and input limits.",
+      "quiz": [
+        {
+          "q": "What is the difference between a momentary button and a toggle button on an HMI?",
+          "options": [
+            "Momentary writes 1 only while pressed; toggle changes the bit on every press",
+            "Momentary is for analog values; toggle is for bits",
+            "Toggle works only while pressed; momentary stays on",
+            "There is no difference"
+          ],
+          "answer": 0,
+          "why": "A momentary button behaves like a push button. A toggle button behaves like an on/off switch, which suits selections such as Auto/Manual."
+        },
+        {
+          "q": "An HMI numeric display shows ##### or a clearly wrong value, but the PLC value is correct. What is the most common cause?",
+          "options": [
+            "The PLC scan time is too short",
+            "The panel background colour is wrong",
+            "The PLC is in RUN mode",
+            "The HMI tag has the wrong data type or the wrong PLC address"
+          ],
+          "answer": 3,
+          "why": "The HMI tag must point to the right address and use the same data type as the PLC. A REAL read as INT gives nonsense values."
+        },
+        {
+          "q": "According to ISA-101 design ideas, where should bright red be used on an HMI screen?",
+          "options": [
+            "For every running motor",
+            "Only for alarms and abnormal states",
+            "For the screen background",
+            "For all buttons, so they are easy to find"
+          ],
+          "answer": 1,
+          "why": "If bright colours are used only for abnormal states, an operator sees a problem at a glance on a calm grey screen."
+        }
+      ]
+    },
+    {
+      "id": "plc-17",
+      "level": "Advanced",
+      "title": "HMI Programming 2 and SCADA: Alarms, Trends, Recipes, Users",
+      "intro": "This lesson covers the HMI features that make a machine easy to run and maintain: alarms, trends, data logging, recipes and user levels. It then explains SCADA architecture, historians and how SCADA differs from an HMI.",
+      "points": [
+        "Alarms: a discrete alarm is triggered by a bit (Pump1_Fault). An analog alarm is triggered by a limit (level above 4.5 m). An alarm can be active, acknowledged and cleared. Write clear text that says what and where: 'P101 pump overload tripped', not 'Fault 23'. The alarm history with time stamps is the first place to look after a breakdown.",
+        "Alarm management (ideas from the ISA-18.2 standard): an alarm is an abnormal condition that needs an operator action. If no action is needed, it is only an event or message. Give each alarm a priority. Add a delay or deadband to stop chattering. Avoid alarm floods, where hundreds of alarms hide the real cause.",
+        "Trends and data logging: a trend shows a value against time, live or historical. Data logging stores values in the panel memory, on a USB or SD card or in a database, at an interval or on change. Logs are used for quality records, PID tuning and finding the cause of a trip. Choose the interval with care, because fast logging fills the memory.",
+        "Recipes: a recipe is a set of parameters for one product. Example: '500 ml bottle' has fill time 3.2 s, speed 40 bottles per minute and temperature 85 degrees C. The operator selects a recipe and sends it to the PLC in one action. This cuts change-over time and typing errors.",
+        "Users and security: create groups such as Operator (start, stop, view), Supervisor (setpoints, recipes), Maintenance (manual mode) and Engineer (everything). Use passwords and automatic log-off. An audit trail records who changed what and when; regulated industries such as pharma require it. Never leave default passwords.",
+        "Scripts and languages: scripts or macros do things simple objects cannot, such as special calculations or file export. Keep machine control logic in the PLC, not in HMI scripts, because scripts stop when the panel restarts. Multi-language projects store each text in several languages, so the operator can switch, for example, between English and Hindi.",
+        "SCADA and HMI: an HMI panel serves one machine. SCADA (Supervisory Control And Data Acquisition) runs on PCs or servers and supervises a whole plant or many sites, with many PLCs and many client stations. A historian is a database built to store years of time-stamped process data. Examples: Siemens WinCC, FactoryTalk View SE, AVEVA InTouch and Ignition."
+      ],
+      "example": "ALARM LIST\nNo  Trigger            Text                      Prio\n1   P101_Fault = 1     P101 pump overload trip   High\n2   LT201 > 4.5 m      T201 level high           High\n3   LT201 < 0.5 m      T201 level low            Low\n4   Fill step > 120 s  Fill timeout, see XV305   Med\nLevel alarms: delay 3 s, deadband 0.1 m\n\nUSER LEVELS\nAction               Oper  Superv  Maint  Engr\nStart / stop         Y     Y       Y      Y\nAcknowledge alarm    Y     Y       Y      Y\nChange setpoint      -     Y       Y      Y\nEdit recipe          -     Y       -      Y\nManual mode          -     -       Y      Y\nPID tuning, config   -     -       -      Y\n\nRECIPE \"500 ml\"\nFill_Time = 3.2 s   Speed = 40 bpm   Temp = 85 C\n\nSCADA ARCHITECTURE (bottom to top)\nSensors, valves, drives\nPLCs and remote I/O        (control)\nPlant Ethernet network     (OPC UA or PLC drivers)\nSCADA servers + historian  (often redundant)\nOperator and office clients",
+      "practice": "For the tank and pump from the previous lesson, write an alarm list with five alarms: trigger, clear text, priority and what the operator must do. Then decide which of them are really only events, using the rule that an alarm needs an operator action.",
+      "quiz": [
+        {
+          "q": "According to alarm management good practice (ISA-18.2), what makes something a real alarm?",
+          "options": [
+            "Any change of any signal in the plant",
+            "It is an abnormal condition that needs an action from the operator",
+            "Every motor start and stop",
+            "Any message the programmer finds interesting"
+          ],
+          "answer": 1,
+          "why": "If the operator has nothing to do, it should be logged as an event. Too many needless alarms hide the important ones."
+        },
+        {
+          "q": "What is a historian in a SCADA system?",
+          "options": [
+            "A PLC that stores old programs",
+            "A printer for alarm reports",
+            "A backup battery for the HMI",
+            "A database designed to store large amounts of time-stamped process data for a long time"
+          ],
+          "answer": 3,
+          "why": "A historian collects process values with time stamps for years, for trends, reports and analysis."
+        },
+        {
+          "q": "Interview question: what is the main difference between an HMI and SCADA?",
+          "options": [
+            "An HMI is a local panel for one machine; SCADA supervises a whole plant or many sites from PCs or servers",
+            "An HMI controls the process; SCADA only draws pictures",
+            "SCADA is hardware and an HMI is software",
+            "An HMI needs no PLC, but SCADA does"
+          ],
+          "answer": 0,
+          "why": "Both show data from PLCs. SCADA adds plant-wide scope, central databases, historians, many clients and remote sites."
+        }
+      ]
+    },
+    {
+      "id": "plc-18",
+      "level": "Advanced",
+      "title": "Safety, Commissioning, Troubleshooting and Interview Guide",
+      "intro": "The last lesson is about working safely and finding faults fast, which is what employers pay for. It covers safety relays and safety PLCs, stop categories, lockout-tagout, I/O checkout, FAT and SAT, forcing, backups, free practice tools and interview answers.",
+      "points": [
+        "Machine safety: emergency stops, guards and light curtains must not depend on a standard PLC. Use a safety relay or a safety PLC (for example Siemens F-CPU or Rockwell GuardLogix). These use two channels and self-checking so that one fault cannot defeat the safety function. They are rated by SIL (Safety Integrity Level) or PL (Performance Level).",
+        "Stop categories (IEC 60204-1): category 0 removes power immediately, so the motor coasts. Category 1 is a controlled stop, then power is removed. Category 2 is a controlled stop with power kept on. An emergency stop must be category 0 or 1. The button is red on a yellow background, wired NC, and latches. Resetting it must not restart the machine.",
+        "Lockout-tagout (LOTO): before working on a machine, switch off, isolate every energy source (electrical, air, hydraulic, stored energy), fit your own lock and tag, keep the key, and test that the machine is dead. A PLC stop or an HMI button is not isolation. Only the person who fitted a lock removes it.",
+        "Commissioning order: visual and earthing checks, power-up and voltage checks, then I/O checkout: operate every input and confirm the right address changes, and operate every output with the area clear. Loop check analogs by injecting 4, 12 and 20 mA. FAT (Factory Acceptance Test) is done at the builder's works before dispatch. SAT (Site Acceptance Test) is done after installation.",
+        "Online monitoring shows the live logic and is the main fault-finding tool. Forcing overrides an input or output whatever the program says. It is dangerous because it bypasses interlocks and can move a machine while someone is near it. Force only with authorisation and a clear area, never force safety signals, record every force and remove all forces before you leave.",
+        "Troubleshooting: most faults are in the field, not in the program: a failed sensor, broken wire, loose terminal, blown fuse or tripped overload. Method: read the alarm and CPU diagnostics, go online, find the output that is off and trace back to the condition that is false. Then check the input LED on the module and measure at the terminal.",
+        "Backups and practice: back up the program before and after every change, with a date, version and note. Compare online and offline before downloading. Free ways to practise: CODESYS (simulation included), OpenPLC (open source), Rockwell Connected Components Workbench, Siemens PLCSIM with a TIA Portal trial licence, and the Factory I/O trial."
+      ],
+      "example": "INTERVIEW QUESTIONS WITH MODEL ANSWERS\n\nQ: Explain the PLC scan cycle.\nA: Read inputs, execute the program, update outputs,\n   then communication and diagnostics. It repeats\n   every few milliseconds.\n\nQ: Why is a stop button wired NC?\nA: A broken wire then acts like Stop pressed, so the\n   fault is safe. In the program I use an NO contact.\n\nQ: PNP or NPN sensor for a sinking input?\nA: PNP. It sources +24 V into the input.\n\nQ: Difference between PLC and SCADA?\nA: The PLC controls in real time. SCADA supervises,\n   displays, logs and alarms from a computer.\n\nQ: Output is ON in the program but the motor is off?\nA: Check output LED, fuse, interposing relay, coil\n   voltage, overload trip, then the power circuit.\n\nQ: A 4-20 mA input reads 0 mA. What does it mean?\nA: Open loop: broken wire, no loop supply or a failed\n   transmitter.\n\nQ: What is forcing and what is the risk?\nA: Overriding I/O from software. It bypasses\n   interlocks, so it needs authorisation, a clear\n   area, and removal after the test.\n\nQ: FAT and SAT?\nA: Factory test before dispatch; site test after\n   installation. Both use a signed checklist.",
+      "practice": "Install CODESYS or OpenPLC. Build the start-stop motor program, back it up with a version number, change the start delay and back it up again as a new version. Then answer the eight interview questions from the example aloud, without looking, in under one minute each.",
+      "quiz": [
+        {
+          "q": "In IEC 60204-1, which stop category removes power from the machine actuators immediately?",
+          "options": [
+            "Category 1",
+            "Category 2",
+            "Category 0",
+            "Category 3"
+          ],
+          "answer": 2,
+          "why": "Category 0 is an uncontrolled stop by immediate removal of power. Category 1 first brakes in a controlled way and then removes power."
+        },
+        {
+          "q": "What must you do before working inside a machine?",
+          "options": [
+            "Press Stop on the HMI and start work",
+            "Put the PLC in STOP mode from the laptop",
+            "Isolate all energy sources, fit your own lock and tag, and test that the machine is dead (LOTO)",
+            "Force all outputs to 0 in the software"
+          ],
+          "answer": 2,
+          "why": "Software stops are not isolation. Only lockout-tagout with a personal lock and a zero-energy check protects the person working."
+        },
+        {
+          "q": "A sensor's own LED shows it is detecting, but the LED on the PLC input module is off. Where is the fault most likely?",
+          "options": [
+            "In the wiring, terminals or supply between the sensor and the input module, or the sensor output",
+            "In the ladder program",
+            "In the HMI tag settings",
+            "In the PLC scan time"
+          ],
+          "answer": 0,
+          "why": "The program is not involved yet: the signal is not reaching the module. Measure the voltage at the input terminal and follow the wire back."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1051 @@
+{
+  "id": "unix",
+  "title": "Unix and Shell Scripting",
+  "about": "Every commonly used Unix and Linux command from the basics to an advanced level, plus complete bash shell scripts, for testers, support and DevOps job interviews.",
+  "outcome": [
+    "Work in a Linux terminal: files, links, permissions, users, editors and getting help",
+    "Search and process text with grep, find, sort, cut, sed and awk",
+    "Write bash scripts with variables, conditions, loops, functions and arguments",
+    "Manage processes, disks, services, archives, networking and cron jobs",
+    "Answer the common Unix interview questions and write the classic one-liners"
+  ],
+  "exam": "The official Linux certificates are LPI Linux Essentials and LPIC-1, the Linux Foundation LFCS and Red Hat RHCSA. They are given only by those bodies after their own exams, not by this website. This course prepares you for the skills and for job interviews.",
+  "lessons": [
+    {
+      "id": "unix-01",
+      "level": "Basic",
+      "title": "Unix, Linux, the shell and getting help",
+      "intro": "Unix and Linux run most servers, cloud machines and test environments. This lesson explains the shell, the file-system tree, the form of a command and how to get help for any command, so you are never stuck.",
+      "points": [
+        "Unix is a family of operating systems that started at Bell Labs in 1969. Linux is a free Unix-like system; Ubuntu, Red Hat and CentOS are Linux distributions. The kernel talks to the hardware. The shell reads the commands you type and runs them. bash is the most common shell. Check yours with: echo $SHELL",
+        "Everything lives in one tree that starts at / (root). Important folders: /home (user folders), /etc (configuration), /var/log (logs), /bin and /usr/bin (commands), /tmp (temporary files), /dev (devices). Your home folder is written as ~. An absolute path starts with /, for example /var/log/syslog. A relative path starts from where you are now, for example docs/cv.txt.",
+        "A command has the form: command -options arguments. Example: ls -l /etc. Commands are case sensitive, so LS is not ls. echo prints text: echo \"Hello\". clear (or Ctrl+L) cleans the screen. The Tab key completes names, the up arrow brings back old commands and Ctrl+C stops a running command.",
+        "Help: man ls opens the manual page (Space scrolls, /word searches, q quits). ls --help prints a short summary. apropos copy (same as man -k copy) searches the manual pages by keyword when you do not know the command name. whatis ls gives a one-line description.",
+        "Who and where am I: whoami prints your user name, hostname prints the machine name, uname -a prints the kernel and system details, date prints the date and time (date +%d-%m-%Y for your own format), cal shows this month's calendar and cal 12 2026 a given month.",
+        "history lists the commands you ran. !! repeats the last command, !42 runs command number 42 and Ctrl+R searches the history. alias makes a short name: alias ll='ls -l'. Run alias alone to list all aliases and unalias ll to remove one. Put aliases in the file ~/.bashrc to keep them after logout.",
+        "Where is a command? which ls prints the path of the program that will run (/usr/bin/ls). whereis ls also shows its manual page. type cd tells you what kind of command it is: \"cd is a shell builtin\" means it is part of bash itself and not a separate program."
+      ],
+      "example": "$ echo \"Hello Unix\"\nHello Unix\n$ echo $SHELL\n/bin/bash\n$ whoami\nravi\n$ uname -s\nLinux\n$ date +%d-%m-%Y\n18-12-2026\n$ whatis ls\nls (1)               - list directory contents\n$ type cd\ncd is a shell builtin\n$ which ls\n/usr/bin/ls\n$ whereis ls\nls: /usr/bin/ls /usr/share/man/man1/ls.1.gz\n$ alias ll='ls -l'\n$ alias ll\nalias ll='ls -l'\n$ history | tail -n 2\n  102  alias ll\n  103  history | tail -n 2",
+      "practice": "Open a terminal. Run whoami, hostname, uname -a, date and cal. Open man ls, search for the word \"sort\" with /sort, then quit with q. Run type cd and which ls and explain the difference in the answers.",
+      "quiz": [
+        {
+          "q": "You want to copy files but do not remember the command name. Which command searches the manual pages by keyword?",
+          "options": [
+            "which copy",
+            "history copy",
+            "apropos copy",
+            "type copy"
+          ],
+          "answer": 2,
+          "why": "apropos (the same as man -k) searches manual page names and descriptions for a keyword. which and type only work when you already know the command name."
+        },
+        {
+          "q": "type cd prints \"cd is a shell builtin\". What does that mean?",
+          "options": [
+            "cd is part of the shell itself, not a separate program file on disk",
+            "cd is an alias made by the user",
+            "cd is not installed on this machine",
+            "cd can be run only by root"
+          ],
+          "answer": 0,
+          "why": "A builtin is a command that bash runs inside itself. That is why which cd usually prints nothing: there is no /usr/bin/cd program to find."
+        },
+        {
+          "q": "Which of these is an absolute path?",
+          "options": [
+            "docs/cv.txt",
+            "./run.sh",
+            "../etc/hosts",
+            "/var/log/syslog"
+          ],
+          "answer": 3,
+          "why": "An absolute path starts from the root folder /. The other three start from the current folder (., .. or a plain name), so they are relative paths."
+        }
+      ]
+    },
+    {
+      "id": "unix-02",
+      "level": "Basic",
+      "title": "Moving around and managing files",
+      "intro": "Most daily work in a terminal is moving between folders and creating, copying, renaming and deleting files. These commands are asked in every Unix interview, and a wrong rm can destroy real data, so learn them well.",
+      "points": [
+        "pwd prints the folder you are in. cd changes folder: cd /var/log (absolute path), cd docs (relative path), cd .. (one level up), cd ~ or just cd (home folder), cd - (the folder you were in before). A single dot . means the current folder and .. means the parent folder.",
+        "ls lists files. Options: -l long format (permissions, owner, size, date), -a also hidden files (names that start with a dot), -h human sizes such as 4.0K (with -l), -t newest first, -r reverse order, -R sub-folders too. Options combine: ls -lah, and ls -ltr puts the newest file at the bottom. tree draws the folder tree (tree -L 2 limits the depth); it may need to be installed.",
+        "mkdir reports makes a folder. mkdir -p a/b/c makes all the missing parent folders in one go and does not fail if they already exist. rmdir removes a folder only when it is empty. touch notes.txt makes an empty file, or updates the modified time if the file already exists.",
+        "cp source target copies: cp a.txt b.txt, cp a.txt docs/. A folder needs -r: cp -r docs backup. cp -i asks before it overwrites and cp -p keeps the times and permissions. mv moves or renames: mv old.txt new.txt renames, mv a.txt docs/ moves. mv works on folders without -r.",
+        "rm file deletes a file. rm -r folder deletes a folder with everything inside. rm -f never asks and ignores missing files. Warning: the command line has no recycle bin. rm -rf deletes for ever, so read the path twice, never run it on / or with an empty variable such as rm -rf \"$dir\"/, and use rm -i when you are not sure.",
+        "Wildcards are expanded by the shell before the command runs. * matches any characters: ls *.txt. ? matches exactly one character: ls file?.log. [0-9] or [abc] matches one character from the set: ls report[1-3].csv. Braces make a list: mkdir {dev,test,prod}. Test a pattern with ls or echo before you use it with rm.",
+        "Names that start with a dot (.bashrc, .git) are hidden and show only with ls -a. Names are case sensitive: Notes.txt and notes.txt are two different files. Put a name with spaces in quotes: cd \"My Files\". On servers avoid spaces in names; use my_files or my-files."
+      ],
+      "example": "$ pwd\n/home/ravi\n$ mkdir -p course/notes/day1\n$ cd course\n$ touch a.txt b.txt app.log\n$ ls\na.txt  app.log  b.txt  notes\n$ cp a.txt notes/\n$ mv b.txt notes/todo.txt\n$ cp -r notes backup\n$ ls -R notes\nnotes:\na.txt  day1  todo.txt\n\nnotes/day1:\n$ rmdir notes/day1\n$ rm -r backup\n$ ls -la\ntotal 12\ndrwxr-xr-x 3 ravi ravi 4096 Dec 18 10:15 .\ndrwxr-xr-x 3 ravi ravi 4096 Dec 18 10:15 ..\n-rw-r--r-- 1 ravi ravi    0 Dec 18 10:15 a.txt\n-rw-r--r-- 1 ravi ravi    0 Dec 18 10:15 app.log\ndrwxr-xr-x 2 ravi ravi 4096 Dec 18 10:15 notes\n$ ls *.txt notes/*.txt\na.txt  notes/a.txt  notes/todo.txt\n$ cd ..\n$ pwd\n/home/ravi",
+      "practice": "In your home folder run mkdir -p practice/logs/old. Create three files with touch, copy one into logs, rename another with mv, list everything with ls -lR, then remove the whole practice folder with rm -r practice. Check the path before you press Enter.",
+      "quiz": [
+        {
+          "q": "Which command creates the folders a, a/b and a/b/c in one step, even when a does not exist yet?",
+          "options": [
+            "mkdir a/b/c",
+            "mkdir -p a/b/c",
+            "touch a/b/c",
+            "mkdir -r a/b/c"
+          ],
+          "answer": 1,
+          "why": "-p (parents) creates every missing folder on the path and gives no error if a folder already exists. Plain mkdir a/b/c fails because a/b is not there."
+        },
+        {
+          "q": "The folder old still has files inside. Which command removes it?",
+          "options": [
+            "rmdir old",
+            "rm old",
+            "mv old",
+            "rm -r old"
+          ],
+          "answer": 3,
+          "why": "rmdir works only on empty folders and plain rm refuses a directory. rm -r removes the folder and everything inside it, so use it with care."
+        },
+        {
+          "q": "What extra does ls -a show compared with plain ls?",
+          "options": [
+            "Only the folders",
+            "The size of each file",
+            "Hidden files, whose names start with a dot",
+            "Files in all sub-folders"
+          ],
+          "answer": 2,
+          "why": "-a means all: it includes names that start with a dot, such as .bashrc. Sizes come from -l and sub-folders from -R."
+        }
+      ]
+    },
+    {
+      "id": "unix-03",
+      "level": "Basic",
+      "title": "Links and file information",
+      "intro": "A file name is only a label that points to the real file on disk. This lesson explains inodes, hard and soft links, and the commands that tell you what a file really is. \"Hard link or soft link?\" is one of the most common interview questions.",
+      "points": [
+        "Every file has an inode: a record on disk that stores its size, owner, permissions, times and where the data is. A file name is a label that points to an inode. ls -i shows the inode numbers. In ls -l the number after the permissions is the link count: how many names point to that inode.",
+        "ln target linkname makes a hard link: a second name for the same inode. Example: ln data.txt hard.txt. Both names are equal. If you delete one, the data stays until the last name is removed. A hard link cannot point to another file system and normally cannot be made for a directory.",
+        "ln -s target linkname makes a symbolic (soft) link: a small file that stores the path of the target, like a shortcut. Example: ln -s /opt/app-2.1 /opt/app. It can point to folders and to other file systems. If the target is deleted or moved, the link is broken. ls -l shows it with l as the first letter and as link -> target.",
+        "file name tells the real type of a file by looking at its content, not at its extension: file report.pdf, file /bin/ls. It is useful when a download has the wrong extension, or when you must know if a file is text or binary before you open it.",
+        "stat name prints full details: size, inode, link count, permissions, owner and three times. Access (atime) is the last read, Modify (mtime) is the last change of the content and Change (ctime) is the last change of the inode, such as permissions. GNU stat prints chosen fields: stat -c '%a %n' file gives the numeric permissions and the name.",
+        "Path tools, used a lot in scripts: basename /var/log/app/error.log gives error.log, and basename /var/log/app/error.log .log gives error. dirname /var/log/app/error.log gives /var/log/app. realpath file prints the full absolute path with all symbolic links resolved. readlink link prints where a symbolic link points."
+      ],
+      "example": "$ echo \"hello\" > data.txt\n$ ln data.txt hard.txt\n$ ln -s data.txt soft.txt\n$ ls -l\ntotal 8\n-rw-r--r-- 2 ravi ravi 6 Dec 18 22:23 data.txt\n-rw-r--r-- 2 ravi ravi 6 Dec 18 22:23 hard.txt\nlrwxrwxrwx 1 ravi ravi 8 Dec 18 22:23 soft.txt -> data.txt\n$ rm data.txt\n$ cat hard.txt\nhello\n$ cat soft.txt\ncat: soft.txt: No such file or directory\n$ file hard.txt soft.txt\nhard.txt: ASCII text\nsoft.txt: broken symbolic link to data.txt\n$ stat -c '%n: %s bytes, mode %a, links %h' hard.txt\nhard.txt: 6 bytes, mode 644, links 1\n$ basename /var/log/app/error.log\nerror.log\n$ basename /var/log/app/error.log .log\nerror\n$ dirname /var/log/app/error.log\n/var/log/app\n$ realpath hard.txt\n/home/ravi/hard.txt",
+      "practice": "Create a file with echo \"hello\" > data.txt. Make a hard link and a soft link to it and compare them with ls -li. Delete data.txt, then try cat on both links and explain why one still works. Run file and stat on the link that works.",
+      "quiz": [
+        {
+          "q": "data.txt has a hard link hard.txt. You run rm data.txt. What happens to hard.txt?",
+          "options": [
+            "It still works and shows the same content, because the data stays until the last name is removed",
+            "It becomes a broken link",
+            "It is deleted too",
+            "It becomes an empty file"
+          ],
+          "answer": 0,
+          "why": "A hard link is another name for the same inode. rm removes only one name; the data is freed when the link count reaches zero."
+        },
+        {
+          "q": "Which command creates a symbolic link named app that points to /opt/app-2.1?",
+          "options": [
+            "ln /opt/app-2.1 app",
+            "ln -s app /opt/app-2.1",
+            "ln -s /opt/app-2.1 app",
+            "link -h /opt/app-2.1 app"
+          ],
+          "answer": 2,
+          "why": "The form is ln -s target linkname. Without -s you ask for a hard link, which is not allowed for a directory."
+        },
+        {
+          "q": "What does basename /var/log/app/error.log .log print?",
+          "options": [
+            "/var/log/app",
+            "error",
+            "error.log",
+            "app"
+          ],
+          "answer": 1,
+          "why": "basename removes the folders and, when a suffix is given as the second argument, removes that suffix too. dirname would give /var/log/app."
+        }
+      ]
+    },
+    {
+      "id": "unix-04",
+      "level": "Basic",
+      "title": "Viewing and comparing files",
+      "intro": "Testers and support engineers read logs and compare files all day. This lesson covers the commands to print, page through, follow, count and compare files, and to check that a file was copied without damage.",
+      "points": [
+        "cat file prints the whole file, cat a.txt b.txt joins files and cat -n adds line numbers. tac prints the lines in reverse order, last line first. nl file numbers the non-empty lines. Use cat only for short files.",
+        "less file opens a long file one screen at a time. Space or f goes to the next page, b goes back, /word searches forward, n jumps to the next match, G goes to the end, g to the start and q quits. more is the older pager and mainly moves forward. less does not load the whole file, so it is safe for very large logs.",
+        "head -n 20 file shows the first 20 lines (10 by default). tail -n 20 file shows the last 20. tail -n +2 file prints from line 2 onwards, which skips a header line. tail -f app.log keeps the file open and prints new lines as they arrive; this is how you watch a live log. Stop it with Ctrl+C. tail -F also keeps following when the log file is rotated.",
+        "wc file prints the number of lines, words and bytes. wc -l counts lines, -w words, -c bytes and -m characters. In a pipe it counts what comes in: ls | wc -l counts the entries in a folder. wc -l < file prints only the number, without the file name.",
+        "diff old new shows the lines that differ. Lines marked < come from the first file and lines marked > from the second. 3c3 means line 3 changed; a means added and d means deleted. diff -u gives the unified format that git uses and diff -r compares two folders. No output means the files are the same.",
+        "cmp a b compares byte by byte and reports the first difference, so it is good for binary files; cmp -s prints nothing and only sets the exit status (0 = same). comm a b compares two sorted files in three columns: lines only in a, lines only in b, lines in both. comm -12 a b prints only the common lines and comm -23 a b the lines only in a.",
+        "md5sum file and sha256sum file print a checksum, a fingerprint of the content. The same content always gives the same checksum and a one-byte change gives a different one. Use it to check that a download or copy is not damaged: compare the two values, or run sha256sum -c sums.txt. Prefer sha256sum, because MD5 is not safe against deliberate tampering."
+      ],
+      "example": "$ nl old.txt\n     1  apple\n     2  banana\n     3  cherry\n     4  dates\n     5  fig\n$ head -n 2 old.txt\napple\nbanana\n$ tail -n 2 old.txt\ndates\nfig\n$ tac old.txt | head -n 1\nfig\n$ wc old.txt\n 5  5 30 old.txt\n$ wc -l < old.txt\n5\n$ diff old.txt new.txt\n3c3\n< cherry\n---\n> coconut\n$ cmp old.txt new.txt\nold.txt new.txt differ: byte 15, line 3\n$ comm -12 old.txt new.txt\napple\nbanana\ndates\nfig\n$ md5sum old.txt new.txt\n1461bf928ca427325edfe66d40abf5c4  old.txt\n496d0dbff2c8735ccb3b3f31b7b43b22  new.txt",
+      "practice": "Make two small files that differ in one line. Run nl, head -n 2, tail -n 2, tac and wc -l on the first one. Then compare them with diff, diff -u and cmp, and print md5sum for both. In a second terminal run tail -f on a file and add lines to it with echo \"new\" >> file.",
+      "quiz": [
+        {
+          "q": "Which command lets you watch new lines being added to app.log while a test runs?",
+          "options": [
+            "head -f app.log",
+            "cat -f app.log",
+            "wc -l app.log",
+            "tail -f app.log"
+          ],
+          "answer": 3,
+          "why": "tail -f (follow) keeps the file open and prints every new line as it is written. Stop it with Ctrl+C."
+        },
+        {
+          "q": "Which command prints only the number of lines in users.txt?",
+          "options": [
+            "wc -w users.txt",
+            "wc -l < users.txt",
+            "nl -c users.txt",
+            "cat -n users.txt"
+          ],
+          "answer": 1,
+          "why": "wc -l counts lines. When the file is given with < the command reads standard input, so it prints the number without a file name."
+        },
+        {
+          "q": "In the output of diff old.txt new.txt, what does a line that starts with < show?",
+          "options": [
+            "A line that is in the first file (old.txt) but not, in that form, in the second",
+            "A line that is in the second file only",
+            "A line that is the same in both files",
+            "The line number of the difference"
+          ],
+          "answer": 0,
+          "why": "< marks lines from the first file and > marks lines from the second file. Lines that are the same are not shown in the normal diff format."
+        }
+      ]
+    },
+    {
+      "id": "unix-05",
+      "level": "Basic",
+      "title": "Editing files with vi, vim and nano",
+      "intro": "On a server there is no mouse and no graphical editor. nano is the easy editor and vi (vim) is on every Unix machine, so you must be able to open a file, change it, save it and get out. Interviewers often ask the basic vi keys.",
+      "points": [
+        "nano file is the easy editor. Just type to edit. The bottom lines list the keys, where ^ means Ctrl: Ctrl+O then Enter saves, Ctrl+X exits, Ctrl+W searches, Ctrl+K cuts a line and Ctrl+U pastes it. It is good for quick edits when it is installed.",
+        "vi (vim on most Linux systems) has modes. Normal mode is where you start, and there the keys are commands. In insert mode you type text. Command-line mode starts with : and is used to save, quit and replace. The Esc key always takes you back to normal mode.",
+        "Enter insert mode with i (before the cursor), a (after the cursor), A (end of the line), o (new line below) or O (new line above). Press Esc when you finish typing. If the keys do strange things you are probably in normal mode: press Esc and then i.",
+        "Save and quit from normal mode: :w saves, :q quits, :wq or :x or ZZ saves and quits, :q! quits and throws away the changes, :w! forces a save. :set number shows line numbers and :set nonumber hides them.",
+        "Move in normal mode: h j k l go left, down, up and right (the arrow keys also work). w goes to the next word, b back a word, 0 to the start of the line, $ to the end of the line, gg to the first line, G to the last line, 25G or :25 to line 25. Ctrl+f and Ctrl+b move a page down and up.",
+        "Delete, copy and paste in normal mode: x deletes a character, dd deletes (cuts) the line, 3dd three lines, dw a word and D to the end of the line. yy copies (yanks) the line and 3yy three lines. p pastes below the cursor line and P above. u is undo, Ctrl+r is redo and . repeats the last change.",
+        "Search: /word searches forward, ?word backward, n goes to the next match and N to the previous. Replace: :s/old/new/ changes the first match on the current line, :s/old/new/g all on that line, :%s/old/new/g all in the whole file and :%s/old/new/gc asks before each one. :10,20s/old/new/g works only on lines 10 to 20."
+      ],
+      "example": "A vi session, key by key (the text after # explains the key)\n\n$ vi hello.sh          # open the file; you are in normal mode\ni                      # insert mode; now type the two lines\n#!/bin/bash\necho \"Helo from vi\"\nEsc                    # back to normal mode\n:%s/Helo/Hello/g       # replace in the whole file, then Enter\ngg                     # go to line 1\nyy                     # copy (yank) the line\np                      # paste it below\ndd                     # delete that pasted line again\nx                      # delete one character\nu                      # undo the last change\n/Hello                 # search for Hello, then Enter\n:set number            # show line numbers\n:wq                    # save and quit\n\n$ cat hello.sh\n#!/bin/bash\necho \"Hello from vi\"\n\nForgot the mode? Press Esc. Want to leave without saving? Type :q!",
+      "practice": "Run vi test.txt. Type three lines, press Esc, copy the first line with yy and paste it with p, delete a line with dd, undo with u, replace a word in the whole file with :%s/old/new/g and save with :wq. Open it again and leave with :q! without saving.",
+      "quiz": [
+        {
+          "q": "You changed a file in vi by mistake. Which command quits without saving?",
+          "options": [
+            ":wq",
+            ":x",
+            ":q!",
+            "ZZ"
+          ],
+          "answer": 2,
+          "why": ":q! quits and throws away all changes since the last save. :wq, :x and ZZ all save the file before quitting."
+        },
+        {
+          "q": "Which vi command replaces every \"dev\" with \"prod\" in the whole file?",
+          "options": [
+            ":s/dev/prod/",
+            ":%s/dev/prod/g",
+            "/dev/prod",
+            ":r/dev/prod/g"
+          ],
+          "answer": 1,
+          "why": "% means all lines and g means every match on each line. Without % only the current line changes, and without g only the first match on a line."
+        },
+        {
+          "q": "In vi normal mode, which keys copy the current line and paste it below?",
+          "options": [
+            "dd then u",
+            "cc then v",
+            "Ctrl+C then Ctrl+V",
+            "yy then p"
+          ],
+          "answer": 3,
+          "why": "yy yanks (copies) the current line and p pastes it below the cursor line. dd would cut the line, and Ctrl+C and Ctrl+V are not copy and paste in vi."
+        }
+      ]
+    },
+    {
+      "id": "unix-06",
+      "level": "Basic",
+      "title": "Permissions, ownership and users",
+      "intro": "Unix is a multi-user system, so every file has an owner, a group and permission bits. \"Permission denied\" is the most common error for beginners, and \"what does chmod 754 give?\" is a classic interview question.",
+      "points": [
+        "ls -l shows the permissions as 10 characters, for example -rwxr-xr--. The first is the type (- file, d directory, l link). Then come three groups of three: user (the owner), group and others. r = read, w = write, x = execute. For a directory, r lists the names, w creates and deletes files inside it and x lets you enter it with cd.",
+        "chmod changes permissions. Numeric form: r=4, w=2, x=1, added up for each group. chmod 754 file gives rwx (7) to the user, r-x (5) to the group and r-- (4) to others. Common values: 644 for files, 755 for scripts and folders, 600 for private keys. Symbolic form: chmod u+x run.sh, chmod g-w file, chmod o=r file, chmod a+r file (a = all). -R works on a whole folder tree.",
+        "chown changes the owner: chown ravi file. Owner and group together: chown ravi:dev file, and chown -R ravi:dev folder for a whole tree. chgrp dev file changes only the group. Giving a file to another owner normally needs root, so it is run with sudo.",
+        "umask sets which permissions are taken away from new files. New files start from 666 and new folders from 777. With the common umask 022, files become 644 and folders 755. With umask 027, files become 640 and folders 750. Run umask to see the value and umask 027 to set it for this session.",
+        "Special bits: setuid (4000, shown as s in the user x place) runs a program as the owner of the file; /usr/bin/passwd uses it. setgid (2000) on a folder makes new files take the group of the folder. The sticky bit (1000, shown as t) on a shared folder such as /tmp lets only the owner of a file delete it. Examples: chmod 1777 shared, chmod g+s teamdir.",
+        "root is the administrator, with user id 0. sudo command runs one command as root after asking for your own password: sudo systemctl restart nginx. su - asha switches to user asha and asks for her password; su - alone becomes root. passwd changes your password. For admins: useradd -m asha creates a user, usermod -aG docker asha adds her to a group, userdel -r asha removes her and her home folder.",
+        "Who is here: whoami prints your user name. id prints your user id, group id and groups. groups lists your groups. who lists the users logged in now, w also shows what they run and the system load, and last shows the login history. Accounts are stored in /etc/passwd, groups in /etc/group and password hashes in /etc/shadow."
+      ],
+      "example": "$ touch deploy.sh\n$ ls -l deploy.sh\n-rw-r--r-- 1 ravi ravi 0 Dec 18 22:23 deploy.sh\n$ chmod 754 deploy.sh\n$ ls -l deploy.sh\n-rwxr-xr-- 1 ravi ravi 0 Dec 18 22:23 deploy.sh\n$ chmod g+w,o-r deploy.sh\n$ stat -c '%a %A %n' deploy.sh\n770 -rwxrwx--- deploy.sh\n$ umask\n0022\n$ mkdir shared\n$ chmod 1777 shared\n$ ls -ld shared\ndrwxrwxrwt 2 ravi ravi 4096 Dec 18 22:23 shared\n$ id                                # sample output\nuid=1000(ravi) gid=1000(ravi) groups=1000(ravi),27(sudo)\n$ sudo chown root:dev deploy.sh     # needs admin rights\n$ sudo useradd -m asha              # needs admin rights",
+      "practice": "Create a file with touch run.sh and note its permissions with ls -l. Run chmod 754 run.sh, then chmod u-x,o+w run.sh, and check with ls -l after each step. Run umask, id and groups. Say the numeric value for rw-r----- before you check it with stat -c '%a' on a test file.",
+      "quiz": [
+        {
+          "q": "What permissions does chmod 754 report.sh give?",
+          "options": [
+            "rwxrw-r-- : user all, group read and write, others read",
+            "rw-r-xr-- : user read and write, group read and execute, others read",
+            "rwxr-xr-- : user all, group read and execute, others read only",
+            "rwxr-xr-x : user all, group and others read and execute"
+          ],
+          "answer": 2,
+          "why": "7 = 4+2+1 = rwx for the user, 5 = 4+1 = r-x for the group and 4 = r-- for others."
+        },
+        {
+          "q": "The umask is 022. What permissions does a new file made with touch get?",
+          "options": [
+            "644 (rw-r--r--)",
+            "755 (rwxr-xr-x)",
+            "022 (----w--w-)",
+            "666 (rw-rw-rw-)"
+          ],
+          "answer": 0,
+          "why": "New files start from 666 and the umask bits are removed: 666 minus 022 gives 644. New folders start from 777, so they get 755."
+        },
+        {
+          "q": "/tmp has the permissions drwxrwxrwt. What does the t (sticky bit) do?",
+          "options": [
+            "It makes the folder read-only for normal users",
+            "It deletes the files when the system restarts",
+            "It runs programs in the folder as root",
+            "Everyone can create files there, but only the owner of a file (or root) can delete it"
+          ],
+          "answer": 3,
+          "why": "The sticky bit on a shared directory stops users from deleting or renaming files that belong to other users, even though all have write permission on the folder."
+        }
+      ]
+    },
+    {
+      "id": "unix-07",
+      "level": "Basic",
+      "title": "Redirection, pipes and filter commands",
+      "intro": "The power of Unix comes from joining small commands. Redirection sends output to files, a pipe sends it to the next command, and filters such as sort, uniq, cut and tr reshape text. With these you can answer most \"top N\" log questions in one line.",
+      "points": [
+        "Every command has three streams: standard input (0), standard output (1) and standard error (2). > sends the output to a file and overwrites it: ls > list.txt. >> adds to the end of the file: echo done >> log.txt. < takes the input from a file: wc -l < list.txt.",
+        "2> redirects only the error messages: find / -name x 2> errors.txt. 2>&1 sends the errors to the same place as the normal output, and it must come after the file: cmd > all.log 2>&1 (the bash short form is cmd &> all.log). /dev/null is a black hole: cmd > /dev/null 2>&1 hides everything and 2> /dev/null hides only the errors.",
+        "The pipe | sends the output of one command to the input of the next, so small tools join into one line: ls | wc -l. tee writes its input to a file and also passes it on to the screen or the next command: ./build.sh | tee build.log. tee -a adds to the file instead of overwriting it.",
+        "sort puts lines in order. -n sorts by number (without it 10 comes before 9), -r reverses, -u removes duplicate lines, -k chooses the column and -t sets the separator. Examples: sort -k3 -nr marks.txt sorts by the third column with the highest first; sort -t, -k2 data.csv sorts a CSV file by its second field.",
+        "uniq removes repeated lines only when they are next to each other, so sort first: sort names.txt | uniq. uniq -c puts a count before each line, -d shows only the lines that are repeated and -u only the lines that occur once. The classic frequency count is: sort | uniq -c | sort -rn.",
+        "cut takes columns out of each line: cut -d, -f1,3 data.csv takes fields 1 and 3 with a comma as the separator, cut -d: -f1 /etc/passwd lists the user names and cut -c1-5 file takes characters 1 to 5. tr changes or deletes characters from its input: tr 'a-z' 'A-Z' makes capitals, tr -d '\\r' removes Windows line ends and tr -s ' ' squeezes repeated spaces into one.",
+        "More filters: paste a b joins two files side by side and paste -sd, file joins all lines into one line. join a b joins two sorted files on a common first field, like an SQL join. rev reverses each line. fold -w 40 wraps long lines. column -t lines the columns up as a table. split -l 1000 big.txt part_ cuts a big file into pieces of 1000 lines (part_aa, part_ab and so on)."
+      ],
+      "example": "$ cat marks.txt\nRavi Dev 72\nAsha QA 91\nMeena QA 65\nKiran Dev 91\nJohn Support 58\n$ sort -k3 -nr marks.txt | head -n 3\nKiran Dev 91\nAsha QA 91\nRavi Dev 72\n$ cut -d' ' -f2 marks.txt | sort | uniq -c | sort -rn\n      2 QA\n      2 Dev\n      1 Support\n$ cut -d' ' -f1 marks.txt | tr 'a-z' 'A-Z' | paste -sd, -\nRAVI,ASHA,MEENA,KIRAN,JOHN\n$ sort marks.txt | tee sorted.txt | wc -l\n5\n$ column -t marks.txt | tail -n 2\nKiran  Dev      91\nJohn   Support  58\n$ ls marks.txt nofile > out.txt 2> err.txt\n$ cat out.txt\nmarks.txt\n$ cat err.txt\nls: cannot access 'nofile': No such file or directory\n$ ls nofile > all.txt 2>&1\n$ echo \"second line\" >> all.txt\n$ wc -l < all.txt\n2\n$ echo \"stressed\" | rev\ndesserts",
+      "practice": "Create marks.txt with five lines of the form \"name department marks\". Print the top three by marks with sort -k3 -nr and head, count the people in each department with cut, sort and uniq -c, save the sorted list with tee, and send the error of ls nofile to a file with 2>.",
+      "quiz": [
+        {
+          "q": "What is the difference between > and >> ?",
+          "options": [
+            "> is for files and >> is for folders",
+            "> overwrites the file, >> adds the output to the end of the file",
+            "> redirects output and >> redirects errors",
+            "> writes to the screen and >> writes to a file"
+          ],
+          "answer": 1,
+          "why": "Both redirect standard output to a file. > empties the file first, so the old content is lost; >> appends and keeps what is already there."
+        },
+        {
+          "q": "Why do we run sort before uniq, as in sort names.txt | uniq -c ?",
+          "options": [
+            "uniq works only on numbers",
+            "sort removes the empty lines that would break uniq",
+            "uniq cannot read from a file",
+            "uniq only joins repeated lines that are next to each other, and sort brings equal lines together"
+          ],
+          "answer": 3,
+          "why": "uniq compares each line only with the line before it. Without sort, the same value in different places of the file is counted separately."
+        },
+        {
+          "q": "What does ./job.sh > out.log 2>&1 do?",
+          "options": [
+            "It sends both the normal output and the error messages to out.log",
+            "It sends only the errors to out.log",
+            "It runs job.sh twice and saves both results",
+            "It sends the output to out.log and the errors to a file named 1"
+          ],
+          "answer": 0,
+          "why": "> out.log points standard output (1) to the file, and 2>&1 then points standard error (2) to the same place as stream 1."
+        }
+      ]
+    },
+    {
+      "id": "unix-08",
+      "level": "Intermediate",
+      "title": "Searching with grep, find, locate and xargs",
+      "intro": "Finding the right line in a 2 GB log, or the right file in a big folder tree, is daily work in testing and support. grep searches inside files, find searches for files, and xargs passes the results to another command.",
+      "points": [
+        "grep pattern file prints the lines that contain the pattern. Main options: -i ignore case, -v lines that do NOT match, -n show line numbers, -c count the matching lines, -r search all files under a folder, -l print only the file names, -o print only the matched part, -w whole words only. Example: grep -rn \"TODO\" src/",
+        "Regular expressions in grep: ^ start of the line, $ end of the line, . any one character, * zero or more of the item before it, [0-9] one character from a set, [^0-9] one character not in the set. grep '^ERROR' app.log finds lines that start with ERROR and grep -c '^$' file counts the empty lines.",
+        "grep -E (the old name is egrep) turns on extended regular expressions: + one or more, ? optional, | or, ( ) groups, {3} exactly three times. Examples: grep -E 'WARN|ERROR' app.log, and grep -oE '[0-9]+ms' app.log prints every time such as 350ms. grep -F searches plain text with no special characters. -A 2, -B 2 and -C 2 also print lines after, before and around each match.",
+        "find searches the folder tree live: find where tests. -name \"*.log\" by name (-iname ignores case), -type f files, -type d folders, -size +100M bigger than 100 MB, -mtime -1 changed in the last 24 hours, -mtime +7 changed more than 7 days ago, -user ravi by owner, -maxdepth 1 no sub-folders, -empty empty files. Tests are joined with AND: find /var/log -type f -name \"*.log\" -size +10M",
+        "find can act on what it finds. -exec cmd {} \\; runs the command once for each file, where {} is the file name: find . -name \"*.sh\" -exec chmod +x {} \\; If you end with + instead of \\; many files are passed at once, which is faster. -delete removes the matches: find logs -name \"*.tmp\" -mtime +7 -delete. Always run the find without -delete first to see the list.",
+        "xargs builds a command from the lines it reads: find . -name \"*.txt\" | xargs grep -l \"TODO\" runs grep on all the files found. -n 1 runs the command once per item and -I {} puts the item where you want it: ls *.csv | xargs -I {} cp {} backup/. For names with spaces use find -print0 | xargs -0.",
+        "locate name searches a ready-made index of file names, so it is very fast, but it misses files created after the last sudo updatedb. To find a command, not a file, use which, whereis or type from lesson 1. Rule of thumb: grep looks inside files; find and locate look for file names."
+      ],
+      "example": "$ cat logs/app.log\n10:01 INFO start\n10:02 ERROR db timeout 350ms\n10:03 WARN slow 120ms\n10:04 error disk full\n10:05 INFO done\n$ grep -n \"ERROR\" logs/app.log\n2:10:02 ERROR db timeout 350ms\n$ grep -ci \"error\" logs/app.log\n2\n$ grep -v \"INFO\" logs/app.log | wc -l\n3\n$ grep -E \"^10:0[23] (WARN|ERROR)\" logs/app.log\n10:02 ERROR db timeout 350ms\n10:03 WARN slow 120ms\n$ grep -oE \"[0-9]+ms\" logs/app.log\n350ms\n120ms\n$ grep -rl \"TODO\" .\n./src/todo.txt\n./src/run.sh\n$ find . -name \"*.log\"\n./logs/app.log\n$ find . -type f -name \"*.tmp\" -mtime +7\n./logs/old.tmp\n$ find . -name \"*.tmp\" -mtime +7 -delete\n$ find src -name \"*.txt\" -exec wc -l {} \\;\n3 src/todo.txt\n1 src/a.txt\n$ find src -type f | xargs grep -c \"TODO\"\nsrc/todo.txt:1\nsrc/run.sh:1\nsrc/a.txt:0",
+      "practice": "Create a folder with a log file of five lines and two .txt files, one of them with the word TODO. Count the lines with \"error\" in any case with grep -ci, show the lines that are not INFO with grep -v, list all .txt files with find, and use find with xargs grep -l to print the files that contain TODO.",
+      "quiz": [
+        {
+          "q": "Which command prints the lines of app.log that do NOT contain the word DEBUG?",
+          "options": [
+            "grep -c \"DEBUG\" app.log",
+            "grep -o \"DEBUG\" app.log",
+            "grep -v \"DEBUG\" app.log",
+            "grep -n \"DEBUG\" app.log"
+          ],
+          "answer": 2,
+          "why": "-v inverts the match and prints the lines without the pattern. -c counts matches, -o prints only the matched text and -n adds line numbers."
+        },
+        {
+          "q": "Which command finds regular files under /var/log that are bigger than 100 MB and were changed more than 7 days ago?",
+          "options": [
+            "find /var/log -type f -size +100M -mtime +7",
+            "find /var/log -type d -size 100M -mtime -7",
+            "grep -r \"100M\" /var/log",
+            "locate /var/log -size +100M -mtime 7"
+          ],
+          "answer": 0,
+          "why": "-type f selects files, -size +100M means larger than 100 MB and -mtime +7 means modified more than 7 days ago. A minus sign would mean \"less than\"."
+        },
+        {
+          "q": "In find . -name \"*.sh\" -exec chmod +x {} \\; what do {} and \\; mean?",
+          "options": [
+            "{} is an empty option list and \\; hides the errors",
+            "{} is replaced by each file that was found and \\; marks the end of the command for -exec",
+            "{} stands for all folders and \\; runs the command in the background",
+            "{} is the current folder and \\; starts a new search"
+          ],
+          "answer": 1,
+          "why": "find runs the command once for each match, puts the file name in place of {} and needs \\; (an escaped semicolon) to know where the command ends."
+        }
+      ]
+    },
+    {
+      "id": "unix-09",
+      "level": "Intermediate",
+      "title": "Your first shell scripts",
+      "intro": "A shell script saves commands in a file so that you can run them again with one word. Here you learn the shebang, variables, quoting, input with read, printf, command substitution, environment variables and the exit status, which is the base of all scripting.",
+      "points": [
+        "A shell script is a text file of commands. The first line #!/bin/bash (the shebang) tells the system which program runs the file. Make it executable once with chmod +x greet.sh and run it with ./greet.sh, or run bash greet.sh without that permission. Lines that start with # are comments.",
+        "Variables: name=\"Ravi\", with no spaces around the = sign. Read the value with $name or ${name}; the braces are needed when text follows directly, as in ${name}_backup. Names are case sensitive. By habit your own variables are in small letters and environment variables in capitals.",
+        "Quoting: double quotes keep spaces together and still expand variables: \"Hello $name\". Single quotes keep every character as it is: '$name' prints $name. A backslash escapes one character: \\$. Always put variables in double quotes (\"$file\"); without them a value with spaces breaks into several words.",
+        "Command substitution $(command) puts the output of a command into a string or a variable: today=$(date +%F), count=$(ls | wc -l). The old form with backticks still works but is hard to nest. Arithmetic uses $(( )): total=$((a + b * 2)). It works with whole numbers only.",
+        "read takes input from the keyboard: read -r -p \"Your name: \" name. -p shows a prompt, -r keeps backslashes as they are and -s hides the typing (for passwords). echo prints a line. printf gives exact formats and adds no new line by itself: printf \"%s scored %d\\n\" \"$name\" 72 (%s text, %d whole number, %.2f two decimals).",
+        "Every command returns an exit status from 0 to 255: 0 means success and any other value means failure. $? holds the status of the last command. exit 1 ends your script with a failure status. cmd1 && cmd2 runs cmd2 only if cmd1 worked; cmd1 || cmd2 runs cmd2 only if cmd1 failed: mkdir out && cd out, or cd /data || exit 1.",
+        "Environment variables are passed to the programs you start. env (or printenv) lists them; common ones are HOME, USER, PWD, SHELL and PATH. export VAR=value makes your variable visible to child processes. PATH is the list of folders searched for commands, separated by colons; add one with export PATH=\"$PATH:$HOME/bin\". Put such lines in ~/.bashrc to keep them."
+      ],
+      "example": "#!/bin/bash\n# greet.sh - variables, quoting, read, command substitution, exit status\n# Run: chmod +x greet.sh ; ./greet.sh\n\nname=\"Ravi\"\ncity='Pune'\ncount=$(ls | wc -l)\nexport COURSE=\"Unix\"          # export: child processes can see it too\n\necho \"Hello, I am $name from $city\"\necho 'Single quotes keep $name as plain text'\nprintf \"%s course, files in this folder: %d\\n\" \"$COURSE\" \"$count\"\n\nread -r -p \"Which role are you preparing for? \" role\necho \"Good luck for the $role interview, ${name}!\"\n\nls /no/such/folder 2> /dev/null\necho \"Exit status of the failed ls: $?\"\n\ndate > /dev/null\necho \"Exit status of date: $?\"\nexit 0\n\n$ chmod +x greet.sh\n$ ./greet.sh\nHello, I am Ravi from Pune\nSingle quotes keep $name as plain text\nUnix course, files in this folder: 2\nWhich role are you preparing for? Test Engineer\nGood luck for the Test Engineer interview, Ravi!\nExit status of the failed ls: 2\nExit status of date: 0",
+      "practice": "Type the script above into greet.sh, run chmod +x greet.sh and then ./greet.sh. Change it to ask for your name with read, and print the date with today=$(date +%d-%m-%Y). After it ends, run echo $? in the terminal and explain the number.",
+      "quiz": [
+        {
+          "q": "What does the variable $? hold?",
+          "options": [
+            "The process id of the script",
+            "The number of arguments given to the script",
+            "The name of the script",
+            "The exit status of the last command: 0 for success, non-zero for failure"
+          ],
+          "answer": 3,
+          "why": "Every command returns a status from 0 to 255 and the shell keeps the latest one in $?. The other answers describe $$, $# and $0."
+        },
+        {
+          "q": "name=\"Ravi\". What does echo 'Hello $name' print?",
+          "options": [
+            "Hello Ravi",
+            "Hello $name",
+            "Hello",
+            "An error, because the quotes are wrong"
+          ],
+          "answer": 1,
+          "why": "Single quotes keep every character as it is, so the variable is not expanded. Double quotes, \"Hello $name\", would print Hello Ravi."
+        },
+        {
+          "q": "Which line correctly stores the text Pune in the variable city?",
+          "options": [
+            "city=\"Pune\"",
+            "city = \"Pune\"",
+            "$city=\"Pune\"",
+            "set city \"Pune\""
+          ],
+          "answer": 0,
+          "why": "An assignment has no spaces around = and no $ before the name. With spaces, the shell tries to run a command called city."
+        }
+      ]
+    },
+    {
+      "id": "unix-10",
+      "level": "Intermediate",
+      "title": "Conditions: if, test, [[ ]] and case",
+      "intro": "Scripts must decide: does the file exist, did the command work, is the disk too full? This lesson covers if, elif and else, the number, string and file tests inside [[ ]], and the case statement for menus and file types.",
+      "points": [
+        "if runs commands only when a condition is true. Form: if condition; then commands; elif other; then commands; else commands; fi. The condition is really a command: when its exit status is 0 the then-part runs. So this also works: if grep -q \"ERROR\" app.log; then echo \"found\"; fi",
+        "[ ] is the classic test command and [[ ]] is the safer bash version: it does not break on empty values or values with spaces, and it supports &&, ||, patterns and regular expressions (=~). Keep a space after [[ and before ]]. In scripts that start with #!/bin/bash prefer [[ ]]; in plain sh scripts use [ ] with quoted variables.",
+        "Number tests use letters: -eq equal, -ne not equal, -gt greater than, -ge greater or equal, -lt less than, -le less or equal. Example: [[ \"$marks\" -ge 40 ]]. Inside (( )) you can write the normal maths signs: if (( marks >= 40 )); then echo \"Pass\"; fi",
+        "String tests: == (or =) equal, != not equal, -z \"$s\" true when the string is empty, -n \"$s\" true when it is not empty. Inside [[ ]] the right side of == can be a pattern: [[ \"$file\" == *.txt ]]. Do not use -eq for text, and do not use == for numbers, because 07 and 7 are equal as numbers but not as text.",
+        "File tests: -e exists, -f is a regular file, -d is a directory, -s exists and is not empty, -r -w -x readable, writable, executable, -L is a symbolic link, a -nt b a is newer than b. Example: [[ -f \"$cfg\" ]] || { echo \"Config missing\"; exit 1; }",
+        "Join tests with && (and), || (or) and ! (not): [[ -f \"$f\" && -s \"$f\" ]], [[ ! -d \"$dir\" ]]. For a one-line check use the short form: [[ $# -eq 0 ]] && echo \"No arguments\".",
+        "case compares one value with several patterns and is cleaner than many elif lines. Each branch ends with ;; and *) is the default branch. Patterns can use wildcards, and | means or: case \"$answer\" in y|Y|yes) echo \"ok\" ;; n|N|no) echo \"stop\" ;; *) echo \"Please answer y or n\" ;; esac"
+      ],
+      "example": "#!/bin/bash\n# check.sh - if / elif / else, [[ ]] tests and case\n# Run: ./check.sh 72 notes.txt\n\nmarks=$1\nfile=$2\n\nif [[ -z \"$marks\" || -z \"$file\" ]]; then\n  echo \"Usage: $0 <marks> <file>\"\n  exit 1\nfi\n\nif [[ \"$marks\" -ge 75 ]]; then\n  grade=\"Distinction\"\nelif [[ \"$marks\" -ge 40 ]]; then\n  grade=\"Pass\"\nelse\n  grade=\"Fail\"\nfi\necho \"Marks $marks: $grade\"\n\nif [[ -f \"$file\" && -s \"$file\" ]]; then\n  echo \"$file is a file and is not empty\"\nelif [[ -d \"$file\" ]]; then\n  echo \"$file is a directory\"\nelse\n  echo \"$file is missing or empty\"\nfi\n\ncase \"$file\" in\n  *.txt)       echo \"Type: text file\" ;;\n  *.sh)        echo \"Type: shell script\" ;;\n  *.log|*.out) echo \"Type: log file\" ;;\n  *)           echo \"Type: unknown\" ;;\nesac\n\n$ ./check.sh 72 notes.txt\nMarks 72: Pass\nnotes.txt is a file and is not empty\nType: text file\n$ ./check.sh 30 project\nMarks 30: Fail\nproject is a directory\nType: unknown",
+      "practice": "Write check.sh from the example and run it with different marks, with a file, with a folder and with no arguments. Then add one more grade, \"First class\" for 60 and above, and one more case branch for *.csv files.",
+      "quiz": [
+        {
+          "q": "Which test is true when the variable name is empty?",
+          "options": [
+            "[[ -n \"$name\" ]]",
+            "[[ -e \"$name\" ]]",
+            "[[ -z \"$name\" ]]",
+            "[[ -s \"$name\" ]]"
+          ],
+          "answer": 2,
+          "why": "-z means zero length. -n is the opposite (not empty), and -e and -s are file tests: exists, and exists with a size above zero."
+        },
+        {
+          "q": "Which test checks that config.yml exists and is a regular file, not a directory?",
+          "options": [
+            "[[ -d config.yml ]]",
+            "[[ -f config.yml ]]",
+            "[[ -z config.yml ]]",
+            "[[ -x config.yml ]]"
+          ],
+          "answer": 1,
+          "why": "-f is true only for an existing regular file. -d tests for a directory, -z for an empty string and -x for execute permission."
+        },
+        {
+          "q": "When does the then-part of \"if grep -q ERROR app.log; then ...\" run?",
+          "options": [
+            "When grep finds a match, because its exit status is then 0",
+            "When grep prints nothing at all",
+            "When the file app.log is empty",
+            "Always, because -q hides the errors"
+          ],
+          "answer": 0,
+          "why": "if looks only at the exit status of the command. grep returns 0 when it finds at least one match and 1 when it finds none; -q only stops it from printing."
+        }
+      ]
+    },
+    {
+      "id": "unix-11",
+      "level": "Intermediate",
+      "title": "Loops: for, while and until",
+      "intro": "Loops repeat work: every file in a folder, every server in a list, every line of a log. This lesson shows the for, while and until loops, the correct way to read a file line by line, and break and continue.",
+      "points": [
+        "for runs the body once for each item in a list: for name in Ravi Asha Meena; do echo \"Hi $name\"; done. The list can be a wildcard (for f in *.log), a range (for i in {1..5}) or the words printed by a command (for u in $(cut -d: -f1 /etc/passwd)). If no file matches *.log, the loop gets the text *.log itself, so check with [[ -e \"$f\" ]] inside the loop.",
+        "The C-style for loop counts: for (( i = 1; i <= 5; i++ )); do echo \"$i\"; done. seq also makes number lists: for i in $(seq 1 2 9) gives 1 3 5 7 9.",
+        "while repeats as long as its condition is true: while [[ $count -gt 0 ]]; do ...; done. while true; do ...; sleep 5; done is the usual form for a monitor that never stops. until is the opposite and repeats until the condition becomes true: until ping -c 1 web01 > /dev/null; do sleep 2; done waits for a server to come up.",
+        "Read a file line by line like this: while IFS= read -r line; do echo \"$line\"; done < file.txt. IFS= keeps the spaces at the start of a line, -r keeps backslashes, and the file is given after done. Do not use for line in $(cat file), because it splits at every space and not at every line.",
+        "read can split each line into fields: while IFS=, read -r id name city; do echo \"$name lives in $city\"; done < people.csv. Setting IFS=, only for read makes the comma the separator. The last variable gets the rest of the line.",
+        "break leaves the loop at once. continue skips the rest of this round and starts the next one. Both are normally used after a test: [[ -z \"$line\" ]] && continue skips empty lines.",
+        "Change a counter with count=$((count + 1)) or (( count++ )). A loop can also read from a pipe: ls | while read -r f; do ...; done, but then the loop runs in a subshell and variables changed inside it are lost after done. Use done < file or done < <(command) when you need the values afterwards."
+      ],
+      "example": "#!/bin/bash\n# loops.sh - for, while, until, reading a file, break and continue\n# Run: ./loops.sh servers.txt\n\nfile=${1:-servers.txt}\n\nfor f in *.txt; do\n  echo \"for: found $f\"\ndone\n\nfor (( i = 1; i <= 2; i++ )); do\n  echo \"C-style for: $i\"\ndone\n\ncount=2\nwhile [[ $count -gt 0 ]]; do\n  echo \"while: $count\"\n  count=$((count - 1))\ndone\n\nn=1\nuntil [[ $n -gt 2 ]]; do\n  echo \"until: $n\"\n  n=$((n + 1))\ndone\n\ntotal=0\nwhile IFS= read -r line; do\n  [[ -z \"$line\" ]] && continue         # skip empty lines\n  [[ \"$line\" == \"STOP\" ]] && break     # leave the loop\n  total=$((total + 1))\n  echo \"server $total: $line\"\ndone < \"$file\"\necho \"Total servers: $total\"\n\n$ cat servers.txt\nweb01\ndb01\n\napp01\nSTOP\nold99\n$ ./loops.sh servers.txt\nfor: found names.txt\nfor: found notes.txt\nfor: found servers.txt\nC-style for: 1\nC-style for: 2\nwhile: 2\nwhile: 1\nuntil: 1\nuntil: 2\nserver 1: web01\nserver 2: db01\nserver 3: app01\nTotal servers: 3",
+      "practice": "Create servers.txt with four names and one empty line. Write a script that reads it line by line, skips the empty line and prints \"Checking NAME\" for each server. Then add a for loop that prints the name and the line count (wc -l) of every .txt file in the folder.",
+      "quiz": [
+        {
+          "q": "Which is the correct, safe way to read data.txt line by line?",
+          "options": [
+            "for line in $(cat data.txt); do echo \"$line\"; done",
+            "while line in data.txt; do echo \"$line\"; done",
+            "read data.txt | while line; do echo \"$line\"; done",
+            "while IFS= read -r line; do echo \"$line\"; done < data.txt"
+          ],
+          "answer": 3,
+          "why": "read takes one full line each time; IFS= and -r keep spaces and backslashes. for with $(cat file) splits the text at every space, so a line with two words becomes two items."
+        },
+        {
+          "q": "What does continue do inside a loop?",
+          "options": [
+            "It skips the rest of the current round and goes on with the next item",
+            "It leaves the loop completely",
+            "It ends the whole script",
+            "It runs the same round again"
+          ],
+          "answer": 0,
+          "why": "continue jumps to the next round of the loop. Leaving the loop is break, and ending the script is exit."
+        },
+        {
+          "q": "How long does an until loop keep running?",
+          "options": [
+            "As long as its condition is true",
+            "Exactly once",
+            "As long as its condition is false; it stops when the condition becomes true",
+            "Until the user presses Enter"
+          ],
+          "answer": 2,
+          "why": "until is the opposite of while. until [[ $n -gt 2 ]] repeats while n is 1 and 2, and stops when n becomes 3."
+        }
+      ]
+    },
+    {
+      "id": "unix-12",
+      "level": "Intermediate",
+      "title": "Functions, arguments and arrays",
+      "intro": "Real scripts take input from the command line, such as ./deploy.sh web01 prod, and are built from small functions. This lesson covers positional parameters, \"$@\", shift, getopts for options, functions with local variables, and arrays.",
+      "points": [
+        "Script arguments are the positional parameters: $1 is the first, $2 the second and ${10} the tenth. $0 is the script name, $# the number of arguments and $$ the process id of the script. Run ./deploy.sh web01 prod, and inside the script $1 is web01, $2 is prod and $# is 2.",
+        "\"$@\" expands to all arguments as separate, safely quoted words. Use it in loops and when you pass the arguments on: for a in \"$@\"; do ...; done. \"$*\" joins all of them into one single string. Without the quotes, both break arguments that contain spaces.",
+        "shift drops $1 and moves the others down, so $2 becomes $1 and $# goes down by one; shift 2 drops two. Default values: ${1:-dev} uses dev when $1 is empty or missing, and ${1:?Usage: $0 file} stops the script with that message when $1 is missing.",
+        "A function is a named block: greet() { echo \"Hi $1\"; }. Define it before you call it and call it like a command: greet Ravi. Inside the function, $1, $2 and $# are the function's own arguments. Declare variables with local so that they do not change variables outside the function.",
+        "return n sets the exit status of a function (0 to 255); it is not for giving data back. To give data back, echo it and capture it: result=$(add 2 3). A function can be tested directly: if is_up \"$host\"; then ...; fi.",
+        "getopts reads short options: while getopts \"un:\" opt; do case \"$opt\" in ... esac; done. In the string \"un:\", u is a flag and n: needs a value, which arrives in $OPTARG. After the loop, shift $((OPTIND - 1)) removes the options so that $1 is the first normal argument. For an unknown option, opt is set to ?.",
+        "Arrays hold lists: fruits=(apple mango kiwi). ${fruits[0]} is the first element (the index starts at 0), \"${fruits[@]}\" is all elements and ${#fruits[@]} is the count. Add with fruits+=(guava). Loop with for f in \"${fruits[@]}\". Key-value arrays need declare -A age; age[ravi]=24 (bash 4 or newer). ${text^^} gives capitals and ${#text} the length."
+      ],
+      "example": "#!/bin/bash\n# report.sh - functions, arguments, getopts and arrays\n# Run: ./report.sh -u -n 2 apple mango kiwi\n\nusage() {\n  echo \"Usage: $0 [-u] [-n count] item...\"\n  exit 1\n}\n\nupper=0\nlimit=0\nwhile getopts \"un:\" opt; do\n  case \"$opt\" in\n    u) upper=1 ;;\n    n) limit=$OPTARG ;;\n    *) usage ;;\n  esac\ndone\nshift $((OPTIND - 1))        # drop the options, keep the items\n[[ $# -eq 0 ]] && usage\n\nshow() {                     # $1 = number, $2 = text\n  local text=$2\n  if (( upper )); then text=${text^^}; fi\n  echo \"$1. $text\"\n}\n\nitems=(\"$@\")\necho \"Got ${#items[@]} items, the first is ${items[0]}\"\n\ni=0\nfor item in \"${items[@]}\"; do\n  i=$((i + 1))\n  show \"$i\" \"$item\"\n  if (( limit > 0 && i >= limit )); then break; fi\ndone\necho \"Printed $i of $# items\"\n\n$ ./report.sh -u -n 2 apple mango kiwi\nGot 3 items, the first is apple\n1. APPLE\n2. MANGO\nPrinted 2 of 3 items\n$ ./report.sh -x\n./report.sh: illegal option -- x\nUsage: ./report.sh [-u] [-n count] item...",
+      "practice": "Write report.sh from the example and run it with different options. Then write sum.sh with a function add() that echoes the sum of its two arguments, call it as total=$(add \"$1\" \"$2\"), and print a usage message and exit 1 when $# is not 2.",
+      "quiz": [
+        {
+          "q": "A script is run as ./run.sh web01 web02 web03. What is the value of $# ?",
+          "options": [
+            "web03",
+            "3",
+            "run.sh",
+            "web01 web02 web03"
+          ],
+          "answer": 1,
+          "why": "$# is the number of arguments. $0 is the script name and \"$@\" is the list of all arguments."
+        },
+        {
+          "q": "Why do we write \"$@\" (with quotes) and not $* when we loop over the arguments?",
+          "options": [
+            "\"$@\" is faster than $*",
+            "$* works only inside functions",
+            "\"$@\" keeps every argument as one word, even when it has spaces; $* splits such arguments",
+            "\"$@\" sorts the arguments first"
+          ],
+          "answer": 2,
+          "why": "With \"$@\" each argument stays exactly as the user gave it. Unquoted $* or $@ splits \"New Delhi\" into two separate words."
+        },
+        {
+          "q": "items=(apple mango kiwi). What does echo \"${#items[@]} ${items[1]}\" print?",
+          "options": [
+            "3 apple",
+            "2 mango",
+            "4 kiwi",
+            "3 mango"
+          ],
+          "answer": 3,
+          "why": "${#items[@]} is the number of elements, 3. Array indexes start at 0, so ${items[1]} is the second element, mango."
+        }
+      ]
+    },
+    {
+      "id": "unix-13",
+      "level": "Intermediate",
+      "title": "Text processing with sed and awk",
+      "intro": "sed changes text and awk works with columns. Together they turn logs and CSV files into clean data and reports without opening an editor. Both are asked in almost every Unix interview for testers and support engineers.",
+      "points": [
+        "sed is a stream editor: it reads lines, applies edit commands and prints the result. The file itself is not changed unless you use -i. Substitute: sed 's/old/new/' file changes the first match on each line, and with g all matches: sed 's/old/new/g'. Add I to ignore case (GNU sed). Any separator works: sed 's#/usr/bin#/opt/bin#g'.",
+        "Addresses choose the lines: sed '3d' deletes line 3, sed '$d' the last line, sed '/^$/d' the empty lines, sed '/^#/d' the comment lines and sed '2,5d' lines 2 to 5. With -n nothing prints unless you ask with p: sed -n '5,10p' file prints lines 5 to 10 and sed -n '/ERROR/p' file works like grep.",
+        "sed -i edits the file in place: sed -i 's/8080/9090/g' app.conf. sed -i.bak keeps a backup copy as app.conf.bak. On macOS and BSD, -i needs an argument: sed -i '' 's/a/b/' file. Several edits: sed -e 's/a/b/' -e '/^$/d' file. In the new text, & stands for the matched text: sed 's/[0-9][0-9]*/(&)/' puts the first number in brackets.",
+        "awk reads each line and splits it into fields: $1 is the first field, $2 the second, $0 the whole line, NF the number of fields (so $NF is the last field) and NR the line number. The form is awk 'condition { action }' file. Fields split on spaces by default and -F sets the separator: awk -F, '{ print $2 }' data.csv, awk -F: '{ print $1 }' /etc/passwd.",
+        "awk conditions pick the lines: awk '$3 > 50000' file prints the lines where field 3 is above 50000, awk '/ERROR/ { print $1 }' matches a pattern, awk 'NR > 1' skips the header line and awk 'NR >= 5 && NR <= 10' prints a range. With no action, the whole line is printed.",
+        "BEGIN { } runs before the first line and END { } after the last. Sum a column: awk '{ sum += $4 } END { print sum }' file. Average: END { print sum / NR }. Count lines like wc -l: awk 'END { print NR }' file. printf formats the output: awk '{ printf \"%-10s %8.2f\\n\", $1, $2 }'. Pass a shell value in with -v: awk -v min=\"$limit\" '$3 > min' file.",
+        "awk arrays group data by a key: awk -F, '{ count[$3]++ } END { for (k in count) print k, count[k] }' file counts the rows for each value of field 3. The order of for (k in count) is not fixed, so pipe the result to sort. Choose grep to find lines, sed to change text, and awk when you need columns, maths or a report."
+      ],
+      "example": "#!/bin/bash\n# salary_report.sh - clean a CSV with sed, report with awk\n# Run: ./salary_report.sh emp.csv\n\nfile=${1:?Usage: $0 file.csv}\n\necho \"== Clean data: blank lines deleted, QA renamed ==\"\nsed -e '/^$/d' -e 's/,QA,/,Testing,/' \"$file\"\n\necho \"== Name and salary above 30000 ==\"\nawk -F, 'NR > 1 && $4 > 30000 { print $2, $4 }' \"$file\"\n\necho \"== Department report ==\"\nsed '/^$/d' \"$file\" | awk -F, '\n  NR > 1 { count[$3]++; total[$3] += $4; sum += $4 }\n  END {\n    for (d in count)\n      printf \"%-8s %d staff, average %d\\n\", d, count[d], total[d] / count[d]\n    print \"Total salary:\", sum\n  }' | sort\n\n$ ./salary_report.sh emp.csv\n== Clean data: blank lines deleted, QA renamed ==\nid,name,dept,salary\n1,Asha,Testing,32000\n2,Ravi,Dev,45000\n3,Meena,Testing,28000\n4,John,Support,25000\n5,Kiran,Dev,51000\n== Name and salary above 30000 ==\nAsha 32000\nRavi 45000\nKiran 51000\n== Department report ==\nDev      2 staff, average 48000\nQA       2 staff, average 30000\nSupport  1 staff, average 25000\nTotal salary: 181000",
+      "practice": "Create emp.csv with a header line and five rows of id,name,dept,salary. Print only the names with awk -F, and skip the header with NR > 1. Change one department name with sed. Print the total and the average salary with an END block. Then print lines 2 to 3 with sed -n '2,3p'.",
+      "quiz": [
+        {
+          "q": "What does sed 's/cat/dog/' pets.txt do?",
+          "options": [
+            "It prints the file with the first \"cat\" on each line changed to \"dog\"; pets.txt itself is not changed",
+            "It changes every \"cat\" to \"dog\" inside pets.txt and saves the file",
+            "It deletes the lines that contain \"cat\"",
+            "It prints only the lines that contain \"dog\""
+          ],
+          "answer": 0,
+          "why": "Without the g flag only the first match on each line is replaced, and without -i sed only prints the result and leaves the file as it was."
+        },
+        {
+          "q": "Which awk command prints the last field of every line, however many fields the line has?",
+          "options": [
+            "awk '{ print $0 }' file",
+            "awk '{ print NF }' file",
+            "awk '{ print $NF }' file",
+            "awk '{ print $-1 }' file"
+          ],
+          "answer": 2,
+          "why": "NF is the number of fields on the current line, so $NF is the field with that number: the last one. $0 is the whole line and NF alone prints only the count."
+        },
+        {
+          "q": "Which command prints the sum of the second column of sales.txt?",
+          "options": [
+            "awk '{ print $2 }' sales.txt | wc -l",
+            "awk '{ s += $2 } END { print s }' sales.txt",
+            "sed -n '2p' sales.txt",
+            "cut -f2 sales.txt | uniq -c"
+          ],
+          "answer": 1,
+          "why": "The action adds field 2 to s on every line and the END block prints the total once, after the last line has been read."
+        }
+      ]
+    },
+    {
+      "id": "unix-14",
+      "level": "Intermediate",
+      "title": "Processes, jobs and signals",
+      "intro": "Every running program is a process. Support and DevOps work means finding a process, checking its load, stopping it in the right way and running long jobs in the background. This lesson covers the commands and ends with a script that uses jobs, wait and trap.",
+      "points": [
+        "A process is a running program with a process id (PID) and a parent (PPID). ps shows your processes in this terminal. ps aux lists all processes with user, CPU and memory use; ps -ef lists all with the parent PID. Find one with ps -ef | grep nginx, or better with pgrep -l nginx (PIDs and names) or pgrep -u ravi (by user).",
+        "top shows a live view sorted by CPU: press M to sort by memory, P by CPU, k to kill a PID and q to quit. htop is a friendlier version that may need to be installed. uptime prints how long the system has been up and the load average for the last 1, 5 and 15 minutes; a load above the number of CPU cores means that work is waiting.",
+        "kill sends a signal to a PID. kill 1234 sends SIGTERM (15): please stop and clean up. kill -9 1234 sends SIGKILL, which cannot be caught, so the process gets no chance to clean up; use it only when 15 fails. kill -HUP (1) asks many services to read their configuration again. Ctrl+C sends SIGINT (2). kill -l lists all signals. pkill nginx and killall nginx kill by name and not by PID.",
+        "Jobs: add & to run a command in the background: ./backup.sh &. jobs lists the background jobs of this shell. Ctrl+Z pauses the running command, bg continues it in the background and fg %1 brings job 1 back to the front. $! holds the PID of the last background command, and wait pauses the script until the background jobs end.",
+        "A background job normally dies when you close the terminal, because it gets SIGHUP. nohup ./long_job.sh > job.log 2>&1 & keeps it running after you log out (the output goes to nohup.out if you do not redirect it). For long work over ssh, people also use screen or tmux.",
+        "Priority: nice values go from -20 (highest priority) to 19 (lowest), default 0. nice -n 10 ./report.sh starts a job politely and renice -n 5 -p 1234 changes a running one; only root can give a negative value. time cmd shows how long a command took (real, user, sys). watch -n 5 df -h runs a command again every 5 seconds. sleep 10 waits 10 seconds and sleep 2m two minutes.",
+        "trap runs your code when a signal arrives or when the script ends: trap 'rm -f \"$tmp\"' EXIT cleans up on any exit, and trap 'echo stopping; exit 130' INT handles Ctrl+C. SIGKILL (9) and SIGSTOP cannot be trapped. A process ended by a signal has the exit status 128 + the signal number, so 143 means SIGTERM and 137 means SIGKILL."
+      ],
+      "example": "#!/bin/bash\n# jobs_demo.sh - background jobs, wait, signals and trap\n# Run: ./jobs_demo.sh\n\ntmp=$(mktemp)\ncleanup() {\n  rm -f \"$tmp\"\n  echo \"Cleanup done, temp file removed\"\n}\ntrap cleanup EXIT\ntrap 'echo \"Ctrl+C pressed, stopping\"; exit 130' INT\n\nsleep 30 &\npid=$!\necho \"Started sleep in the background\"\n\nsleep 1\nif kill -0 \"$pid\" 2> /dev/null; then      # signal 0 only checks\n  echo \"sleep is running\"\nfi\n\nkill -TERM \"$pid\"\nwait \"$pid\" 2> /dev/null\necho \"sleep ended with status $? (128 + 15 for SIGTERM)\"\n\n(sleep 1; echo \"job A finished\") &\n(sleep 2; echo \"job B finished\") &\necho \"Waiting for 2 jobs\"\nwait\necho \"All background jobs finished\"\n\n$ ./jobs_demo.sh\nStarted sleep in the background\nsleep is running\nsleep ended with status 143 (128 + 15 for SIGTERM)\nWaiting for 2 jobs\njob A finished\njob B finished\nAll background jobs finished\nCleanup done, temp file removed",
+      "practice": "Run sleep 300 & and then jobs. Find the PID with pgrep sleep, check it with ps -ef | grep sleep and stop it with kill PID. Start sleep 300 again, press Ctrl+Z, then try bg, jobs and fg, and end it with Ctrl+C. Then run the script above once, and once more pressing Ctrl+C while it waits.",
+      "quiz": [
+        {
+          "q": "What is the difference between kill PID and kill -9 PID?",
+          "options": [
+            "kill PID stops a process and kill -9 PID starts it again",
+            "kill PID works only for root and kill -9 PID for every user",
+            "kill -9 waits 9 seconds before it stops the process",
+            "kill PID sends SIGTERM, which lets the process clean up; kill -9 sends SIGKILL, which cannot be caught"
+          ],
+          "answer": 3,
+          "why": "SIGTERM (15) is a polite request that a program can handle to close files and exit. SIGKILL (9) is done by the kernel at once, so use it only as the last step."
+        },
+        {
+          "q": "You start a long job over ssh and must log out. Which command keeps the job running?",
+          "options": [
+            "nohup ./long_job.sh > job.log 2>&1 &",
+            "./long_job.sh | tee job.log",
+            "time ./long_job.sh",
+            "fg ./long_job.sh"
+          ],
+          "answer": 0,
+          "why": "nohup makes the job ignore the hangup signal sent at logout, and & puts it in the background. Without nohup the job normally ends with the terminal."
+        },
+        {
+          "q": "In a script, what does $! hold right after the line sleep 30 & ?",
+          "options": [
+            "The exit status of sleep",
+            "The number of background jobs",
+            "The process id of that background sleep",
+            "The process id of the script itself"
+          ],
+          "answer": 2,
+          "why": "$! is the PID of the most recent background command, so you can later kill it or wait for it. The PID of the script itself is $$ and the last exit status is $?."
+        }
+      ]
+    },
+    {
+      "id": "unix-15",
+      "level": "Advanced",
+      "title": "Disk, system, services, archives and packages",
+      "intro": "\"Disk full\" and \"service down\" are the most common server problems. This lesson covers the commands to check disk, memory and hardware, control services and read their logs, pack and unpack archives, and install software.",
+      "points": [
+        "Disk space: df -h shows every mounted file system with size, used, free and use% in human units; df -h /var shows the one that holds /var, and df -i shows inodes (a disk can be \"full\" with free space left when the inodes run out). du -sh folder gives the total size of a folder and du -h --max-depth=1 /var | sort -h shows what is eating the space. free -h shows memory: read the \"available\" column, not \"free\".",
+        "Hardware and kernel: lsblk lists disks and partitions as a tree. mount shows what is mounted; sudo mount /dev/sdb1 /mnt/data attaches a partition to a folder and sudo umount /mnt/data detaches it (note the spelling: umount). Permanent mounts are listed in /etc/fstab. lscpu shows the CPU details (nproc prints the number of cores) and dmesg | tail shows the latest kernel messages, such as disk or USB errors.",
+        "Services on systemd systems: systemctl status nginx shows the state and the latest log lines; start, stop, restart and reload control the service; enable makes it start at boot and disable stops that; systemctl is-active nginx prints active or inactive, for scripts. Logs: journalctl -u nginx -f follows a service log and journalctl -u nginx --since \"1 hour ago\" limits by time. Older systems use service nginx restart.",
+        "tar packs many files into one archive. Remember c = create, x = extract, t = list, v = verbose, f = file name, z = gzip, j = bzip2. Create: tar -czvf site.tar.gz site/. List: tar -tzf site.tar.gz. Extract: tar -xzvf site.tar.gz, and add -C /target/dir to extract into another folder. tar -cjf site.tar.bz2 site/ uses bzip2: smaller but slower.",
+        "gzip file compresses one file to file.gz and removes the original; gzip -k keeps it. gunzip file.gz (or gzip -d) brings it back. zcat file.gz prints a compressed file without unpacking it and zgrep ERROR app.log.gz searches inside it; both are handy for rotated logs. zip -r site.zip site/ makes an archive that Windows opens, unzip site.zip extracts it and unzip -l site.zip lists it.",
+        "Packages: on Debian and Ubuntu use apt: sudo apt update refreshes the package list, sudo apt install nginx installs, sudo apt remove nginx removes, sudo apt upgrade updates everything, apt search word and apt show nginx look things up, and dpkg -l lists the installed packages. On Red Hat, CentOS and Fedora use dnf (older: yum): sudo dnf install nginx, sudo yum update; rpm -qa lists the installed packages."
+      ],
+      "example": "Sample session (sizes and names will differ on your machine)\n\n$ df -h /\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        98G   61G   33G  66% /\n$ du -sh site\n1.2M    site\n$ free -h\n               total        used        free      shared  buff/cache   available\nMem:           7.7Gi       3.1Gi       1.2Gi       310Mi       3.4Gi       4.0Gi\nSwap:          2.0Gi          0B       2.0Gi\n$ nproc\n4\n$ systemctl is-active nginx\nactive\n$ tar -czf site.tar.gz site/\n$ tar -tzf site.tar.gz\nsite/\nsite/style.css\nsite/index.html\n$ gzip -k app.log\n$ ls app.log*\napp.log  app.log.gz\n$ zcat app.log.gz | head -n 1\n10:01 INFO start\n$ zgrep -c ERROR app.log.gz\n1\n$ sudo apt install tree     # Ubuntu and Debian\n$ sudo dnf install tree     # Red Hat and Fedora",
+      "practice": "Run df -h, du -sh on your home folder, free -h, lsblk and lscpu and read the output. Make a folder with three files, pack it with tar -czf demo.tar.gz, list the archive with tar -tzf, then extract it into a new folder with tar -xzf demo.tar.gz -C newfolder (create the folder first).",
+      "quiz": [
+        {
+          "q": "What is the difference between df -h and du -sh /var/log ?",
+          "options": [
+            "df shows the memory and du shows the CPU load",
+            "df shows the used and free space of whole file systems; du shows the total size of one folder",
+            "df deletes old files and du lists them",
+            "They are two names for the same command"
+          ],
+          "answer": 1,
+          "why": "df (disk free) reports per mounted file system. du (disk usage) adds up the size of the files under a folder, so you use it to find which folder takes the space."
+        },
+        {
+          "q": "Which command extracts the archive backup.tar.gz?",
+          "options": [
+            "tar -czf backup.tar.gz",
+            "tar -tzf backup.tar.gz",
+            "tar -xzf backup.tar.gz",
+            "gzip backup.tar.gz"
+          ],
+          "answer": 2,
+          "why": "x means extract, z means gzip and f gives the file name. -c creates an archive and -t only lists its contents."
+        },
+        {
+          "q": "What does sudo systemctl enable nginx do?",
+          "options": [
+            "It starts nginx now, but only until the next reboot",
+            "It installs the nginx package",
+            "It shows the log of nginx",
+            "It makes nginx start automatically every time the system boots"
+          ],
+          "answer": 3,
+          "why": "enable sets the service to start at boot; it does not start it now (use start, or enable --now for both). The opposite is disable."
+        }
+      ]
+    },
+    {
+      "id": "unix-16",
+      "level": "Advanced",
+      "title": "Networking commands",
+      "intro": "When an application \"is not working\", the first checks are network checks: is the server reachable, is the port open, does the URL answer? This lesson covers the commands to test connections, call APIs, log in to remote servers and copy files between machines.",
+      "points": [
+        "ping host checks if a machine answers and how fast: ping -c 4 google.com sends 4 packets and stops (without -c, Linux pings until you press Ctrl+C). Look at the packet loss and the time. traceroute host lists every router (hop) on the way and so shows where the path is slow or broken; tracepath and mtr are similar tools.",
+        "ip addr (short: ip a) shows the network interfaces and their IP addresses, and ip route shows the default gateway. The old command is ifconfig, from the net-tools package; many new servers do not have it. hostname -I prints only the IP addresses of the machine.",
+        "ss -tulpn lists the listening ports: t = TCP, u = UDP, l = listening, p = process, n = numbers and not names. It answers the question \"which process uses port 8080?\": sudo ss -tulpn | grep :8080. netstat -tulpn is the older command with the same options, and lsof -i :8080 is another way.",
+        "DNS: nslookup example.com asks which IP address belongs to a name. dig example.com gives the full answer, dig +short example.com only the address and dig MX example.com the mail servers. Local names can be set in /etc/hosts, and the DNS servers are listed in /etc/resolv.conf.",
+        "curl talks to URLs and is the main tool to test APIs: curl -I url shows only the response headers, -s hides the progress, -o file saves the output, -L follows redirects, and curl -X POST -H \"Content-Type: application/json\" -d '{\"id\":1}' url sends JSON. Print only the status code with curl -s -o /dev/null -w \"%{http_code}\" url. wget url downloads a file and wget -c continues a broken download.",
+        "ssh user@host opens a secure shell on a remote machine (port 22, or -p for another) and ssh user@host 'df -h' runs one command there. Key login: ssh-keygen -t ed25519 creates ~/.ssh/id_ed25519 (private, never share it) and id_ed25519.pub (public). ssh-copy-id user@host adds the public key to ~/.ssh/authorized_keys on the server. With a key file: ssh -i key.pem user@host; the key must be chmod 600.",
+        "Copy between machines: scp file user@host:/path/ copies over ssh (-r for folders) and scp user@host:/var/log/app.log . brings a file back. rsync -avz src/ user@host:/dest/ copies only what has changed (a = archive mode, v = verbose, z = compress); --delete removes extra files on the target and --dry-run only shows what would happen. Test a port with nc -zv host 443 or the older telnet host 443."
+      ],
+      "example": "Sample session (addresses and output will differ on your network)\n\n$ ping -c 2 example.com\nPING example.com (203.0.113.10) 56(84) bytes of data.\n64 bytes from 203.0.113.10: icmp_seq=1 ttl=56 time=11.8 ms\n64 bytes from 203.0.113.10: icmp_seq=2 ttl=56 time=12.1 ms\n--- example.com ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1002ms\n$ hostname -I\n192.168.1.25\n$ dig +short example.com\n203.0.113.10\n$ sudo ss -tulpn | grep :80\ntcp  LISTEN 0  511  0.0.0.0:80  0.0.0.0:*  users:((\"nginx\",pid=912,fd=6))\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" https://example.com\n200\n$ nc -zv example.com 443\nConnection to example.com 443 port [tcp/https] succeeded!\n$ ssh-keygen -t ed25519          # press Enter for the defaults\n$ ssh-copy-id ravi@192.168.1.50\n$ ssh ravi@192.168.1.50 'hostname'\nweb01\n$ scp report.csv ravi@192.168.1.50:/home/ravi/\n$ rsync -avz --dry-run site/ ravi@192.168.1.50:/var/www/site/",
+      "practice": "Run ping -c 3 on any website and read the packet loss. Run ip addr and find your IP address. Run curl -I https://example.com and find the status line, then print only the status code with the -w \"%{http_code}\" form. Run ss -tuln and name one port that is listening on your machine.",
+      "quiz": [
+        {
+          "q": "An application cannot start because port 8080 is \"already in use\". Which command shows the process that holds the port?",
+          "options": [
+            "ping -c 1 8080",
+            "df -h | grep 8080",
+            "sudo ss -tulpn | grep :8080",
+            "curl -I 8080"
+          ],
+          "answer": 2,
+          "why": "ss -tulpn lists the listening TCP and UDP ports with the process name and PID (sudo is needed to see processes of other users). netstat -tulpn gives the same on older systems."
+        },
+        {
+          "q": "Why is rsync often better than scp for copying a large folder again and again?",
+          "options": [
+            "rsync sends only the files and parts that changed, so repeat copies are much faster",
+            "rsync does not need ssh or any network",
+            "rsync deletes the source folder after the copy",
+            "scp can copy only one file in its whole life"
+          ],
+          "answer": 0,
+          "why": "rsync compares source and target and transfers only the differences; it can also continue after a break. scp copies everything again every time."
+        },
+        {
+          "q": "For login with ssh keys, which file is copied to the server and which one stays secret on your machine?",
+          "options": [
+            "Both keys are copied to the server",
+            "The private key goes to the server and the public key stays with you",
+            "Neither; only the password is stored on the server",
+            "The public key (.pub) goes to the server's authorized_keys; the private key never leaves your machine"
+          ],
+          "answer": 3,
+          "why": "The server only needs the public key to check you. Anyone who has your private key can log in as you, so it stays local with permissions 600."
+        }
+      ]
+    },
+    {
+      "id": "unix-17",
+      "level": "Advanced",
+      "title": "Scheduling with cron and at, with a backup script",
+      "intro": "Backups, reports and clean-up jobs must run by themselves at night. cron runs commands on a repeating schedule and at runs a command once. This lesson explains the crontab line and gives a complete backup script with rotation.",
+      "points": [
+        "cron runs commands on a schedule. Each user has a crontab (cron table): crontab -e edits it, crontab -l lists it and crontab -r removes the whole table without asking, so be careful. The cron service checks every minute and runs the lines that are due.",
+        "A crontab line has five time fields and then the command: minute (0-59), hour (0-23), day of month (1-31), month (1-12), day of week (0-7, where 0 and 7 are Sunday). * means every value. Example: 30 1 * * * /home/ravi/bin/backup.sh runs every day at 01:30.",
+        "Fields can hold lists, ranges and steps: 0 9 * * 1-5 is 09:00 from Monday to Friday, */15 * * * * is every 15 minutes, 0 8,20 * * * is 08:00 and 20:00, and 0 0 1 * * is midnight on the first day of every month. Short names also work: @reboot, @hourly, @daily, @weekly.",
+        "Cron runs with a very small environment: a short PATH, no terminal and not your .bashrc. So give full paths for scripts and files, and save the output or you will never see the errors: 30 1 * * * /home/ravi/bin/backup.sh >> /home/ravi/backup.log 2>&1. Most \"it works by hand but not in cron\" problems come from PATH or from relative paths.",
+        "at runs a command once at a later time: echo \"/home/ravi/bin/report.sh\" | at 18:30, or type at now + 2 hours, enter the commands and press Ctrl+D. atq lists the waiting jobs and atrm 3 removes job 3. Use cron for repeating work and at for one-time work.",
+        "Rotation means keeping only the recent files so that the disk does not fill up. The script below puts date +%Y-%m-%d_%H%M%S in the archive name, lists the archives newest first with ls -1t, and tail -n +4 passes on everything after the first 3 to be deleted. The same idea by age: find /backups -name \"*.tar.gz\" -mtime +7 -delete. For system logs, Linux has the logrotate tool."
+      ],
+      "example": "#!/bin/bash\n# backup.sh - make a dated backup and keep only the newest 3\n# Run: ./backup.sh project backups\n\nsrc=${1:?Usage: $0 <source_dir> <backup_dir>}\ndest=${2:?Usage: $0 <source_dir> <backup_dir>}\nkeep=3\n\nif [[ ! -d \"$src\" ]]; then\n  echo \"Source folder $src not found\" >&2\n  exit 1\nfi\nmkdir -p \"$dest\"\n\nname=$(basename \"$src\")\narchive=\"$dest/${name}_$(date +%Y-%m-%d_%H%M%S).tar.gz\"\ntar -czf \"$archive\" -C \"$(dirname \"$src\")\" \"$name\"\necho \"Created $(basename \"$archive\")\"\n\n# Rotation: newest first, delete everything after the first $keep\nls -1t \"$dest\"/*.tar.gz | tail -n +$((keep + 1)) | while IFS= read -r old; do\n  rm -f \"$old\"\n  echo \"Deleted old backup $(basename \"$old\")\"\ndone\necho \"Backups kept: $(ls -1 \"$dest\"/*.tar.gz | wc -l)\"\n\nRun with three older archives already in backups:\n$ ./backup.sh project backups\nCreated project_2026-12-18_222226.tar.gz\nDeleted old backup project_2026-12-14_013000.tar.gz\nBackups kept: 3\n\nCrontab line (crontab -e) to run it every day at 01:30:\n30 1 * * * /home/ravi/bin/backup.sh /home/ravi/project /home/ravi/backups >> /home/ravi/backup.log 2>&1",
+      "practice": "Create a folder project with two files. Save the script as backup.sh, run chmod +x backup.sh and run ./backup.sh project backups four times with a pause of a second between runs. Check with ls backups that only three archives stay. Then write, on paper, the crontab line that runs it every Sunday at 23:00.",
+      "quiz": [
+        {
+          "q": "When does the cron line \"0 9 * * 1-5 /home/ravi/report.sh\" run?",
+          "options": [
+            "Every 9 minutes, from January to May",
+            "At 09:00 on every Monday to Friday",
+            "At 09:00 on the first five days of every month",
+            "Nine times a day, five days a week"
+          ],
+          "answer": 1,
+          "why": "The fields are minute 0, hour 9, any day of the month, any month, and days of the week 1 to 5, which are Monday to Friday."
+        },
+        {
+          "q": "What is the order of the five time fields in a crontab line?",
+          "options": [
+            "hour, minute, day of month, month, day of week",
+            "minute, hour, month, day of month, day of week",
+            "second, minute, hour, day, month",
+            "minute, hour, day of month, month, day of week"
+          ],
+          "answer": 3,
+          "why": "A crontab line starts with minute and hour, then day of month, month and day of week, and then the command. There is no seconds field."
+        },
+        {
+          "q": "A script works when you run it by hand but fails from cron. What is the most likely reason?",
+          "options": [
+            "Cron can run only scripts that are owned by root",
+            "Cron cannot run bash scripts",
+            "Cron has a very small environment, so commands and files without full paths are not found",
+            "Cron runs every script twice"
+          ],
+          "answer": 2,
+          "why": "Cron does not load your login settings and has a short PATH and a different working folder. Use full paths and send the output to a log file so that you can see the errors."
+        }
+      ]
+    },
+    {
+      "id": "unix-18",
+      "level": "Advanced",
+      "title": "Robust scripts: strict mode, logging and debugging",
+      "intro": "A script that goes on after an error can delete the wrong files. Production scripts stop on errors, log what they do, clean up their temporary files and are easy to debug. These habits separate a beginner from a professional.",
+      "points": [
+        "By default bash goes on after an error, which can do damage: cd fails and the next rm runs in the wrong folder. set -e stops the script when a command fails. set -u makes an unset variable an error, which catches spelling mistakes. set -o pipefail makes a pipeline fail when any command in it fails, not only the last one. Together, at the top: set -euo pipefail.",
+        "With set -e, a command that you expect to fail must be handled: grep -q x file || true, or put it in an if. Commands tested by if, while, && and || do not stop the script. Give optional variables a default with ${VAR:-default} so that set -u does not stop on them.",
+        "Write small log and die functions. Send messages to standard error with >&2 so that they do not mix with the real output, add a time stamp with $(date +%H:%M:%S) or $(date '+%F %T'), and exit with a non-zero status on error so that cron, CI tools and other scripts can see the failure.",
+        "Debugging: bash -x script.sh prints every command with a + before it runs, with the variables already expanded. Inside a script, set -x turns this tracing on and set +x turns it off, so you can trace only the hard part. bash -n script.sh checks the syntax without running anything. The shellcheck tool finds common mistakes such as missing quotes.",
+        "mktemp makes a temporary file with a unique, safe name and prints the name: tmp=$(mktemp); mktemp -d makes a folder. Never use a fixed name such as /tmp/data.txt, because two runs would overwrite each other. Remove it with trap 'rm -f \"$tmp\"' EXIT, which runs when the script ends for any reason: success, error or Ctrl+C.",
+        "A here-document feeds several lines of text to a command: cat <<EOF, then the lines, then EOF alone on a line. Variables and $(commands) inside are expanded. Quote the word, as in <<'EOF', to keep the text exactly as written. <<-EOF lets you indent the lines with tabs. Here-documents are used for reports, config files and for sending SQL to a database client.",
+        "More good habits: check the arguments first and print a usage line, quote every variable, use [[ ]] for tests and $( ) for command substitution, keep limits and paths in variables at the top, test with harmless sample data, and make scripts safe to run twice (mkdir -p, rm -f)."
+      ],
+      "example": "#!/bin/bash\n# safe_sort.sh - strict mode, logging, trap cleanup, here-document\n# Run: ./safe_sort.sh names.txt     Debug: bash -x ./safe_sort.sh names.txt\nset -euo pipefail\n\nlog() { echo \"[$(date +%H:%M:%S)] $*\" >&2; }\ndie() { log \"ERROR: $*\"; exit 1; }\n\n[[ $# -eq 1 ]] || die \"Usage: $0 <file>\"\nsrc=$1\n[[ -r \"$src\" ]] || die \"Cannot read $src\"\n\ntmp=$(mktemp)\ntrap 'rm -f \"$tmp\"; log \"Temp file removed\"' EXIT\n\nlog \"Sorting $src\"\nsort -u \"$src\" > \"$tmp\"\nbefore=$(wc -l < \"$src\")\nafter=$(wc -l < \"$tmp\")\ncp \"$tmp\" \"$src.sorted\"\n\ncat <<EOF\nReport for $src\n  Lines before : $before\n  Lines after  : $after\n  Saved as     : $src.sorted\nEOF\nlog \"Finished OK\"\n\n$ ./safe_sort.sh names.txt\n[22:22:26] Sorting names.txt\nReport for names.txt\n  Lines before : 6\n  Lines after  : 4\n  Saved as     : names.txt.sorted\n[22:22:26] Finished OK\n[22:22:26] Temp file removed\n$ ./safe_sort.sh missing.txt\n[22:22:26] ERROR: Cannot read missing.txt\n$ echo $?\n1",
+      "practice": "Save the script as safe_sort.sh and run it on a file with repeated names. Run it on a missing file and check echo $?. Then run bash -x ./safe_sort.sh names.txt and read the trace. Last, remove the quotes and the checks one by one to see which mistakes set -u catches.",
+      "quiz": [
+        {
+          "q": "What does set -u do in a bash script?",
+          "options": [
+            "It makes the script stop with an error when it uses a variable that was never set",
+            "It makes all variable names upper case",
+            "It updates the script to the newest bash version",
+            "It runs the script as another user"
+          ],
+          "answer": 0,
+          "why": "-u (nounset) turns the use of an unset variable into an error. That catches spelling mistakes such as $fiel in place of $file before they do harm."
+        },
+        {
+          "q": "How do you see every command of deploy.sh, with its variables expanded, while it runs?",
+          "options": [
+            "bash -n deploy.sh",
+            "cat -v deploy.sh",
+            "bash -e deploy.sh",
+            "bash -x deploy.sh"
+          ],
+          "answer": 3,
+          "why": "-x turns on tracing: each command is printed with a + before it is run. -n only checks the syntax and runs nothing."
+        },
+        {
+          "q": "Why do scripts use tmp=$(mktemp) together with trap 'rm -f \"$tmp\"' EXIT ?",
+          "options": [
+            "To make the script run faster",
+            "To get a unique temporary file and to be sure it is removed when the script ends, even after an error",
+            "To keep the temporary file for ever as a backup",
+            "To hide the script from other users"
+          ],
+          "answer": 1,
+          "why": "mktemp gives a safe name that no other run uses, and the EXIT trap runs on every kind of exit, so no temporary files are left behind."
+        }
+      ]
+    },
+    {
+      "id": "unix-19",
+      "level": "Advanced",
+      "title": "Real-world scripts: disk alert, log analyser, health check",
+      "intro": "These are three jobs that every support and DevOps team automates: warn when a disk fills up, summarise a web access log, and check that services are running. One script shows all three; each part is also a favourite interview task.",
+      "points": [
+        "Disk alert: df -P prints one line per file system in a fixed format, so it is safe to read with awk (-x squashfs -x tmpfs skips pseudo file systems). awk skips the header with NR > 1, removes the % sign from field 5 and compares it with the limit given by -v. In real use, send the alert by mail or to a chat webhook with curl and run the script from cron every 10 minutes.",
+        "Log analyser: in a web access log the client IP is field 1 and the HTTP status is field 9. awk '{ print $1 }' access.log | sort | uniq -c | sort -rn | head -3 gives the top 3 IP addresses. This sort | uniq -c | sort -rn | head chain is the most asked one-liner in interviews and works for any \"top N\" question.",
+        "Error counts: awk '$9 >= 500 { n[$9]++ } END { for (s in n) print s, n[s] }' counts every server-error status. Simple counts need only grep: grep -c \"ERROR\" app.log. Errors per hour, for a log whose lines start with a time such as 10:02: grep ERROR app.log | cut -c1-2 | sort | uniq -c.",
+        "Service health check: pgrep -x nginx > /dev/null is true when a process with exactly that name is running. On systemd servers use systemctl is-active --quiet nginx. For a website, test the answer: code=$(curl -s -o /dev/null -w \"%{http_code}\" \"$url\") and alert when it is not 200. A check can also restart the service and write that to a log.",
+        "A monitoring script must say clearly what is wrong, and in real use it should exit with a non-zero status when a check fails, so that cron mail, Jenkins or a monitoring tool can react. Keep limits such as the 80 percent in variables at the top, so that others can change them without reading the code.",
+        "Tasks to practise for support and DevOps interviews: delete files older than N days (find -mtime +N -delete), find the 5 biggest files and folders (du -ah . | sort -rh | head -5), count the lines of every log file (wc -l *.log), rename many files in a for loop with mv, and check with ping whether each server in a list answers."
+      ],
+      "example": "#!/bin/bash\n# ops_check.sh - disk alert, log analyser and service health check\n# Run: ./ops_check.sh access.log\nset -uo pipefail\n\nlog=${1:?Usage: $0 access.log}\nlimit=80\n\necho \"== Disk usage above ${limit}% ==\"\ndf -P -x squashfs -x tmpfs | awk -v max=\"$limit\" '\n  NR > 1 { use = $5; sub(\"%\", \"\", use)\n           if (use + 0 > max) { print \"ALERT:\", $6, \"is\", $5, \"full\"; bad = 1 } }\n  END { if (!bad) print \"All file systems are fine\" }'\n\necho \"== Top 3 IP addresses ==\"\nawk '{ print $1 }' \"$log\" | sort | uniq -c | sort -rn | head -3\n\necho \"== Errors (status 500 and above) ==\"\nawk '$9 >= 500 { n[$9]++ } END { for (s in n) print s, n[s] }' \"$log\" | sort\n\necho \"== Service health ==\"\nfor svc in cron nginx; do\n  if pgrep -x \"$svc\" > /dev/null; then\n    echo \"$svc: running\"\n  else\n    echo \"$svc: DOWN\"\n  fi\ndone\n\n$ ./ops_check.sh access.log\n== Disk usage above 80% ==\nAll file systems are fine\n== Top 3 IP addresses ==\n      4 10.0.0.5\n      2 10.0.0.9\n      1 10.0.0.7\n== Errors (status 500 and above) ==\n500 2\n502 1\n== Service health ==\ncron: running\nnginx: DOWN",
+      "practice": "Create access.log with eight lines in the format shown (IP first, status code as field 9). Run the script. Change limit to 10 to see a disk alert. Then add a fourth part that prints the three most requested URLs, using field 7 and the same sort | uniq -c | sort -rn | head chain.",
+      "quiz": [
+        {
+          "q": "Which one-liner prints the 3 IP addresses with the most requests, when the IP is the first field of access.log?",
+          "options": [
+            "grep -c \"IP\" access.log | head -3",
+            "sort access.log | head -3 | cut -f1",
+            "awk '{ print $1 }' access.log | sort | uniq -c | sort -rn | head -3",
+            "uniq -c access.log | tail -3"
+          ],
+          "answer": 2,
+          "why": "awk takes the IP column, sort brings equal IPs together, uniq -c counts them, sort -rn puts the highest count first and head -3 keeps the top three."
+        },
+        {
+          "q": "Why does the script use df -P and not plain df -h to check the disk?",
+          "options": [
+            "-P gives a fixed format with one line per file system, which is safe for awk to read",
+            "-P shows only the partitions that are full",
+            "-P prints the sizes in percent only",
+            "Plain df needs root permission"
+          ],
+          "answer": 0,
+          "why": "-P is the POSIX output format: long device names are not wrapped onto a second line, so field 5 is always the use% and field 6 the mount point."
+        },
+        {
+          "q": "What does pgrep -x nginx > /dev/null tell a script?",
+          "options": [
+            "It prints the full nginx configuration",
+            "Its exit status is 0 when a process named exactly nginx is running, and non-zero when none is",
+            "It restarts nginx if it is down",
+            "It shows how much memory nginx uses"
+          ],
+          "answer": 1,
+          "why": "pgrep searches the running processes by name; -x asks for an exact name match. The output is thrown away and only the exit status is used in the if."
+        }
+      ]
+    },
+    {
+      "id": "unix-20",
+      "level": "Advanced",
+      "title": "Command cheat sheet and interview questions",
+      "intro": "This last lesson puts all the commands of the course on one page and collects the questions that interviewers ask freshers, testers and support engineers again and again. Use it for revision on the day before an interview.",
+      "points": [
+        "Hard link or soft link? A hard link is another name for the same inode, so the data stays when the original name is deleted; it cannot cross file systems. A soft link (ln -s) stores a path, can point to folders and to other file systems, and breaks when its target is removed.",
+        "Process words: a zombie is a process that has finished but whose parent has not yet read its exit status (shown as Z or <defunct> in ps); it uses almost no resources and goes away when the parent collects it or ends. An orphan is a running process whose parent has ended; it is adopted by init or systemd (PID 1). A daemon is a background service with no terminal, such as sshd or cron.",
+        "Quick answers: kill sends signal 15 (polite) and kill -9 cannot be caught. $? is the last exit status, $# the number of arguments, \"$@\" all arguments, $$ the PID of the shell, $! the PID of the last background job and $0 the script name. chmod 755 is rwxr-xr-x. umask 022 gives files 644 and folders 755.",
+        "One-liners on a file f: print line 5: sed -n '5p' f. Lines 5 to 10: sed -n '5,10p' f. Count the lines: wc -l < f. Count the empty lines: grep -c '^$' f. Delete the empty lines: sed '/^$/d' f. Last field of each line: awk '{ print $NF }' f. Sum of column 2: awk '{ s += $2 } END { print s }' f. Unique lines with counts: sort f | uniq -c | sort -rn. Replace in the file itself: sed -i 's/old/new/g' f.",
+        "One-liners on the system: the 5 biggest files and folders: du -ah . | sort -rh | head -5. Files changed in the last day: find . -type f -mtime -1. Top memory users: ps aux --sort=-%mem | head -5. Who uses port 8080: sudo ss -tulpn | grep :8080. Number of processes of a user: pgrep -u ravi | wc -l. Watch a log for errors: tail -f app.log | grep --line-buffered ERROR.",
+        "Differences that are often asked: > overwrites and >> appends. & runs in the background and && runs the next command only on success. ' ' keeps the text as it is and \" \" expands variables. grep finds lines, sed edits text and awk works on columns. find searches the disk live and locate uses an index. cron repeats and at runs once. su switches the user and sudo runs one command as root.",
+        "How to answer in an interview: say what the command does, name the option you would use and give one real example, such as \"I use tail -f with grep to watch the log while I run a test\". If you forget an option, say that you would check man or --help; working engineers do that every day. Practise every command of this course in a terminal, not only by reading."
+      ],
+      "example": "FILES    pwd cd ls -lah tree mkdir -p rmdir touch cp -r mv rm -r ln -s\nINFO     file stat basename dirname realpath which whereis type\nVIEW     cat tac nl less more head tail -f wc\nCOMPARE  diff cmp comm md5sum sha256sum\nFILTER   sort uniq -c cut paste join tr tee rev fold column split\nSEARCH   grep -i -v -n -c -r -o -E  find -name -type -size -mtime -exec  locate xargs\nEDIT     nano  vi: i Esc :wq :q! dd yy p u /word :%s/a/b/g\nTEXT     sed 's/a/b/g'  sed -n '5,10p'  awk -F, '{print $2}'\nPERMS    chmod 755  chmod u+x  chown user:group  chgrp umask\nUSERS    whoami id groups who w last passwd su sudo useradd usermod userdel\nPROCESS  ps aux  ps -ef  top htop pgrep pkill killall  kill -9 -HUP\nJOBS     cmd &  jobs bg fg nohup nice renice time watch sleep wait trap\nDISK     df -h  du -sh  free -h  lsblk mount umount\nSYSTEM   uname -a hostname uptime date cal lscpu dmesg history alias env export\nSERVICE  systemctl status|start|stop|enable  journalctl -u  service\nARCHIVE  tar -czf -xzf -tzf  gzip gunzip zcat zip unzip\nNETWORK  ping ip addr ifconfig ss netstat nslookup dig traceroute nc telnet\nREMOTE   ssh ssh-keygen scp rsync curl wget\nPACKAGE  apt install  dnf install  yum install\nSCHEDULE crontab -e -l  at 18:30  atq atrm\nHELP     man apropos --help echo printf clear\nREDIRECT > >> < 2> 2>&1 | /dev/null\nSCRIPT   $1 $# \"$@\" $? $$ $!  if [[ ]]  case  for while until  set -euo pipefail",
+      "practice": "Cover the right side of the cheat sheet and say one use for every command in a group. Then, without notes, write the one-liners for: lines 5 to 10 of a file, the number of empty lines, the 5 biggest folders, and the top 3 IP addresses in a log. Check each one in a terminal.",
+      "quiz": [
+        {
+          "q": "What is a zombie process?",
+          "options": [
+            "A process that uses 100 percent of the CPU",
+            "A process that was started with nohup",
+            "A running process whose parent has ended",
+            "A process that has finished, but whose parent has not yet collected its exit status"
+          ],
+          "answer": 3,
+          "why": "A zombie has ended and only its entry in the process table is left (state Z, <defunct>). A running process without its parent is an orphan, which PID 1 adopts."
+        },
+        {
+          "q": "Which command prints only lines 5 to 10 of data.txt?",
+          "options": [
+            "head -n 5 data.txt | tail -n 10",
+            "sed -n '5,10p' data.txt",
+            "grep -n '5,10' data.txt",
+            "cut -c5-10 data.txt"
+          ],
+          "answer": 1,
+          "why": "-n stops sed from printing every line and 5,10p prints only that range. head -n 10 data.txt | tail -n 6 also works; cut -c5-10 takes characters, not lines."
+        },
+        {
+          "q": "Which command shows the 5 biggest files and folders under the current folder?",
+          "options": [
+            "du -ah . | sort -rh | head -5",
+            "df -h . | head -5",
+            "ls -a | wc -l",
+            "find . -size 5 -delete"
+          ],
+          "answer": 0,
+          "why": "du -ah prints the size of every file and folder, sort -rh puts the largest human-readable sizes first and head -5 keeps five lines."
+        }
+      ]
+    }
+  ]
+}

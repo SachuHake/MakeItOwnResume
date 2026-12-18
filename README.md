@@ -23,6 +23,52 @@ Resume builder website + Android app.
   - **UPIGateway** (when the switch above is OFF and an API key is saved): the download unlocks automatically, no admin approval.
 - The admin can also give a 15-day pass by hand (e.g. cash) or end one, in the Users tab.
 
+## Education (courses inside the app)
+
+`#/learn` teaches inside the app: no outside website is needed.
+
+| Group | Courses |
+|---|---|
+| English course | Primary to Medium, Medium to Advanced, Primary to Advanced (grammar, speaking, communication skills, confidence and motivation) |
+| Software testing | ISTQB Foundation, Playwright with TypeScript, Postman and API testing |
+| Programming and IT | Java, Python, JavaScript, SQL, HTML, OOPs concepts, Unix and shell scripting |
+| Banking and finance | Banking domain: payments, LOS and LMS |
+| Electrical and electronics | PLC and HMI programming |
+| Mechanical engineering | CAD and engineering graphics, Mechanical engineering and mechanics, Mechatronics |
+
+- Each lesson has an explanation, an example (English lessons can be read aloud), a practice task and a 3-question quiz. All three right finishes the lesson; the answers are checked on the server.
+- A finished course gives a **certificate of completion** (PDF). It is this site's own certificate, not one from ISTQB, Oracle or another board, and the certificate says so.
+- The first 3 lessons of every course are free. The rest opens with credits (one price for all courses: Control panel > Career tools > "A full course in Education", default 5, 0 = free) or with a membership. One payment opens all three English courses.
+- With the AI writer on, every lesson has "Ask the tutor" (5 questions a day, 40 for members).
+- The lessons are plain JSON files in `server/courses/` (one per subject). To change or add lessons, edit the file and restart the server.
+
+## Career tools, credits and membership
+
+After login the customer's home is a career hub: a 7-step "job-search journey", follow-up reminders and the tools.
+
+| Tool | What it does | Default price |
+|---|---|---|
+| ATS score checker | Scores a resume out of 100 the way company software reads it, lists what to fix, and matches keywords of a pasted job description | Free |
+| Cover letter | A letter for a company and role, written from the resume; editable, copy, PDF | 2 credits |
+| LinkedIn profile | Headline options, About, experience and skills, ready to paste | 2 credits |
+| HR emails | 10 kinds: application, follow-up, thank-you, accept, negotiate, decline, resign, referral, later joining date, ask about openings | 1 credit |
+| Interview practice | Free question bank by job family with tips and saved answers; a personal pack of questions from the customer's own resume | Bank free, pack 2 credits |
+| Skill up | The customer writes what they want in their own words (or pastes a job advert). The app works out the job and the level, compares it with the resume and plans up to 6 skills, missing ones and advanced levels of existing ones: what to learn, a practice project, a resume line, an interview question and links to free lessons. Steps are ticked off and saved | 2 credits |
+| Job tracker | Board with 5 stages, follow-up dates and reminders, links to the tools for each job | Free |
+
+- **Credits:** a new account gets 10 free credits. A credit pack (50 credits, ₹49) adds more. Every change is in the customer's credit history.
+- **Membership** (₹149 for 30 days, ₹999 for 365 days): every tool unlimited, resume downloads with no daily limit, and premium templates.
+  It is a one-time UPI payment through the same payment flow as a resume; nothing renews or is charged automatically.
+- **Premium templates:** chosen by the super admin. Everyone can build and preview with them; only members can download them.
+- **Admins:** Control panel → **Career tools** shows usage per tool, members, money from credits and membership, and the latest activity.
+  A super admin changes every price and switch there. In **Users**, an admin can give or take credits and give or end a membership.
+- **AI writer (optional):** without a key the tools use the built-in writer in `server/career-write.js` (free, instant, nothing leaves the server).
+  Paste a Claude API key in Control panel → Career tools → *AI writer* (or set `ANTHROPIC_API_KEY`) and the letters, profiles, emails and
+  interview answers are written by Claude (`server/ai.js`); the built-in writer stays as the fallback. Only work history is sent to the AI:
+  never the phone number, email, address, date of birth or photo. Each AI use costs money on your Claude account.
+
+Code: `server/career.js` (routes, credits, membership), `server/career-write.js` (the engine), `public/career.js` and `public/career.css` (the screens).
+
 ## Run the website
 
 ```bash
