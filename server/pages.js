@@ -44,7 +44,7 @@ function home(st, site) {
     {
       '@context': 'https://schema.org', '@type': 'WebApplication', name: APP, alternateName: `${APP} – ${TAGLINE}`, url: site + '/',
       description: desc, applicationCategory: 'BusinessApplication', operatingSystem: 'Web, Android',
-      image: site + '/og-image.png', inLanguage: 'en-IN',
+      image: site + '/ownova-share.png', inLanguage: 'en-IN',
       offers: [
         ...(st.singleOn === false ? [] : [tiers(st)
           ? { '@type': 'AggregateOffer', name: 'One resume download', lowPrice: String(tiers(st)[0].price), highPrice: String(tiers(st)[tiers(st).length - 1].price), offerCount: String(tiers(st).length), priceCurrency: 'INR' }
@@ -53,7 +53,7 @@ function home(st, site) {
       ],
     },
     {
-      '@context': 'https://schema.org', '@type': 'Organization', name: st.bizName || APP, slogan: TAGLINE, url: site + '/', logo: site + '/icon-512.png',
+      '@context': 'https://schema.org', '@type': 'Organization', name: st.bizName || APP, slogan: TAGLINE, url: site + '/', logo: site + '/ownova-512.png',
       ...(st.supportEmail || st.supportPhone ? { contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', areaServed: 'IN',
         ...(st.supportEmail ? { email: st.supportEmail } : {}), ...(st.supportPhone ? { telephone: st.supportPhone } : {}) }] } : {}),
     },
@@ -68,13 +68,13 @@ function home(st, site) {
   <meta property="og:title" content="${APP} – ${TAGLINE}" />
   <meta property="og:description" content="${esc(desc)}" />
   <meta property="og:url" content="${esc(site)}/" />
-  <meta property="og:image" content="${esc(site)}/og-image.png" />
+  <meta property="og:image" content="${esc(site)}/ownova-share.png" />
   <meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
   <meta property="og:locale" content="en_IN" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${APP} – ${TAGLINE}" />
   <meta name="twitter:description" content="${esc(desc)}" />
-  <meta name="twitter:image" content="${esc(site)}/og-image.png" />
+  <meta name="twitter:image" content="${esc(site)}/ownova-share.png" />
   <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
   return indexHtml()
     .replace('<!--SEO-->', head)
@@ -92,8 +92,8 @@ function shell(title, body, st, { noindex = false, site = '', slug = '' } = {}) 
 <meta name="description" content="${esc(title)} of ${esc(st.bizName || APP)}, the online resume builder." />
 ${noindex ? '<meta name="robots" content="noindex" />' : `<link rel="canonical" href="${esc(site)}/${slug}" />`}
 <meta name="theme-color" content="#6d28d9" />
-<link rel="icon" href="/favicon.ico" sizes="48x48" /><link rel="icon" href="/icon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="icon" href="/ownova-favicon.ico" sizes="48x48" /><link rel="icon" href="/ownova-logo.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/ownova-apple-touch.png" />
 <style>
 :root{--ink:#1e1b4b;--muted:#5b5876;--line:#e7e5f4;--brand:#6d28d9;--bg:#faf9ff;--card:#fff}
 @media (prefers-color-scheme:dark){:root{--ink:#ecebff;--muted:#b3b0cc;--line:#2e2b48;--brand:#a78bfa;--bg:#110f1f;--card:#1a1730}}
@@ -111,7 +111,7 @@ footer{padding-top:22px;padding-bottom:30px;font-size:14px;color:var(--muted)}fo
 </style>
 </head>
 <body>
-<header><a href="/"><img src="/icon.svg" alt="${APP} logo" width="34" height="34" /> <span style="display:flex;flex-direction:column;line-height:1.1"><span style="letter-spacing:.06em">${APP}</span><small style="font-weight:600;color:var(--muted);font-size:11px;margin-top:3px">${TAGLINE}</small></span></a></header>
+<header><a href="/"><img src="/ownova-logo.svg" alt="${APP} logo" width="34" height="34" /> <span style="display:flex;flex-direction:column;line-height:1.1"><span style="letter-spacing:.06em">${APP}</span><small style="font-weight:600;color:var(--muted);font-size:11px;margin-top:3px">${TAGLINE}</small></span></a></header>
 <main>${body}</main>
 <footer><nav><a href="/">Home</a>${footerLinks()}</nav>© ${new Date().getFullYear()} ${esc(st.bizName || APP)}</footer>
 </body>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>OWNOVA</title>
+  <defs>
+    <linearGradient id="ov-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f46e5"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/>
+    </linearGradient>
+    <linearGradient id="ov-gold" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f59e0b"/><stop offset=".6" stop-color="#fcd34d"/><stop offset="1" stop-color="#fff7d6"/></linearGradient>
+    <clipPath id="ov-tile"><rect width="512" height="512" rx="116"/></clipPath>
+    <mask id="ov-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#fff"/><circle cx="346" cy="170" r="66" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#ov-bg)"/>
+  <circle cx="90" cy="84" r="160" fill="#fff" opacity=".09" clip-path="url(#ov-tile)"/>
+  <circle cx="246" cy="270" r="124" fill="none" stroke="#fff" stroke-width="58" mask="url(#ov-cut)"/>
+  <path d="M346 86Q356 160 430 170Q356 180 346 254Q336 180 262 170Q336 160 346 86Z" fill="url(#ov-gold)"/>
+</svg>

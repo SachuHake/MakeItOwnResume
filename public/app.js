@@ -320,7 +320,7 @@
       </section>
 
       <footer class="site-foot">
-        <div class="brand-foot"><img src="/icon.svg" alt="" width="36" height="36"><div><b>OWNOVA</b><span>Make Own Your Future..! Our Support..!!</span></div></div>
+        <div class="brand-foot"><img src="/ownova-logo.svg" alt="" width="36" height="36"><div><b>OWNOVA</b><span>Make Own Your Future..! Our Support..!!</span></div></div>
         <nav><a href="#/templates">Templates</a><a href="#/" data-pricing>Pricing</a>${me ? '<a href="#/dashboard">My resumes</a>' : ''}${appInfo.apk && !isNative() ? '<a href="/download/app" download>Android app</a>' : ''}</nav>
         <div class="copy">© ${new Date().getFullYear()} OWNOVA</div>
       </footer>`;
@@ -421,7 +421,7 @@
         <div class="auth-side">
           <div class="mesh"><i class="m1"></i><i class="m2"></i></div>
           <div class="auth-side-in">
-            <img src="/icon.svg" alt="" width="54" height="54">
+            <img src="/ownova-logo.svg" alt="" width="54" height="54">
             <h2>${login ? 'Welcome back!' : 'Your next job starts here.'}</h2>
             <p>${login ? 'Log in to continue editing your resumes.' : `Create a free account and build a resume with ${TEMPLATES.length} designer templates.`}</p>
             <ul class="ticks light"><li>${ui('check', 16)} Live preview while you type</li><li>${ui('check', 16)} Rename and add your own sections</li><li>${ui('check', 16)} Free to build &amp; preview</li></ul>
