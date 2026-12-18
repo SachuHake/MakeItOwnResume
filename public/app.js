@@ -136,7 +136,8 @@
     [/^#\/pay\/(\d+)$/, guard(viewPay)],
     [/^#\/pass$/, guard(() => viewPay(null))],
     [/^#\/payments$/, guard(viewPayments)],
-    [/^#\/admin$/, () => (!me ? viewAdminLogin() : !isAdmin(me) ? (location.hash = '#/dashboard') : viewAdmin())],
+    // /admin: the Control panel for admins; anyone else (logged out, or a customer account) gets the Admin login.
+    [/^#\/admin$/, () => (me && isAdmin(me) ? viewAdmin() : viewAdminLogin())],
   ];
   function guard(fn, admin) {
     return (...args) => {
@@ -384,6 +385,7 @@
         <div class="eyebrow">Control centre</div>
         <h1>Admin login</h1>
         <p class="muted small">For the website's administrators only.</p>
+        ${me && !isAdmin(me) ? `<div class="notice warn small" style="text-align:left;margin:-6px 0 16px">You are logged in as the customer <b>${esc(me.name)}</b> (${esc(me.email)}). Log in with an admin account below to open the Control panel.</div>` : ''}
         <form id="adminForm" novalidate>
           <div class="field"><label for="email">Email</label><div class="input-ico">${ui('mail', 17)}<input id="email" type="email" autocomplete="username" placeholder="admin@email.com" required></div></div>
           <div class="field"><div class="row" style="justify-content:space-between"><label for="password">Password</label><a class="small" href="#/forgot">Forgot password?</a></div>
