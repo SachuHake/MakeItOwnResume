@@ -1266,7 +1266,11 @@
     await loadMe();
     // Opening the site (or the app) with no page in the address starts on the Templates page.
     // The logo and "#/" links still open the home page.
-    if (!location.hash || location.hash === '#' || location.hash === '#/') history.replaceState(null, '', '#/templates');
+    // A logged-out visitor never starts on Log in / Sign up: a phone reopening a saved login link, or a
+    // saved members-only page (which would bounce to login), also starts on Templates.
+    // The Log in and Sign up buttons still work, since they change the page after this start-up.
+    const startsOnLogin = !me && /^#\/(login|register|dashboard|edit\/\d+|pay\/\d+|pass|payments|admin)$/.test(location.hash);
+    if (!location.hash || location.hash === '#' || location.hash === '#/' || startsOnLogin) history.replaceState(null, '', '#/templates');
     route();
   })();
 })();
