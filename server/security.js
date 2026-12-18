@@ -58,7 +58,7 @@ function cors(req, res, next) {
   const origin = req.get('Origin');
   const extra = String(process.env.CORS_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
   if (origin && (APP_ORIGINS.includes(origin) || extra.includes(origin))) {
-    res.set({ 'Access-Control-Allow-Origin': origin, Vary: 'Origin', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS' });
+    res.set({ 'Access-Control-Allow-Origin': origin, Vary: 'Origin', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Expose-Headers': 'X-Session-Token', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS' });
   }
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();

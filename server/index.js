@@ -3,7 +3,7 @@ const path = require('path');
 const express = require('express');
 const { db } = require('./db');
 const crypto = require('crypto');
-const { hashPassword, verifyPassword, signToken, readToken } = require('./auth');
+const { hashPassword, verifyPassword, signToken, readToken, SESSION_MINUTES } = require('./auth');
 const { sendMail, resetEmail, mailConfigured } = require('./mailer');
 const { resumePdf, templates } = require('./pdf');
 const upi = require('./upigateway');
@@ -157,6 +157,9 @@ function auth(req, res, next) {
   if (user.pw_changed_at && !(data.iat >= user.pw_changed_at)) return res.status(401).json({ error: 'Your password was changed. Please log in again.' });
   if (closedFor(user)) return siteClosed(res);
   touchActive(user);
+  // Sliding session: a token older than 30 seconds is renewed, so the login runs out only after
+  // SESSION_MINUTES without any activity. The page stores the new token from this header.
+  if (Date.now() - data.iat > 30 * 1000) res.set('X-Session-Token', signToken(user));
   req.user = user;
   next();
 }
@@ -172,7 +175,7 @@ const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s || '');
 // ---------- public config ----------
 app.get('/api/config', (req, res) => {
   const { siteOpen, closedMessage, ...st } = settings();
-  res.json({ appName: 'Make It Own Resume', ...st, maxResumes: MAX_RESUMES, ...(!siteOpen && { closed: true, closedMessage: closedMessage || CLOSED_DEFAULT }), upi: { enabled: house.cfg().on || !!upiKey(), ...(house.cfg().on && { house: true }), ...(upi.MOCK && { mock: true }) } });
+  res.json({ appName: 'Make It Own Resume', ...st, maxResumes: MAX_RESUMES, sessionMinutes: SESSION_MINUTES, ...(!siteOpen && { closed: true, closedMessage: closedMessage || CLOSED_DEFAULT }), upi: { enabled: house.cfg().on || !!upiKey(), ...(house.cfg().on && { house: true }), ...(upi.MOCK && { mock: true }) } });
 });
 
 // Unambiguous characters for codes people read out or type (no 0/O, 1/I/L).
@@ -654,7 +657,7 @@ app.get(['/', '/index.html'], (req, res) => {
 });
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(pages.robots(siteUrl(req))));
 app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(pages.sitemap(siteUrl(req))));
-for (const slug of pages.LEGAL) app.get('/' + slug, (req, res) => res.type('html').send(pages.legal(slug, settings(), siteUrl(req))));
+for (const slug of pages.LEGAL) app.get('/' + slug, (req, res) => res.type('html').send(pages.legal(slug, { ...settings(), inactiveDays: INACTIVE_DAYS }, siteUrl(req))));
 // Code and styles are re-checked on every load (ETag, so unchanged files aren't re-downloaded) so an update reaches
 // browsers at once; images and icons may be cached for an hour.
 app.use(express.static(path.join(__dirname, '..', 'public'), {

@@ -27,7 +27,10 @@ function loadSecret() {
   return fs.readFileSync(file, 'utf8').trim();
 }
 const SECRET = loadSecret();
-const TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+// A login lasts SESSION_MINUTES (default 5) after the user's last activity: every logged-in request
+// gets a renewed token (see auth() in index.js), so only an idle session runs out.
+const SESSION_MINUTES = Math.max(1, Number(process.env.SESSION_MINUTES ?? 5) || 5);
+const TTL_MS = SESSION_MINUTES * 60 * 1000;
 
 function b64url(buf) { return Buffer.from(buf).toString('base64url'); }
 
@@ -50,4 +53,4 @@ function readToken(token) {
   } catch { return null; }
 }
 
-module.exports = { hashPassword, verifyPassword, signToken, readToken };
+module.exports = { hashPassword, verifyPassword, signToken, readToken, SESSION_MINUTES };

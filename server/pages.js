@@ -143,7 +143,7 @@ function legal(slug, st, site) {
 <h2>Cookies and storage</h2>
 <p>We keep your login in your browser's local storage. We do not use advertising or tracking cookies. UPIGateway's payment page may set its own cookies needed to process a payment.</p>
 <h2>Keeping and deleting data</h2>
-<p>Your data is kept while your account exists. You can delete any resume at any time. To delete your whole account and data, ${reachUs(st)} from your registered email address and we will do it within 30 days. Payment records may be kept for as long as tax laws require.</p>
+<p>Your data is kept while your account exists.${st.inactiveDays ? ` A customer account that has not been used for <b>${esc(st.inactiveDays)} days</b> is deleted automatically, with its resumes and payment records (not while a pass is running or a payment is waiting for approval).` : ''} You can delete any resume at any time. To delete your whole account and data, ${reachUs(st)} from your registered email address and we will do it within 30 days. Payment records may be kept for as long as tax laws require.</p>
 <h2>Security</h2>
 <p>Passwords are hashed with scrypt, all traffic uses HTTPS, and only authorised admins can see payment records.</p>
 <h2>Children</h2><p>The service is meant for people aged 16 and over.</p>

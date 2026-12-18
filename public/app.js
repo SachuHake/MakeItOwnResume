@@ -28,12 +28,16 @@
   const fmtDate = (sqlUtc) => new Date(sqlUtc.replace(' ', 'T') + 'Z').toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
 
   // ---------- api ----------
+  // The server renews the login on every request (5-minute sliding session): keep the newest token.
+  function takeToken(res) { const t = res.headers.get('X-Session-Token'); if (t && store.token) { store.token = t; lastServer = Date.now(); } }
+  let lastServer = Date.now();
   async function api(path, opts = {}) {
     const res = await fetch(API + path, {
       method: opts.method || 'GET',
       headers: { 'Content-Type': 'application/json', ...(store.token ? { Authorization: 'Bearer ' + store.token } : {}) },
       body: opts.body ? JSON.stringify(opts.body) : undefined,
     });
+    takeToken(res);
     const data = await res.json().catch(() => ({}));
     if (res.status === 401 && store.token) { store.token = null; me = null; }
     // The super admin switched the website OFF while this page was open: show the closed screen.
@@ -50,7 +54,7 @@
 
   async function loadMe() {
     if (!store.token) { me = null; return null; }
-    try { const r = await api('/api/me'); me = r.user; } catch { me = null; }
+    try { const r = await api('/api/me'); me = r.user; markActive(); } catch { me = null; }
     return me;
   }
 
@@ -129,7 +133,15 @@
       return fn(...args);
     };
   }
+  // Prices and plans can be changed in the Control panel at any time, so every page change fetches the latest
+  // settings (a tab or the Android app may stay open for days). Skipped when fetched in the last few seconds.
+  let configAt = 0;
+  async function refreshConfig() {
+    if (Date.now() - configAt < 3000) return;
+    try { config = await api('/api/config'); configAt = Date.now(); } catch {}
+  }
   async function route() {
+    await refreshConfig();
     renderNav();
     window.scrollTo(0, 0);
     const h = location.hash || '#/';
@@ -815,6 +827,7 @@
   // The PDF is made on the server (real text, ATS-readable) and only for paid resumes.
   async function downloadPdf(id, state) {
     const res = await fetch(`${API}/api/resumes/${id}/pdf`, { headers: { Authorization: 'Bearer ' + store.token } });
+    takeToken(res);
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Could not create the PDF');
     const blob = await res.blob();
     const fileName = ((state.data.fullName || 'resume').trim().replace(/[^\w]+/g, '_') || 'resume') + '_Resume.pdf';
@@ -1263,9 +1276,38 @@
     await draw();
   }
 
+  // ---------- automatic logout after 5 minutes of no activity ----------
+  // Any click, tap, key, scroll or typing counts as activity (shared by all tabs through localStorage).
+  // While the person is active, the login is renewed about once a minute; after sessionMinutes (5) with
+  // no activity they are logged out and sent to Log in, which brings them back to the same page.
+  // A payment page is never interrupted: the customer may be in their UPI app.
+  const ACTIVE_KEY = 'mior_active';
+  const markActive = () => { try { localStorage.setItem(ACTIVE_KEY, String(Date.now())); } catch {} };
+  const lastActive = () => { try { return +localStorage.getItem(ACTIVE_KEY) || 0; } catch { return 0; } };
+  let markT = 0;
+  ['pointerdown', 'keydown', 'scroll', 'wheel', 'touchstart', 'input'].forEach((ev) =>
+    window.addEventListener(ev, () => { if (Date.now() - markT > 5000) { markT = Date.now(); markActive(); } }, { passive: true, capture: true }));
+  function idleCheck() {
+    if (!me || !store.token) return;
+    const limit = (config.sessionMinutes || 5) * 60 * 1000, idle = Date.now() - lastActive();
+    const paying = /^#\/(pay\/\d+|pass)$/.test(location.hash);
+    if (idle >= limit && !paying) {
+      store.token = null; me = null;
+      if (!/^#\/(login|register|forgot)/.test(location.hash)) sessionStorage.setItem('mior_next', location.hash);
+      location.hash = '#/login';
+      const m = config.sessionMinutes || 5;
+      setTimeout(() => toast(`You were logged out after ${m} minute${m === 1 ? '' : 's'} of no activity. Please log in again.`, true), 300);
+      return;
+    }
+    // Active (or paying) but nothing sent to the server for a minute: renew the login now.
+    if ((idle < 60 * 1000 || paying) && Date.now() - lastServer > 60 * 1000) api('/api/me').catch(() => {});
+  }
+  setInterval(idleCheck, 15 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) idleCheck(); });
+
   // ---------- boot ----------
   (async function boot() {
-    try { [config, appInfo] = await Promise.all([api('/api/config'), api('/api/app-info')]); } catch {}
+    try { [config, appInfo] = await Promise.all([api('/api/config'), api('/api/app-info')]); configAt = Date.now(); } catch {}
     await loadMe();
     // Opening the site (or the app) with no page in the address starts on the Templates page.
     // The logo and "#/" links still open the home page.
