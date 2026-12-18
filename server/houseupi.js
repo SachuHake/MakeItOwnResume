@@ -6,14 +6,22 @@
 //   3. The super admins get an email, and the order shows in the admin panel under "Approve payments".
 //   4. An admin checks the bank account for that UTR and amount, then accepts (the download unlocks at once) or rejects it.
 //
-// Turn on with HOUSE_UPI=1 plus HOUSE_UPI_VPA (a UPI ID like name@bank, or a UPI number) and HOUSE_UPI_NAME in .env. The UPI ID is never shown as text, only inside the QR.
+// Switched ON / OFF, and the UPI ID and payee name set, by the super admin in Admin > Settings. HOUSE_UPI=1, HOUSE_UPI_VPA
+// (a UPI ID like name@bank, or a UPI number) and HOUSE_UPI_NAME in .env are only the starting values. The UPI ID is never shown
+// to customers as text, only inside the QR.
 const QRCode = require('qrcode');
 const { sendMail } = require('./mailer');
 
-const VPA = (process.env.HOUSE_UPI_VPA || '').trim();
-const PAYEE = (process.env.HOUSE_UPI_NAME || 'Make It Own Resume').trim();
-const ON = process.env.HOUSE_UPI === '1' && !!VPA;
-if (process.env.HOUSE_UPI === '1' && !ON) console.error('[houseupi] HOUSE_UPI=1 is ignored: set HOUSE_UPI_VPA in .env.');
+// Starting values from .env; the live values come from Settings once index.js calls configure().
+const ENV = { vpa: (process.env.HOUSE_UPI_VPA || '').trim(), payee: (process.env.HOUSE_UPI_NAME || 'Make It Own Resume').trim() };
+ENV.on = process.env.HOUSE_UPI === '1' && !!ENV.vpa;
+if (process.env.HOUSE_UPI === '1' && !ENV.on) console.error('[houseupi] HOUSE_UPI=1 is ignored: set HOUSE_UPI_VPA in .env.');
+let getCfg = () => ENV;
+function configure(fn) { getCfg = fn; }
+// { on, vpa, payee }: ON only with a UPI ID.
+function cfg() { const c = getCfg(); return { on: !!(c.on && c.vpa), vpa: c.vpa || '', payee: c.payee || 'Make It Own Resume' }; }
+const isVpa = (v) => /^[A-Za-z0-9._-]{2,256}@[A-Za-z][A-Za-z0-9.-]{1,64}$/.test(v) || /^[6-9]\d{9}$/.test(v);
+const masked = (v) => (v.includes('@') ? v.replace(/^.*(?=.{2}@)/, '****') : '****' + v.slice(-2));
 
 const PAY_MINUTES = 30;        // the customer is asked to pay within this time
 const CLAIM_HOURS = 24;        // "I have paid" is accepted this long after the order was made
@@ -24,7 +32,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const rupees = (paise) => (paise % 100 ? (paise / 100).toFixed(2) : String(paise / 100));   // 5000 -> "50", 5050 -> "50.50"
 
 // The upi:// link every UPI app understands (NPCI deep-link format).
-function upiLink({ vpa = VPA, name = PAYEE, amountPaise, code, note }) {
+function upiLink({ vpa = cfg().vpa, name = cfg().payee, amountPaise, code, note }) {
   const q = new URLSearchParams({ pa: vpa, pn: name, am: (amountPaise / 100).toFixed(2), cu: 'INR', tr: code, tn: (note || code).slice(0, 50) });
   return 'upi://pay?' + q.toString().replace(/\+/g, '%20');
 }
@@ -100,7 +108,10 @@ function mount(app, d) {
   }
 
   // Create an order (same request and reply as the UPIGateway route, so the website needs no change).
-  app.post('/api/pay/upi', d.auth, (req, res) => {
+  // Switched OFF in Settings: next() hands the request to the UPIGateway route (which says payments are off if it has no key).
+  app.post('/api/pay/upi', d.auth, (req, res, next) => {
+    const c = cfg();
+    if (!c.on) return next();
     const plan = d.PLAN_IDS.includes(req.body.plan) ? req.body.plan : null;
     if (!plan) return res.status(400).json({ error: 'Choose a plan.' });
     if (!d.planOnSale(plan)) return res.status(400).json({ error: d.PLAN_OFF });
@@ -122,7 +133,8 @@ function mount(app, d) {
     const same = db.prepare(`SELECT o.code, h.link, h.claimed_at, h.rejected_at FROM payment_orders o JOIN house_upi_orders h ON h.code = o.code
       WHERE o.user_id = ? AND o.plan = ? AND o.resume_id IS ? AND o.amount_paise = ? AND o.paid_at IS NULL
         AND (o.expires_at > datetime('now') OR (h.claimed_at IS NOT NULL AND h.rejected_at IS NULL))
-      ORDER BY o.created_at DESC LIMIT 1`).get(req.user.id, plan, resumeId, amount);
+        AND (h.vpa = ? OR h.claimed_at IS NOT NULL)
+      ORDER BY o.created_at DESC LIMIT 1`).get(req.user.id, plan, resumeId, amount, c.vpa);
     if (same) {
       if (!same.claimed_at || same.rejected_at) db.prepare("UPDATE payment_orders SET expires_at = datetime('now', ?) WHERE code = ?").run(`+${PAY_MINUTES} minutes`, same.code);
       return reply(same.code, same.link);
@@ -130,10 +142,10 @@ function mount(app, d) {
     let code;
     do { code = 'MIOR-' + d.randCode(6); } while (db.prepare('SELECT 1 FROM payment_orders WHERE code = ?').get(code));
     const note = plan === 'single' ? `Resume ${code}` : `Pass ${code}`;
-    const link = upiLink({ amountPaise: amount, code, note });
+    const link = upiLink({ vpa: c.vpa, name: c.payee, amountPaise: amount, code, note });
     db.prepare(`INSERT INTO payment_orders (code, user_id, plan, resume_id, amount_paise, expires_at)
       VALUES (?, ?, ?, ?, ?, datetime('now', ?))`).run(code, req.user.id, plan, resumeId, amount, `+${PAY_MINUTES} minutes`);
-    db.prepare('INSERT INTO house_upi_orders (code, vpa, link) VALUES (?, ?, ?)').run(code, VPA, link);
+    db.prepare('INSERT INTO house_upi_orders (code, vpa, link) VALUES (?, ?, ?)').run(code, c.vpa, link);
     reply(code, link);
   });
 
@@ -145,7 +157,7 @@ function mount(app, d) {
     if (o.paid_at) return res.redirect(`/pay/done?client_txn_id=${o.code}`);
     const qr = await QRCode.toDataURL(o.link, { margin: 1, width: 260 });
     res.send(page(`Pay ₹${rupees(o.amount_paise)}`, `
-      <p class="muted">Order <b>${esc(o.code)}</b> · to <b>${esc(PAYEE)}</b></p>
+      <p class="muted">Order <b>${esc(o.code)}</b> · to <b>${esc(cfg().payee)}</b></p>
       <div class="amt">₹${rupees(o.amount_paise)}</div>
       <div id="payPart">
         <p class="step"><b>1.</b> Pay ₹${rupees(o.amount_paise)} with any UPI app.</p>
@@ -271,12 +283,13 @@ function mount(app, d) {
     res.json({ ok: true });
   });
 
-  console.log(`[houseupi] in-house UPI is ON: payments go to ${VPA.includes('@') ? VPA.replace(/^.*(?=.{2}@)/, '****') : '****' + VPA.slice(-2)}, approved by an admin.`);
+  const c = cfg();
+  console.log(c.on ? `[houseupi] in-house UPI is ON: payments go to ${masked(c.vpa)}, approved by an admin.` : '[houseupi] in-house UPI is OFF (switch it ON in Admin > Settings).');
 }
 
 function page(title, body) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} · ${esc(PAYEE)}</title><style>
+<title>${esc(title)} · ${esc(cfg().payee)}</title><style>
 body{font:16px system-ui,sans-serif;background:#f1f5f9;margin:0;padding:16px;color:#0f172a}
 .card{max-width:420px;margin:20px auto;background:#fff;border-radius:14px;padding:24px;box-shadow:0 10px 30px #0f172a1a}
 h2{margin:0 0 6px}.amt{font-size:36px;font-weight:700;margin:6px 0}.muted{color:#64748b}.center{text-align:center}
@@ -290,4 +303,4 @@ h2{margin:0 0 6px}.amt{font-size:36px;font-weight:700;margin:6px 0}.muted{color:
 .utr-row{display:flex;gap:8px}.utr-row input{flex:1;min-width:0;box-sizing:border-box;padding:9px;font-size:16px;border:1px solid #cbd5e1;border-radius:8px}.utr-row .btn{width:auto;margin:0;padding:9px 16px;white-space:nowrap}</style></head><body><div class="card"><h2>${esc(title)}</h2>${body}</div></body></html>`;
 }
 
-module.exports = { ON, VPA, PAYEE, mount, upiLink, rupees, esc, page };
+module.exports = { ENV, cfg, configure, isVpa, masked, mount, upiLink, rupees, esc, page };

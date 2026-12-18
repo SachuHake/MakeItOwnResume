@@ -1017,10 +1017,12 @@
 
   // ---------- admin ----------
   async function viewAdmin() {
-    const TABS = [['all', 'Payments'], ...(config.upi && config.upi.house ? [['approve', 'Approve payments']] : []), ['users', 'Users'], ...(isSuper(me) ? [['admins', 'Admins'], ['settings', 'Settings']] : [])];
+    // Worked out on every draw: switching UPI payments ON or OFF in Settings adds or removes "Approve payments".
+    const tabsNow = () => [['all', 'Payments'], ...(config.upi && config.upi.house ? [['approve', 'Approve payments']] : []), ['users', 'Users'], ...(isSuper(me) ? [['admins', 'Admins'], ['settings', 'Settings']] : [])];
     let tab = sessionStorage.getItem('mior_admintab') || 'all';
-    if (!TABS.some(([k]) => k === tab)) tab = 'all';
+    if (!tabsNow().some(([k]) => k === tab)) tab = 'all';
     async function draw() {
+      const TABS = tabsNow();
       const [stats, rows] = await Promise.all([
         api('/api/admin/stats'),
         tab === 'users' ? api('/api/admin/users?q=' + encodeURIComponent(sessionStorage.getItem('mior_q') || ''))
@@ -1120,11 +1122,16 @@
     }
 
     // ---- super admin: prices, UPIGateway, business details ----
-    // In-house UPI: set in .env, so Settings only shows it.
+    // In-house UPI: ON / OFF switch, UPI ID and payee name (super admin). The QR code customers scan pays this UPI ID.
     function houseUpiSettings(st) {
-      return `<h3 class="tbl-title" style="margin-top:10px">${ui('lock', 18)} UPI payments (in-house) <span class="badge ok">on</span></h3>
-        <p class="small muted" style="margin:0 0 8px">Customers scan a QR code and pay straight to your UPI ID (shown to them as <b>${esc(st.housePayee)}</b>), with no payment gateway. The UPI ID is set in <code>.env</code> and is never shown on the site, only inside the QR code. After paying, the customer enters the UTR and presses "I have paid"; you get an email and accept it in <b>Approve payments</b>.</p>
-        ${st.mailReady ? '' : '<p class="small" style="margin:-4px 0 8px;color:#b45309">Email is not set up (no SMTP settings in .env), so the "payment to approve" emails are not being sent. Payments still appear in <b>Approve payments</b>.</p>'}`;
+      return `<h3 class="tbl-title" style="margin-top:10px">${ui('lock', 18)} UPI payments (QR to your UPI ID) <span class="badge ${st.houseUpi ? 'ok' : 'bad'}">${st.houseUpi ? 'ON' : 'OFF'}</span></h3>
+        <label class="row" style="gap:10px;align-items:center;cursor:pointer;margin-bottom:6px"><input type="checkbox" class="tgl" role="switch" id="stHouseOn" ${st.houseUpi ? 'checked' : ''}> <b id="stHouseLbl">${st.houseUpi ? 'ON: customers pay by scanning a UPI QR code' : 'OFF: customers cannot pay by UPI QR'}</b></label>
+        <div class="grid2">
+          <div class="field"><label>Your UPI ID</label><input id="stHouseVpa" maxlength="320" autocomplete="off" spellcheck="false" placeholder="yourname@oksbi" value="${esc(st.houseVpa || '')}"></div>
+          <div class="field"><label>Name customers see</label><input id="stHousePayee" maxlength="50" placeholder="Make It Own Resume" value="${esc(st.housePayee || '')}"></div>
+        </div>
+        <p class="small muted" style="margin:-4px 0 8px">Customers scan a QR code and pay the plan price straight to this UPI ID, with no payment gateway. The UPI ID is never shown to them as text, only inside the QR. After paying, the customer enters the UTR and presses "I have paid"; you check your bank account and accept it in <b>Approve payments</b>.</p>
+        ${st.mailReady ? '' : '<p class="small" style="margin:-4px 0 8px;color:#b45309">Email is not set up (no SMTP settings), so the "payment to approve" emails are not being sent. Payments still appear in <b>Approve payments</b>.</p>'}`;
     }
 
     // In-house UPI: customers who pressed "I have paid", waiting for an admin to check the bank account and say yes or no.
@@ -1185,7 +1192,8 @@
             <div class="field"><label>Pass downloads per day <span class="muted">(0 = no limit)</span></label><input id="stDaily" type="number" min="0" max="100" step="1" value="${st.passDailyLimit}" required></div>
           </div>
 
-          ${st.houseUpi ? houseUpiSettings(st) : `<h3 class="tbl-title" style="margin-top:10px">${ui('lock', 18)} UPI payments (UPIGateway) ${st.upiMock ? '<span class="badge warn">mock mode</span>' : st.upiKeySet ? '<span class="badge ok">on</span>' : '<span class="badge warn">off</span>'}</h3>
+          ${houseUpiSettings(st)}
+          ${st.houseUpi ? '' : `<h3 class="tbl-title" style="margin-top:10px">${ui('lock', 18)} UPI payments (UPIGateway) ${st.upiMock ? '<span class="badge warn">mock mode</span>' : st.upiKeySet ? '<span class="badge ok">on</span>' : '<span class="badge warn">off</span>'}</h3>
           <p class="small muted" style="margin:0 0 8px">Customers pay with any UPI app and the money goes straight to the UPI / bank account linked in your <a href="https://portal.ekqr.in" target="_blank" rel="noopener">UPIGateway portal</a>. Downloads unlock automatically. Without a key, customers can't pay.</p>
           <div class="field"><label>UPIGateway API key</label><input id="stUpiKey" type="password" autocomplete="new-password" placeholder="${st.upiKeySet ? 'Saved. Type to replace' : 'Paste the API key from the UPIGateway portal'}"></div>
           <p class="small muted" style="margin:-4px 0 8px">In the UPIGateway portal, set the <b>Webhook URL</b> to <code class="wrap-any">${esc(st.webhookUrl)}</code> (recommended; payments also confirm without it). ${st.upiKeySet ? '<label class="small" style="display:inline-flex;gap:6px;align-items:center;margin-left:4px"><input type="checkbox" id="stUpiClear" style="width:auto"> Turn UPI payments off (remove key)</label>' : ''}</p>
@@ -1218,15 +1226,19 @@
       ['stSingle', 'stPass', 'stDays', 'stDaily'].forEach((id) => document.getElementById(id).addEventListener('input', prev));
       prev();
       const stOpen = document.getElementById('stOpen');
+      const stHouseOn = document.getElementById('stHouseOn');
+      stHouseOn.onchange = () => { document.getElementById('stHouseLbl').textContent = stHouseOn.checked ? 'ON: customers pay by scanning a UPI QR code (press Save)' : 'OFF: customers cannot pay by UPI QR (press Save)'; };
       stOpen.onchange = () => { document.getElementById('stOpenLbl').textContent = stOpen.checked ? 'ON: customers can use the website' : 'OFF: only admins can use the website (press Save)'; };
       document.getElementById('settingsForm').onsubmit = async (e) => {
         e.preventDefault();
         try {
           if (!stOpen.checked && !config.closed && !confirm('Switch the website OFF?\n\nCustomers will not be able to log in, sign up, pay or download until you switch it ON again.')) return;
+          if (!stHouseOn.checked && config.upi && config.upi.house && !confirm('Switch UPI payments OFF?\n\nCustomers will not be able to pay by UPI QR until you switch it ON again.')) return;
           const clear = document.getElementById('stUpiClear')?.checked;
           if (clear && !confirm('Turn off UPI payments? Customers will not be able to pay until a new key is added.')) return;
           const st = await api('/api/admin/settings', { method: 'PUT', body: { priceSingle: +stSingle.value, pricePass: +stPass.value, passDays: +stDays.value, passDailyLimit: +stDaily.value,
             upiKey: document.getElementById('stUpiKey')?.value || '', upiClear: !!clear,
+            houseUpiOn: stHouseOn.checked, houseVpa: document.getElementById('stHouseVpa').value.trim(), housePayee: document.getElementById('stHousePayee').value.trim(),
             siteOpen: stOpen.checked, closedMessage: document.getElementById('stClosedMsg').value,
             singleOn: document.getElementById('stSingleOn').checked, passOn: document.getElementById('stPassOn').checked,
             bizName: stBiz.value, supportEmail: stMail.value, supportPhone: stPhone.value, bizAddress: stAddr.value } });

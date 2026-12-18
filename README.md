@@ -18,7 +18,9 @@ Resume builder website + Android app.
 - **Payment happens on the Download button:**
   - **₹50**: unlocks one version of that resume. Edits are free until the first download; that version can be downloaded again for free, but changes after the download need a new payment
   - **₹199**: pass (length set in Settings): unlimited edits, **2 downloads per day** (Settings → *Pass downloads per day*; 0 = no limit). Re-downloading the same version on the same day doesn't count; the count resets at midnight India time. Admins are not limited, and a resume bought separately for ₹50 doesn't use up the pass
-- **Every payment is a UPI payment through UPIGateway** (Google Pay, PhonePe, Paytm, BHIM or any UPI app). The money goes straight to your own UPI / bank account, and the download unlocks automatically within seconds; no admin approval is needed.
+- **Every payment is a UPI payment** (Google Pay, PhonePe, Paytm, BHIM or any UPI app), in one of two ways:
+  - **QR to your own UPI ID** (Admin → Settings → *UPI payments*: ON/OFF switch, UPI ID, name customers see). The customer scans the QR, pays, enters the UTR, and an admin accepts it in *Approve payments*. `HOUSE_UPI=1`, `HOUSE_UPI_VPA`, `HOUSE_UPI_NAME` in `.env` are only the starting values.
+  - **UPIGateway** (when the switch above is OFF and an API key is saved): the download unlocks automatically, no admin approval.
 - The admin can also give a 15-day pass by hand (e.g. cash) or end one, in the Users tab.
 
 ## Run the website

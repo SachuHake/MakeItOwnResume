@@ -31,6 +31,10 @@ const SETTING_DEFAULTS = {
   plan_pass_on: '1',
   site_open: '1',
   closed_message: '',
+  // In-house UPI (server/houseupi.js): ON / OFF, UPI ID and payee name (super admin, Admin > Settings). .env gives the starting values.
+  house_upi_on: process.env.HOUSE_UPI === '1' && (process.env.HOUSE_UPI_VPA || '').trim() ? '1' : '0',
+  house_upi_vpa: (process.env.HOUSE_UPI_VPA || '').trim(),
+  house_upi_name: (process.env.HOUSE_UPI_NAME || '').trim() || 'Make It Own Resume',
 };
 const CLOSED_DEFAULT = 'The website is closed right now. Please come back later.';
 function settings() {
@@ -46,6 +50,11 @@ function upiKey() {
   const row = db.prepare("SELECT value FROM settings WHERE key = 'upigateway_key'").get();
   const key = row ? row.value : SETTING_DEFAULTS.upigateway_key;
   return key || (upi.MOCK ? 'mock-key' : null);
+}
+// In-house UPI settings. Kept out of settings(), which goes to every visitor: the UPI ID is never sent to customers.
+function houseCfg() {
+  const v = (k) => { const r = db.prepare('SELECT value FROM settings WHERE key = ?').get(k); return r ? r.value : SETTING_DEFAULTS[k]; };
+  return { on: v('house_upi_on') === '1', vpa: v('house_upi_vpa'), payee: v('house_upi_name') };
 }
 // The public address of the site (for payment return links, canonical URLs and the sitemap).
 const siteUrl = (req) => (process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
@@ -163,7 +172,7 @@ const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s || '');
 // ---------- public config ----------
 app.get('/api/config', (req, res) => {
   const { siteOpen, closedMessage, ...st } = settings();
-  res.json({ appName: 'Make It Own Resume', ...st, maxResumes: MAX_RESUMES, ...(!siteOpen && { closed: true, closedMessage: closedMessage || CLOSED_DEFAULT }), upi: { enabled: house.ON || !!upiKey(), ...(house.ON && { house: true }), ...(upi.MOCK && { mock: true }) } });
+  res.json({ appName: 'Make It Own Resume', ...st, maxResumes: MAX_RESUMES, ...(!siteOpen && { closed: true, closedMessage: closedMessage || CLOSED_DEFAULT }), upi: { enabled: house.cfg().on || !!upiKey(), ...(house.cfg().on && { house: true }), ...(upi.MOCK && { mock: true }) } });
 });
 
 // Unambiguous characters for codes people read out or type (no 0/O, 1/I/L).
@@ -175,7 +184,8 @@ const house = require('./houseupi');
 // A plan the super admin switched OFF in Settings cannot be bought.
 const PLAN_OFF = 'This plan is not available right now. Please choose the other one.';
 function planOnSale(plan) { const st = settings(); return plan === 'single' ? st.singleOn : st.passOn; }
-if (house.ON) house.mount(app, { db, auth, adminOnly, settings, siteUrl, planAmount, PLAN_IDS, resumeAccess, randCode, confirmOrder, planOnSale, PLAN_OFF });
+house.configure(houseCfg);
+house.mount(app, { db, auth, adminOnly, settings, siteUrl, planAmount, PLAN_IDS, resumeAccess, randCode, confirmOrder, planOnSale, PLAN_OFF });
 
 // ---------- UPIGateway ----------
 // Creates an order on UPIGateway and returns its payment page (QR code on a computer, UPI app buttons on a phone).
@@ -525,8 +535,8 @@ function adminSettings(req) {
   const row = db.prepare("SELECT value FROM settings WHERE key = 'upigateway_key'").get();
   return { ...settings(), upiKeySet: !!(row ? row.value : SETTING_DEFAULTS.upigateway_key), upiMock: upi.MOCK,
     webhookUrl: `${siteUrl(req)}/api/upigateway/webhook`, redirectUrl: `${siteUrl(req)}/pay/done`, siteUrl: siteUrl(req),
-    // In-house UPI (server/houseupi.js): set in .env, shown read-only in Settings. The UPI ID itself is never sent.
-    houseUpi: house.ON, housePayee: house.PAYEE, mailReady: mailConfigured };
+    // In-house UPI (server/houseupi.js): ON / OFF and payee for every admin; the UPI ID itself only for super admins.
+    houseUpi: house.cfg().on, housePayee: house.cfg().payee, ...(req.user.role === 'superadmin' && { houseVpa: house.cfg().vpa }), mailReady: mailConfigured };
 }
 app.get('/api/admin/settings', auth, adminOnly, (req, res) => res.json(adminSettings(req)));
 app.put('/api/admin/settings', auth, superOnly, (req, res) => {
@@ -555,6 +565,16 @@ app.put('/api/admin/settings', auth, superOnly, (req, res) => {
   if (b.siteOpen !== undefined) pairs.push(['site_open', b.siteOpen ? '1' : '0']);
   if (b.closedMessage !== undefined) pairs.push(['closed_message', String(b.closedMessage || '').trim().slice(0, 200)]);
   if (b.upiClear) pairs.push(['upigateway_key', '']);
+  // In-house UPI: the QR pays this UPI ID. Turning it ON needs a valid UPI ID.
+  if (b.houseUpiOn !== undefined || b.houseVpa !== undefined || b.housePayee !== undefined) {
+    const cur = houseCfg();
+    const vpa = b.houseVpa === undefined ? cur.vpa : String(b.houseVpa || '').trim();
+    const payee = b.housePayee === undefined ? cur.payee : String(b.housePayee || '').trim().replace(/[^\p{L}\p{N} .&'-]/gu, '').slice(0, 50);
+    const on = b.houseUpiOn === undefined ? cur.on : !!b.houseUpiOn;
+    if (vpa && !house.isVpa(vpa)) return res.status(400).json({ error: 'The UPI ID looks wrong. It is like name@okhdfcbank (or a 10-digit UPI number).' });
+    if (on && !vpa) return res.status(400).json({ error: 'Enter your UPI ID to switch UPI payments ON.' });
+    pairs.push(['house_upi_on', on ? '1' : '0'], ['house_upi_vpa', vpa], ['house_upi_name', payee || 'Make It Own Resume']);
+  }
   for (const [k, v] of pairs) put.run(k, String(v));
   res.json(adminSettings(req));
 });
