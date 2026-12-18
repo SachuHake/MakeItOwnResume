@@ -19,6 +19,10 @@
   };
   let me = null;          // current user
   let config = { priceSingle: 50, pricePass: 199, passDays: 15 };
+  // Plans on sale (the super admin can switch each one ON or OFF in Settings).
+  const singleOn = () => config.singleOn !== false, passOn = () => config.passOn !== false;
+  // "₹50 for that resume or ₹199 for a 15-day pass", with only the plans that are on sale.
+  const planPrices = (what = 'that resume') => [singleOn() && `₹${config.priceSingle} for ${what}`, passOn() && `₹${config.pricePass} for a ${config.passDays}-day pass`].filter(Boolean).join(' or ');
   // "2 downloads a day" / "unlimited downloads" for the pass, from Settings.
   const passDl = () => (config.passDailyLimit ? `${config.passDailyLimit} download${config.passDailyLimit === 1 ? '' : 's'} a day` : 'unlimited downloads');
   const fmtDate = (sqlUtc) => new Date(sqlUtc.replace(' ', 'T') + 'Z').toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
@@ -32,6 +36,8 @@
     });
     const data = await res.json().catch(() => ({}));
     if (res.status === 401 && store.token) { store.token = null; me = null; }
+    // The super admin switched the website OFF while this page was open: show the closed screen.
+    if (res.status === 503 && data.closed && !config.closed) { config.closed = true; config.closedMessage = data.error; setTimeout(route); }
     if (!res.ok) throw new Error(data.error || 'Request failed');
     return data;
   }
@@ -87,9 +93,9 @@
   function renderNav() {
     const h = location.hash || '#/';
     const link = (href, label, icon) => `<a href="${href}" title="${label}" aria-label="${label}" class="${h.startsWith(href) && href !== '#/' ? 'active' : ''}">${icon ? ui(icon, 16) : ''}<span>${label}</span></a>`;
-    const chip = () => `<span class="user-chip" title="${esc(me.email)}"><span class="av">${esc((me.name || '?').trim()[0] || '?').toUpperCase()}</span><span class="nm">${esc((me.name || '').split(' ')[0])}</span>${isAdmin(me) ? `<span class="role-tag ${me.role}">${ROLE_LABEL[me.role]}</span>` : ''}</span>`;
+    const chip = () => `<span class="user-chip" title="${esc(me.email)}"><span class="av">${esc((me.name || '?').trim()[0] || '?').toUpperCase()}</span><span class="nm">${esc((me.name || '').trim())}</span>${isAdmin(me) ? `<span class="role-tag ${me.role}">${ROLE_LABEL[me.role]}</span>` : ''}</span>`;
     if (!me) {
-      $nav.innerHTML = `${link('#/templates', 'Templates', 'grid')}<a href="#/login">Log in</a><a class="pill" href="#/register">Sign up free</a>`;
+      $nav.innerHTML = `${link('#/templates', 'Templates', 'grid')}<a class="pill" href="#/login">Log in</a><a class="pill" href="#/register">Sign up free</a>`;
     } else if (isAdmin(me)) {
       $nav.innerHTML = `${link('#/admin', 'Admin panel', 'shield')}${link('#/dashboard', 'My resumes', 'file')}${chip()}<button id="logout" title="Log out">${ui('logout', 16)}</button>`;
     } else {
@@ -107,6 +113,7 @@
     [/^#\/register$/, () => viewAuth('register')],
     [/^#\/forgot$/, viewForgot],
     [/^#\/dashboard$/, guard(viewDashboard)],
+    [/^#\/edit\/new$/, () => viewEditor('new')],     // guest draft: build first, sign up only when downloading
     [/^#\/edit\/(\d+)$/, guard(viewEditor)],
     [/^#\/pay\/(\d+)$/, guard(viewPay)],
     [/^#\/pass$/, guard(() => viewPay(null))],
@@ -124,9 +131,19 @@
     renderNav();
     window.scrollTo(0, 0);
     const h = location.hash || '#/';
+    // Website switched OFF by the super admin: only admins get in. The login page stays, so an admin can log in.
+    if (config.closed && !isAdmin(me) && !/^#\/(login|forgot|reset)/.test(h)) {
+      $app.innerHTML = `<div class="card" style="max-width:520px;margin:60px auto;text-align:center;padding:36px 24px">
+        <div style="font-size:44px;line-height:1">🔒</div>
+        <h1 style="margin:14px 0 8px;font-size:24px">We are closed right now</h1>
+        <p class="muted" id="closedMsg" style="margin:0 0 22px"></p>
+        <a class="small muted" href="#/login">Admin login</a></div>`;
+      document.getElementById('closedMsg').textContent = config.closedMessage || 'The website is closed right now. Please come back later.';
+      return;
+    }
     for (const [re, fn] of routes) {
       const m = h.match(re);
-      if (m) { try { await fn(...m.slice(1)); } catch (e) { $app.innerHTML = `<div class="card">${esc(e.message)}</div>`; } return; }
+      if (m) { try { await fn(...m.slice(1)); } catch (e) { if (config.closed && !isAdmin(me)) return route(); $app.innerHTML = `<div class="card">${esc(e.message)}</div>`; } return; }
     }
     location.hash = '#/';
   }
@@ -192,9 +209,9 @@
     ];
     const faqs = [
       ['Is it free?', `Building, editing and previewing are completely free, with all ${TEMPLATES.length} templates. You pay only when you download a clean PDF.`],
-      ['How do I pay?', `Press Download, choose ₹${config.priceSingle} for that resume or ₹${config.pricePass} for a ${config.passDays}-day pass, pay with any UPI app (Google Pay, PhonePe, Paytm, BHIM…), and the PDF downloads straight away.`],
+      ['How do I pay?', `Press Download, ${singleOn() && passOn() ? 'choose' : 'pay'} ${planPrices()}, pay with any UPI app (Google Pay, PhonePe, Paytm, BHIM…), and the PDF downloads straight away.`],
       ['When does my download unlock?', 'Within seconds of a successful payment. The payment page shows "Payment received" and a Download PDF now button.'],
-      ['Can I edit after paying?', `Yes, until you download. ₹${config.priceSingle} covers one version: make your changes, download, and download that same version again whenever you like. Changing it after downloading needs a new payment. Want to keep editing? The ${config.passDays}-day pass allows unlimited changes with ${passDl()}.`],
+      ['Can I edit after paying?', `Yes, until you download. ₹${config.priceSingle} covers one version: make your changes, download, and download that same version again whenever you like. Changing it after downloading needs a new payment.${passOn() ? ` Want to keep editing? The ${config.passDays}-day pass allows unlimited changes with ${passDl()}.` : ''}`],
       ['Will my resume pass ATS filters?', `Pick any template marked “ATS ✓” (${TEMPLATES.filter((t) => t.ats).length} of them, see the ATS-friendly filter). Every PDF is made with real, selectable text, so applicant tracking systems can read it.`],
     ];
     $app.innerHTML = `
@@ -206,7 +223,7 @@
             <h1>Make your <span class="grad-text">own resume</span> that gets noticed.</h1>
             <p class="lead">Pick a stunning template, fill in your details and watch your resume come alive. Download a polished PDF in one click.</p>
             <div class="cta-row">
-              <a class="btn btn-primary btn-lg" href="${me ? '#/dashboard' : '#/register'}">${ui('zap', 18)} ${me ? 'Go to my resumes' : 'Create my resume free'}</a>
+              <a class="btn btn-primary btn-lg" href="${me ? '#/dashboard' : '#/templates'}">${ui('zap', 18)} ${me ? 'Go to my resumes' : 'Create my resume free'}</a>
               <a class="btn btn-ghost btn-lg" href="#/templates">${ui('layers', 18)} Browse templates</a>
             </div>
             <ul class="ticks"><li>${ui('check', 16)} Free to build &amp; preview</li><li>${ui('check', 16)} ATS-friendly options</li><li>${ui('check', 16)} Works on Android</li></ul>
@@ -251,13 +268,13 @@
         <div class="price-grid">
           <div class="price-card"><div class="p-ico">${ui('edit', 20)}</div><h3>Free</h3><div class="amt">₹0</div><p class="muted small">To build and preview</p>
             <ul><li>${ui('check', 15)} All ${TEMPLATES.length} templates</li><li>${ui('check', 15)} Unlimited edits</li><li>${ui('check', 15)} Live preview &amp; auto-save</li></ul>
-            <a class="btn btn-ghost" href="${me ? '#/dashboard' : '#/register'}">Start free</a></div>
-          <div class="price-card"><div class="p-ico">${ui('file', 20)}</div><h3>Single resume</h3><div class="amt">₹${config.priceSingle}<small> / resume</small></div><p class="muted small">One-time, for one resume</p>
+            <a class="btn btn-ghost" href="${me ? '#/dashboard' : '#/templates'}">Start free</a></div>
+          ${!singleOn() ? '' : `<div class="price-card"><div class="p-ico">${ui('file', 20)}</div><h3>Single resume</h3><div class="amt">₹${config.priceSingle}<small> / resume</small></div><p class="muted small">One-time, for one resume</p>
             <ul><li>${ui('check', 15)} Clean PDF, no watermark</li><li>${ui('check', 15)} Re-download the same version free</li><li>${ui('check', 15)} UPI, card or net banking</li></ul>
-            <a class="btn btn-ghost" href="${me ? '#/dashboard' : '#/register'}">Get started</a></div>
-          <div class="price-card featured"><span class="ribbon">Best value</span><div class="p-ico">${ui('ticket', 20)}</div><h3>${config.passDays}-day pass</h3><div class="amt">₹${config.pricePass}</div><p class="small">Perfect while job hunting</p>
+            <a class="btn btn-ghost" href="${me ? '#/dashboard' : '#/templates'}">Get started</a></div>`}
+          ${!passOn() ? '' : `<div class="price-card featured"><span class="ribbon">Best value</span><div class="p-ico">${ui('ticket', 20)}</div><h3>${config.passDays}-day pass</h3><div class="amt">₹${config.pricePass}</div><p class="small">Perfect while job hunting</p>
             <ul><li>${ui('check', 15)} Unlimited edits, ${passDl()}</li><li>${ui('check', 15)} All your resumes</li><li>${ui('check', 15)} Every template &amp; colour</li></ul>
-            <a class="btn btn-white" href="${me ? '#/dashboard' : '#/register'}">Get the pass</a></div>
+            <a class="btn btn-white" href="${me ? '#/dashboard' : '#/templates'}">Get the pass</a></div>`}
         </div>
       </section>
 
@@ -268,7 +285,7 @@
 
       <section class="cta-band">
         <div><h2>Ready to build your resume?</h2><p>Start now. It's free to build and preview.</p></div>
-        <div class="cta-row"><a class="btn btn-white btn-lg" href="${me ? '#/dashboard' : '#/register'}">${ui('zap', 18)} ${me ? 'Open my resumes' : 'Create my resume'}</a>${appButton()}</div>
+        <div class="cta-row"><a class="btn btn-white btn-lg" href="${me ? '#/dashboard' : '#/templates'}">${ui('zap', 18)} ${me ? 'Open my resumes' : 'Create my resume'}</a>${appButton()}</div>
       </section>
 
       <footer class="site-foot">
@@ -299,9 +316,36 @@
     }));
   }
 
+  // A guest's resume lives on this device until they sign up (asked only when they press Download).
+  const draft = {
+    get() { try { const d = JSON.parse(localStorage.getItem('mior_draft') || 'null'); return d && d.template && d.data ? d : null; } catch { return null; } },
+    set(d) { try { localStorage.setItem('mior_draft', JSON.stringify(d)); return true; } catch { return false; } },
+    clear() { localStorage.removeItem('mior_draft'); sessionStorage.removeItem('mior_draft_pay'); },
+  };
+  // After log in / sign up: put the guest's draft into their account. Returns the new resume, or null when there is none.
+  async function claimDraft() {
+    const d = draft.get();
+    if (!d) return null;
+    const data = { ...d.data };
+    if (!data.fullName) data.fullName = me.name;
+    if (!data.email) data.email = me.email;
+    const r = await api('/api/resumes', { method: 'POST', body: { title: d.title || 'My Resume', template: d.template, data } });
+    draft.clear();
+    return r;
+  }
   async function createResume(template) {
-    if (!me) { sessionStorage.setItem('mior_newtpl', template); location.hash = '#/register'; return; }
-    const r = await api('/api/resumes', { method: 'POST', body: { title: 'My Resume', template, data: { customSections: [], fullName: me.name, email: me.email, accent: tplById(template).accent, experience: [{}], education: [{}], nationality: 'Indian', declaration: 'I hereby declare that the information given above is true to the best of my knowledge.' } } });
+    if (!me) {
+      // No account needed yet: start (or keep) a draft on this device and open the editor.
+      const old = draft.get();
+      if (old && !confirm('You already started a resume on this device.\n\nOK: start a new one with this template (the old one is replaced).\nCancel: keep the old one and open it.')) { location.hash = '#/edit/new'; return; }
+      draft.set({ title: 'My Resume', template, data: { customSections: [], accent: tplById(template).accent, experience: [{}], education: [{}], nationality: 'Indian', declaration: 'I hereby declare that the information given above is true to the best of my knowledge.' } });
+      location.hash = '#/edit/new';
+      return;
+    }
+    let r;
+    try {
+      r = await api('/api/resumes', { method: 'POST', body: { title: 'My Resume', template, data: { customSections: [], fullName: me.name, email: me.email, accent: tplById(template).accent, experience: [{}], education: [{}], nationality: 'Indian', declaration: 'I hereby declare that the information given above is true to the best of my knowledge.' } } });
+    } catch (ex) { toast(ex.message, true); location.hash = '#/dashboard'; return; }
     location.hash = '#/edit/' + r.id;
   }
 
@@ -323,6 +367,7 @@
         <div class="auth-main">
           <div class="tabs"><button data-m="login" class="${login ? 'active' : ''}">Log in</button><button data-m="register" class="${login ? '' : 'active'}">Sign up</button></div>
           <h1 class="auth-title">${login ? 'Log in to your account' : 'Create your free account'}</h1>
+          ${draft.get() && sessionStorage.getItem('mior_draft_pay') === '1' ? `<div class="notice info small" id="draftNote" style="margin-bottom:12px">${ui('check', 14)} <b>Your resume is ready.</b> ${login ? 'Log in' : 'Create a free account'} to save it and go to payment. Nothing you typed is lost.</div>` : ''}
           <form id="authForm" novalidate>
             ${login ? '' : `<div class="field"><label for="name">Full name</label><div class="input-ico">${ui('user', 17)}<input id="name" autocomplete="name" placeholder="e.g. Priya Sharma" required></div></div>`}
             <div class="field"><label for="email">Email</label><div class="input-ico">${ui('mail', 17)}<input id="email" type="email" autocomplete="email" placeholder="you@email.com" required></div></div>
@@ -348,6 +393,12 @@
         toast(mode === 'login' ? `Welcome back, ${me.name}` : 'Account created');
         const newTpl = sessionStorage.getItem('mior_newtpl'); sessionStorage.removeItem('mior_newtpl');
         const next = sessionStorage.getItem('mior_next'); sessionStorage.removeItem('mior_next');
+        // The resume built before signing up goes into the account; if they pressed Download, straight on to payment.
+        if (draft.get() && !isAdmin(me)) {
+          const toPay = sessionStorage.getItem('mior_draft_pay') === '1';
+          try { const saved = await claimDraft(); location.hash = (toPay ? '#/pay/' : '#/edit/') + saved.id; return; }
+          catch (ex) { toast('Your resume could not be saved to your account: ' + ex.message, true); }
+        }
         if (newTpl && !isAdmin(me)) return createResume(newTpl);
         location.hash = next || (isAdmin(me) ? '#/admin' : '#/dashboard');
       } catch (err) { document.getElementById('err').textContent = err.message; btn.disabled = false; }
@@ -421,8 +472,8 @@
   }
 
   function accessNotice() {
-    if (me.passUntil) return `<div class="notice ok">✔ ${config.passDays}-day pass active until <b>${esc(fmtDate(me.passUntil))}</b>: ${passDl()}, any resume. <a href="#/pass">Extend it</a></div>`;
-    return `<div class="notice info">Build and preview for free. When you press <b>Download</b>, pay ₹${config.priceSingle} for that resume or ₹${config.pricePass} for a ${config.passDays}-day pass (${passDl()}).</div>`;
+    if (me.passUntil) return `<div class="notice ok">✔ ${config.passDays}-day pass active until <b>${esc(fmtDate(me.passUntil))}</b>: ${passDl()}, any resume.${passOn() ? ' <a href="#/pass">Extend it</a>' : ''}</div>`;
+    return `<div class="notice info">Build and preview for free. When you press <b>Download</b>, pay ${planPrices()}${passOn() ? ` (${passDl()})` : ''}.</div>`;
   }
 
   async function viewDashboard() {
@@ -430,6 +481,9 @@
     const list = await api('/api/resumes');
     if (location.hash !== '#/dashboard') return; // user moved on while loading
     const ready = list.filter((r) => r.canDownload).length;
+    // A normal user keeps at most 3 resumes (config.maxResumes): at the limit, one must be deleted before adding another.
+    const maxRes = isAdmin(me) ? 20 : (config.maxResumes || 3), full = list.length >= maxRes;
+    const fullMsg = `You already have ${list.length} resumes, the most you can keep (${maxRes}). Delete one first, then add a new one.`;
     const first = esc((me.name || '').trim().split(/\s+/)[0] || 'there');
     $app.innerHTML = `
       <section class="dash-hero">
@@ -437,18 +491,19 @@
         <div class="dash-hero-in">
           <div><div class="eyebrow light">My workspace</div><h1>Hi, ${first} 👋</h1>
           <p>${me.passUntil ? `Your ${config.passDays}-day pass is active until <b>${esc(fmtDate(me.passUntil))}</b>: ${passDl()}, any resume.` : 'Build and preview for free. Pay only when you download.'}</p></div>
-          <div class="row" style="gap:10px;flex-wrap:wrap"><a class="btn btn-white btn-lg" href="#/templates">${ui('plus', 18)} New resume</a>
-            ${isAdmin(me) ? '' : `<a class="btn btn-ghost btn-lg" id="passBtn" href="#/pass" style="background:#ffffff26;color:#fff;border-color:#ffffff66">${ui('ticket', 18)} ${me.passUntil ? 'Extend pass' : 'Get the pass'}</a>`}</div>
+          <div class="row" style="gap:10px;flex-wrap:wrap"><a class="btn btn-white btn-lg" id="newResumeBtn" href="#/templates" ${full ? 'data-full="1" aria-disabled="true" style="opacity:.6"' : ''}>${ui('plus', 18)} New resume</a>
+            ${isAdmin(me) || !passOn() ? '' : `<a class="btn btn-ghost btn-lg" id="passBtn" href="#/pass" style="background:#ffffff26;color:#fff;border-color:#ffffff66">${ui('ticket', 18)} ${me.passUntil ? 'Extend pass' : 'Get the pass'}</a>`}</div>
         </div>
       </section>
       <div class="dash-stats">
-        <div class="dstat"><span class="d-ico c1">${ui('file', 20)}</span><div><b>${list.length}</b><span>Resumes</span></div></div>
+        <div class="dstat"><span class="d-ico c1">${ui('file', 20)}</span><div><b>${list.length}${isAdmin(me) ? '' : ` of ${maxRes}`}</b><span>Resumes</span></div></div>
         <div class="dstat"><span class="d-ico c2">${ui('download', 20)}</span><div><b>${ready}</b><span>Ready to download</span></div></div>
-        <div class="dstat"><span class="d-ico c3">${ui('ticket', 20)}</span><div><b>${me.passUntil ? 'Active' : 'No pass'}</b><span>${me.passUntil ? 'until ' + esc(fmtDate(me.passUntil)) : `${config.passDays}-day pass · ₹${config.pricePass}`} · <a href="#/pass">${me.passUntil ? 'Extend' : 'Buy'}</a></span></div></div>
+        <div class="dstat"><span class="d-ico c3">${ui('ticket', 20)}</span><div><b>${me.passUntil ? 'Active' : 'No pass'}</b><span>${me.passUntil ? 'until ' + esc(fmtDate(me.passUntil)) : passOn() ? `${config.passDays}-day pass · ₹${config.pricePass}` : 'Pay per resume'}${passOn() ? ` · <a href="#/pass">${me.passUntil ? 'Extend' : 'Buy'}</a>` : ''}</span></div></div>
       </div>
       <h2 class="sub-h">Your resumes</h2>
+      ${full ? `<div class="notice warn small" id="resumeLimit" style="margin-bottom:12px">${ui('lock', 14)} <b>Limit reached: ${list.length} of ${maxRes} resumes.</b> Delete one (the bin button on its card) to add a new one.</div>` : ''}
       <div class="resume-grid">
-        <a class="new-card" href="#/templates"><span class="nc-ico">${ui('plus', 26)}</span><span class="nc-txt"><b>Create new resume</b><span>Choose from ${TEMPLATES.length} templates</span></span></a>
+        <a class="new-card" href="#/templates" ${full ? 'data-full="1" aria-disabled="true" style="opacity:.55"' : ''}><span class="nc-ico">${ui(full ? 'lock' : 'plus', 26)}</span><span class="nc-txt"><b>${full ? 'Resume limit reached' : 'Create new resume'}</b><span>${full ? `Delete one to add a new one (max ${maxRes})` : `Choose from ${TEMPLATES.length} templates`}</span></span></a>
         ${list.map((r) => `
         <div class="r-card">
           <a class="r-thumb" href="#/edit/${r.id}">${thumb(r.template, r.data)}<span class="r-open">${ui('edit', 16)} Open editor</span></a>
@@ -466,6 +521,7 @@
         <div class="row"><span class="d-ico c4">${ui('lock', 18)}</span><div><b>Account &amp; security</b><div class="small muted">${esc(me.email)}</div></div></div>
         <form id="pw" class="pw-form"><input type="password" id="pwc" placeholder="Current password" required><input type="password" id="pwn" placeholder="New password (8+ characters)" title="At least 8 characters" minlength="8" required><button class="btn btn-ghost">Change password</button></form>
       </div>`;
+    $app.querySelectorAll('[data-full]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); toast(fullMsg, true); }));
     $app.querySelectorAll('[data-del]').forEach((b) => (b.onclick = async () => {
       if (!confirm('Delete this resume? This cannot be undone.')) return;
       await api('/api/resumes/' + b.dataset.del, { method: 'DELETE' }); toast('Resume deleted'); viewDashboard();
@@ -497,11 +553,12 @@
 
   // Editor banner: what the customer's payment covers for this resume right now.
   function editorNotice(r, q) {
-    const price = `₹${config.priceSingle} for this resume or ₹${config.pricePass} for ${config.passDays} days`;
+    const price = planPrices('this resume');
+    if (r.guest) return `<div class="notice info small">Fill in your details and choose a template: no account needed. The preview has a watermark. When you press <b>Download PDF</b> you create a free account (or log in), then pay (${price}) and get a clean PDF.</div>`;
     if (r.pass && !r.unlocked) {
       if (!q || !q.dailyLimit) return '';
       return q.limitReached && !q.again
-        ? `<div class="notice warn small">${ui('clock', 14)} <b>Today's ${q.dailyLimit} pass downloads are used.</b> More downloads from midnight (India time), or buy this resume for ₹${config.priceSingle}.</div>`
+        ? `<div class="notice warn small">${ui('clock', 14)} <b>Today's ${q.dailyLimit} pass downloads are used.</b> More downloads from midnight (India time)${singleOn() ? `, or buy this resume for ₹${config.priceSingle}` : ''}.</div>`
         : `<div class="notice ok small">${ui('ticket', 14)} <b>Pass:</b> ${q.dailyLeft} of ${q.dailyLimit} downloads left today. Downloading the same version again today doesn't count. Resets at midnight (India time).</div>`;
     }
     if (r.pass) return '';
@@ -512,14 +569,22 @@
   }
 
   async function viewEditor(id) {
-    let [r, quota] = await Promise.all([api('/api/resumes/' + id), api(`/api/resumes/${id}/can-download`)]);
+    const guest = id === 'new';
+    if (guest && me && !isAdmin(me) && draft.get()) {          // logged in with a draft waiting: move it into the account
+      try { const saved = await claimDraft(); location.hash = '#/edit/' + saved.id; }
+      catch (ex) { toast(ex.message + ' Your new resume is kept on this device until then.', true); location.hash = '#/dashboard'; }
+      return;
+    }
+    if (guest && !draft.get()) { location.hash = '#/templates'; return; }
+    let [r, quota] = guest ? [{ ...draft.get(), guest: true }, { allowed: false }]
+      : await Promise.all([api('/api/resumes/' + id), api(`/api/resumes/${id}/can-download`)]);
     if (location.hash !== '#/edit/' + id) return;
     const state = { title: r.title, template: r.template, data: { accent: tplById(r.template).accent, experience: [], education: [], projects: [], ...r.data } };
     let saveTimer = null, saving = false;
 
     $app.innerHTML = `
       <div class="ed-bar">
-        <a class="icon-btn" href="#/dashboard" title="Back to my resumes">${ui('arrowL', 18)}</a>
+        <a class="icon-btn" href="${guest ? '#/templates' : '#/dashboard'}" title="${guest ? 'Back to templates' : 'Back to my resumes'}">${ui('arrowL', 18)}</a>
         <div class="ed-title">${ui('edit', 15)}<input id="title" value="${esc(state.title)}" aria-label="Resume name"></div>
         <span class="save-pill" id="saveState">Saved</span>
         <div class="strength" title="How complete your resume is"><span>Resume strength</span><div class="s-bar"><i id="strBar"></i></div><b id="strPct">0%</b></div>
@@ -679,6 +744,11 @@
       if (r.changedSinceDownload) toast('Changed after download: downloading this version needs a new payment.', true);
     }
     async function save() {
+      if (guest) {      // no account yet: keep it on this device
+        const kept = draft.set(state);
+        $saveState.textContent = kept ? 'Saved on this device' : 'Not saved: storage is full'; $saveState.className = kept ? 'save-pill' : 'save-pill err';
+        return;
+      }
       if (saving) { saveTimer = setTimeout(save, 400); return; }
       saving = true;
       try { applyAccess(await api('/api/resumes/' + id, { method: 'PUT', body: state })); $saveState.textContent = 'Saved'; $saveState.className = 'save-pill'; }
@@ -697,10 +767,17 @@
     document.getElementById('download').onclick = async (e) => {
       const btn = e.currentTarget;
       clearTimeout(saveTimer); await save();
+      if (guest) {      // first time an account is needed: sign up or log in, then on to payment
+        sessionStorage.setItem('mior_draft_pay', '1');
+        toast('Create a free account (or log in) to download. Your resume is kept.');
+        location.hash = '#/register';
+        return;
+      }
       quota = await api(`/api/resumes/${id}/can-download`);
       if (quota.limitReached) {
         document.getElementById('edNotice').innerHTML = editorNotice(r, quota);
-        if (confirm(`You have used today's ${quota.dailyLimit} pass downloads. More downloads are available from midnight (India time).\n\nBuy this resume for ₹${config.priceSingle} to download it now?`)) location.hash = '#/pay/' + id;
+        if (!singleOn()) toast(`You have used today's ${quota.dailyLimit} pass downloads. More downloads are available from midnight (India time).`, true);
+        else if (confirm(`You have used today's ${quota.dailyLimit} pass downloads. More downloads are available from midnight (India time).\n\nBuy this resume for ₹${config.priceSingle} to download it now?`)) location.hash = '#/pay/' + id;
         return;
       }
       if (!quota.allowed) { location.hash = '#/pay/' + id; return; }
@@ -763,7 +840,7 @@
     if (location.hash !== here) return;
     if (check.allowed) {
       $app.innerHTML = `<div class="card auth-wrap"><h2>Download unlocked</h2><p>“${esc(resume.title)}” is ready to download.</p><a class="btn btn-primary" href="#/edit/${resumeId}">Open and download</a>
-        ${me.passUntil ? `<p class="small muted" style="margin-top:14px">Your pass runs until <b>${esc(fmtDate(me.passUntil))}</b>. <a href="#/pass">Extend it by ${config.passDays} days</a></p>` : ''}</div>`;
+        ${me.passUntil ? `<p class="small muted" style="margin-top:14px">Your pass runs until <b>${esc(fmtDate(me.passUntil))}</b>.${passOn() ? ` <a href="#/pass">Extend it by ${config.passDays} days</a>` : ''}</p>` : ''}</div>`;
       return;
     }
     if (!(config.upi && config.upi.enabled)) {
@@ -773,7 +850,10 @@
       return;
     }
     let order = null, poller = null;
+    if (passOnly && !passOn()) { $app.innerHTML = `<div class="card" style="max-width:520px;margin:40px auto;text-align:center"><h2>The pass is not on sale right now</h2><p class="muted">You can still pay for one resume at a time from <a href="#/dashboard">My resumes</a>.</p></div>`; return; }
     let plan = passOnly ? 'pass15' : sessionStorage.getItem('mior_plan') || 'single';
+    if (plan === 'single' && !singleOn()) plan = 'pass15';
+    if (plan === 'pass15' && !passOn()) plan = 'single';
     const preview = passOnly ? '' : `<div class="pay-thumb">${thumb(resume.template, resume.data, '<div class="wm-mini">PREVIEW</div>')}</div>`;
     // A running pass is extended from its end date, so show the date it will run to after paying.
     const passEnd = (() => {
@@ -790,12 +870,12 @@
       ${head}
       ${check.changed ? `<div class="notice warn small">${ui('lock', 14)} You changed “${esc(resume.title)}” after downloading it. Your earlier payment covered the downloaded version, so this new version needs a new payment. The ${config.passDays}-day pass covers unlimited changes with ${passDl()}.</div>` : ''}
       ${check.limitReached ? `<div class="notice warn small">${ui('clock', 14)} You have used today's ${check.dailyLimit} pass downloads. More downloads from midnight (India time), or buy this resume now.</div>` : ''}
-      <p class="muted">${passOnly ? 'Pay with any UPI app. The pass starts as soon as the payment goes through.' : 'Choose a plan and pay with any UPI app. Your download unlocks as soon as the payment goes through.'}</p>
+      <p class="muted">${passOnly ? (config.upi && config.upi.house ? 'Pay with any UPI app. The pass starts as soon as we accept your payment.' : 'Pay with any UPI app. The pass starts as soon as the payment goes through.') : (config.upi && config.upi.house ? 'Choose a plan and pay with any UPI app. Your download unlocks as soon as we accept your payment.' : 'Choose a plan and pay with any UPI app. Your download unlocks as soon as the payment goes through.')}</p>
       <div class="plans">
-        ${passOnly ? '' : `<button class="plan" data-plan="single"><div class="plan-name">This resume</div><div class="price">₹${config.priceSingle}</div>
+        ${passOnly || !singleOn() ? '' : `<button class="plan" data-plan="single"><div class="plan-name">This resume</div><div class="price">₹${config.priceSingle}</div>
           <div class="small muted">Download this version of “${esc(resume.title)}”. Re-download it free; changes after downloading need a new payment.</div></button>`}
-        <button class="plan" data-plan="pass15"><span class="tag">Best value</span><div class="plan-name">${config.passDays}-day pass</div><div class="price">₹${config.pricePass}</div>
-          <div class="small muted">Unlimited edits, ${passDl()}, all your resumes and templates for ${config.passDays} days.</div></button>
+        ${!passOn() ? '' : `<button class="plan" data-plan="pass15">${singleOn() && !passOnly ? '<span class="tag">Best value</span>' : ''}<div class="plan-name">${config.passDays}-day pass</div><div class="price">₹${config.pricePass}</div>
+          <div class="small muted">Unlimited edits, ${passDl()}, all your resumes and templates for ${config.passDays} days.</div></button>`}
       </div>
       <div class="pay">
         <div class="card" style="text-align:center" id="payBox"></div>
@@ -805,8 +885,10 @@
           <ol class="small" style="padding-left:18px">
             <li>Enter your mobile number and press <b>Pay with UPI</b>. The UPI payment page opens ${isNative() ? 'in your browser (come back to the app afterwards)' : 'in a new tab'}.</li>
             <li>${isNative() ? 'Choose your UPI app' : 'Scan the QR code with any UPI app'} and pay.</li>
-            <li>The box shows <b>Payment received</b> and your payment reference fills in by itself.</li>
-            <li>${passOnly ? 'Your pass is active straight away. Download any resume from <b>My resumes</b>.' : 'Press <b>Download PDF now</b>.'}</li></ol>
+            ${config.upi && config.upi.house ? `<li>On the payment page, enter the <b>UTR / Transaction No.</b> (8 to 12 digits) from your UPI app and press <b>I have paid</b>.</li>
+            <li>We check the payment and accept it. You get an email, and ${passOnly ? 'your pass starts then. Download any resume from <b>My resumes</b>.' : 'this resume unlocks. Then press <b>Download</b>.'}</li>`
+            : `<li>The box shows <b>Payment received</b> and your payment reference fills in by itself.</li>
+            <li>${passOnly ? 'Your pass is active straight away. Download any resume from <b>My resumes</b>.' : 'Press <b>Download PDF now</b>.'}</li>`}</ol>
           <div class="order-ref" id="orderRef"></div>
           <div id="paidBox" hidden>
             <div class="field"><label for="utr">Payment reference (UPI transaction ID / UTR)</label><input id="utr" readonly class="filled"></div>
@@ -820,7 +902,7 @@
       clearInterval(poller);
       const started = Date.now();
       poller = setInterval(async () => {
-        if (location.hash !== here || !order || order.code !== code || Date.now() - started > 30 * 60000) { clearInterval(poller); return; }
+        if (location.hash !== here || !order || order.code !== code || Date.now() - started > (config.upi && config.upi.house ? 12 * 60 : 30) * 60000) { clearInterval(poller); return; }
         try { const st = await api(`/api/pay/order/${code}/status`); if (st.status === 'paid') { clearInterval(poller); paymentReceived(st); } } catch {}
       }, 4000);
     }
@@ -837,8 +919,9 @@
           <div class="qr-head"><span class="small muted">Amount to pay</span><div class="price" id="payAmt">₹${amt}</div></div>
           <div class="qr-frame upi-frame" id="upiFrame" hidden><div class="qr-paid" id="qrPaid"><div class="tick">${ui('check', 34)}</div><b>Payment received</b><span id="paidAmt">₹${amt}</span></div></div>
           <div class="upi-methods" id="upiMethods"><span>Google Pay</span><span>PhonePe</span><span>Paytm</span><span>BHIM</span><span>Any UPI app</span></div>
-          <div class="field upi-mobile" id="upiMobile"><label for="mobile">Mobile number</label><input id="mobile" type="tel" inputmode="numeric" maxlength="14" placeholder="10-digit mobile number" value="${esc(mob)}" autocomplete="tel"></div>
-          <button class="btn btn-primary btn-lg" id="payBtn" type="button">${ui('lock', 16)} Pay ₹${amt} with UPI</button>
+          <div class="field upi-mobile" id="upiMobile"><label for="mobile">Mobile number <span class="req">*</span></label><input id="mobile" type="tel" inputmode="numeric" maxlength="16" placeholder="10-digit mobile number" value="${esc(mob)}" autocomplete="tel" required aria-required="true">
+            <div class="small muted" id="mobileHint"></div></div>
+          <button class="btn btn-primary btn-lg" id="payBtn" type="button" disabled>${ui('lock', 16)} <span>Pay <span class="rs">₹</span>${amt} with UPI</span></button>
           <div id="upiState"></div>
           <div class="upi-secure">${ui('shield', 14)} ${config.upi && config.upi.house ? 'Secure UPI payment, straight to our bank account' : 'Secure UPI payment via UPIGateway'}</div>
           <div class="pay-terms"><b>Payments are final and non-refundable.</b> By paying you agree to our <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/refund" target="_blank" rel="noopener">Refund policy</a>.</div>
@@ -846,6 +929,22 @@
       const btn = document.getElementById('payBtn');
       const stateEl = document.getElementById('upiState');
       const waiting = (txt) => { stateEl.innerHTML = `<div class="qr-waiting"><span class="dot"></span> ${txt}</div>`; };
+      // The mobile number is mandatory: the Pay button stays switched off until a valid 10-digit number is entered.
+      const mobileEl = document.getElementById('mobile'), mobileHint = document.getElementById('mobileHint');
+      const mobileCheck = () => {
+        if (order) return;                                  // order already made: the button now reopens the payment page
+        // Only digits, and only 10 of them: letters, spaces and + are dropped as they are typed.
+        // (A pasted +91 or leading 0 in front of a full number is removed first, so the real 10 digits are kept.)
+        const d = mobileEl.value.replace(/\D/g, '').replace(/^(?:91|0)(?=\d{10}$)/, '').slice(0, 10);
+        if (mobileEl.value !== d) mobileEl.value = d;
+        const good = /^[6-9]\d{9}$/.test(d);
+        btn.disabled = !good;
+        mobileHint.style.color = good ? '#15803d' : '';
+        mobileHint.textContent = good ? 'Mobile number entered. You can pay now.'
+          : d.length >= 10 || (d && !/^[6-9]/.test(d)) ? 'Enter a valid 10-digit mobile number (it starts with 6, 7, 8 or 9).'
+          : `Required. Enter your 10-digit mobile number to switch on the Pay button${d.length ? ` (${d.length} of 10 digits)` : ''}.`;
+      };
+      mobileEl.addEventListener('input', mobileCheck); mobileCheck();
       const openPage = (url, tab) => { if (tab && !tab.closed) tab.location.href = url; else if (isNative() || !window.open(url, '_blank')) location.href = url; };
       btn.onclick = async () => {
         const mobile = document.getElementById('mobile').value.replace(/\D/g, '').replace(/^(?:91|0)(?=\d{10}$)/, '');
@@ -863,9 +962,9 @@
           document.getElementById('paidAmt').textContent = '₹' + order.amount;
           startPolling(order.code);
           openPage(order.paymentUrl, tab);
-          waiting(isNative() ? 'Finish the payment in your browser, then come back here. It confirms automatically.'
-            : 'Finish the payment in the new tab (scan the QR code with any UPI app). This page confirms automatically.'
-              + (config.upi && config.upi.house ? ' If the payment page asks for your UPI reference (UTR), copy it from your UPI app.' : ''));
+          waiting(isNative() ? (config.upi && config.upi.house ? 'Pay in your browser, enter your UTR / Transaction No. (8 to 12 digits) there and press "I have paid", then come back here. It unlocks as soon as we accept the payment.' : 'Finish the payment in your browser, then come back here. It confirms automatically.')
+            : config.upi && config.upi.house ? 'Pay in the new tab (scan the QR code with any UPI app), then enter your UTR / Transaction No. (8 to 12 digits) there and press "I have paid". We check each payment by hand, and this page unlocks as soon as it is accepted.'
+            : 'Finish the payment in the new tab (scan the QR code with any UPI app). This page confirms automatically.');
           const again = order.paymentUrl;
           btn.disabled = false; btn.innerHTML = `${ui('lock', 16)} Open the payment page again`;
           btn.onclick = () => openPage(again);
@@ -918,7 +1017,7 @@
 
   // ---------- admin ----------
   async function viewAdmin() {
-    const TABS = [['all', 'Payments'], ...(config.upi && config.upi.house ? [['sms', 'Bank SMS']] : []), ['users', 'Users'], ...(isSuper(me) ? [['admins', 'Admins'], ['settings', 'Settings']] : [])];
+    const TABS = [['all', 'Payments'], ...(config.upi && config.upi.house ? [['approve', 'Approve payments']] : []), ['users', 'Users'], ...(isSuper(me) ? [['admins', 'Admins'], ['settings', 'Settings']] : [])];
     let tab = sessionStorage.getItem('mior_admintab') || 'all';
     if (!TABS.some(([k]) => k === tab)) tab = 'all';
     async function draw() {
@@ -927,12 +1026,13 @@
         tab === 'users' ? api('/api/admin/users?q=' + encodeURIComponent(sessionStorage.getItem('mior_q') || ''))
           : tab === 'admins' ? api('/api/admin/admins')
           : tab === 'settings' ? api('/api/admin/settings')
-          : tab === 'sms' ? api('/api/admin/upi-alerts?view=' + (sessionStorage.getItem('mior_smsview') || 'review'))
+          : tab === 'approve' ? api('/api/admin/upi-orders?view=' + (sessionStorage.getItem('mior_apview') || 'review'))
           : api('/api/admin/payments' + (tab === 'all' ? '' : '?status=' + tab)),
       ]);
       if (location.hash !== '#/admin') return;
       $app.innerHTML = `
         <div class="page-head"><div><div class="eyebrow">Control centre</div><h1>Admin panel</h1></div></div>
+        ${config.closed ? `<div class="card" style="border:2px solid #dc2626;color:#991b1b;margin-bottom:14px;padding:12px 16px"><b>The website is OFF.</b> Customers cannot use it. ${isSuper(me) ? 'Switch it ON in Settings.' : 'Only a super admin can switch it ON.'}</div>` : ''}
         <div class="stats">
           <div class="astat"><span class="d-ico c1">${ui('users', 20)}</span><div><span>Users</span><b>${stats.users}</b></div></div>
           <div class="astat"><span class="d-ico c3">${ui('ticket', 20)}</span><div><span>Active passes</span><b>${stats.activePasses}</b></div></div>
@@ -941,9 +1041,11 @@
           <div class="astat"><span class="d-ico c4">${ui('file', 20)}</span><div><span>Resumes</span><b>${stats.resumes}</b></div></div>
         </div>
         <div class="tabs admin-tabs">${TABS.map(([k, l]) => `<button data-tab="${k}" class="${tab === k ? 'active' : ''}">${l}</button>`).join('')}</div>
-        <div class="card table-wrap">${tab === 'users' ? usersTable(rows) : tab === 'admins' ? adminsTable(rows) : tab === 'settings' ? settingsForm(rows) : tab === 'sms' ? smsTable(rows) : paymentsTable(rows)}</div>`;
+        <div class="card table-wrap">${tab === 'users' ? usersTable(rows) : tab === 'admins' ? adminsTable(rows) : tab === 'settings' ? settingsForm(rows) : tab === 'approve' ? approveTable(rows) : paymentsTable(rows)}</div>`;
       if (tab === 'admins') bindAdmins();
-      if (tab === 'sms') bindSms();
+      if (tab === 'approve') bindApprove();
+      // How many payments wait for a yes or no, on the tab itself.
+      if (config.upi && config.upi.house) api('/api/admin/upi-orders?view=count').then((c) => { const b = $app.querySelector('[data-tab="approve"]'); if (b && c.review) b.textContent = `Approve payments (${c.review})`; }).catch(() => {});
       if (tab === 'settings') bindSettings();
       $app.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; sessionStorage.setItem('mior_admintab', tab); draw(); }));
       $app.querySelectorAll('[data-resetpw]').forEach((b) => (b.onclick = async () => {
@@ -964,7 +1066,7 @@
     function paymentsTable(rows) {
       if (!rows.length) return `<div class="empty">No payments yet.</div>`;
       return `<p class="small muted" style="margin-top:0">${config.upi && config.upi.house
-        ? 'All payments are UPI payments straight to your own bank account. Each is confirmed automatically from the bank\'s credit SMS, or approved by an admin in <b>Bank SMS</b>. Find any of them in your bank statement by the UTR (reference) and amount.'
+        ? 'All payments are UPI payments straight to your own bank account. Each one is accepted by an admin in <b>Approve payments</b> after checking the bank account. Find any of them in your bank statement by the UTR (reference) and amount.'
         : 'All payments are UPI payments through UPIGateway and are confirmed automatically. Find any of them in the UPIGateway portal by the order number (MIOR-…) or in your bank statement by the UTR.'}</p>
         <table><tr><th>Date</th><th>User</th><th>Plan</th><th>Order</th><th>Reference</th><th>Amount</th><th>Status</th></tr>
         ${rows.map((p) => `<tr><td class="small">${esc(fmtDate(p.created_at))}</td>
@@ -1018,51 +1120,46 @@
     }
 
     // ---- super admin: prices, UPIGateway, business details ----
-    // In-house UPI: set in .env, so Settings only shows it (and how to connect the SMS forwarder).
+    // In-house UPI: set in .env, so Settings only shows it.
     function houseUpiSettings(st) {
-      return `<h3 class="tbl-title" style="margin-top:10px">${ui('lock', 18)} UPI payments (in-house) ${st.houseMock ? '<span class="badge warn">test mode</span>' : '<span class="badge ok">on</span>'}</h3>
-        <p class="small muted" style="margin:0 0 8px">Customers pay with any UPI app straight to <b>${esc(st.houseVpa)}</b> (${esc(st.housePayee)}), with no payment gateway. Customers pay the exact price set above. The bank's credit SMS confirms each payment and the download unlocks by itself; when several people pay the same price at once, the customer enters the UPI reference (UTR) from their UPI app and the SMS with that UTR confirms it. SMS that match no order are listed under <b>Bank SMS</b>.</p>
-        <div class="field"><label>Bank SMS forwarder URL</label><input readonly class="filled" value="${esc(st.alertUrl)}?secret=YOUR_SECRET"></div>
-        <p class="small muted" style="margin:-4px 0 8px">On the phone that gets your bank's SMS, install an SMS forwarder app and send credit SMS (POST) to this address. Replace <code>YOUR_SECRET</code> with <code>HOUSE_UPI_ALERT_SECRET</code> from the server's <code>.env</code>. The UPI ID, name and secret are changed in <code>.env</code> (HOUSE_UPI_VPA, HOUSE_UPI_NAME, HOUSE_UPI_ALERT_SECRET).</p>
-        ${st.houseMock ? '<p class="small" style="margin:-4px 0 8px;color:#b45309">Test mode is on (HOUSE_UPI_MOCK=1 in .env): payments are fake and the bank is simulated (<a href="/mock-bank/sms" target="_blank">mock phone inbox</a>). Remove it before going live.</p>' : ''}`;
+      return `<h3 class="tbl-title" style="margin-top:10px">${ui('lock', 18)} UPI payments (in-house) <span class="badge ok">on</span></h3>
+        <p class="small muted" style="margin:0 0 8px">Customers scan a QR code and pay straight to your UPI ID (shown to them as <b>${esc(st.housePayee)}</b>), with no payment gateway. The UPI ID is set in <code>.env</code> and is never shown on the site, only inside the QR code. After paying, the customer enters the UTR and presses "I have paid"; you get an email and accept it in <b>Approve payments</b>.</p>
+        ${st.mailReady ? '' : '<p class="small" style="margin:-4px 0 8px;color:#b45309">Email is not set up (no SMTP settings in .env), so the "payment to approve" emails are not being sent. Payments still appear in <b>Approve payments</b>.</p>'}`;
     }
 
-    // In-house UPI: bank SMS that matched no order (wrong amount, late, unreadable), to approve for an order or dismiss.
-    const smsBadge = (s) => `<span class="badge ${s === 'matched' ? 'ok' : s === 'unmatched' || s === 'unreadable' ? 'bad' : 'warn'}">${s === 'matched' ? 'matched' : s === 'unmatched' || s === 'unreadable' ? 'needs review' : esc(s)}</span>`;
-    function smsTable(data) {
-      const view = sessionStorage.getItem('mior_smsview') || 'review';
-      const rows = data.rows;
-      const head = `<div class="row" style="margin-bottom:10px;gap:8px"><button class="btn btn-sm ${view === 'review' ? 'btn-primary' : 'btn-ghost'}" data-smsview="review">Needs review (${data.review})</button><button class="btn btn-sm ${view === 'all' ? 'btn-primary' : 'btn-ghost'}" data-smsview="all">All bank SMS</button></div>
-        <p class="small muted" style="margin-top:0">Credit SMS from your bank, forwarded by your phone. Ones that fit no order (wrong amount paid, several customers paying the same price and the UTR not entered yet, SMS came after the order closed, text not readable) wait here. Check the money in your bank app, then approve it for the right order or dismiss it.</p>`;
-      if (!rows.length) return head + `<div class="empty">${view === 'review' ? 'Nothing to review. Every bank SMS matched an order.' : 'No bank SMS yet.'}</div>`;
-      return head + `<table><tr><th>Received</th><th>Amount</th><th>UTR / payer</th><th>SMS</th><th>Status</th><th></th></tr>
-        ${rows.map((a) => `<tr><td class="small">${esc(fmtDate(a.received_at))}</td>
-          <td><b>${a.amount_paise != null ? '₹' + paiseText(a.amount_paise) : '?'}</b></td>
-          <td><code>${esc(a.utr || '—')}</code><div class="small muted">${esc(a.vpa || '')}</div></td>
-          <td class="small" style="max-width:340px">${esc(a.text)}</td>
-          <td>${smsBadge(a.status)}${a.order_code ? `<div class="small"><b>${esc(a.order_code)}</b></div>` : ''}${a.note ? `<div class="small muted">${esc(a.note)}</div>` : ''}</td>
-          <td>${a.status === 'unmatched' || a.status === 'unreadable' ? `<div style="display:grid;gap:6px;min-width:230px">
-            ${a.candidates.map((c) => `<button class="btn btn-ghost btn-sm" data-smsapprove="${a.id}" data-code="${esc(c.code)}" data-amt="${c.amount_paise}" data-got="${a.amount_paise ?? ''}" title="${esc(c.email)}">Approve for ${esc(c.code)} · ₹${paiseText(c.amount_paise)} · ${esc(c.name)} (${c.plan === 'pass15' ? 'pass' : 'resume'})</button>`).join('')}
-            <div class="row" style="gap:6px"><input placeholder="Order no. MIOR-…" data-smscode="${a.id}" style="max-width:150px"><button class="btn btn-primary btn-sm" data-smsapprove="${a.id}" data-got="${a.amount_paise ?? ''}">Approve</button></div>
-            <button class="btn btn-bad btn-sm" data-smsdismiss="${a.id}">Dismiss</button></div>` : ''}</td></tr>`).join('')}</table>`;
+    // In-house UPI: customers who pressed "I have paid", waiting for an admin to check the bank account and say yes or no.
+    function approveTable(data) {
+      const view = sessionStorage.getItem('mior_apview') || 'review';
+      const rows = data.rows || [];
+      const head = `<div class="row" style="margin-bottom:10px;gap:8px"><button class="btn btn-sm ${view === 'review' ? 'btn-primary' : 'btn-ghost'}" data-apview="review">Waiting for you (${data.review || 0})</button><button class="btn btn-sm ${view === 'all' ? 'btn-primary' : 'btn-ghost'}" data-apview="all">All unpaid orders (7 days)</button></div>
+        <p class="small muted" style="margin-top:0">These customers say they have paid. Find the <b>UTR</b> and <b>amount</b> in your bank account or UPI app, then accept (the download unlocks at once) or reject. "All unpaid orders" also lists customers who never entered a UTR, in case one paid and contacts you.</p>`;
+      if (!rows.length) return head + `<div class="empty">${view === 'review' ? 'Nothing waiting. No customer has a payment to approve.' : 'No unpaid orders in the last 7 days.'}</div>`;
+      return head + `<table><tr><th>When</th><th>Customer</th><th>For</th><th>Order</th><th>Amount</th><th>UTR</th><th></th></tr>
+        ${rows.map((o) => `<tr><td class="small">${esc(fmtDate(o.claimed_at || o.created_at))}</td>
+          <td>${esc(o.name)}<div class="small muted">${esc(o.email)}${o.phone ? ' · ' + esc(o.phone) : ''}</div></td>
+          <td class="small">${o.plan === 'single' ? 'One resume' + (o.resume_title ? `<div class="muted">${esc(o.resume_title)}</div>` : '') : 'Pass'}</td>
+          <td><b class="small">${esc(o.code)}</b></td><td><b>₹${paiseText(o.amount_paise)}</b></td>
+          <td>${o.claimed_utr ? `<code>${esc(o.claimed_utr)}</code>` : '<span class="small muted">not entered</span>'}${o.rejected_at ? `<div><span class="badge bad">rejected</span>${o.reject_note ? `<div class="small muted">${esc(o.reject_note)}</div>` : ''}</div>` : ''}</td>
+          <td><div class="row" style="gap:6px"><button class="btn btn-primary btn-sm" data-apaccept="${esc(o.code)}" data-amt="${o.amount_paise}" data-utr="${esc(o.claimed_utr || '')}" data-name="${esc(o.name)}">Accept</button>
+            ${o.rejected_at ? '' : `<button class="btn btn-bad btn-sm" data-apreject="${esc(o.code)}">Reject</button>`}</div></td></tr>`).join('')}</table>`;
     }
-    function bindSms() {
-      $app.querySelectorAll('[data-smsview]').forEach((b) => (b.onclick = () => { sessionStorage.setItem('mior_smsview', b.dataset.smsview); draw(); }));
-      $app.querySelectorAll('[data-smsapprove]').forEach((b) => (b.onclick = async () => {
-        const id = b.dataset.smsapprove;
-        const code = (b.dataset.code || $app.querySelector(`[data-smscode="${id}"]`).value).trim().toUpperCase();
-        if (!code) { toast('Type the order number (MIOR-…) first.', true); return; }
-        const got = b.dataset.got ? +b.dataset.got : null, due = b.dataset.amt ? +b.dataset.amt : null;
-        const short = got != null && due != null && got < due ? `\n\nThe SMS shows ₹${paiseText(got)} but the order is for ₹${paiseText(due)}.` : '';
-        if (!confirm(`Approve this bank payment for order ${code}? The customer's download unlocks now.${short}\n\nCheck in your bank app that the money arrived first.`)) return;
+    function bindApprove() {
+      $app.querySelectorAll('[data-apview]').forEach((b) => (b.onclick = () => { sessionStorage.setItem('mior_apview', b.dataset.apview); draw(); }));
+      $app.querySelectorAll('[data-apaccept]').forEach((b) => (b.onclick = async () => {
+        const code = b.dataset.apaccept, amt = paiseText(+b.dataset.amt);
+        let utr = b.dataset.utr;
+        if (!utr) {
+          utr = prompt(`${b.dataset.name} did not enter a UTR for ${code} (₹${amt}).\n\nEnter the UTR / Transaction No. (8 to 12 digits) of this payment from your bank account (or leave empty to accept without one):`, '');
+          if (utr === null) return;
+        } else if (!confirm(`Accept ₹${amt} from ${b.dataset.name} for ${code}?\n\nUTR ${utr}\n\nOnly accept after you have seen this payment in your bank account. The download unlocks at once.`)) return;
         b.disabled = true;
-        try { await api(`/api/admin/upi-alerts/${id}/approve`, { method: 'POST', body: { code } }); toast(`Approved: ${code} is paid`); draw(); }
+        try { await api(`/api/admin/upi-orders/${code}/accept`, { method: 'POST', body: { utr: b.dataset.utr ? '' : utr } }); toast(`${code} accepted. The customer can download now.`); draw(); }
         catch (ex) { toast(ex.message, true); b.disabled = false; }
       }));
-      $app.querySelectorAll('[data-smsdismiss]').forEach((b) => (b.onclick = async () => {
-        const reason = prompt('Dismiss this bank SMS? Optional: why (e.g. not a customer payment, refunded).', '');
+      $app.querySelectorAll('[data-apreject]').forEach((b) => (b.onclick = async () => {
+        const reason = prompt('Reject this payment? The customer will see this reason and can enter the UTR again.', 'No payment with this UTR found');
         if (reason === null) return;
-        try { await api(`/api/admin/upi-alerts/${b.dataset.smsdismiss}/dismiss`, { method: 'POST', body: { reason } }); toast('Dismissed'); draw(); }
+        try { await api(`/api/admin/upi-orders/${b.dataset.apreject}/reject`, { method: 'POST', body: { reason } }); toast('Rejected'); draw(); }
         catch (ex) { toast(ex.message, true); }
       }));
     }
@@ -1070,6 +1167,16 @@
     function settingsForm(st) {
       return `<form id="settingsForm" class="settings-grid">
         <div>
+          <h3 class="tbl-title">${ui('lock', 18)} Website ${st.siteOpen ? '<span class="badge ok">ON</span>' : '<span class="badge bad">OFF</span>'}</h3>
+          <label class="row" style="gap:10px;align-items:center;cursor:pointer;margin-bottom:6px"><input type="checkbox" class="tgl" role="switch" id="stOpen" ${st.siteOpen ? 'checked' : ''}> <b id="stOpenLbl">${st.siteOpen ? 'ON: customers can use the website' : 'OFF: only admins can use the website'}</b></label>
+          <p class="small muted" style="margin:0 0 8px">Switch OFF to close the website and the Android app for customers. They cannot log in, sign up, build, pay or download until you switch it ON again. Admins can still log in and work.</p>
+          <div class="field"><label>Message customers see while it is OFF</label><input id="stClosedMsg" maxlength="200" placeholder="The website is closed right now. Please come back later." value="${esc(st.closedMessage || '')}"></div>
+          <h3 class="tbl-title">${ui('rupee', 18)} Plans on sale</h3>
+          <div class="grid2" style="margin-bottom:4px">
+            <label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="checkbox" class="tgl" role="switch" id="stSingleOn" ${st.singleOn ? 'checked' : ''}> <span><b>Price per resume</b> <span class="badge ${st.singleOn ? 'ok' : 'bad'}">${st.singleOn ? 'ON' : 'OFF'}</span></span></label>
+            <label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="checkbox" class="tgl" role="switch" id="stPassOn" ${st.passOn ? 'checked' : ''}> <span><b>Pass</b> <span class="badge ${st.passOn ? 'ok' : 'bad'}">${st.passOn ? 'ON' : 'OFF'}</span></span></label>
+          </div>
+          <p class="small muted" style="margin:0 0 10px">Switch a plan OFF to stop selling it: it is hidden from customers and cannot be bought. Passes already bought keep running. At least one plan must stay ON.</p>
           <h3 class="tbl-title">${ui('rupee', 18)} Prices</h3>
           <div class="grid2">
             <div class="field"><label>Price per resume (₹)</label><input id="stSingle" type="number" min="1" max="100000" step="1" value="${st.priceSingle}" required></div>
@@ -1110,24 +1217,31 @@
       };
       ['stSingle', 'stPass', 'stDays', 'stDaily'].forEach((id) => document.getElementById(id).addEventListener('input', prev));
       prev();
+      const stOpen = document.getElementById('stOpen');
+      stOpen.onchange = () => { document.getElementById('stOpenLbl').textContent = stOpen.checked ? 'ON: customers can use the website' : 'OFF: only admins can use the website (press Save)'; };
       document.getElementById('settingsForm').onsubmit = async (e) => {
         e.preventDefault();
         try {
+          if (!stOpen.checked && !config.closed && !confirm('Switch the website OFF?\n\nCustomers will not be able to log in, sign up, pay or download until you switch it ON again.')) return;
           const clear = document.getElementById('stUpiClear')?.checked;
           if (clear && !confirm('Turn off UPI payments? Customers will not be able to pay until a new key is added.')) return;
           const st = await api('/api/admin/settings', { method: 'PUT', body: { priceSingle: +stSingle.value, pricePass: +stPass.value, passDays: +stDays.value, passDailyLimit: +stDaily.value,
             upiKey: document.getElementById('stUpiKey')?.value || '', upiClear: !!clear,
+            siteOpen: stOpen.checked, closedMessage: document.getElementById('stClosedMsg').value,
+            singleOn: document.getElementById('stSingleOn').checked, passOn: document.getElementById('stPassOn').checked,
             bizName: stBiz.value, supportEmail: stMail.value, supportPhone: stPhone.value, bizAddress: stAddr.value } });
-          Object.assign(config, st); config.upi = { enabled: !!(st.houseUpi || st.upiKeySet || st.upiMock), house: !!st.houseUpi, mock: !!(st.houseMock || st.upiMock) };
-          toast('Settings saved. New prices are live.'); draw();
+          Object.assign(config, st); config.upi = { enabled: !!(st.houseUpi || st.upiKeySet || st.upiMock), house: !!st.houseUpi, mock: !!st.upiMock };
+          config.closed = !st.siteOpen; config.closedMessage = st.closedMessage;
+          toast(st.siteOpen ? 'Settings saved. The website is ON.' : 'Settings saved. The website is OFF for customers.'); draw();
         } catch (ex) { document.getElementById('stErr').textContent = ex.message; }
       };
     }
 
     function usersTable(rows) {
-      return `<div class="row" style="margin-bottom:10px"><input id="q" placeholder="Search name or email, press Enter" value="${esc(sessionStorage.getItem('mior_q') || '')}" style="max-width:320px"></div>
-        ${rows.length ? `<table><tr><th>Name</th><th>Email</th><th>Joined</th><th>Resumes</th><th>Pass</th><th></th></tr>
-        ${rows.map((u) => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td class="small">${esc(fmtDate(u.createdAt))}</td><td>${u.resumeCount}</td>
+      const days = rows[0] && rows[0].inactiveDays;
+      return `${days ? `<p class="small muted" style="margin-top:0">A user who has not used the site for <b>${days} days</b> is deleted automatically, with their resumes and payment records. Admins are never deleted, nor is anyone with a running pass or a payment waiting for approval.</p>` : ''}<div class="row" style="margin-bottom:10px"><input id="q" placeholder="Search name or email, press Enter" value="${esc(sessionStorage.getItem('mior_q') || '')}" style="max-width:320px"></div>
+        ${rows.length ? `<table><tr><th>Name</th><th>Email</th><th>Joined</th><th>Last active</th><th>Resumes</th><th>Pass</th><th></th></tr>
+        ${rows.map((u) => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td class="small">${esc(fmtDate(u.createdAt))}</td><td class="small">${esc(fmtDate(u.lastActive))}</td><td>${u.resumeCount}</td>
           <td>${u.passUntil ? `<span class="badge ok">until ${esc(fmtDate(u.passUntil))}</span>` : '<span class="badge warn">none</span>'}</td>
           <td><div class="row"><button class="btn btn-ghost btn-sm" data-access="${u.id}:1">+${config.passDays} days</button>${u.passUntil ? `<button class="btn btn-bad btn-sm" data-access="${u.id}:0">End pass</button>` : ''}<button class="btn btn-ghost btn-sm" data-resetpw="${u.id}" data-name="${esc(u.name)}" data-email="${esc(u.email)}">${ui('mail', 14)} Send reset email</button></div></td></tr>`).join('')}</table>` : '<div class="empty">No users found.</div>'}`;
     }

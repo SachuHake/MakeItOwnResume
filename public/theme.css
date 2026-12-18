@@ -522,3 +522,48 @@ input.filled { background: #ecfdf5 !important; border-color: #6ee7b7 !important;
 .order-ref{display:block;line-height:1.6}
 .order-ref .ui-ico{vertical-align:-3px;margin-right:4px}
 .order-ref b{white-space:nowrap}
+
+/* The ₹ sign in the heavy display font sat on top of the first digit: give it room. */
+.price, .price-card .amt, .qr-paid span { letter-spacing: 0; }
+.price::first-letter, .price-card .amt::first-letter, .qr-paid span::first-letter { margin-right: .09em; }
+
+/* ON / OFF toggle switches (admin Settings). */
+.tgl { appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 28px; border-radius: 999px; background: #cbd5e1; position: relative; cursor: pointer; transition: background .2s; margin: 0; padding: 0; border: 0; }
+.tgl::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(15,23,42,.3); transition: left .2s; }
+.tgl:checked { background: #16a34a; }
+.tgl:checked::after { left: 23px; }
+.tgl:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+
+/* Pay screen: the rupee sign needs room before the amount; mandatory mobile number; switched-off Pay button. */
+.rs { margin-right: .12em; }
+.req { color: #dc2626; }
+#payBtn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; transform: none; }
+#mobileHint { margin-top: 6px; line-height: 1.35; }
+
+/* Log in and Sign up sit side by side as two matching buttons. */
+a.pill + a.pill { margin-left: 8px; }
+
+/* Phone: the log out button sits at the right end of the menu row. */
+@media (max-width: 720px) {
+  #nav #logout { margin-left: auto; }
+}
+
+/* The user's full name shows in the top bar, on phones too. A very long name is cut with "…" only when it cannot fit. */
+.user-chip { min-width: 0; flex: 0 1 auto; }
+.user-chip .av { flex: none; }
+.user-chip .nm { display: inline; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+@media (max-width: 720px) {
+  .user-chip { padding: 2px 10px 2px 2px; }
+  .user-chip .nm { display: inline; }
+}
+@media (max-width: 900px) { .user-chip .nm { display: inline; } }
+/* Phone, logged in: menu links are icons only, so the full name has room. */
+@media (max-width: 720px) {
+  #nav:has(.user-chip) a:not(.pill) .ui-ico + span { display: none; }
+}
+
+/* Phone, not logged in: "Templates" (icon + name) on the left, Log in and Sign up on the right. */
+@media (max-width: 720px) {
+  #nav:not(:has(.user-chip)) a:not(.pill) .ui-ico + span { display: inline; }
+  #nav a:not(.pill) + a.pill { margin-left: auto; }
+}

@@ -4,7 +4,7 @@ const express = require('express');
 const { db } = require('./db');
 const crypto = require('crypto');
 const { hashPassword, verifyPassword, signToken, readToken } = require('./auth');
-const { sendMail, resetEmail } = require('./mailer');
+const { sendMail, resetEmail, mailConfigured } = require('./mailer');
 const { resumePdf, templates } = require('./pdf');
 const upi = require('./upigateway');
 const pages = require('./pages');
@@ -25,12 +25,21 @@ const SETTING_DEFAULTS = {
   support_email: process.env.SUPPORT_EMAIL || '',
   support_phone: process.env.SUPPORT_PHONE || '',
   biz_address: process.env.BUSINESS_ADDRESS || '',
+  // Website ON / OFF switch (super admin, Admin > Settings). OFF: only admins can log in and use the site.
+  // Which plans are on sale (super admin, Admin > Settings). A plan that is OFF cannot be bought; passes already running stay valid.
+  plan_single_on: '1',
+  plan_pass_on: '1',
+  site_open: '1',
+  closed_message: '',
 };
+const CLOSED_DEFAULT = 'The website is closed right now. Please come back later.';
 function settings() {
   const out = { ...SETTING_DEFAULTS };
   for (const r of db.prepare('SELECT key, value FROM settings').all()) if (r.key in out) out[r.key] = r.value;
   return { priceSingle: +out.price_single, pricePass: +out.price_pass, passDays: +out.pass_days, passDailyLimit: +out.pass_daily_limit,
-    bizName: out.biz_name, supportEmail: out.support_email, supportPhone: out.support_phone, bizAddress: out.biz_address };
+    bizName: out.biz_name, supportEmail: out.support_email, supportPhone: out.support_phone, bizAddress: out.biz_address,
+    singleOn: out.plan_single_on !== '0', passOn: out.plan_pass_on !== '0',
+    siteOpen: out.site_open !== '0', closedMessage: out.closed_message };
 }
 // The UPIGateway API key, or null when payments are not set up. Mock mode works without a key.
 function upiKey() {
@@ -90,6 +99,26 @@ app.use('/api', sec.cors);
 
 // Sessions end when the password changes: tokens made before then stop working.
 if (!db.prepare('PRAGMA table_info(users)').all().some((c) => c.name === 'pw_changed_at')) db.exec('ALTER TABLE users ADD COLUMN pw_changed_at INTEGER');
+// last_active_at: when the user last used the site (logged in, or used it while logged in). Kept to the hour.
+if (!db.prepare('PRAGMA table_info(users)').all().some((c) => c.name === 'last_active_at')) db.exec('ALTER TABLE users ADD COLUMN last_active_at TEXT');
+const touchActive = (user) => {
+  const hourAgo = db.prepare("SELECT datetime('now', '-1 hour') AS t").get().t;
+  if (!user.last_active_at || user.last_active_at < hourAgo) db.prepare("UPDATE users SET last_active_at = datetime('now') WHERE id = ?").run(user.id);
+};
+// Normal users who have not used the site for INACTIVE_DAYS (30) are deleted, with their resumes and payment records.
+// Never deleted: admins and super admins, anyone with a running pass, anyone with a payment waiting for an admin.
+const INACTIVE_DAYS = Math.max(0, Number(process.env.INACTIVE_DAYS ?? 30) || 0);     // 0 = never delete
+function deleteInactiveUsers() {
+  if (!INACTIVE_DAYS) return 0;
+  const waiting = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'house_upi_orders'").get()
+    ? `AND NOT EXISTS (SELECT 1 FROM payment_orders o JOIN house_upi_orders h ON h.code = o.code
+         WHERE o.user_id = users.id AND o.paid_at IS NULL AND h.claimed_at IS NOT NULL AND h.rejected_at IS NULL)` : '';
+  const gone = db.prepare(`DELETE FROM users WHERE role = 'user'
+    AND COALESCE(last_active_at, created_at) < datetime('now', ?)
+    AND (pass_until IS NULL OR pass_until < datetime('now')) ${waiting}`).run(`-${INACTIVE_DAYS} days`).changes;
+  if (gone) console.log(`[cleanup] deleted ${gone} user(s) not active for ${INACTIVE_DAYS} days`);
+  return gone;
+}
 function setPassword(userId, password) {
   db.prepare('UPDATE users SET password_hash = ?, pw_changed_at = ? WHERE id = ?').run(hashPassword(password), Date.now(), userId);
   return db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
@@ -106,8 +135,9 @@ const pdfBusy = new Set();                                             // users 
 let pdfRunning = 0; const PDF_MAX_AT_ONCE = 3;
 
 // ---------- helpers ----------
-const passActive = (u) => !!(u && u.pass_until && u.pass_until > db.prepare("SELECT datetime('now') AS n").get().n);
-const publicUser = (u) => u && ({ id: u.id, name: u.name, email: u.email, role: u.role, phone: u.phone || '', passUntil: passActive(u) ? u.pass_until : null, createdAt: u.created_at });
+// Admins and super admins never expire: they always have full access, whatever pass date is stored.
+const passActive = (u) => !!(u && (isAdminRole(u.role) || (u.pass_until && u.pass_until > db.prepare("SELECT datetime('now') AS n").get().n)));
+const publicUser = (u) => u && ({ id: u.id, name: u.name, email: u.email, role: u.role, phone: u.phone || '', passUntil: passActive(u) ? (isAdminRole(u.role) ? '9999-12-31 00:00:00' : u.pass_until) : null, createdAt: u.created_at });
 
 function auth(req, res, next) {
   const token = (req.get('Authorization') || '').replace(/^Bearer\s+/i, '');
@@ -116,26 +146,36 @@ function auth(req, res, next) {
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(data.uid);
   if (!user) return res.status(401).json({ error: 'Account not found.' });
   if (user.pw_changed_at && !(data.iat >= user.pw_changed_at)) return res.status(401).json({ error: 'Your password was changed. Please log in again.' });
+  if (closedFor(user)) return siteClosed(res);
+  touchActive(user);
   req.user = user;
   next();
 }
 const isAdminRole = (role) => role === 'admin' || role === 'superadmin';
+const MAX_RESUMES = Math.max(1, Number(process.env.MAX_RESUMES ?? 3) || 3);     // saved resumes per normal user
+// Website switched OFF by the super admin: everyone except admins is kept out (503 with closed: true).
+const closedFor = (user) => !settings().siteOpen && !(user && isAdminRole(user.role));
+const siteClosed = (res) => res.status(503).json({ error: settings().closedMessage || CLOSED_DEFAULT, closed: true });
 const adminOnly = (req, res, next) => (isAdminRole(req.user.role) ? next() : res.status(403).json({ error: 'Admin only.' }));
 const superOnly = (req, res, next) => (req.user.role === 'superadmin' ? next() : res.status(403).json({ error: 'Only a super admin can do this.' }));
 const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s || '');
 
 // ---------- public config ----------
 app.get('/api/config', (req, res) => {
-  res.json({ appName: 'Make It Own Resume', ...settings(), upi: { enabled: house.ON || !!upiKey(), ...(house.ON && { house: true }), ...((upi.MOCK || house.MOCK) && { mock: true }) } });
+  const { siteOpen, closedMessage, ...st } = settings();
+  res.json({ appName: 'Make It Own Resume', ...st, maxResumes: MAX_RESUMES, ...(!siteOpen && { closed: true, closedMessage: closedMessage || CLOSED_DEFAULT }), upi: { enabled: house.ON || !!upiKey(), ...(house.ON && { house: true }), ...(upi.MOCK && { mock: true }) } });
 });
 
 // Unambiguous characters for codes people read out or type (no 0/O, 1/I/L).
 const randCode = (n) => Array.from(crypto.randomBytes(n), (b) => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
 
-// ---------- In-house UPI (HOUSE_UPI=1, or HOUSE_UPI_MOCK=1 for testing): see server/houseupi.js ----------
+// ---------- In-house UPI (HOUSE_UPI=1): QR to the owner's UPI ID, approved by an admin. See server/houseupi.js ----------
 // When on, its POST /api/pay/upi is registered first and takes the place of the UPIGateway one below.
 const house = require('./houseupi');
-if (house.ON) house.mount(app, { db, auth, adminOnly, settings, siteUrl, planAmount, PLAN_IDS, resumeAccess, randCode, confirmOrder });
+// A plan the super admin switched OFF in Settings cannot be bought.
+const PLAN_OFF = 'This plan is not available right now. Please choose the other one.';
+function planOnSale(plan) { const st = settings(); return plan === 'single' ? st.singleOn : st.passOn; }
+if (house.ON) house.mount(app, { db, auth, adminOnly, settings, siteUrl, planAmount, PLAN_IDS, resumeAccess, randCode, confirmOrder, planOnSale, PLAN_OFF });
 
 // ---------- UPIGateway ----------
 // Creates an order on UPIGateway and returns its payment page (QR code on a computer, UPI app buttons on a phone).
@@ -145,6 +185,7 @@ app.post('/api/pay/upi', auth, async (req, res) => {
   if (!key) return res.status(400).json({ error: 'Online payment is not set up yet. Please try again later.' });
   const plan = PLAN_IDS.includes(req.body.plan) ? req.body.plan : null;
   if (!plan) return res.status(400).json({ error: 'Choose a plan.' });
+  if (!planOnSale(plan)) return res.status(400).json({ error: PLAN_OFF });
   const mobile = String(req.body.mobile || '').replace(/\D/g, '').replace(/^(?:91|0)(?=\d{10}$)/, '');
   if (!/^[6-9]\d{9}$/.test(mobile)) return res.status(400).json({ error: 'Enter your 10-digit mobile number.' });
   const st = settings();
@@ -216,6 +257,7 @@ app.get('/pay/done', async (req, res) => {
 
 // ---------- auth ----------
 app.post('/api/auth/register', limitRegister, (req, res) => {
+  if (closedFor(null)) return siteClosed(res);
   const name = String(req.body.name || '').trim();
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
@@ -238,6 +280,8 @@ app.post('/api/auth/login', (req, res) => {
     return res.status(401).json({ error: 'Wrong email or password.' });
   }
   loginFails.clear(acct);
+  if (closedFor(user)) return siteClosed(res);
+  touchActive(user);
   res.json({ token: signToken(user), user: publicUser(user) });
 });
 
@@ -340,7 +384,9 @@ app.get('/api/resumes/:id', auth, (req, res) => {
 
 app.post('/api/resumes', auth, (req, res) => {
   const count = db.prepare('SELECT COUNT(*) AS c FROM resumes WHERE user_id = ?').get(req.user.id).c;
-  if (count >= 20) return res.status(400).json({ error: 'You can keep up to 20 resumes.' });
+  // A normal user keeps at most MAX_RESUMES (3): delete one to add another. Admins: 20.
+  const max = isAdminRole(req.user.role) ? 20 : MAX_RESUMES;
+  if (count >= max) return res.status(400).json({ error: `You can keep up to ${max} resumes. Delete one from My resumes to add a new one.`, limit: max });
   const template = isTemplate(req.body.template) ? req.body.template : 'aurora';
   const info = db.prepare('INSERT INTO resumes (user_id, title, template, data) VALUES (?, ?, ?, ?)')
     .run(req.user.id, String(req.body.title || 'My Resume').slice(0, 80), template, JSON.stringify(sec.cleanResumeData(req.body.data)));
@@ -463,7 +509,7 @@ app.get('/api/admin/users', auth, adminOnly, (req, res) => {
     SELECT u.*, (SELECT COUNT(*) FROM resumes r WHERE r.user_id = u.id) AS resume_count
     FROM users u WHERE u.role = 'user' AND (lower(u.name) LIKE ? OR lower(u.email) LIKE ?)
     ORDER BY u.id DESC LIMIT 500`).all(q, q);
-  res.json(rows.map((u) => ({ ...publicUser(u), resumeCount: u.resume_count })));
+  res.json(rows.map((u) => ({ ...publicUser(u), resumeCount: u.resume_count, lastActive: u.last_active_at || u.created_at, inactiveDays: INACTIVE_DAYS })));
 });
 
 // Admin starts a password reset: the reset code is emailed to the user's registered address (the admin never sees a password).
@@ -479,8 +525,8 @@ function adminSettings(req) {
   const row = db.prepare("SELECT value FROM settings WHERE key = 'upigateway_key'").get();
   return { ...settings(), upiKeySet: !!(row ? row.value : SETTING_DEFAULTS.upigateway_key), upiMock: upi.MOCK,
     webhookUrl: `${siteUrl(req)}/api/upigateway/webhook`, redirectUrl: `${siteUrl(req)}/pay/done`, siteUrl: siteUrl(req),
-    // In-house UPI (server/houseupi.js): set in .env, shown read-only in Settings. The alert secret is never sent.
-    houseUpi: house.ON, houseMock: house.MOCK, houseVpa: house.ON ? house.VPA : '', housePayee: house.PAYEE, alertUrl: `${siteUrl(req)}/api/upi/alert` };
+    // In-house UPI (server/houseupi.js): set in .env, shown read-only in Settings. The UPI ID itself is never sent.
+    houseUpi: house.ON, housePayee: house.PAYEE, mailReady: mailConfigured };
 }
 app.get('/api/admin/settings', auth, adminOnly, (req, res) => res.json(adminSettings(req)));
 app.put('/api/admin/settings', auth, superOnly, (req, res) => {
@@ -501,6 +547,13 @@ app.put('/api/admin/settings', auth, superOnly, (req, res) => {
     ['biz_name', String(b.bizName || '').trim().slice(0, 100) || 'Make It Own Resume'], ['support_email', supportEmail],
     ['support_phone', String(b.supportPhone || '').replace(/[^\d+ -]/g, '').trim().slice(0, 20)], ['biz_address', String(b.bizAddress || '').trim().slice(0, 300)]];
   if (upiKeyNew) pairs.push(['upigateway_key', upiKeyNew]);
+  if (b.singleOn !== undefined || b.passOn !== undefined) {
+    const cur = settings(), singleOn = b.singleOn === undefined ? cur.singleOn : !!b.singleOn, passOn = b.passOn === undefined ? cur.passOn : !!b.passOn;
+    if (!singleOn && !passOn) return res.status(400).json({ error: 'Keep at least one plan ON. To stop everything, switch the website OFF instead.' });
+    pairs.push(['plan_single_on', singleOn ? '1' : '0'], ['plan_pass_on', passOn ? '1' : '0']);
+  }
+  if (b.siteOpen !== undefined) pairs.push(['site_open', b.siteOpen ? '1' : '0']);
+  if (b.closedMessage !== undefined) pairs.push(['closed_message', String(b.closedMessage || '').trim().slice(0, 200)]);
   if (b.upiClear) pairs.push(['upigateway_key', '']);
   for (const [k, v] of pairs) put.run(k, String(v));
   res.json(adminSettings(req));
@@ -614,5 +667,9 @@ function confirmOrder(order, utr, how) {
   db.prepare("UPDATE payment_orders SET used = 1, paid_utr = ?, paid_at = datetime('now') WHERE code = ?").run(utr || existing?.utr || null, order.code);
   return 'matched';
 }
+
+// Inactive-user cleanup: once at start (after the tables exist), then every 6 hours.
+try { deleteInactiveUsers(); } catch (e) { console.error('[cleanup]', e.message); }
+setInterval(() => { try { deleteInactiveUsers(); } catch (e) { console.error('[cleanup]', e.message); } }, 6 * 3600 * 1000).unref();
 
 app.listen(PORT, '0.0.0.0', () => console.log(`Make It Own Resume running on http://localhost:${PORT}`));

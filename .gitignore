@@ -7,3 +7,8 @@ mobile/android/app/build/
 mobile/android/.gradle/
 mobile/android/build/
 data-server.log
+# Android release signing key: private, never commit
+mobile/release.keystore
+mobile/keystore.properties
+*.keystore
+*.jks

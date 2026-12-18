@@ -38,8 +38,8 @@ function home(st, site) {
       description: desc, applicationCategory: 'BusinessApplication', operatingSystem: 'Web, Android',
       image: site + '/og-image.png', inLanguage: 'en-IN',
       offers: [
-        { '@type': 'Offer', name: 'One resume download', price: String(st.priceSingle), priceCurrency: 'INR' },
-        { '@type': 'Offer', name: `${st.passDays}-day download pass`, price: String(st.pricePass), priceCurrency: 'INR' },
+        ...(st.singleOn === false ? [] : [{ '@type': 'Offer', name: 'One resume download', price: String(st.priceSingle), priceCurrency: 'INR' }]),
+        ...(st.passOn === false ? [] : [{ '@type': 'Offer', name: `${st.passDays}-day download pass`, price: String(st.pricePass), priceCurrency: 'INR' }]),
       ],
     },
     {
@@ -153,8 +153,8 @@ function legal(slug, st, site) {
 <p>These terms apply when you use the ${APP} website and Android app, run by ${biz}. By creating an account or making a payment, you agree to them.</p>
 <h2>The service</h2>
 <p>${APP} lets you build resumes from templates and preview them for free. Downloading a resume as a PDF needs one of these paid plans:</p>
-<ul><li><b>One resume: ₹${esc(st.priceSingle)}.</b> Covers one version of that resume. You can edit freely until the first download, and download that same version again at any time. Changing the resume (details, template or colour) after downloading it needs a new payment.</li>
-<li><b>${pass}: ₹${esc(st.pricePass)}.</b> For ${esc(st.passDays)} days from the moment of payment: unlimited edits to all your resumes and ${st.passDailyLimit ? `up to <b>${esc(st.passDailyLimit)} PDF download${st.passDailyLimit === 1 ? '' : 's'} per day</b> (each different resume version counts once a day; the count resets at midnight India time)` : 'unlimited PDF downloads'}.</li></ul>
+<ul>${st.singleOn === false ? '' : `<li><b>One resume: ₹${esc(st.priceSingle)}.</b> Covers one version of that resume. You can edit freely until the first download, and download that same version again at any time. Changing the resume (details, template or colour) after downloading it needs a new payment.</li>`}
+${st.passOn === false ? '' : `<li><b>${pass}: ₹${esc(st.pricePass)}.</b> For ${esc(st.passDays)} days from the moment of payment: unlimited edits to all your resumes and ${st.passDailyLimit ? `up to <b>${esc(st.passDailyLimit)} PDF download${st.passDailyLimit === 1 ? '' : 's'} per day</b> (each different resume version counts once a day; the count resets at midnight India time)` : 'unlimited PDF downloads'}.</li>`}</ul>
 <p>Prices are in Indian Rupees and include any applicable taxes. A price change does not affect plans already paid for.</p>
 <h2>Your account</h2>
 <p>Keep your password safe. You are responsible for what happens under your account. Give true information, and don't share or resell your access.</p>

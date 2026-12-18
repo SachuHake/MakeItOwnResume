@@ -33,7 +33,14 @@ BG=android/app/src/main/res/values/ic_launcher_background.xml
 [ -f "$BG" ] && sed -i -E 's|#[0-9A-Fa-f]{6}|#7C3AED|' "$BG"
 npx cap sync android
 
-(cd android && ./gradlew assembleDebug --no-daemon -q)
 mkdir -p ../dist
-cp android/app/build/outputs/apk/debug/app-debug.apk ../dist/MakeItOwnResume.apk
+if [ -f keystore.properties ]; then
+  # Release build: not debuggable, signed with your own key (release.keystore). Keep that key safe: every update needs it.
+  (cd android && ./gradlew assembleRelease --no-daemon -q)
+  cp android/app/build/outputs/apk/release/app-release.apk ../dist/MakeItOwnResume.apk
+else
+  # No release key yet: debug build, for testing only.
+  (cd android && ./gradlew assembleDebug --no-daemon -q)
+  cp android/app/build/outputs/apk/debug/app-debug.apk ../dist/MakeItOwnResume.apk
+fi
 echo "APK ready: $(cd ../dist && pwd)/MakeItOwnResume.apk  (opens $SITE_URL)"

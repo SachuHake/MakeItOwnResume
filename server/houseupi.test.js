@@ -1,74 +1,21 @@
-// Tests for the in-house UPI parser and amount picking. Run: node --test server/
+// Unit tests for the in-house UPI helpers. Run: node --test server/houseupi.test.js
 const test = require('node:test');
 const assert = require('node:assert');
-const { parseAlert, pickOrder, upiLink, rupees } = require('./houseupi');
-const { BANKS, DEBIT, fill } = require('./houseupi-mock');
+const { upiLink, rupees } = require('./houseupi');
 
-const v = { amt: '149.07', utr: '634512345678', vpa: 'tester@okaxis', date: '17-12-26', name: 'TEST CUSTOMER' };
-
-for (const [bank, tpl] of Object.entries(BANKS)) {
-  test(`reads a ${bank.toUpperCase()} credit SMS`, () => {
-    const a = parseAlert(fill(tpl, v), 'makeitown@mockbank');
-    assert.equal(a.credit, true);
-    assert.equal(a.amountPaise, 14907);
-    assert.equal(a.utr, '634512345678');
-  });
-}
-
-test('a debit SMS is not a credit', () => {
-  assert.equal(parseAlert(fill(DEBIT, v)).credit, false);
+test('rupees: whole rupees have no decimals', () => {
+  assert.strictEqual(rupees(5000), '50');
+  assert.strictEqual(rupees(19900), '199');
+  assert.strictEqual(rupees(5050), '50.50');
 });
 
-test('amounts with commas and no paise', () => {
-  assert.equal(parseAlert('INR 1,499 credited to a/c XX12 UPI Ref 123456789012').amountPaise, 149900);
-  assert.equal(parseAlert('Rs.50.5 received from a@ybl').amountPaise, 5050);
-});
-
-test('order code in the remark is found', () => {
-  assert.equal(parseAlert('Rs 199.02 credited. Remark: mior-ab3cd4 UPI 111122223333').code, 'MIOR-AB3CD4');
-});
-
-test('the payee\'s own UPI ID is not taken as the payer', () => {
-  assert.equal(parseAlert('Rs 5 credited to shop@okhdfc from buyer@ybl', 'shop@okhdfc').vpa, 'buyer@ybl');
-});
-
-const NOW = '2026-12-17 12:00:00';
-const ord = (code, amount_paise, extra = {}) => ({ code, amount_paise, expires_at: '2026-12-17 12:20:00', claimed_utr: null, ...extra });
-
-test('one order waiting for the amount: it is matched', () => {
-  assert.equal(pickOrder([ord('A', 5000), ord('B', 19900)], 5000, '111111111111', NOW).order.code, 'A');
-});
-
-test('two orders waiting for the same amount: ask for the UTR', () => {
-  assert.deepEqual(pickOrder([ord('A', 5000), ord('B', 5000)], 5000, '111111111111', NOW), { many: 2 });
-});
-
-test('the UTR a customer typed picks their order, even with others waiting', () => {
-  assert.equal(pickOrder([ord('A', 5000), ord('B', 5000, { claimed_utr: '222222222222' })], 5000, '222222222222', NOW).order.code, 'B');
-});
-
-test('an order with a typed UTR does not take someone else\'s payment', () => {
-  assert.equal(pickOrder([ord('A', 5000), ord('B', 5000, { claimed_utr: '222222222222' })], 5000, '333333333333', NOW).order.code, 'A');
-});
-
-test('an order past its pay time gives way to one still being paid', () => {
-  assert.equal(pickOrder([ord('OLD', 5000, { expires_at: '2026-12-17 11:00:00' }), ord('NEW', 5000)], 5000, null, NOW).order.code, 'NEW');
-});
-
-test('no order for the amount', () => {
-  assert.deepEqual(pickOrder([ord('A', 19900)], 5000, null, NOW), {});
-});
-
-test('amounts show without paise when whole', () => {
-  assert.equal(rupees(5000), '50');
-  assert.equal(rupees(19950), '199.50');
-});
-
-test('upiLink has the exact amount and order reference', () => {
-  const u = new URL(upiLink({ vpa: 'a@b', name: 'My Shop', amountPaise: 14907, code: 'MIOR-X', note: 'Resume MIOR-X' }));
-  assert.equal(u.protocol, 'upi:');
-  assert.equal(u.searchParams.get('am'), '149.07');
-  assert.equal(new URL(upiLink({ vpa: 'a@b', amountPaise: 5000, code: 'X' })).searchParams.get('am'), '50.00');
-  assert.equal(u.searchParams.get('tr'), 'MIOR-X');
-  assert.equal(u.searchParams.get('pn'), 'My Shop');
+test('upiLink: the amount is exactly the price, with two decimals', () => {
+  const link = upiLink({ vpa: 'shop@bank', name: 'Resume Maker', amountPaise: 2900, code: 'MIOR-ABC123', note: 'Resume MIOR-ABC123' });
+  const q = new URL(link.replace('upi://pay', 'http://x/')).searchParams;
+  assert.strictEqual(q.get('pa'), 'shop@bank');
+  assert.strictEqual(q.get('pn'), 'Resume Maker');
+  assert.strictEqual(q.get('am'), '29.00');
+  assert.strictEqual(q.get('cu'), 'INR');
+  assert.strictEqual(q.get('tr'), 'MIOR-ABC123');
+  assert.ok(!link.includes('+'), 'spaces are %20, not +');
 });

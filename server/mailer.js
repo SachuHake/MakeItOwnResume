@@ -12,10 +12,16 @@ const transport = configured
       auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
     })
   : nodemailer.createTransport({ jsonTransport: true });
-const FROM = process.env.MAIL_FROM || `"Make It Own Resume" <${process.env.SMTP_USER || 'no-reply@makeitownresume.local'}>`;
+const FROM = process.env.MAIL_FROM || `"Resume Maker (no reply)" <${process.env.SMTP_USER || 'no-reply@makeitownresume.com'}>`;
 
+// Every email is a no-reply email: it says so at the bottom, and replies go to a no-reply address (MAIL_REPLY_TO to change).
+const NO_REPLY = 'This is an automated email. Please do not reply to it.';
+const REPLY_TO = process.env.MAIL_REPLY_TO || 'no-reply@makeitownresume.com';
 async function sendMail({ to, subject, text, html }) {
-  await transport.sendMail({ from: FROM, to, subject, text, html });
+  text = `${text.replace(/\s+$/, '')}\n\n${NO_REPLY}\n`;
+  const foot = `<p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#94a3b8;text-align:center;margin:16px 0">${NO_REPLY}</p>`;
+  if (html) html = html.includes('</body>') ? html.replace('</body>', foot + '</body>') : html + foot;
+  await transport.sendMail({ from: FROM, replyTo: REPLY_TO, to, subject, text, html });
   if (!configured) console.log(`\n[mail] SMTP not configured, so this email was NOT sent. It would have gone to ${to}:\n  Subject: ${subject}\n  ${text.replace(/\n/g, '\n  ')}\n`);
   return { sent: configured };
 }
