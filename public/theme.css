@@ -715,3 +715,20 @@ a.pill + a.pill { margin-left: 8px; }
   .brand .wm-name { font-size: 17px; }
   .brand .wm-tag { font-size: 9.5px; }
 }
+
+/* ---------- OWNOVA brand block on login screens (customer + admin) ---------- */
+.brand-lock { display: flex; align-items: center; gap: 12px; text-align: left; }
+.brand-lock img { flex: none; border-radius: 16px; box-shadow: 0 8px 20px rgba(76,29,149,.25); }
+.brand-lock .bl-name { font-family: Poppins, Inter, sans-serif; font-weight: 800; font-size: 24px; letter-spacing: .06em; line-height: 1; color: var(--text); }
+.brand-lock .bl-name b { font-weight: 800; background: linear-gradient(120deg, #7c3aed, #db2777 55%, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand-lock .bl-tag { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 5px; }
+.brand-lock.center { justify-content: center; margin: 0 auto 16px; width: fit-content; }
+.brand-lock.light .bl-name { color: #fff; }
+.brand-lock.light .bl-name b { background: none; color: #fcd34d; }
+.brand-lock.light .bl-tag { color: rgba(255,255,255,.88); }
+.admin-login .eyebrow { display: inline-flex; align-items: center; gap: 5px; }
+@media (max-width: 380px) {
+  .brand-lock img { width: 46px; height: 46px; }
+  .brand-lock .bl-name { font-size: 21px; }
+  .brand-lock .bl-tag { font-size: 11px; }
+}

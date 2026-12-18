@@ -381,11 +381,15 @@
   }
 
   // Admin login: its own page at /admin (#/admin). Only admin accounts get in.
+  // OWNOVA logo + name + tagline, used on every login screen (customer and admin).
+  const BRAND_TAG = 'Make Own Your Future..! Our Support..!!';
+  const brandLock = (cls = '') => `<div class="brand-lock ${cls}"><img src="/ownova-logo.svg" alt="OWNOVA logo" width="56" height="56"><div><div class="bl-name">OWN<b>OVA</b></div><div class="bl-tag">${BRAND_TAG}</div></div></div>`;
+
   function viewAdminLogin() {
     $app.innerHTML = `
       <div class="admin-login card">
-        <div class="al-ico">${ui('shield', 30)}</div>
-        <div class="eyebrow">Control centre</div>
+        ${brandLock('center')}
+        <div class="eyebrow">${ui('shield', 13)} Control centre</div>
         <h1>Admin login</h1>
         <p class="muted small">For the website's administrators only.</p>
         ${me && !isAdmin(me) ? `<div class="notice warn small" style="text-align:left;margin:-6px 0 16px">You are logged in as the customer <b>${esc(me.name)}</b> (${esc(me.email)}). Log in with an admin account below to open the Control panel.</div>` : ''}
@@ -421,7 +425,7 @@
         <div class="auth-side">
           <div class="mesh"><i class="m1"></i><i class="m2"></i></div>
           <div class="auth-side-in">
-            <img src="/ownova-logo.svg" alt="" width="54" height="54">
+            ${brandLock('light')}
             <h2>${login ? 'Welcome back!' : 'Your next job starts here.'}</h2>
             <p>${login ? 'Log in to continue editing your resumes.' : `Create a free account and build a resume with ${TEMPLATES.length} designer templates.`}</p>
             <ul class="ticks light"><li>${ui('check', 16)} Live preview while you type</li><li>${ui('check', 16)} Rename and add your own sections</li><li>${ui('check', 16)} Free to build &amp; preview</li></ul>
@@ -475,7 +479,7 @@
     let email = '', cooldown = 0, timer = null;
     const shell = (inner) => { $app.innerHTML = `<div class="auth-wrap card">${inner}<p class="small" style="margin-top:14px"><a href="#/login">← Back to log in</a></p></div>`; };
     function stepEmail() {
-      shell(`<div class="auth-badge">${ui('key', 24)}</div>
+      shell(`${brandLock('center')}
         <h2>Forgot password?</h2>
         <p class="muted small">Enter the email you signed up with. We'll email you a 6-digit code to set a new password.</p>
         <form id="fg" novalidate>
@@ -497,7 +501,7 @@
       };
     }
     function stepCode(haveCode = false) {
-      shell(`<div class="auth-badge">${ui('mail', 24)}</div>
+      shell(`${brandLock('center')}
         <h2>Check your email</h2>
         <p class="muted small">${haveCode ? `Enter the 6-digit code from your email for <b>${esc(email)}</b>, then choose a password.` : `If <b>${esc(email)}</b> has an account, we sent a 6-digit code to it. It is valid for 15 minutes. Check your spam folder too.`}</p>
         <form id="rs" novalidate>
