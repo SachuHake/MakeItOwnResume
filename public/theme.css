@@ -594,3 +594,47 @@ a.pill + a.pill { margin-left: 8px; }
   .admin-tabs button { padding: 11px 10px; font-size: 13.5px; }
   .admin-tabs button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+
+/* ---------- Admin panel summary cards (Revenue · Users · Active passes · Payments · Resumes) ---------- */
+.kpis { display: grid; grid-template-columns: 1.35fr repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+.kpi {
+  --k1: #6366f1; --k2: #8b5cf6; --kbg: #eef2ff;
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  padding: 18px 18px 16px; border-radius: 20px;
+  background: #fff; border: 1px solid #eeebf6; box-shadow: var(--shadow-md);
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+/* soft colour glow in the corner and a thin colour line along the top */
+.kpi::before { content: ''; position: absolute; z-index: -1; right: -40px; top: -40px; width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(circle, var(--kbg) 0%, transparent 70%); }
+.kpi::after { content: ''; position: absolute; left: 18px; right: 18px; top: 0; height: 3px; border-radius: 0 0 4px 4px; background: linear-gradient(90deg, var(--k1), var(--k2)); opacity: .85; }
+.kpi:hover { transform: translateY(-3px); border-color: #e0d8f5; box-shadow: 0 14px 30px rgba(76,29,149,.12); }
+.kpi-ico { width: 42px; height: 42px; margin-bottom: 12px; border-radius: 13px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--k1), var(--k2)); box-shadow: 0 6px 14px color-mix(in srgb, var(--k1) 35%, transparent); }
+.kpi-lbl { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.kpi-val { font-family: Poppins, sans-serif; font-size: 28px; font-weight: 800; line-height: 1.15; color: #111827; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kpi-sub { font-size: 12.5px; color: var(--muted); }
+.k-indigo { --k1: #4f46e5; --k2: #818cf8; --kbg: #e0e7ff; }
+.k-pink   { --k1: #db2777; --k2: #f472b6; --kbg: #fce7f3; }
+.k-green  { --k1: #059669; --k2: #34d399; --kbg: #d1fae5; }
+.k-amber  { --k1: #d97706; --k2: #fbbf24; --kbg: #fef3c7; }
+/* Revenue: the headline card, same gradient as the Log in button */
+.kpi-feat { background: var(--grad); background-size: 140% 100%; border-color: transparent; box-shadow: 0 10px 26px rgba(124,58,237,.32); transition: background-position .4s, transform .2s, box-shadow .2s; }
+.kpi-feat:hover { background-position: 100% 0; border-color: transparent; box-shadow: 0 16px 34px rgba(124,58,237,.42); }
+.kpi-feat::before { background: radial-gradient(circle, rgba(255,255,255,.28) 0%, transparent 70%); width: 170px; height: 170px; }
+.kpi-feat::after { display: none; }
+.kpi-feat .kpi-ico { background: rgba(255,255,255,.2); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.kpi-feat .kpi-lbl, .kpi-feat .kpi-sub { color: rgba(255,255,255,.85); }
+.kpi-feat .kpi-val { color: #fff; font-size: 32px; }
+@media (max-width: 1000px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .kpi-feat { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .kpis { gap: 10px; }
+  .kpi { padding: 14px 14px 13px; border-radius: 16px; }
+  .kpi-ico { width: 36px; height: 36px; border-radius: 11px; margin-bottom: 10px; }
+  .kpi-val { font-size: 24px; }
+  .kpi-feat .kpi-val { font-size: 28px; }
+  .kpi-lbl { font-size: 11px; }
+  .kpi-sub { font-size: 11.5px; }
+}

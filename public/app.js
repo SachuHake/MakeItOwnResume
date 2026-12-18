@@ -1037,12 +1037,12 @@
       $app.innerHTML = `
         <div class="page-head"><div><div class="eyebrow">Control centre</div><h1>Admin panel</h1></div></div>
         ${config.closed ? `<div class="card" style="border:2px solid #dc2626;color:#991b1b;margin-bottom:14px;padding:12px 16px"><b>The website is OFF.</b> Customers cannot use it. ${isSuper(me) ? 'Switch it ON in Settings.' : 'Only a super admin can switch it ON.'}</div>` : ''}
-        <div class="stats">
-          <div class="astat"><span class="d-ico c1">${ui('users', 20)}</span><div><span>Users</span><b>${stats.users}</b></div></div>
-          <div class="astat"><span class="d-ico c3">${ui('ticket', 20)}</span><div><span>Active passes</span><b>${stats.activePasses}</b></div></div>
-          <div class="astat"><span class="d-ico c5">${ui('ticket', 20)}</span><div><span>Payments</span><b>${stats.payments}</b></div></div>
-          <div class="astat"><span class="d-ico c2">${ui('rupee', 20)}</span><div><span>Revenue</span><b>₹${stats.revenue}</b></div></div>
-          <div class="astat"><span class="d-ico c4">${ui('file', 20)}</span><div><span>Resumes</span><b>${stats.resumes}</b></div></div>
+        <div class="stats kpis">
+          <div class="kpi kpi-feat"><span class="kpi-ico">${ui('rupee', 22)}</span><span class="kpi-lbl">Revenue</span><b class="kpi-val">₹${Number(stats.revenue).toLocaleString('en-IN')}</b><span class="kpi-sub">from approved payments</span></div>
+          <div class="kpi k-indigo"><span class="kpi-ico">${ui('users', 20)}</span><span class="kpi-lbl">Users</span><b class="kpi-val">${stats.users}</b><span class="kpi-sub">registered customers</span></div>
+          <div class="kpi k-pink"><span class="kpi-ico">${ui('ticket', 20)}</span><span class="kpi-lbl">Active passes</span><b class="kpi-val">${stats.activePasses}</b><span class="kpi-sub">running right now</span></div>
+          <div class="kpi k-green"><span class="kpi-ico">${ui('check', 20)}</span><span class="kpi-lbl">Payments</span><b class="kpi-val">${stats.payments}</b><span class="kpi-sub">approved</span></div>
+          <div class="kpi k-amber"><span class="kpi-ico">${ui('file', 20)}</span><span class="kpi-lbl">Resumes</span><b class="kpi-val">${stats.resumes}</b><span class="kpi-sub">saved by users</span></div>
         </div>
         <div class="tabs admin-tabs" role="tablist">${TABS.map(([k, l]) => `<button data-tab="${k}" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'active' : ''}">${ui(TAB_ICONS[k] || 'grid', 16)}<span>${l}</span></button>`).join('')}</div>
         <div class="card table-wrap">${tab === 'users' ? usersTable(rows) : tab === 'admins' ? adminsTable(rows) : tab === 'settings' ? settingsForm(rows) : tab === 'approve' ? approveTable(rows) : paymentsTable(rows)}</div>`;
