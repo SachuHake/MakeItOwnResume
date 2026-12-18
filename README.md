@@ -159,14 +159,19 @@ Indexing usually takes a few days to a few weeks. The resume builder screens (`#
 
 ## Deploy on Render
 
-Render's own disk is wiped on every deploy and restart, so the SQLite database must live on a **persistent disk**
-(needs a paid instance type; the free type has no disk, and all users, resumes and payments are lost on each deploy).
+Render's own disk is wiped on every deploy and restart, so the data must live somewhere else. Two ways:
 
-1. Service → **Disks** → Add disk, mount path `/var/data` (1 GB is plenty).
-2. Service → **Environment**, add:
-   - `DATA_DIR=/var/data`
-   - `ADMIN_EMAIL`, `ADMIN_PASSWORD` (8+ characters; without it no super admin is created)
-   - `TOKEN_SECRET`: a long random string (`openssl rand -hex 32`)
-   - `NODE_ENV=production`, `FORCE_HTTPS=1`, `SITE_URL=https://<your-service>.onrender.com`
-   - the `SMTP_*`, `UPIGATEWAY_KEY` / `HOUSE_UPI_*` and business values you use (see `.env.example`)
-3. Redeploy. The log shows a `[storage] WARNING` while `DATA_DIR` is not set.
+**Free: Turso cloud database (recommended on the free plan).**
+1. Create a free database at https://app.turso.tech (region near your Render service, e.g. AWS US West / Oregon) and a token for it.
+2. Render → Service → **Environment**: `TURSO_DATABASE_URL=libsql://<db>-<org>.<region>.turso.io` and `TURSO_AUTH_TOKEN=<token>`.
+   The app then keeps all data in Turso (server/turso.js); deploys and restarts no longer lose users.
+
+**Paid: Render persistent disk.** Add a disk at `/var/data` (paid instance) and set `DATA_DIR=/var/data`.
+
+Also set in **Environment**:
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD` (8+ characters; without it no super admin is created)
+- `TOKEN_SECRET`: a long random string (`openssl rand -hex 32`)
+- `NODE_ENV=production`, `SITE_URL=https://<your-service>.onrender.com`
+- the `SMTP_*`, `HOUSE_UPI_*` / `UPIGATEWAY_KEY` and business values you use (see `.env.example`)
+
+The log shows a `[storage] WARNING` while neither Turso nor `DATA_DIR` is set.

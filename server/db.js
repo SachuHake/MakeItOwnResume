@@ -1,15 +1,25 @@
-// SQLite storage using Node's built-in node:sqlite (no native build needed).
+// SQLite storage.
+// - TURSO_DATABASE_URL + TURSO_AUTH_TOKEN set: a free Turso cloud database (server/turso.js), so the data survives deploys and
+//   restarts on hosts whose disk is wiped (Render free plan).
+// - Not set: a local file, DATA_DIR/app.db, with Node's built-in node:sqlite.
 const path = require('path');
 const fs = require('fs');
-const { DatabaseSync } = require('node:sqlite');
 const { hashPassword } = require('./auth');
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
-const db = new DatabaseSync(path.join(DATA_DIR, 'app.db'));
+const TURSO_URL = (process.env.TURSO_DATABASE_URL || '').trim();
+let db;
+if (TURSO_URL) {
+  db = require('./turso').openTurso(TURSO_URL, (process.env.TURSO_AUTH_TOKEN || '').trim());
+  console.log(`[db] Turso cloud database: ${TURSO_URL.replace(/^libsql:\/\//, '').split('.')[0]}`);
+} else {
+  const { DatabaseSync } = require('node:sqlite');
+  db = new DatabaseSync(path.join(DATA_DIR, 'app.db'));
+  db.exec('PRAGMA journal_mode = WAL;');
+}
 db.exec(`
-  PRAGMA journal_mode = WAL;
   PRAGMA foreign_keys = ON;
 
   CREATE TABLE IF NOT EXISTS users (
@@ -154,8 +164,8 @@ seedAdmin();
 
 // Render: the app's own disk is wiped on every deploy and restart. Without a persistent disk mounted at DATA_DIR,
 // every user, resume and payment is lost each time, and logins break (the token secret lives there too).
-if (process.env.RENDER) {
-  if (!process.env.DATA_DIR) console.warn('\n[storage] WARNING: DATA_DIR is not set. On Render the database is on a temporary disk and is DELETED on every deploy/restart. Add a persistent disk (e.g. mount path /var/data) and set DATA_DIR=/var/data.\n');
+if (process.env.RENDER && !TURSO_URL) {
+  if (!process.env.DATA_DIR) console.warn('\n[storage] WARNING: DATA_DIR is not set. On Render the database is on a temporary disk and is DELETED on every deploy/restart. Set TURSO_DATABASE_URL + TURSO_AUTH_TOKEN (free Turso database), or add a persistent disk and set DATA_DIR.\n');
   if (!process.env.TOKEN_SECRET) console.warn('[security] TOKEN_SECRET is not set: everyone is logged out whenever the data folder is lost. Set a long random TOKEN_SECRET in Render > Environment.');
 }
 
