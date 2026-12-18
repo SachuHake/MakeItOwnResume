@@ -1264,6 +1264,9 @@
   (async function boot() {
     try { [config, appInfo] = await Promise.all([api('/api/config'), api('/api/app-info')]); } catch {}
     await loadMe();
+    // Opening the site (or the app) with no page in the address starts on the Templates page.
+    // The logo and "#/" links still open the home page.
+    if (!location.hash || location.hash === '#' || location.hash === '#/') history.replaceState(null, '', '#/templates');
     route();
   })();
 })();
