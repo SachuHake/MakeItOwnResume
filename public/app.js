@@ -86,6 +86,7 @@
     logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
     grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
     arrowL: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
   };
   const ui = (name, size = 18) => `<svg class="ui-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${UI[name] || ''}</svg>`;
@@ -1018,6 +1019,7 @@
   // ---------- admin ----------
   async function viewAdmin() {
     // Worked out on every draw: switching UPI payments ON or OFF in Settings adds or removes "Approve payments".
+    const TAB_ICONS = { all: 'rupee', approve: 'check', users: 'users', admins: 'shield', settings: 'gear' };
     const tabsNow = () => [['all', 'Payments'], ...(config.upi && config.upi.house ? [['approve', 'Approve payments']] : []), ['users', 'Users'], ...(isSuper(me) ? [['admins', 'Admins'], ['settings', 'Settings']] : [])];
     let tab = sessionStorage.getItem('mior_admintab') || 'all';
     if (!tabsNow().some(([k]) => k === tab)) tab = 'all';
@@ -1042,7 +1044,7 @@
           <div class="astat"><span class="d-ico c2">${ui('rupee', 20)}</span><div><span>Revenue</span><b>₹${stats.revenue}</b></div></div>
           <div class="astat"><span class="d-ico c4">${ui('file', 20)}</span><div><span>Resumes</span><b>${stats.resumes}</b></div></div>
         </div>
-        <div class="tabs admin-tabs">${TABS.map(([k, l]) => `<button data-tab="${k}" class="${tab === k ? 'active' : ''}">${l}</button>`).join('')}</div>
+        <div class="tabs admin-tabs" role="tablist">${TABS.map(([k, l]) => `<button data-tab="${k}" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'active' : ''}">${ui(TAB_ICONS[k] || 'grid', 16)}<span>${l}</span></button>`).join('')}</div>
         <div class="card table-wrap">${tab === 'users' ? usersTable(rows) : tab === 'admins' ? adminsTable(rows) : tab === 'settings' ? settingsForm(rows) : tab === 'approve' ? approveTable(rows) : paymentsTable(rows)}</div>`;
       if (tab === 'admins') bindAdmins();
       if (tab === 'approve') bindApprove();
