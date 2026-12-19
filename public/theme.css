@@ -525,7 +525,6 @@ input.filled { background: #ecfdf5 !important; border-color: #6ee7b7 !important;
 
 /* The ₹ sign in the heavy display font sat on top of the first digit: give it room. */
 .price, .price-card .amt, .qr-paid span { letter-spacing: 0; }
-.price::first-letter, .price-card .amt::first-letter, .qr-paid span::first-letter { margin-right: .09em; }
 
 /* ON / OFF toggle switches (admin Settings). */
 .tgl { appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 28px; border-radius: 999px; background: #cbd5e1; position: relative; cursor: pointer; transition: background .2s; margin: 0; padding: 0; border: 0; }
@@ -767,3 +766,9 @@ a.pill + a.pill { margin-left: 8px; }
 .et-preview iframe { width: 100%; height: 520px; border: 0; border-radius: 10px; margin-top: 8px; background: #f5f3ff; }
 .tpl-codebox.is-btn { font: 500 13px/1.4 Inter, sans-serif; letter-spacing: 0; }
 .tpl-codebox .tpl-btn { display: inline-block; padding: 7px 16px; border-radius: 10px; color: #fff; background: var(--grad); font-weight: 700; font-size: 14px; margin-right: 6px; }
+
+/* ---------- Rupee amounts ---------- */
+/* Rupee amounts use Inter: in Poppins the ₹ comes from a separate (Devanagari) font file and some browsers draw it with
+   almost no width, so it sits on top of the first digit. Inter draws ₹ and the digits side by side everywhere. */
+.price, .plan .price, .price-card .amt, .qr-paid span, .kpi-val, .kpi-feat .kpi-val, .tier b { font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.tier b { flex: none; white-space: nowrap; font-weight: 800; }
