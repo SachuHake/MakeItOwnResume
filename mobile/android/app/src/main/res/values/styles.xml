@@ -18,9 +18,10 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
-        <!-- Android 12+ system splash: OWNOVA icon on the brand purple -->
-        <item name="windowSplashScreenBackground">#6D28D9</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <!-- Android 12+ system splash: OWNOVA O swinging on the light peacock wash -->
+        <item name="windowSplashScreenBackground">#EEF7F6</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_swing</item>
+        <item name="windowSplashScreenAnimationDuration">1300</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

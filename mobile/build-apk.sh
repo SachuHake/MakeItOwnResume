@@ -30,7 +30,7 @@ JSON
 # App icons (PNG, made from public/icon.svg); adaptive icon background colour is set below
 [ -d icons ] && for d in icons/mipmap-*; do cp "$d"/*.png "android/app/src/main/res/$(basename "$d")/"; done
 BG=android/app/src/main/res/values/ic_launcher_background.xml
-[ -f "$BG" ] && sed -i -E 's|#[0-9A-Fa-f]{6}|#7C3AED|' "$BG"
+[ -f "$BG" ] && sed -i -E 's|#[0-9A-Fa-f]{6}|#0A6272|' "$BG"
 npx cap sync android
 
 mkdir -p ../dist

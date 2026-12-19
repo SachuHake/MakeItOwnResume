@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>OWNOVA</title>
+  <!-- झोका (a swing): the O swings high on its rope toward the gold star -->
+  <defs>
+    <linearGradient id="ov-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a6272"/><stop offset=".5" stop-color="#1d4e9e"/><stop offset="1" stop-color="#5326c9"/></linearGradient>
+    <linearGradient id="ov-gold" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f59e0b"/><stop offset=".6" stop-color="#fcd34d"/><stop offset="1" stop-color="#fff7d6"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#ov-bg)"/>
+  <circle cx="190" cy="96" r="14" fill="#fff"/>
+  <path d="M190 96 L305.1 207.1" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+  <path d="M75.0 295.2 A230 230 0 0 0 166.0 324.7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity="0.3"/><path d="M182.0 325.9 A230 230 0 0 0 276.2 309.3" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" opacity="0.55"/>
+  <circle cx="355.4" cy="255.8" r="70" fill="none" stroke="#fff" stroke-width="38"/>
+  <path d="M446 78Q450.8 113.2 486 118Q450.8 122.8 446 158Q441.2 122.8 406 118Q441.2 113.2 446 78Z" fill="url(#ov-gold)"/>
+</svg>

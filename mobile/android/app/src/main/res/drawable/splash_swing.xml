@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OWNOVA झोका: the O swings here and there on the app's opening screen (Android 12+) -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#0A6272" android:pathData="M0,0h108v108h-108z" />
+            <group android:translateX="24.6" android:translateY="26.3" android:scaleX="0.115" android:scaleY="0.115">
+                <path android:fillColor="#8CFFFFFF" android:pathData="M62.3,343.8a9,9 0 1,0 18,0a9,9 0 1,0 -18,0zM90.1,361.2a9,9 0 1,0 18,0a9,9 0 1,0 -18,0zM119.5,375.7a9,9 0 1,0 18,0a9,9 0 1,0 -18,0zM150.2,387.1a9,9 0 1,0 18,0a9,9 0 1,0 -18,0zM181.9,395.3a9,9 0 1,0 18,0a9,9 0 1,0 -18,0zM214.3,400.3a9,9 0 1,0 18,0a9,9 0 1,0 -18,0zM247,402a9,9 0 1,0 18,0a9,9 0 1,0 -18,0zM279.7,400.3a9,9 0 1,0 18,0a9,9 0 1,0 -18,0zM312.1,395.3a9,9 0 1,0 18,0a9,9 0 1,0 -18,0zM343.8,387.1a9,9 0 1,0 18,0a9,9 0 1,0 -18,0zM374.5,375.7a9,9 0 1,0 18,0a9,9 0 1,0 -18,0zM403.9,361.2a9,9 0 1,0 18,0a9,9 0 1,0 -18,0zM431.7,343.8a9,9 0 1,0 18,0a9,9 0 1,0 -18,0z" />
+                <group android:name="swing" android:pivotX="256" android:pivotY="80" android:rotation="-35">
+                    <path android:strokeColor="#FFFFFF" android:strokeWidth="16" android:strokeLineCap="round" android:pathData="M256,80L256,242" />
+                    <path android:strokeColor="#FFFFFF" android:strokeWidth="42" android:pathData="M186,310a70,70 0 1,0 140,0a70,70 0 1,0 -140,0z" />
+                </group>
+                <path android:fillColor="#FFFFFF" android:pathData="M238,80a18,18 0 1,0 36,0a18,18 0 1,0 -36,0z" />
+                <path android:fillColor="#FCD34D" android:pathData="M446,64Q450.8,99.2 486,104Q450.8,108.8 446,144Q441.2,108.8 406,104Q441.2,99.2 446,64Z" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="swing">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="rotation" android:valueFrom="-35" android:valueTo="35"
+                android:duration="1300" android:repeatCount="infinite" android:repeatMode="reverse"
+                android:interpolator="@android:interpolator/accelerate_decelerate" />
+        </aapt:attr>
+    </target>
+</animated-vector>

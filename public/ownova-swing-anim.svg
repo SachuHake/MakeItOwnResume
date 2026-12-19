@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>OWNOVA</title>
+  <!-- झोका (a swing): the O swings here and there on its rope, above its dotted path -->
+  <defs>
+    <linearGradient id="ov-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a6272"/><stop offset=".5" stop-color="#1d4e9e"/><stop offset="1" stop-color="#5326c9"/></linearGradient>
+    <linearGradient id="ov-gold" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f59e0b"/><stop offset=".6" stop-color="#fcd34d"/><stop offset="1" stop-color="#fff7d6"/></linearGradient>
+  </defs>
+  <style>
+    .swing { transform-box: view-box; transform-origin: 256px 80px; transform: rotate(-35deg); animation: zoka 2.6s cubic-bezier(.45,0,.55,1) infinite alternate; }
+    .star { transform-box: fill-box; transform-origin: center; animation: twinkle 2.6s ease-in-out infinite alternate; }
+    @keyframes zoka { from { transform: rotate(-35deg); } to { transform: rotate(35deg); } }
+    @keyframes twinkle { from { transform: scale(1); opacity: 1; } to { transform: scale(.78); opacity: .75; } }
+    @media (prefers-reduced-motion: reduce) { .swing, .star { animation: none; } }
+  </style>
+  <rect width="512" height="512" rx="116" fill="url(#ov-bg)"/>
+  <path d="M71.3 343.8 A322 322 0 0 0 440.7 343.8" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 28" opacity="0.5"/>
+  <g class="swing">
+    <path d="M256 80 L256 242" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="256" cy="310" r="70" fill="none" stroke="#fff" stroke-width="38"/>
+  </g>
+  <circle cx="256" cy="80" r="14" fill="#fff"/>
+  <path class="star" d="M446 64Q450.8 99.2 486 104Q450.8 108.8 446 144Q441.2 108.8 406 104Q441.2 99.2 446 64Z" fill="url(#ov-gold)"/>
+</svg>

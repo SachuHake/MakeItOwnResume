@@ -421,7 +421,7 @@
       </section>
 
       <footer class="site-foot">
-        <div class="brand-foot"><img src="/ownova-logo.svg" alt="" width="36" height="36"><div><b>OWNOVA</b><span>Make Own Your Future..! Our Support..!!</span></div></div>
+        <div class="brand-foot"><img src="/ownova-swing-anim.svg" alt="" width="36" height="36"><div><b>OWNOVA</b><span>Make Own Your Future..! Our Support..!!</span></div></div>
         <nav><a href="#/templates">Templates</a><a href="#/" data-pricing>Pricing</a>${me ? '<a href="#/dashboard">My resumes</a>' : ''}${appInfo.apk && !isNative() ? '<a href="/download/app" download>Android app</a>' : ''}</nav>
         <div class="copy">© ${new Date().getFullYear()} OWNOVA</div>
       </footer>`;
@@ -484,7 +484,7 @@
   // Admin login: its own page at /admin (#/admin). Only admin accounts get in.
   // OWNOVA logo + name + tagline, used on every login screen (customer and admin).
   const BRAND_TAG = 'Make Own Your Future..! Our Support..!!';
-  const brandLock = (cls = '') => `<div class="brand-lock ${cls}"><img src="/ownova-logo.svg" alt="OWNOVA logo" width="56" height="56"><div><div class="bl-name">OWN<b>OVA</b></div><div class="bl-tag">${BRAND_TAG}</div></div></div>`;
+  const brandLock = (cls = '') => `<div class="brand-lock ${cls}"><img src="/ownova-swing-anim.svg" alt="OWNOVA logo" width="56" height="56"><div><div class="bl-name">OWN<b>OVA</b></div><div class="bl-tag">${BRAND_TAG}</div></div></div>`;
 
   function viewAdminLogin() {
     $app.innerHTML = `
