@@ -10,7 +10,7 @@
 // (a UPI ID like name@bank, or a UPI number) and HOUSE_UPI_NAME in .env are only the starting values. The UPI ID is never shown
 // to customers as text, only inside the QR.
 const QRCode = require('qrcode');
-const { sendMail } = require('./mailer');
+const { sendMail, paidEmail } = require('./mailer');
 
 // Starting values from .env; the live values come from Settings once index.js calls configure().
 const ENV = { vpa: (process.env.HOUSE_UPI_VPA || '').trim(), payee: (process.env.HOUSE_UPI_NAME || 'OWNOVA').trim() };
@@ -99,14 +99,8 @@ function mount(app, d) {
       : o.plan === 'credits' ? `Your ${d.planLabel(o.plan)} have been added to your account.`
       : `Your ${d.planLabel(o.plan).toLowerCase()} is active from now: unlimited career tools, premium templates and downloads.`;
     const tools = o.plan !== 'single' && o.plan !== 'pass15';     // credits or membership: nothing to download
-    const text = `Hi ${u.name},\n\nWe have received your payment of ₹${rupees(o.amount_paise)} (order ${o.code}).\n${what}\n\n${tools ? 'Open your account' : 'Download here'}: ${link}\n\nThank you!\n`;
-    const html = `<div style="font-family:Arial,Helvetica,sans-serif;color:#0f172a;max-width:480px">
-      <h2 style="margin:0 0 8px">${tools ? 'Payment received. Thank you!' : 'Payment received. You can download now.'}</h2>
-      <p style="margin:0 0 10px">Hi ${esc(u.name)},</p>
-      <p style="color:#475569;margin:0 0 10px">We have received your payment of <b>₹${esc(rupees(o.amount_paise))}</b> (order ${esc(o.code)}).</p>
-      <p style="color:#475569;margin:0 0 16px">${esc(what)}</p>
-      <p style="margin:0"><a href="${esc(link)}" style="background:#4f46e5;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">${tools ? 'Open my account' : 'Download my resume'}</a></p></div>`;
-    sendMail({ to: u.email, subject: tools ? `Payment received: ${d.planLabel(o.plan)} (${o.code})` : `Payment received: your resume is ready to download (${o.code})`, text, html })
+    const e = paidEmail({ name: u.name, amount: rupees(o.amount_paise), order: o.code, plan: d.planLabel(o.plan), details: what, link, button: tools ? 'Open my account' : 'Download my resume' });
+    sendMail({ to: u.email, ...e })
       .catch((e) => console.error('[houseupi] customer email failed:', e.message));
   }
 

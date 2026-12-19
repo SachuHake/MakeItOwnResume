@@ -760,3 +760,12 @@ a.pill + a.pill { margin-left: 8px; }
 @media (max-width: 350px) {
   #nav.nav-admin a.cp-link.cp-link .ui-ico + span { display: none; }
 }
+
+/* ---------- Sign-up: verify your email ---------- */
+.verify-ico { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; color: #fff; background: var(--grad); box-shadow: 0 10px 24px rgba(124,58,237,.3); margin-bottom: 14px; }
+.tpl-codebox { margin: -2px 0 12px; padding: 10px 14px; border-radius: 12px; background: #f3e8ff; color: #6d28d9; font: 700 20px/1.2 'JetBrains Mono', monospace; letter-spacing: .25em; text-align: center; }
+.tpl-codebox .muted { font-family: Inter, sans-serif; letter-spacing: 0; font-weight: 500; }
+.et-preview { border: 1px solid var(--line); border-radius: 14px; padding: 10px; background: #faf9ff; }
+.et-preview iframe { width: 100%; height: 520px; border: 0; border-radius: 10px; margin-top: 8px; background: #f5f3ff; }
+.tpl-codebox.is-btn { font: 500 13px/1.4 Inter, sans-serif; letter-spacing: 0; }
+.tpl-codebox .tpl-btn { display: inline-block; padding: 7px 16px; border-radius: 10px; color: #fff; background: var(--grad); font-weight: 700; font-size: 14px; margin-right: 6px; }

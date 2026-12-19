@@ -120,6 +120,19 @@ if (!orderCols.includes('upi_payment_url')) db.exec('ALTER TABLE payment_orders 
 if (!orderCols.includes('upi_txn_date')) db.exec('ALTER TABLE payment_orders ADD COLUMN upi_txn_date TEXT');
 // The customer's mobile number (UPIGateway needs one for every payment), remembered for next time.
 if (!db.prepare('PRAGMA table_info(users)').all().some((c) => c.name === 'phone')) db.exec('ALTER TABLE users ADD COLUMN phone TEXT');
+// Sign-ups waiting for email verification: the account is created only after the emailed 6-digit code is entered.
+// The password is stored hashed, the code too. One row per email; a new sign-up for the same email replaces it.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS signup_codes (
+    email         TEXT PRIMARY KEY,
+    name          TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    code_hash     TEXT NOT NULL,
+    attempts      INTEGER NOT NULL DEFAULT 0,
+    expires_at    TEXT NOT NULL,
+    sent_at       TEXT NOT NULL DEFAULT (datetime('now'))
+  )
+`);
 // Razorpay was removed: drop its saved keys.
 db.exec("DELETE FROM settings WHERE key LIKE 'razorpay_%'");
 // Rebrand: saved business / UPI payee names that still carry the old product name become OWNOVA (a custom name is kept).
