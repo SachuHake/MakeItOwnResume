@@ -111,6 +111,7 @@
     ticket: '<path d="M2 9a3 3 0 0 0 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 0 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
     clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     rupee: '<path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3c6.7 0 6.7-10 0-10"/>',
+    refresh: '<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/>',
     trash: '<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
     shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
@@ -1213,7 +1214,9 @@
     const tabsNow = () => [['all', 'Payments'], ...(config.upi && config.upi.house ? [['approve', 'Approve payments']] : []), ['users', 'Users'], ['career', 'Career tools'], ...(isSuper(me) ? [['admins', 'Admins'], ['settings', 'Settings']] : [])];
     let tab = sessionStorage.getItem('mior_admintab') || 'all';
     if (!tabsNow().some(([k]) => k === tab)) tab = 'all';
-    async function draw() {
+    let syncedAt = 0, edited = false;
+    async function draw(auto) {
+      const y = window.scrollY;
       const TABS = tabsNow();
       const [stats, rows] = await Promise.all([
         api('/api/admin/stats'),
@@ -1226,7 +1229,8 @@
       ]);
       if (location.hash !== '#/admin') return;
       $app.innerHTML = `
-        <div class="page-head"><div><div class="eyebrow">Control centre</div><h1>Control panel</h1></div></div>
+        <div class="page-head"><div><div class="eyebrow">Control centre</div><h1>Control panel</h1></div>
+          <div class="sync-note"><span class="small muted" id="syncAt" title="The figures and lists refresh by themselves every 5 minutes">${ui('refresh', 14)} Synced ${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} · auto every 5 min</span><button class="btn btn-ghost btn-sm" id="syncNow" type="button">${ui('refresh', 14)} Refresh</button></div></div>
         ${config.closed ? `<div class="card" style="border:2px solid #dc2626;color:#991b1b;margin-bottom:14px;padding:12px 16px"><b>The website is OFF.</b> Customers cannot use it. ${isSuper(me) ? 'Switch it ON in Settings.' : 'Only a super admin can switch it ON.'}</div>` : ''}
         <div class="stats kpis">
           <div class="kpi kpi-feat"><span class="kpi-ico">${ui('rupee', 22)}</span><span class="kpi-lbl">Revenue</span><b class="kpi-val">₹${Number(stats.revenue).toLocaleString('en-IN')}</b><span class="kpi-sub">from approved payments</span></div>
@@ -1244,6 +1248,10 @@
       // How many payments wait for a yes or no, on the tab itself.
       if (config.upi && config.upi.house) api('/api/admin/upi-orders?view=count').then((c) => { const b = $app.querySelector('[data-tab="approve"]'); if (b && c.review) b.textContent = `Approve payments (${c.review})`; }).catch(() => {});
       if (tab === 'settings') bindSettings();
+      syncedAt = Date.now(); edited = false;
+      if (auto) window.scrollTo(0, y);
+      document.getElementById('syncNow').onclick = () => draw();
+      $app.addEventListener('input', () => { edited = true; }, { once: true });
       $app.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; sessionStorage.setItem('mior_admintab', tab); draw(); }));
       $app.querySelectorAll('[data-access]').forEach((b) => (b.onclick = async () => {
         const [uid, val] = b.dataset.access.split(':');
@@ -1576,7 +1584,18 @@
           <td><div class="row"><button class="btn btn-ghost btn-sm" data-credits="${u.id}" data-name="${esc(u.name)}">± Credits</button><button class="btn btn-ghost btn-sm" data-member="${u.id}:${u.member ? 'end' : '30'}" data-name="${esc(u.name)}">${u.member ? 'End membership' : '+30 days member'}</button><button class="btn btn-ghost btn-sm" data-access="${u.id}:1">+${config.passDays} days</button>${u.passUntil ? `<button class="btn btn-bad btn-sm" data-access="${u.id}:0">End pass</button>` : ''}<button class="btn btn-bad btn-sm" data-deluser="${u.id}" data-name="${esc(u.name)}" data-email="${esc(u.email)}" title="Delete this account">${ui('trash', 14)} Delete</button></div></td></tr>`).join('')}</table>` : '<div class="empty">No users found.</div>'}`;
     }
     await draw();
+    // Auto refresh: every 5 minutes the open tab reloads its figures and lists (new users, payments to approve…).
+    // It waits while the admin is typing, has a popup open, or is on Settings, so nothing they are editing is lost.
+    clearInterval(adminSync);
+    adminSync = setInterval(() => {
+      if (location.hash !== '#/admin' || !me) { clearInterval(adminSync); return; }
+      if (document.hidden || Date.now() - syncedAt < ADMIN_SYNC_MS - 1000) return;
+      const a = document.activeElement;
+      if (tab === 'settings' || edited || document.querySelector('.modal') || (a && a.matches('input,textarea,select'))) return;
+      draw(true).catch(() => {});
+    }, 15 * 1000);
   }
+  const ADMIN_SYNC_MS = 5 * 60 * 1000; let adminSync = 0;
 
   // ---------- tables on phones ----------
   // Every table gets its column names on each cell (data-label), so on a phone each row shows as a labelled card

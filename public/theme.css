@@ -806,3 +806,8 @@ a.pill + a.pill { margin-left: 8px; }
    even where the browser draws it from a font in which ₹ has no width. */
 .rs { display: inline-block; min-width: .62em; text-align: left; margin-right: .04em; letter-spacing: 0; font-style: normal;
   font-family: Inter, Roboto, "Noto Sans", "Segoe UI", Arial, "DejaVu Sans", sans-serif; font-variant-numeric: normal; }
+
+/* ---------- Control panel auto refresh ---------- */
+.page-head:has(.sync-note) { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.sync-note { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sync-note > span { display: inline-flex; align-items: center; gap: 5px; }
