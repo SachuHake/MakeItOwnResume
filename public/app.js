@@ -246,7 +246,7 @@
   // follows it (styles in ownova-3d.css). Phones, touch screens and "reduce motion" keep them flat.
   (function tilt3d() {
     if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const SEL = '.tpl-card, .r-card, .tool-tile, .l-card, .plan, .price-card', MAX = 6;
+    const SEL = '.tpl-card, .r-card, .tool-tile, .l-card, .plan, .price-card, .kpi', MAX = 6;
     let cur = null, raf = 0, last = null;
     const reset = (el) => { el.classList.remove('is-tilting'); el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); };
     document.addEventListener('pointerover', (e) => { const el = e.target.closest && e.target.closest(SEL); if (el) el.classList.add('tilt3d'); }, { passive: true });
@@ -259,7 +259,7 @@
         raf = 0; if (!cur || !last) return;
         const r = cur.getBoundingClientRect(), x = (last.clientX - r.left) / r.width, y = (last.clientY - r.top) / r.height;
         cur.classList.add('tilt3d', 'is-tilting');
-        const m = cur.matches('.plan, .price-card') ? 3 : MAX;   // cards full of text tilt less, so the words stay crisp
+        const m = cur.matches('.plan, .price-card') ? 3 : cur.matches('.kpi') ? 8 : MAX;   // cards full of text tilt less, so the words stay crisp
         cur.style.setProperty('--ry', ((x - .5) * 2 * m).toFixed(2) + 'deg');
         cur.style.setProperty('--rx', ((.5 - y) * 2 * m).toFixed(2) + 'deg');
         cur.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); cur.style.setProperty('--my', (y * 100).toFixed(1) + '%');

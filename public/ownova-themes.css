@@ -60,3 +60,32 @@ html[data-theme] .kpis .kpi:nth-child(2) .kpi-val { color: var(--brand); }
 html.theme-fade body, html.theme-fade .card, html.theme-fade .btn, html.theme-fade .dash-hero, html.theme-fade .topbar::after {
   transition: background-color .4s, color .4s, border-color .4s, box-shadow .4s;
 }
+
+/* ---------- Control panel: the colour set and the depth show here too ---------- */
+/* the head becomes a light sheet in the login's colours, with the feather's eye between the title and Refresh */
+.page-head:has(.sync-note) {
+  position: relative; padding: 22px 26px; margin-bottom: 20px; border-radius: 14px;
+  background-color: var(--wash-solid); background-image: var(--wash); border: 1px solid var(--wash-line);
+  box-shadow: 0 7px 0 -3px var(--wash-sheet), 0 7px 0 -2px var(--ring), 0 20px 28px -20px rgba(28, 26, 38, .3);
+  align-items: center;
+}
+.page-head:has(.sync-note) > .sync-note { order: 2; }
+.page-head:has(.sync-note)::after {
+  content: ''; order: 1; flex: 1 1 120px; align-self: stretch; min-height: 76px; margin: -22px 0;
+  background: radial-gradient(circle at 50% 50%,
+    var(--e1) 0 11px, var(--e2) 12px 18px, var(--e3) 19px 27px, var(--e4) 28px 31px, var(--e5) 32px 44px,
+    var(--e5a) 45px 60px, transparent 61px);
+}
+.page-head:has(.sync-note) .sync-note > span { color: var(--ink-2); }
+/* figure cards: tinted from the colour set, raised */
+.kpis .kpi { background: linear-gradient(180deg, var(--brand-soft) 0%, #fff 72%); border-color: var(--wash-line); }
+.kpis .kpi-feat { background: linear-gradient(180deg, var(--wash-solid) 0%, #fff 80%); }
+/* tabs: the open tab is a coloured key */
+.admin-tabs button.active, .admin-tabs button.active:hover { background: var(--brand-soft); border-bottom-width: 3px; border-radius: 8px 8px 0 0; color: var(--brand-ink); }
+.admin-tabs button.active .ui-ico { color: var(--brand); }
+/* tables: coloured header row */
+.table-wrap th { background: var(--brand-soft); color: var(--brand-ink); }
+@media (max-width: 700px) {
+  .page-head:has(.sync-note) { padding: 16px; }
+  .page-head:has(.sync-note)::after { display: none; }
+}
