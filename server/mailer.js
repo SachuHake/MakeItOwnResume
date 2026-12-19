@@ -47,18 +47,12 @@ async function sendMail({ to, subject, text, html }) {
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// ---------- branded emails: sign-up code, password reset, admin invite, payment accepted ----------
-// Customers get only the sign-up code and "payment accepted" (plus a reset code when they press Forgot password).
+// ---------- branded emails: password reset, admin invite, payment accepted ----------
+// Customers get only "payment accepted" (plus a reset code when they press Forgot password).
 // The super admin can change the subject and the text above and below the box in Control panel > Settings > Email templates.
 // The OWNOVA header and the box (the code, or the download button) are always added, so an edit can never lose them.
 // Placeholders are listed per template in `vars`. A line break in the text starts a new paragraph.
 const TEMPLATE_DEFAULTS = {
-  signup: {
-    label: 'Sign-up code', vars: ['name', 'code', 'minutes'],
-    subject: '{code} is your OWNOVA sign-up code',
-    intro: 'Welcome to OWNOVA! Enter this code on the sign-up page to verify your email and create your account:',
-    note: 'The code is valid for {minutes} minutes. After that, press "Resend code" on the sign-up page.\nDidn\'t sign up? Ignore this email. No account will be created.',
-  },
   reset: {
     label: 'Password reset', vars: ['name', 'code', 'minutes'],
     subject: '{code} is your OWNOVA reset code',
@@ -109,8 +103,7 @@ function codeEmail(kind, vars, override) {
 }
 // byAdmin: false (user asked), true (admin started it: same text as a normal reset) or 'invite' (new admin account).
 function resetEmail({ name, code, minutes, byAdmin }) { return codeEmail(byAdmin === 'invite' ? 'invite' : 'reset', { name, code, minutes }); }
-function signupEmail({ name, code, minutes }) { return codeEmail('signup', { name, code, minutes }); }
 // Payment accepted by an admin: amount, order, plan name, what it unlocked, and a button to the account.
 function paidEmail(v) { return codeEmail('paid', v); }
 
-module.exports = { sendMail, resetEmail, signupEmail, paidEmail, codeEmail, template, TEMPLATE_DEFAULTS, useTemplates, verifyMail, useSettings, mailStatus: current, mailConfigured: configured };
+module.exports = { sendMail, resetEmail, paidEmail, codeEmail, template, TEMPLATE_DEFAULTS, useTemplates, verifyMail, useSettings, mailStatus: current, mailConfigured: configured };

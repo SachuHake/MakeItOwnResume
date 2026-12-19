@@ -4,7 +4,7 @@ const express = require('express');
 const { db } = require('./db');
 const crypto = require('crypto');
 const { hashPassword, verifyPassword, signToken, readToken, SESSION_MINUTES, useSecret } = require('./auth');
-const { sendMail, resetEmail, signupEmail, codeEmail, template: mailTemplate, TEMPLATE_DEFAULTS, useTemplates, verifyMail, useSettings: useMailSettings, mailStatus, mailConfigured } = require('./mailer');
+const { sendMail, resetEmail, codeEmail, template: mailTemplate, TEMPLATE_DEFAULTS, useTemplates, verifyMail, useSettings: useMailSettings, mailStatus, mailConfigured } = require('./mailer');
 const { resumePdf, textPdf, certificatePdf, templates } = require('./pdf');
 const upi = require('./upigateway');
 const pages = require('./pages');
@@ -86,9 +86,6 @@ const PLAN_IDS = ['single', 'pass15', ...career.PLAN_IDS];     // + credits, pro
 // a paid (not yet downloaded) resume was switched to a higher-level template.
 const planAmount = (plan, st = settings(), r = null, user = null) => (plan === 'single' ? (r ? resumeDue(r, user, st).due : st.priceSingle) : plan === 'pass15' ? st.pricePass : career.planPrice(plan));
 const RESET_MINUTES = 15;
-// Sign-up email verification: the code is valid this long; a new code can be asked for after RESEND_SECONDS.
-const SIGNUP_CODE_MINUTES = Math.max(1, Number(process.env.SIGNUP_CODE_MINUTES) || 10);
-const RESEND_SECONDS = 60;
 // What a plan is called on payment pages and in emails.
 const planLabel = (plan, st = settings()) => (plan === 'single' ? 'One resume' : plan === 'pass15' ? `${st.passDays}-day download pass` : career.planLabel(plan));
 
@@ -170,7 +167,6 @@ const loginIp = sec.limiter({ windowMs: 15 * 60000, max: 40 });        // login 
 const limitRegister = sec.rateLimit({ windowMs: 60 * 60000, max: 10, message: 'Too many sign-ups from here. Please try again later.' });
 const limitForgot = sec.rateLimit({ windowMs: 15 * 60000, max: 5, message: 'Too many reset requests. Please wait 15 minutes.' });
 const limitReset = sec.rateLimit({ windowMs: 15 * 60000, max: 15, message: 'Too many attempts. Please wait 15 minutes.' });
-const limitVerify = sec.rateLimit({ windowMs: 15 * 60000, max: 30, message: 'Too many attempts. Please wait 15 minutes.' });
 const pdfHourly = sec.limiter({ windowMs: 60 * 60000, max: 30 });     // PDFs per user per hour
 const pdfBusy = new Set();                                             // users with a PDF being made now
 let pdfRunning = 0; const PDF_MAX_AT_ONCE = 3;
@@ -312,24 +308,7 @@ app.get('/pay/done', async (req, res) => {
 });
 
 // ---------- auth ----------
-// Sign-up, step 1: check the details and email a 6-digit code. No account exists until the code is entered (step 2),
-// so a sign-up with someone else's or a made-up email never becomes an account. Logging in later needs no code.
-async function sendSignupCode(email, name, passwordHash) {
-  const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
-  db.prepare("INSERT INTO signup_codes (email, name, password_hash, code_hash, attempts, expires_at, sent_at) VALUES (?, ?, ?, ?, 0, datetime('now', '+' || ? || ' minutes'), datetime('now')) "
-    + 'ON CONFLICT(email) DO UPDATE SET name = excluded.name, password_hash = excluded.password_hash, code_hash = excluded.code_hash, attempts = 0, expires_at = excluded.expires_at, sent_at = excluded.sent_at')
-    .run(email, name, passwordHash, hashPassword(code), SIGNUP_CODE_MINUTES);
-  try { await sendMail({ to: email, ...signupEmail({ name, code, minutes: SIGNUP_CODE_MINUTES }) }); }
-  catch (e) { db.prepare('DELETE FROM signup_codes WHERE email = ?').run(email); throw e; }
-}
-// Seconds until a new code may be sent to this email (0 = now).
-function resendWait(email) {
-  const r = db.prepare("SELECT CAST(strftime('%s', sent_at) AS INTEGER) + ? - CAST(strftime('%s', 'now') AS INTEGER) AS wait FROM signup_codes WHERE email = ?").get(RESEND_SECONDS, email);
-  return r ? Math.max(0, Number(r.wait) || 0) : 0;
-}
-const mailFailed = (res, e) => { console.error('[mail] sign-up email failed:', e.message); res.status(503).json({ error: 'We could not send the verification email right now. Please try again in a few minutes.' }); };
-
-app.post('/api/auth/register', limitRegister, async (req, res) => {
+app.post('/api/auth/register', limitRegister, (req, res) => {
   if (closedFor(null)) return siteClosed(res);
   const name = String(req.body.name || '').trim().slice(0, 100);
   const email = String(req.body.email || '').trim().toLowerCase();
@@ -338,54 +317,9 @@ app.post('/api/auth/register', limitRegister, async (req, res) => {
   if (!isEmail(email)) return res.status(400).json({ error: 'Enter a valid email.' });
   if (sec.passwordProblem(password)) return res.status(400).json({ error: sec.passwordProblem(password) });
   if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) return res.status(409).json({ error: 'Email already registered. Please log in.' });
-  // Safety: while no email is set up (no SMTP in Control panel > Settings or the environment), a code could never arrive,
-  // so the account is created straight away as before. Once email is set up, every new sign-up needs the code.
-  if (!mailConfigured()) {
-    console.warn('[signup] Email is not set up, so this sign-up was NOT verified by email. Set it up in Control panel > Settings > Email.');
-    const info = db.prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)').run(name, email, hashPassword(password));
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
-    return res.json({ token: signToken(user), user: publicUser(user) });
-  }
-  db.prepare("DELETE FROM signup_codes WHERE expires_at < datetime('now', '-1 day')").run();
-  const wait = resendWait(email);
-  if (wait > 0) {
-    // A code was sent less than a minute ago: keep that code, but use the details just entered.
-    db.prepare('UPDATE signup_codes SET name = ?, password_hash = ? WHERE email = ?').run(name, hashPassword(password), email);
-    return res.json({ verify: true, email, minutes: SIGNUP_CODE_MINUTES, resendIn: wait });
-  }
-  try { await sendSignupCode(email, name, hashPassword(password)); } catch (e) { return mailFailed(res, e); }
-  res.json({ verify: true, email, minutes: SIGNUP_CODE_MINUTES, resendIn: RESEND_SECONDS });
-});
-
-// Sign-up, step 2: the right code creates the account and logs the user in.
-app.post('/api/auth/register/verify', limitVerify, (req, res) => {
-  if (closedFor(null)) return siteClosed(res);
-  const email = String(req.body.email || '').trim().toLowerCase();
-  const code = String(req.body.code || '').replace(/\D/g, '');
-  const row = db.prepare("SELECT * FROM signup_codes WHERE email = ? AND expires_at > datetime('now')").get(email);
-  if (!row) return res.status(400).json({ error: 'This code has expired. Press "Resend code" to get a new one.' });
-  if (row.attempts >= 5) return res.status(429).json({ error: 'Too many wrong attempts. Press "Resend code" to get a new code.' });
-  if (!verifyPassword(code, row.code_hash)) {
-    db.prepare('UPDATE signup_codes SET attempts = attempts + 1 WHERE email = ?').run(email);
-    const left = 4 - row.attempts;
-    return res.status(400).json({ error: left > 0 ? `Wrong code. ${left} attempt${left === 1 ? '' : 's'} left.` : 'Wrong code. Press "Resend code" to get a new code.' });
-  }
-  db.prepare('DELETE FROM signup_codes WHERE email = ?').run(email);
-  if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) return res.status(409).json({ error: 'Email already registered. Please log in.' });
-  const info = db.prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)').run(row.name, email, row.password_hash);
+  const info = db.prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)').run(name, email, hashPassword(password));
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
   res.json({ token: signToken(user), user: publicUser(user) });
-});
-
-app.post('/api/auth/register/resend', limitForgot, async (req, res) => {
-  const email = String(req.body.email || '').trim().toLowerCase();
-  const row = db.prepare('SELECT * FROM signup_codes WHERE email = ?').get(email);
-  if (!row) return res.status(400).json({ error: 'Please fill in the sign-up form again.' });
-  if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) return res.status(409).json({ error: 'Email already registered. Please log in.' });
-  const wait = resendWait(email);
-  if (wait > 0) return res.status(429).json({ error: `Please wait ${wait} seconds before asking for a new code.`, resendIn: wait });
-  try { await sendSignupCode(email, row.name, row.password_hash); } catch (e) { return mailFailed(res, e); }
-  res.json({ ok: true, minutes: SIGNUP_CODE_MINUTES, resendIn: RESEND_SECONDS });
 });
 
 app.post('/api/auth/login', (req, res) => {
@@ -654,7 +588,7 @@ app.get('/api/admin/users', auth, adminOnly, (req, res) => {
   res.json(rows.map((u) => ({ ...publicUser(u), resumeCount: u.resume_count, lastActive: u.last_active_at || u.created_at, inactiveDays: INACTIVE_DAYS })));
 });
 
-// Customers get only two emails: the sign-up code and "payment accepted" (plus a reset code when THEY press
+// Customers get only "payment accepted" emails (plus a reset code when THEY press
 // Forgot password). So admins cannot email a customer a reset code.
 
 // ---------- super admin: settings ----------
@@ -684,7 +618,7 @@ function mailPublic() {
 }
 app.get('/api/admin/settings', auth, adminOnly, (req, res) => res.json(adminSettings(req)));
 
-// Save the email settings. The login to the SMTP server is checked first, so a wrong key never stops sign-up codes.
+// Save the email settings. The login to the SMTP server is checked first, so wrong details are never saved.
 app.put('/api/admin/mail', auth, superOnly, async (req, res) => {
   const b = req.body || {};
   const put = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
@@ -721,7 +655,7 @@ app.put('/api/admin/mail/template', auth, superOnly, (req, res) => {
 // Preview (what the customer will see) and test send of a template, with the text as typed (not saved yet).
 const sample = (req) => (req.body.kind === 'paid'
   ? { name: req.user.name || 'Priya', amount: String(settings().priceSingle), order: 'MIOR-AB12CD', plan: 'One resume download', details: 'Your resume "My Resume" is unlocked. You can download it now. Any changes you made while waiting are included.', link: `${siteUrl(req)}/#/dashboard`, button: 'Download my resume' }
-  : { name: req.user.name || 'Priya', code: '482913', minutes: req.body.kind === 'signup' ? SIGNUP_CODE_MINUTES : RESET_MINUTES });
+  : { name: req.user.name || 'Priya', code: '482913', minutes: RESET_MINUTES });
 app.post('/api/admin/mail/template/preview', auth, superOnly, (req, res) => {
   const kind = String(req.body.kind || ''); if (!TEMPLATE_DEFAULTS[kind]) return res.status(400).json({ error: 'Unknown email template.' });
   const t = tplBody(req.body), e = codeEmail(kind, sample(req), Object.fromEntries(Object.entries(t).filter(([, v]) => v)));
@@ -741,8 +675,8 @@ app.post('/api/admin/mail/test', auth, superOnly, async (req, res) => {
   if (!isEmail(to)) return res.status(400).json({ error: 'Enter a valid email to send the test to.' });
   if (!mailConfigured()) return res.status(400).json({ error: 'Save the email settings first.' });
   try {
-    await sendMail({ to, subject: 'OWNOVA test email', text: `This is a test email from OWNOVA.\nIf you can read this, sign-up codes and password reset emails will be delivered.\n\nSent by ${req.user.name} from Control panel > Settings.`,
-      html: `<p style="font-family:Arial,sans-serif;font-size:15px">This is a test email from <b>OWNOVA</b>.</p><p style="font-family:Arial,sans-serif;font-size:15px">If you can read this, sign-up codes and password reset emails will be delivered.</p><p style="font-family:Arial,sans-serif;font-size:13px;color:#64748b">Sent by ${String(req.user.name).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)} from Control panel &gt; Settings.</p>` });
+    await sendMail({ to, subject: 'OWNOVA test email', text: `This is a test email from OWNOVA.\nIf you can read this, payment and password reset emails will be delivered.\n\nSent by ${req.user.name} from Control panel > Settings.`,
+      html: `<p style="font-family:Arial,sans-serif;font-size:15px">This is a test email from <b>OWNOVA</b>.</p><p style="font-family:Arial,sans-serif;font-size:15px">If you can read this, payment and password reset emails will be delivered.</p><p style="font-family:Arial,sans-serif;font-size:13px;color:#64748b">Sent by ${String(req.user.name).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)} from Control panel &gt; Settings.</p>` });
     res.json({ ok: true, to });
   } catch (e) { res.status(502).json({ error: `The email could not be sent: ${String(e.message).slice(0, 200)}` }); }
 });

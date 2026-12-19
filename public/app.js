@@ -465,10 +465,10 @@
       </div>`;
     $app.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => (location.hash = '#/' + b.dataset.m)));
     $app.querySelector('.pw-toggle').onclick = (e) => { const i = document.getElementById('password'); i.type = i.type === 'password' ? 'text' : 'password'; e.currentTarget.classList.toggle('on'); };
-    // Logged in (log in, or sign-up after the email code): carry on where the visitor was going.
+    // Logged in (log in or sign-up): carry on where the visitor was going.
     async function signedIn(r) {
         store.token = r.token; await loadMe();
-        toast(mode === 'login' ? `Welcome back, ${me.name}` : `Email verified. Account created${toolsOn() && me.credits ? `. You have ${me.credits} free credits for the career tools` : ''}`);
+        toast(mode === 'login' ? `Welcome back, ${me.name}` : `Account created${toolsOn() && me.credits ? `. You have ${me.credits} free credits for the career tools` : ''}`);
         const newTpl = sessionStorage.getItem('mior_newtpl'); sessionStorage.removeItem('mior_newtpl');
         const next = sessionStorage.getItem('mior_next'); sessionStorage.removeItem('mior_next');
         // The resume built before signing up goes into the account; if they pressed Download, straight on to payment.
@@ -481,51 +481,12 @@
         location.hash = next || (isAdmin(me) ? '#/admin' : '#/dashboard');
     }
 
-    // Sign-up step 2: the 6-digit code emailed to the address entered. The account is created only when it is right.
-    let timer = null;
-    function verifyStep(info, filled) {
-      const main = $app.querySelector('.auth-main');
-      let wait = info.resendIn || 0;
-      main.innerHTML = `
-        <div class="verify-ico">${ui('mail', 26)}</div>
-        <h1 class="auth-title">Verify your email</h1>
-        <p class="muted">We sent a 6-digit code to <b>${esc(info.email)}</b>. Enter it below to create your account. The code is valid for ${info.minutes} minutes.</p>
-        <p class="muted small">Can't find it? Check your Spam or Promotions folder.</p>
-        <form id="verifyForm" novalidate>
-          <div class="field"><label for="code">6-digit code</label><input id="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" required></div>
-          <div class="error" id="err"></div>
-          <button class="btn btn-primary btn-lg" style="width:100%" type="submit">${ui('check', 17)} Verify &amp; create account</button>
-        </form>
-        <div class="row small" style="margin-top:14px;justify-content:space-between"><a href="#" id="chg">Change email or details</a><button class="link-btn" id="resend" type="button"></button></div>`;
-      const codeIn = document.getElementById('code'), err = document.getElementById('err'), resend = document.getElementById('resend');
-      codeIn.oninput = () => { codeIn.value = codeIn.value.replace(/\D/g, '').slice(0, 6); err.textContent = ''; if (codeIn.value.length === 6) document.getElementById('verifyForm').requestSubmit(); };
-      codeIn.focus();
-      const tick = () => { resend.disabled = wait > 0; resend.textContent = wait > 0 ? `Resend code in ${wait}s` : 'Resend code'; if (wait > 0) wait--; else clearInterval(timer); };
-      const startTimer = () => { clearInterval(timer); timer = setInterval(() => { if (!document.body.contains(resend)) return clearInterval(timer); tick(); }, 1000); tick(); };
-      startTimer();
-      resend.onclick = async () => {
-        resend.disabled = true;
-        try { const r = await api('/api/auth/register/resend', { method: 'POST', body: { email: info.email } }); toast('A new code was sent to ' + info.email); wait = r.resendIn || 60; codeIn.value = ''; codeIn.focus(); }
-        catch (ex) { err.textContent = ex.message; if (ex.data && ex.data.resendIn) wait = ex.data.resendIn; }
-        startTimer();
-      };
-      document.getElementById('chg').onclick = (e) => { e.preventDefault(); clearInterval(timer); viewAuth('register'); const f = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; }; f('name', filled.name); f('email', filled.email); };
-      document.getElementById('verifyForm').onsubmit = async (e) => {
-        e.preventDefault();
-        if (codeIn.value.length !== 6) { err.textContent = 'Enter the 6-digit code from the email.'; return; }
-        const btn = e.target.querySelector('button[type=submit]'); if (btn.disabled) return; btn.disabled = true;
-        try { const r = await api('/api/auth/register/verify', { method: 'POST', body: { email: info.email, code: codeIn.value } }); clearInterval(timer); await signedIn(r); }
-        catch (ex) { err.textContent = ex.message; btn.disabled = false; codeIn.select(); }
-      };
-    }
-
     document.getElementById('authForm').onsubmit = async (e) => {
       e.preventDefault();
       const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
       try {
         const body = { email: email.value, password: password.value, ...(mode === 'register' ? { name: document.getElementById('name').value } : {}) };
         const r = await api('/api/auth/' + mode, { method: 'POST', body });
-        if (r.verify) return verifyStep(r, body);
         await signedIn(r);
       } catch (err) { document.getElementById('err').textContent = err.message; btn.disabled = false; }
     };
@@ -1286,12 +1247,12 @@
         ${st.mailReady ? '' : '<p class="small" style="margin:-4px 0 8px;color:#b45309">Email is not set up (no SMTP settings), so the "payment to approve" emails are not being sent. Payments still appear in <b>Approve payments</b>.</p>'}`;
     }
 
-    // Email (SMTP) for sign-up codes, password resets and payment alerts. Super admins only; the secret key is never shown.
+    // Email (SMTP) for payment accepted, password resets and payment alerts. Super admins only; the secret key is never shown.
     function emailSettings(st) {
       const m = st.mail; if (!m) return '';
       const src = m.source === 'admin' ? '<span class="badge ok">on · saved here</span>' : m.source === 'env' ? '<span class="badge ok">on · from server settings</span>' : '<span class="badge bad">not set up</span>';
-      return `<h3 class="tbl-title" style="margin-top:10px">${ui('mail', 18)} <span>Email <span class="muted small tbl-sub">sign-up codes, password resets, payment alerts</span></span> ${src}</h3>
-        ${m.ready ? '' : '<p class="small" style="margin:0 0 8px;color:#b45309">Email is not set up, so new sign-ups are <b>not</b> checked with an email code yet. Save the email settings below to turn the sign-up code on.</p>'}
+      return `<h3 class="tbl-title" style="margin-top:10px">${ui('mail', 18)} <span>Email <span class="muted small tbl-sub">payment accepted, password resets, payment alerts</span></span> ${src}</h3>
+        ${m.ready ? '' : '<p class="small" style="margin:0 0 8px;color:#b45309">Email is not set up, so "payment accepted" and password reset emails are not being sent.</p>'}
         <div class="grid2">
           <div class="field"><label>SMTP server</label><input id="mlHost" autocomplete="off" spellcheck="false" placeholder="in-v3.mailjet.com" value="${esc(m.host)}"></div>
           <div class="field"><label>Port <span class="muted">· 587 (or 465)</span></label><input id="mlPort" type="number" min="1" max="65535" value="${esc(m.port || 587)}"></div>
@@ -1311,14 +1272,14 @@
     // Email templates: subject + text above and below the code, per email. The OWNOVA header and the code box are always added.
     function emailTemplates(st) {
       const T = st.mailTemplates; if (!T) return '';
-      const kind = sessionStorage.getItem('mior_tplkind') || 'signup', t = T[kind] || T.signup;
+      const kind = sessionStorage.getItem('mior_tplkind') || 'paid', t = T[kind] || T.paid;
       return `<h3 class="tbl-title" style="margin-top:14px">${ui('file', 18)} <span>Email templates <span class="muted small tbl-sub">what customers read in their emails</span></span></h3>
         <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${Object.entries(T).map(([k, v]) => `<button type="button" class="btn btn-sm ${k === kind ? 'btn-primary' : 'btn-ghost'}" data-tplkind="${k}">${esc(v.label)}${v.custom ? ' ✎' : ''}</button>`).join('')}</div>
         <div class="field"><label>Subject</label><input id="etSubject" maxlength="150" value="${esc(t.subject)}"></div>
         <div class="field"><label>Text above the ${kind === 'paid' ? 'button' : 'code'}</label><textarea id="etIntro" rows="3" maxlength="1500">${esc(t.intro)}</textarea></div>
         <div class="tpl-codebox ${kind === 'paid' ? 'is-btn' : ''}" aria-hidden="true">${kind === 'paid' ? '<span class="tpl-btn">Download my resume</span>' : '4 8 2 9 1 3'} <span class="muted small">· the ${kind === 'paid' ? 'button' : 'code box'} is always added here</span></div>
         <div class="field"><label>Text below the ${kind === 'paid' ? 'button' : 'code'}</label><textarea id="etNote" rows="4" maxlength="1500">${esc(t.note)}</textarea></div>
-        <p class="small muted" style="margin:-4px 0 8px">You can use ${(t.vars || []).map((v) => `<code>{${v}}</code>`).join(', ')}${kind === 'paid' ? ' (<code>{details}</code> says what was unlocked, e.g. the resume or the pass)' : ''}. Each new line becomes a new paragraph. The OWNOVA header, "Hi {name}," and the ${kind === 'paid' ? 'button' : 'code box'} are added automatically. ${kind === 'paid' ? 'Sent when an admin accepts a payment.' : kind === 'signup' ? 'Sent when a new customer signs up.' : kind === 'reset' ? 'Sent only when a customer presses Forgot password.' : 'Sent to a new admin.'} ${t.custom ? '<b>Edited</b> (✎).' : 'Using the default text.'}</p>
+        <p class="small muted" style="margin:-4px 0 8px">You can use ${(t.vars || []).map((v) => `<code>{${v}}</code>`).join(', ')}${kind === 'paid' ? ' (<code>{details}</code> says what was unlocked, e.g. the resume or the pass)' : ''}. Each new line becomes a new paragraph. The OWNOVA header, "Hi {name}," and the ${kind === 'paid' ? 'button' : 'code box'} are added automatically. ${kind === 'paid' ? 'Sent when an admin accepts a payment.' : kind === 'reset' ? 'Sent only when a customer presses Forgot password.' : 'Sent to a new admin.'} ${t.custom ? '<b>Edited</b> (✎).' : 'Using the default text.'}</p>
         <div class="error" id="etErr"></div>
         <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">
           <button type="button" class="btn btn-sm btn-primary" id="etSave">${ui('check', 15)} Save template</button>
@@ -1330,7 +1291,7 @@
     }
     function bindTemplates() {
       const save = document.getElementById('etSave'); if (!save) return;
-      const err = document.getElementById('etErr'), kind = sessionStorage.getItem('mior_tplkind') || 'signup';
+      const err = document.getElementById('etErr'), kind = sessionStorage.getItem('mior_tplkind') || 'paid';
       const body = () => ({ kind, subject: etSubject.value, intro: etIntro.value, note: etNote.value });
       $app.querySelectorAll('[data-tplkind]').forEach((b) => (b.onclick = () => { sessionStorage.setItem('mior_tplkind', b.dataset.tplkind); draw(); }));
       save.onclick = async () => { err.textContent = ''; try { await api('/api/admin/mail/template', { method: 'PUT', body: body() }); toast('Email template saved. New emails use it straight away.'); draw(); } catch (ex) { err.textContent = ex.message; } };
@@ -1367,7 +1328,7 @@
       };
       const clr = document.getElementById('mlClear');
       if (clr) clr.onclick = async () => {
-        if (!confirm('Remove the email settings saved here?\n\nThe server\'s own SMTP settings are used instead, if it has any. Without email, new customers cannot get their sign-up code.')) return;
+        if (!confirm('Remove the email settings saved here?\n\nThe server\'s own SMTP settings are used instead, if it has any. Without email, payment and password reset emails are not sent.')) return;
         try { await api('/api/admin/mail', { method: 'PUT', body: { clear: true } }); toast('Saved email settings removed'); draw(); } catch (ex) { err.textContent = ex.message; }
       };
     }
