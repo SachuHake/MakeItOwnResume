@@ -160,6 +160,30 @@ function seedAdmin() {
 }
 seedAdmin();
 
+// Locked out of the admin account: set ADMIN_RESET=1 with ADMIN_EMAIL and ADMIN_PASSWORD in the host's environment
+// settings and restart. At start the server then sets that account's password to ADMIN_PASSWORD and makes it the
+// super admin (creating it if it does not exist). Remove ADMIN_RESET afterwards. While it stays set, a restart changes
+// nothing as long as the password already matches; the password itself is never written to the log.
+function resetAdmin() {
+  if (!/^(1|true|yes)$/i.test(String(process.env.ADMIN_RESET || '').trim())) return;
+  const email = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase(), password = process.env.ADMIN_PASSWORD || '';
+  if (!email || password.length < 8) { console.error('[admin-reset] needs ADMIN_EMAIL and an ADMIN_PASSWORD of 8+ characters. Nothing changed.'); return; }
+  const { verifyPassword } = require('./auth');
+  const u = db.prepare('SELECT id, role, password_hash FROM users WHERE lower(email) = ?').get(email);
+  const hasPwCol = db.prepare('PRAGMA table_info(users)').all().some((c) => c.name === 'pw_changed_at');
+  if (!u) {
+    db.prepare("INSERT INTO users (name, email, password_hash, role, pass_until) VALUES (?, ?, ?, 'superadmin', '9999-12-31 00:00:00')").run('Super Admin', email, hashPassword(password));
+    console.log(`[admin-reset] super admin created: ${email}. Remove ADMIN_RESET from the environment settings now.`);
+    return;
+  }
+  if (u.role !== 'superadmin') db.prepare("UPDATE users SET role = 'superadmin' WHERE id = ?").run(u.id);
+  if (verifyPassword(password, u.password_hash)) { console.log(`[admin-reset] ${email}: password already matches, nothing to change. Remove ADMIN_RESET.`); return; }
+  if (hasPwCol) db.prepare('UPDATE users SET password_hash = ?, pw_changed_at = ? WHERE id = ?').run(hashPassword(password), Date.now(), u.id);
+  else db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(password), u.id);
+  console.log(`[admin-reset] ${email}: password set from ADMIN_PASSWORD${u.role !== 'superadmin' ? ' and made super admin' : ''}. Remove ADMIN_RESET from the environment settings now.`);
+}
+resetAdmin();
+
 // Warn loudly while any admin still has the old built-in password.
 {
   const { verifyPassword } = require('./auth');
