@@ -51,7 +51,19 @@
     takeToken(res, sent);
     const data = await res.json().catch(() => ({}));
     // An expired login is cleared only if it is still the stored one (an old tab must not log out a new login).
-    if (res.status === 401 && sent) { if (store.token === sent) store.token = null; me = null; }
+    if (res.status === 401 && sent) {
+      if (store.token === sent) {
+        // The login ran out while this page was open: go to the login screen (it brings them back here afterwards).
+        const was = me, wasAdmin = was && isAdmin(was);
+        store.token = null; me = null;
+        // Only when the page showed them as logged in (an old saved login found on opening the site is just dropped).
+        if (was) {
+          if (!/^#\/(login|register|forgot|admin$)/.test(location.hash)) sessionStorage.setItem('mior_next', location.hash);
+          const to = wasAdmin ? '#/admin' : '#/login';
+          setTimeout(() => { renderNav(); if (location.hash === to) route(); else location.hash = to; toast('Your login has expired. Please log in again.', true); }, 0);
+        }
+      } else me = null;
+    }
     // The super admin switched the website OFF while this page was open: show the closed screen.
     if (res.status === 503 && data.closed && !config.closed) { config.closed = true; config.closedMessage = data.error; setTimeout(route); }
     if (!res.ok) throw Object.assign(new Error(data.error || 'Request failed'), { status: res.status, data });
