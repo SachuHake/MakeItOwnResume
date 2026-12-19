@@ -1239,6 +1239,24 @@
         if (what === 'end' && !confirm(`End the membership of ${b.dataset.name} now?`)) return;
         try { await api(`/api/admin/users/${uid}/member`, { method: 'POST', body: what === 'end' ? { end: true } : { days: 30 } }); toast(what === 'end' ? 'Membership ended' : '30-day membership given'); draw(); } catch (ex) { toast(ex.message, true); }
       }));
+      $app.querySelectorAll('[data-deluser]').forEach((b) => (b.onclick = async () => {
+        const { deluser: uid, name, email } = b.dataset;
+        const m = openModal(`<div class="del-pop">
+            <div class="del-ico">${ui('trash', 26)}</div>
+            <h3>Are you sure you want to delete this user?</h3>
+            <p><b>${esc(name)}</b><br><span class="muted">${esc(email)}</span></p>
+            <p class="small muted">Their account, resumes, payment records, credits and career-tool data will be removed. This cannot be undone.</p>
+            <div class="del-actions"><button class="btn btn-ghost" data-no type="button">No, keep</button><button class="btn btn-bad" data-yes type="button">${ui('trash', 15)} Yes, delete</button></div>
+          </div>`);
+        const yes = m.querySelector('[data-yes]');
+        m.querySelector('[data-no]').onclick = () => m.close();
+        yes.focus();
+        yes.onclick = async () => {
+          yes.disabled = true; yes.textContent = 'Deleting…';
+          try { await api(`/api/admin/users/${uid}`, { method: 'DELETE', body: { confirm: email } }); m.close(); toast(`${name} was deleted`); draw(); }
+          catch (ex) { toast(ex.message, true); m.close(); }
+        };
+      }));
       const q = document.getElementById('q');
       if (q) q.onkeydown = (e) => { if (e.key === 'Enter') { sessionStorage.setItem('mior_q', q.value); draw(); } };
     }
@@ -1534,7 +1552,7 @@
         ${rows.map((u) => `<tr><td>${esc(u.name)}${u.referredBy ? `<div class="small muted" title="${esc(u.referredBy.email)}">${ui('gift', 12)} via ${esc(u.referredBy.name)}${u.referredBy.rewarded ? ' · rewarded' : ''}</div>` : ''}${u.referrals && u.referrals.joined ? `<div class="small muted">${ui('users', 12)} referred ${u.referrals.joined} · rewarded ${u.referrals.rewarded}${u.referrals.freeDownloads ? ` · ${u.referrals.freeDownloads} free dl` : ''}</div>` : ''}</td><td>${esc(u.email)}</td><td class="small">${esc(fmtDate(u.createdAt))}</td><td class="small">${esc(fmtDate(u.lastActive))}</td><td>${u.resumeCount}</td>
           <td>${u.passUntil ? `<span class="badge ok">until ${esc(fmtDate(u.passUntil))}</span>` : '<span class="badge warn">none</span>'}</td>
           <td class="small">${u.member ? `<span class="badge ok">Member</span><div class="muted">until ${esc(fmtDate(u.memberUntil))}</div>` : `<b>${u.credits ?? 0}</b> credits`}</td>
-          <td><div class="row"><button class="btn btn-ghost btn-sm" data-credits="${u.id}" data-name="${esc(u.name)}">± Credits</button><button class="btn btn-ghost btn-sm" data-member="${u.id}:${u.member ? 'end' : '30'}" data-name="${esc(u.name)}">${u.member ? 'End membership' : '+30 days member'}</button><button class="btn btn-ghost btn-sm" data-access="${u.id}:1">+${config.passDays} days</button>${u.passUntil ? `<button class="btn btn-bad btn-sm" data-access="${u.id}:0">End pass</button>` : ''}</div></td></tr>`).join('')}</table>` : '<div class="empty">No users found.</div>'}`;
+          <td><div class="row"><button class="btn btn-ghost btn-sm" data-credits="${u.id}" data-name="${esc(u.name)}">± Credits</button><button class="btn btn-ghost btn-sm" data-member="${u.id}:${u.member ? 'end' : '30'}" data-name="${esc(u.name)}">${u.member ? 'End membership' : '+30 days member'}</button><button class="btn btn-ghost btn-sm" data-access="${u.id}:1">+${config.passDays} days</button>${u.passUntil ? `<button class="btn btn-bad btn-sm" data-access="${u.id}:0">End pass</button>` : ''}<button class="btn btn-bad btn-sm" data-deluser="${u.id}" data-name="${esc(u.name)}" data-email="${esc(u.email)}" title="Delete this account">${ui('trash', 14)} Delete</button></div></td></tr>`).join('')}</table>` : '<div class="empty">No users found.</div>'}`;
     }
     await draw();
   }

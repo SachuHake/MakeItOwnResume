@@ -796,6 +796,25 @@ app.post('/api/admin/users/:id/access', auth, adminOnly, (req, res) => {
   res.json({ ok: true });
 });
 
+// Delete a customer account for good, with their resumes, payments, credits and career-tool data.
+// Only normal users: admin logins are removed under Admins (super admin only). The admin must send the user's email to confirm.
+app.delete('/api/admin/users/:id', auth, adminOnly, (req, res) => {
+  const u = db.prepare("SELECT id, name, email FROM users WHERE id = ? AND role = 'user'").get(req.params.id);
+  if (!u) return res.status(404).json({ error: 'User not found. Admin logins are removed under Admins.' });
+  if (String(req.body.confirm || '').trim().toLowerCase() !== u.email.toLowerCase()) return res.status(400).json({ error: 'Type the user\'s email exactly to confirm.' });
+  // Child rows go with ON DELETE CASCADE; clear them by hand too in case foreign keys are off on this database.
+  const tables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((t) => t.name);
+  for (const t of tables) {
+    if (t === 'users') continue;
+    const cols = db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
+    if (cols.includes('user_id')) db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).run(u.id);
+  }
+  if (tables.includes('referrals')) db.prepare('DELETE FROM referrals WHERE friend_id = ? OR referrer_id = ?').run(u.id, u.id);
+  db.prepare('DELETE FROM users WHERE id = ?').run(u.id);
+  console.log(`[admin] user ${u.id} deleted by admin ${req.user.id}`);
+  res.json({ ok: true });
+});
+
 // ---------- Android app download (public, for everyone) ----------
 const APK_PATH = path.join(__dirname, '..', 'dist', 'MakeItOwnResume.apk');
 app.get('/api/app-info', (req, res) => res.json({ apk: require('fs').existsSync(APK_PATH) }));
