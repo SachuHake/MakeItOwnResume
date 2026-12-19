@@ -217,6 +217,27 @@
     });
   }
   new MutationObserver(() => requestAnimationFrame(fitThumbs)).observe(document.body, { childList: true, subtree: true });
+
+  // ---------- rupee sign ----------
+  // Some browsers and phones draw ₹ from a font where it has almost no width, so it lands on top of the digits (₹5 → "₹" over "5").
+  // Every ₹ on screen is put in its own small box (.rs in theme.css) that always keeps its room, whatever font draws it.
+  const RS_SKIP = 'script,style,textarea,input,select,option,title,.rs,.resume,[contenteditable]';
+  function wrapRupees(root) {
+    if (!root || !root.querySelectorAll) return;
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.nodeValue.includes('₹') && !(n.parentElement && n.parentElement.closest(RS_SKIP)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+    const list = []; while (walk.nextNode()) list.push(walk.currentNode);
+    list.forEach((n) => {
+      const frag = document.createDocumentFragment();
+      n.nodeValue.split('₹').forEach((part, i) => {
+        if (i) { const sp = document.createElement('span'); sp.className = 'rs'; sp.textContent = '₹'; frag.appendChild(sp); }
+        if (part) frag.appendChild(document.createTextNode(part));
+      });
+      n.replaceWith(frag);
+    });
+  }
+  let rsQueued = false;
+  new MutationObserver(() => { if (!rsQueued) { rsQueued = true; requestAnimationFrame(() => { rsQueued = false; wrapRupees(document.body); }); } })
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
   window.addEventListener('resize', () => requestAnimationFrame(fitThumbs));
   // Template card: thumbnail, badge, hover actions.
   function tplCard(t, data = SAMPLE, active = false) {
@@ -1571,7 +1592,8 @@
   }
   new MutationObserver(stackTables).observe($app, { childList: true, subtree: true });
 
-  // ---------- automatic logout after 5 minutes of no activity ----------
+  // ---------- optional automatic logout after no activity ----------
+  // Off by default (sessionMinutes 0): users and admins stay logged in until they press Log out.
   // Any click, tap, key, scroll or typing counts as activity (shared by all tabs through localStorage).
   // While the person is active, the login is renewed about once a minute; after sessionMinutes (5) with
   // no activity they are logged out and sent to Log in, which brings them back to the same page.
@@ -1583,7 +1605,7 @@
   ['pointerdown', 'keydown', 'scroll', 'wheel', 'touchstart', 'input'].forEach((ev) =>
     window.addEventListener(ev, () => { if (Date.now() - markT > 5000) { markT = Date.now(); markActive(); } }, { passive: true, capture: true }));
   function idleCheck() {
-    if (!me || !store.token) return;
+    if (!me || !store.token || !config.sessionMinutes) return;
     const limit = (config.sessionMinutes || 5) * 60 * 1000, idle = Date.now() - lastActive();
     const paying = /^#\/(pay\/\d+|pass|buy\/\w+)$/.test(location.hash);
     if (idle >= limit && !paying) {

@@ -30,15 +30,15 @@ let SECRET = loadSecret();
 // index.js replaces the key with one kept in the database (when TOKEN_SECRET is not set), so logins survive
 // deploys and restarts on hosts whose disk is wiped (Render).
 function useSecret(s) { if (s && !process.env.TOKEN_SECRET) SECRET = s; }
-// A login lasts SESSION_MINUTES (default 5) after the user's last activity: every logged-in request
-// gets a renewed token (see auth() in index.js), so only an idle session runs out.
-const SESSION_MINUTES = Math.max(1, Number(process.env.SESSION_MINUTES ?? 5) || 5);
-// The page logs the user out after SESSION_MINUTES without activity, counted from their last click or key. The token is
-// renewed about once a minute while they are active, so its own clock can start up to ~75 s before that last click.
-// GRACE keeps the token valid a little longer than the page's timer, so a click after a pause never meets an
-// expired token ("Please log in again") while the page still shows the user as logged in.
+// By default a login never times out: the user stays logged in until they press Log out (or change their password).
+// The token is renewed while they use the site (see auth() in index.js), so it lasts LOGIN_DAYS (365) after the last visit.
+// SESSION_MINUTES > 0 brings back an automatic logout after that many minutes without activity.
+const SESSION_MINUTES = Math.max(0, Number(process.env.SESSION_MINUTES ?? 0) || 0);
+// With an idle logout, GRACE keeps the token valid a little longer than the page's timer, so a click after a pause
+// never meets an expired token while the page still shows the user as logged in.
 const GRACE_MS = 2 * 60 * 1000;
-const TTL_MS = SESSION_MINUTES * 60 * 1000 + GRACE_MS;
+const LOGIN_DAYS = 365;
+const TTL_MS = SESSION_MINUTES ? SESSION_MINUTES * 60 * 1000 + GRACE_MS : LOGIN_DAYS * 24 * 3600 * 1000;
 
 function b64url(buf) { return Buffer.from(buf).toString('base64url'); }
 

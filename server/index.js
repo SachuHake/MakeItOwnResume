@@ -195,7 +195,7 @@ function auth(req, res, next) {
   touchActive(user);
   // Sliding session: a token older than 30 seconds is renewed, so the login runs out only after
   // SESSION_MINUTES without any activity. The page stores the new token from this header.
-  if (Date.now() - data.iat > 30 * 1000) res.set('X-Session-Token', signToken(user));
+  if (Date.now() - data.iat > (SESSION_MINUTES ? 30 * 1000 : 24 * 3600 * 1000)) res.set('X-Session-Token', signToken(user));
   req.user = user;
   next();
 }

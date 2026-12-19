@@ -800,3 +800,9 @@ a.pill + a.pill { margin-left: 8px; }
 .del-actions .btn { flex: 1 1 140px; justify-content: center; }
 .del-actions [data-yes] { background: #dc2626; border-color: #dc2626; color: #fff; }
 .del-actions [data-yes]:hover { background: #b91c1c; color: #fff; }
+
+/* ---------- Rupee sign (see wrapRupees in app.js) ----------
+   Each ₹ sits in its own box that always keeps room for the sign, so it can never land on the digits,
+   even where the browser draws it from a font in which ₹ has no width. */
+.rs { display: inline-block; min-width: .62em; text-align: left; margin-right: .04em; letter-spacing: 0; font-style: normal;
+  font-family: Inter, Roboto, "Noto Sans", "Segoe UI", Arial, "DejaVu Sans", sans-serif; font-variant-numeric: normal; }
