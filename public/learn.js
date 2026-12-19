@@ -1,4 +1,4 @@
-// OWNOVA Education: English courses and certification courses, taught inside the app.
+// Ownix O Education: English courses and certification courses, taught inside the app.
 // Screens: the list of courses, one course (its lessons and progress) and one lesson (read, practise, quiz).
 // Loaded before app.js, which hands over its helpers (see "career tools" there).
 (window.OwnovaExt = window.OwnovaExt || []).push((c) => {
@@ -139,7 +139,7 @@
     const cert = document.getElementById('cert');
     if (cert) cert.onclick = async () => {
       const stop = busy(cert, 'Preparing…');
-      try { await download(`/api/learn/course/${k.id}/certificate`, `OWNOVA_certificate_${k.id}.pdf`); toast('Certificate downloaded'); } catch (e) { toast(e.message, true); }
+      try { await download(`/api/learn/course/${k.id}/certificate`, `Ownix-O_certificate_${k.id}.pdf`); toast('Certificate downloaded'); } catch (e) { toast(e.message, true); }
       stop();
     };
   }

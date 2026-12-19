@@ -122,8 +122,10 @@ if (!orderCols.includes('upi_txn_date')) db.exec('ALTER TABLE payment_orders ADD
 if (!db.prepare('PRAGMA table_info(users)').all().some((c) => c.name === 'phone')) db.exec('ALTER TABLE users ADD COLUMN phone TEXT');
 // Razorpay was removed: drop its saved keys.
 db.exec("DELETE FROM settings WHERE key LIKE 'razorpay_%'");
-// Rebrand: saved business / UPI payee names that still carry the old product name become OWNOVA (a custom name is kept).
-db.exec("UPDATE settings SET value = 'OWNOVA' WHERE key IN ('biz_name', 'house_upi_name') AND value IN ('Make It Own Resume', 'Resume Maker')");
+// Rebrand: saved business / UPI payee names that still carry an old product name become Ownix O (a custom name is kept).
+db.exec("UPDATE settings SET value = 'Ownix O' WHERE key IN ('biz_name', 'house_upi_name') AND value IN ('Make It Own Resume', 'Resume Maker', 'OWNOVA')");
+// Rename the old name OWNOVA to Ownix O in saved settings (sender name, email templates); upper-case only, so file names stay.
+db.exec("UPDATE settings SET value = REPLACE(value, 'OWNOVA', 'Ownix O') WHERE value LIKE '%OWNOVA%'");
 
 // First start: create the super admin from env. Older databases: the original admin becomes the super admin.
 function seedAdmin() {

@@ -1,4 +1,4 @@
-/* OWNOVA झोका: makes the browser-tab icon swing like the logo in the page.
+/* Ownix O झोका: makes the browser-tab icon swing like the logo in the page.
    Chrome does not animate SVG tab icons, so frames are drawn on a canvas. */
 (function () {
   if (!document.createElement('canvas').getContext) return;

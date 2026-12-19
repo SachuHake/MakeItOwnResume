@@ -1,4 +1,4 @@
-// OWNOVA - API + website server.
+// Ownix O - API + website server.
 const path = require('path');
 const express = require('express');
 const { db } = require('./db');
@@ -23,7 +23,7 @@ const SETTING_DEFAULTS = {
   // UPIGateway API key (portal.ekqr.in > API / Developer section)
   upigateway_key: process.env.UPIGATEWAY_KEY || '',
   // Business details shown on the Contact / Terms / Privacy pages (Google needs these to be real)
-  biz_name: process.env.BUSINESS_NAME || 'OWNOVA',
+  biz_name: process.env.BUSINESS_NAME || 'Ownix O',
   support_email: process.env.SUPPORT_EMAIL || '',
   support_phone: process.env.SUPPORT_PHONE || '',
   biz_address: process.env.BUSINESS_ADDRESS || '',
@@ -38,7 +38,7 @@ const SETTING_DEFAULTS = {
   // In-house UPI (server/houseupi.js): ON / OFF, UPI ID and payee name (super admin, Admin > Settings). .env gives the starting values.
   house_upi_on: process.env.HOUSE_UPI === '1' && (process.env.HOUSE_UPI_VPA || '').trim() ? '1' : '0',
   house_upi_vpa: (process.env.HOUSE_UPI_VPA || '').trim(),
-  house_upi_name: (process.env.HOUSE_UPI_NAME || '').trim() || 'OWNOVA',
+  house_upi_name: (process.env.HOUSE_UPI_NAME || '').trim() || 'Ownix O',
 };
 const CLOSED_DEFAULT = 'The website is closed right now. Please come back later.';
 // Login signing key: kept in the database (unless TOKEN_SECRET is set), so a deploy or restart does not log everyone out.
@@ -211,7 +211,7 @@ const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s || '');
 // ---------- public config ----------
 app.get('/api/config', (req, res) => {
   const { siteOpen, closedMessage, ...st } = settings();
-  res.json({ appName: 'OWNOVA', ...st, career: career.publicCfg(), maxResumes: MAX_RESUMES, sessionMinutes: SESSION_MINUTES, ...(!siteOpen && { closed: true, closedMessage: closedMessage || CLOSED_DEFAULT }), upi: { enabled: house.cfg().on || !!upiKey(), ...(house.cfg().on && { house: true }), ...(upi.MOCK && { mock: true }) } });
+  res.json({ appName: 'Ownix O', ...st, career: career.publicCfg(), maxResumes: MAX_RESUMES, sessionMinutes: SESSION_MINUTES, ...(!siteOpen && { closed: true, closedMessage: closedMessage || CLOSED_DEFAULT }), upi: { enabled: house.cfg().on || !!upiKey(), ...(house.cfg().on && { house: true }), ...(upi.MOCK && { mock: true }) } });
 });
 
 // Unambiguous characters for codes people read out or type (no 0/O, 1/I/L).
@@ -646,7 +646,7 @@ app.put('/api/admin/mail', auth, superOnly, async (req, res) => {
   if (!pass) return res.status(400).json({ error: 'Enter the SMTP password (for Mailjet: the Secret key).' });
   const fromEmail = (from.match(/<([^>]+)>/) || [, from])[1].trim();
   if (!isEmail(fromEmail)) return res.status(400).json({ error: 'Enter the sender email, e.g. resumemaker.noreply@gmail.com (it must be verified with your email provider).' });
-  const fromFull = /</.test(from) ? from : `"${settings().bizName || 'OWNOVA'}" <${fromEmail}>`;
+  const fromFull = /</.test(from) ? from : `"${settings().bizName || 'Ownix O'}" <${fromEmail}>`;
   try { await verifyMail({ host, port, user, pass, secure: port === 465 }); }
   catch (e) { return res.status(400).json({ error: `Could not log in to ${host}: ${String(e.message).slice(0, 160)}. Check the username and password (secret key).` }); }
   for (const [k, v] of [['host', host], ['port', String(port)], ['user', user], ['pass', pass], ['from', fromFull]]) put.run(MAIL_KEYS[k], v);
@@ -684,8 +684,8 @@ app.post('/api/admin/mail/test', auth, superOnly, async (req, res) => {
   if (!isEmail(to)) return res.status(400).json({ error: 'Enter a valid email to send the test to.' });
   if (!mailConfigured()) return res.status(400).json({ error: 'Save the email settings first.' });
   try {
-    await sendMail({ to, subject: 'OWNOVA test email', text: `This is a test email from OWNOVA.\nIf you can read this, payment and password reset emails will be delivered.\n\nSent by ${req.user.name} from Control panel > Settings.`,
-      html: `<p style="font-family:Arial,sans-serif;font-size:15px">This is a test email from <b>OWNOVA</b>.</p><p style="font-family:Arial,sans-serif;font-size:15px">If you can read this, payment and password reset emails will be delivered.</p><p style="font-family:Arial,sans-serif;font-size:13px;color:#64748b">Sent by ${String(req.user.name).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)} from Control panel &gt; Settings.</p>` });
+    await sendMail({ to, subject: 'Ownix O test email', text: `This is a test email from Ownix O.\nIf you can read this, payment and password reset emails will be delivered.\n\nSent by ${req.user.name} from Control panel > Settings.`,
+      html: `<p style="font-family:Arial,sans-serif;font-size:15px">This is a test email from <b>Ownix O</b>.</p><p style="font-family:Arial,sans-serif;font-size:15px">If you can read this, payment and password reset emails will be delivered.</p><p style="font-family:Arial,sans-serif;font-size:13px;color:#64748b">Sent by ${String(req.user.name).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)} from Control panel &gt; Settings.</p>` });
     res.json({ ok: true, to });
   } catch (e) { res.status(502).json({ error: `The email could not be sent: ${String(e.message).slice(0, 200)}` }); }
 });
@@ -706,7 +706,7 @@ app.put('/api/admin/settings', auth, superOnly, (req, res) => {
   const supportEmail = String(b.supportEmail || '').trim();
   if (supportEmail && !isEmail(supportEmail)) return res.status(400).json({ error: 'Enter a valid support email.' });
   const pairs = [['price_single', priceSingle], ['price_step', priceStep], ['price_pass', pricePass], ['pass_days', passDays], ['pass_daily_limit', passDailyLimit],
-    ['biz_name', String(b.bizName || '').trim().slice(0, 100) || 'OWNOVA'], ['support_email', supportEmail],
+    ['biz_name', String(b.bizName || '').trim().slice(0, 100) || 'Ownix O'], ['support_email', supportEmail],
     ['support_phone', String(b.supportPhone || '').replace(/[^\d+ -]/g, '').trim().slice(0, 20)], ['biz_address', String(b.bizAddress || '').trim().slice(0, 300)]];
   if (upiKeyNew) pairs.push(['upigateway_key', upiKeyNew]);
   if (b.singleOn !== undefined || b.passOn !== undefined) {
@@ -731,7 +731,7 @@ app.put('/api/admin/settings', auth, superOnly, (req, res) => {
     const on = b.houseUpiOn === undefined ? cur.on : !!b.houseUpiOn;
     if (vpa && !house.isVpa(vpa)) return res.status(400).json({ error: 'The UPI ID looks wrong. It is like name@okhdfcbank (or a 10-digit UPI number).' });
     if (on && !vpa) return res.status(400).json({ error: 'Enter your UPI ID to switch UPI payments ON.' });
-    pairs.push(['house_upi_on', on ? '1' : '0'], ['house_upi_vpa', vpa], ['house_upi_name', payee || 'OWNOVA']);
+    pairs.push(['house_upi_on', on ? '1' : '0'], ['house_upi_vpa', vpa], ['house_upi_name', payee || 'Ownix O']);
   }
   for (const [k, v] of pairs) put.run(k, String(v));
   res.json(adminSettings(req));
@@ -820,7 +820,7 @@ const APK_PATH = path.join(__dirname, '..', 'dist', 'MakeItOwnResume.apk');
 app.get('/api/app-info', (req, res) => res.json({ apk: require('fs').existsSync(APK_PATH) }));
 app.get('/download/app', (req, res) => {
   if (!require('fs').existsSync(APK_PATH)) return res.status(404).send('The Android app is not available yet.');
-  res.download(APK_PATH, 'OWNOVA.apk');
+  res.download(APK_PATH, 'Ownix-O.apk');
 });
 
 // ---------- static website ----------
@@ -871,4 +871,4 @@ function confirmOrder(order, utr, how) {
 try { deleteInactiveUsers(); } catch (e) { console.error('[cleanup]', e.message); }
 setInterval(() => { try { deleteInactiveUsers(); } catch (e) { console.error('[cleanup]', e.message); } }, 6 * 3600 * 1000).unref();
 
-app.listen(PORT, '0.0.0.0', () => console.log(`OWNOVA running on http://localhost:${PORT}`));
+app.listen(PORT, '0.0.0.0', () => console.log(`Ownix O running on http://localhost:${PORT}`));

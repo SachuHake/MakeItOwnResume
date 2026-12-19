@@ -1,4 +1,4 @@
-# OWNOVA – Make Own Your Future..! Our Support..!!
+# Ownix O – Your future, your way. We've got you.
 
 Resume builder website + Android app.
 

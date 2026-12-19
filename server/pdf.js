@@ -135,7 +135,7 @@ async function certificatePdf({ name, course, date, code, site }) {
       .meta b { display: block; color: #1e1b4b; font-size: 12pt; }
       .note { position: absolute; bottom: 17mm; left: 0; right: 0; font-size: 8.5pt; color: #94a3b8; }</style></head>
     <body><div class="frame"></div><div class="in">
-      <div class="brand">OWNOVA</div><h1>Certificate of Completion</h1><div class="sub">This certifies that</div>
+      <div class="brand">Ownix O</div><h1>Certificate of Completion</h1><div class="sub">This certifies that</div>
       <div class="name">${esc(name)}</div><div class="sub">has completed every lesson and passed every quiz of the course</div>
       <div class="course">${esc(course)}</div>
       <div class="meta"><div><b>${esc(date)}</b>Date completed</div><div><b>${esc(code)}</b>Certificate number</div></div>

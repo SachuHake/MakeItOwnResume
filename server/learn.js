@@ -142,7 +142,7 @@ function mount(app, d) {
       certNow++;
       let pdf;
       try { pdf = await certificatePdf({ name: req.user.name, course: c.title, date, code, site: siteUrl(req).replace(/^https?:\/\//, '') }); } finally { certNow--; }
-      res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="OWNOVA_certificate_${c.id}.pdf"` });
+      res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="Ownix-O_certificate_${c.id}.pdf"` });
       res.send(Buffer.from(pdf));
     } catch (e) { next(e); }
   });

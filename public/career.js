@@ -1,4 +1,4 @@
-// OWNOVA career tools: the screens for the ATS checker, cover letter, LinkedIn profile, HR emails, interview practice,
+// Ownix O career tools: the screens for the ATS checker, cover letter, LinkedIn profile, HR emails, interview practice,
 // job tracker, credits and membership. Loaded before app.js, which hands over its helpers (see "career tools" there).
 (window.OwnovaExt = window.OwnovaExt || []).push((c) => {
   const { api, esc, ui, toast, openModal, $app, fmtDate } = c;
@@ -557,7 +557,7 @@
     const save = k.pro.month * 12 - k.pro.year;
     const costs = [['cover', 'Cover letter'], ['linkedin', 'LinkedIn profile'], ['email', 'HR email'], ['interview', 'Interview pack'], ['ats', 'ATS check']];
     const prem = (k.premium || []).length;
-    $app.innerHTML = `${head('Credits and membership', 'Get more from OWNOVA', '', back('#/tools'))}
+    $app.innerHTML = `${head('Credits and membership', 'Get more from Ownix O', '', back('#/tools'))}
       <div class="wallet-card ${me.member ? 'pro' : ''}">
         <div>${admin ? `<b>Admin account</b><span>Every tool is unlimited for admins.</span>` : me.member ? `<b>${ui('star', 18)} You are a member</b><span>Unlimited career tools, unlimited resume downloads${prem ? ' and premium templates' : ''} until <b>${esc(fmtDate(me.memberUntil))}</b>.</span>`
           : `<b>${ui('zap', 18)} ${plural(info.credits ?? 0, 'credit')} left</b><span>${costs.filter(([t]) => k.costs[t] > 0).map(([t, l]) => `${l}: ${k.costs[t]}`).join(' · ') || 'All tools are free right now.'}</span>`}</div>

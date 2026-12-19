@@ -4,8 +4,8 @@ const path = require('path');
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP = 'OWNOVA';
-const TAGLINE = 'Make Own Your Future..! Our Support..!!';
+const APP = 'Ownix O';
+const TAGLINE = "Your future, your way. We've got you.";
 const DESCRIPTION = 'Make a professional, ATS-friendly resume online in minutes. 27 modern templates, free to build and preview, download a print-ready PDF';
 // The prices exactly as set in the Control panel, with only the plans that are on sale.
 const passOffer = (st) => `with the ${st.passDays}-day pass for ₹${st.pricePass} (${st.passDailyLimit ? `${st.passDailyLimit} download${st.passDailyLimit === 1 ? '' : 's'} a day` : 'unlimited downloads'})`;
@@ -92,14 +92,17 @@ function shell(title, body, st, { noindex = false, site = '', slug = '' } = {}) 
 <meta name="description" content="${esc(title)} of ${esc(st.bizName || APP)}, the online resume builder." />
 ${noindex ? '<meta name="robots" content="noindex" />' : `<link rel="canonical" href="${esc(site)}/${slug}" />`}
 <meta name="theme-color" content="#0a6272" />
-<link rel="icon" href="/ownova-swing-favicon.ico" sizes="48x48" /><link rel="icon" href="/ownova-swing-anim.svg" type="image/svg+xml" /><script src="/ownova-swing-favicon.js" defer></script>
+<link rel="icon" href="/ownova-swing-favicon.ico" sizes="48x48" /><link rel="icon" href="/ownova-swing-anim.svg" type="image/svg+xml" /><script src="/no-devtools.js"></script><script src="/ownova-swing-favicon.js" defer></script>
 <link rel="apple-touch-icon" href="/ownova-swing-apple-touch.png" />
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/ownix-name.css" />
 <style>
 :root{--ink:#1c1a26;--muted:#67636f;--line:#e3dfd6;--brand:#5326c9;--bg:#f5f3ee;--card:#fff}
 @media (prefers-color-scheme:dark){:root{--ink:#efece6;--muted:#b4afa6;--line:#34313b;--brand:#b39cff;--bg:#17151c;--card:#201e26}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header,main,footer{max-width:820px;margin:0 auto;padding:0 16px}
 header{display:flex;align-items:center;gap:10px;padding-top:18px;padding-bottom:18px}
+header .zname{padding-top:.4em;letter-spacing:.04em;font-size:22px}
 header a{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700}
 main{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px 24px}
 h1{font-size:28px;line-height:1.25;margin:0 0 6px}h2{font-size:19px;margin:26px 0 6px}
@@ -111,7 +114,7 @@ footer{padding-top:22px;padding-bottom:30px;font-size:14px;color:var(--muted)}fo
 </style>
 </head>
 <body>
-<header><a href="/"><img src="/ownova-swing-anim.svg" alt="${APP} logo" width="34" height="34" /> <span style="display:flex;flex-direction:column;line-height:1.1"><span style="letter-spacing:.06em">${APP}</span><small style="font-weight:600;color:var(--muted);font-size:11px;margin-top:3px">${TAGLINE}</small></span></a></header>
+<header><a href="/"><img src="/ownova-swing-anim.svg" alt="${APP} logo" width="42" height="42" /> <span style="display:flex;flex-direction:column;line-height:1.1"><span class="zname">Ownix<span class="zoka-o">O</span></span><small class="zoka-tag">${TAGLINE}</small></span></a></header>
 <main>${body}</main>
 <footer><nav><a href="/">Home</a>${footerLinks()}</nav>© ${new Date().getFullYear()} ${esc(st.bizName || APP)}</footer>
 </body>

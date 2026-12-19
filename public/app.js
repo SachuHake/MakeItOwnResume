@@ -1,4 +1,4 @@
-// OWNOVA (Make Own Your Future..! Our Support..!!) - single page app (website + Android app share this code).
+// Ownix O (Your future, your way. We've got you.) - single page app (website + Android app share this code).
 (function () {
   const { TEMPLATES, CATEGORIES, COLORS, SAMPLE, DEFAULT_TITLES, renderResume, PRICE_LEVELS = [] } = window.ResumeTemplates;
   const tplById = (id) => TEMPLATES.find((t) => t.id === id) || TEMPLATES[0];
@@ -372,7 +372,7 @@
       </section>
 
       <section class="home-sec">
-        <div class="sec-head center"><span class="eyebrow">Why OWNOVA</span><h2>Everything you need for a standout resume</h2></div>
+        <div class="sec-head center"><span class="eyebrow">Why Ownix O</span><h2>Everything you need for a standout resume</h2></div>
         <div class="feature-grid">${features.map(([i, t, d]) => `<div class="feature"><div class="f-ico">${ui(i, 22)}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
       </section>
 
@@ -421,9 +421,9 @@
       </section>
 
       <footer class="site-foot">
-        <div class="brand-foot"><img src="/ownova-swing-anim.svg" alt="" width="36" height="36"><div><b>OWNOVA</b><span>Make Own Your Future..! Our Support..!!</span></div></div>
+        <div class="brand-foot"><img src="/ownova-swing-anim.svg" alt="" width="36" height="36"><div><b>Ownix<span class="zoka-o">O</span></b><span>Your future, your way. We've got you.</span></div></div>
         <nav><a href="#/templates">Templates</a><a href="#/" data-pricing>Pricing</a>${me ? '<a href="#/dashboard">My resumes</a>' : ''}${appInfo.apk && !isNative() ? '<a href="/download/app" download>Android app</a>' : ''}</nav>
-        <div class="copy">© ${new Date().getFullYear()} OWNOVA</div>
+        <div class="copy">© ${new Date().getFullYear()} Ownix O</div>
       </footer>`;
     bindTplCards($app, createResume);
     const pr = $app.querySelector('[data-pricing]');
@@ -482,9 +482,9 @@
   }
 
   // Admin login: its own page at /admin (#/admin). Only admin accounts get in.
-  // OWNOVA logo + name + tagline, used on every login screen (customer and admin).
-  const BRAND_TAG = 'Make Own Your Future..! Our Support..!!';
-  const brandLock = (cls = '') => `<div class="brand-lock ${cls}"><img src="/ownova-swing-anim.svg" alt="OWNOVA logo" width="56" height="56"><div><div class="bl-name">OWN<b>OVA</b></div><div class="bl-tag">${BRAND_TAG}</div></div></div>`;
+  // Ownix O logo + name + tagline, used on every login screen (customer and admin).
+  const BRAND_TAG = "Your future, your way. We've got you.";
+  const brandLock = (cls = '') => `<div class="brand-lock ${cls}"><img src="/ownova-swing-anim.svg" alt="Ownix O logo" width="56" height="56"><div><div class="bl-name">Ownix<b class="zoka-o">O</b></div><div class="bl-tag">${BRAND_TAG}</div></div></div>`;
 
   function viewAdminLogin() {
     $app.innerHTML = `
@@ -719,7 +719,7 @@
     let r; try { r = await api('/api/referral'); } catch { return; }
     if (!r.on || !box || !document.body.contains(box)) return;
     const left = Math.max(0, r.limit - r.rewarded);
-    const msg = `I build my resume on OWNOVA. Join with my link and get ${r.friendCredits} free credits: ${r.link}`;
+    const msg = `I build my resume on Ownix O. Join with my link and get ${r.friendCredits} free credits: ${r.link}`;
     box.innerHTML = `<div class="refer-card">
       <div class="refer-top"><span class="refer-ico">${ui('gift', 24)}</span>
         <div><h3>Refer a friend</h3>
@@ -742,7 +742,7 @@
       toast('Link copied. Share it with your friends!');
     };
     const sh = document.getElementById('refShare');
-    if (sh) sh.onclick = () => navigator.share({ title: 'OWNOVA', text: msg, url: r.link }).catch(() => {});
+    if (sh) sh.onclick = () => navigator.share({ title: 'Ownix O', text: msg, url: r.link }).catch(() => {});
   }
 
   // ---------- editor ----------
@@ -1404,7 +1404,7 @@
         <label class="row" style="gap:10px;align-items:center;cursor:pointer;margin-bottom:6px"><input type="checkbox" class="tgl" role="switch" id="stHouseOn" ${st.houseUpi ? 'checked' : ''}> <b id="stHouseLbl">${st.houseUpi ? 'ON: customers pay by scanning a UPI QR code' : 'OFF: customers cannot pay by UPI QR'}</b></label>
         <div class="grid2">
           <div class="field"><label>Your UPI ID</label><input id="stHouseVpa" maxlength="320" autocomplete="off" spellcheck="false" placeholder="yourname@oksbi" value="${esc(st.houseVpa || '')}"></div>
-          <div class="field"><label>Name customers see</label><input id="stHousePayee" maxlength="50" placeholder="OWNOVA" value="${esc(st.housePayee || '')}"></div>
+          <div class="field"><label>Name customers see</label><input id="stHousePayee" maxlength="50" placeholder="Ownix O" value="${esc(st.housePayee || '')}"></div>
         </div>
         <p class="small muted" style="margin:-4px 0 8px">Customers scan a QR code and pay the plan price straight to this UPI ID, with no payment gateway. The UPI ID is never shown to them as text, only inside the QR. After paying, the customer enters the UTR and presses "I have paid"; you check your bank account and accept it in <b>Approve payments</b>.</p>
         ${st.mailReady ? '' : '<p class="small" style="margin:-4px 0 8px;color:#b45309">Email is not set up (no SMTP settings), so the "payment to approve" emails are not being sent. Payments still appear in <b>Approve payments</b>.</p>'}`;
@@ -1422,7 +1422,7 @@
           <div class="field"><label>Username <span class="muted">· Mailjet: API key</span></label><input id="mlUser" autocomplete="off" spellcheck="false" value="${esc(m.user)}"></div>
           <div class="field"><label>Password <span class="muted">· Mailjet: Secret key</span></label><input id="mlPass" type="password" autocomplete="new-password" placeholder="${m.passSet ? 'Saved. Type to replace' : 'Paste the secret key'}"></div>
         </div>
-        <div class="field"><label>Sender (From) <span class="muted">· must be verified with your email provider</span></label><input id="mlFrom" type="text" spellcheck="false" placeholder="OWNOVA &lt;resumemaker.noreply@gmail.com&gt;" value="${esc(m.from)}"></div>
+        <div class="field"><label>Sender (From) <span class="muted">· must be verified with your email provider</span></label><input id="mlFrom" type="text" spellcheck="false" placeholder="Ownix O &lt;resumemaker.noreply@gmail.com&gt;" value="${esc(m.from)}"></div>
         <div class="error" id="mlErr"></div>
         <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:6px">
           <button type="button" class="btn btn-sm btn-primary" id="mlSave">${ui('check', 15)} Save email settings</button>
@@ -1432,7 +1432,7 @@
         <p class="small muted" style="margin:0 0 8px">Saving checks the login with the email server first, so wrong details are never saved. Settings saved here are used instead of the server's SMTP settings.</p>
         ${emailTemplates(st)}`;
     }
-    // Email templates: subject + text above and below the code, per email. The OWNOVA header and the code box are always added.
+    // Email templates: subject + text above and below the code, per email. The Ownix O header and the code box are always added.
     function emailTemplates(st) {
       const T = st.mailTemplates; if (!T) return '';
       const kind = sessionStorage.getItem('mior_tplkind') || 'paid', t = T[kind] || T.paid;
@@ -1442,7 +1442,7 @@
         <div class="field"><label>Text above the ${kind === 'paid' ? 'button' : 'code'}</label><textarea id="etIntro" rows="3" maxlength="1500">${esc(t.intro)}</textarea></div>
         <div class="tpl-codebox ${kind === 'paid' ? 'is-btn' : ''}" aria-hidden="true">${kind === 'paid' ? '<span class="tpl-btn">Download my resume</span>' : '4 8 2 9 1 3'} <span class="muted small">· the ${kind === 'paid' ? 'button' : 'code box'} is always added here</span></div>
         <div class="field"><label>Text below the ${kind === 'paid' ? 'button' : 'code'}</label><textarea id="etNote" rows="4" maxlength="1500">${esc(t.note)}</textarea></div>
-        <p class="small muted" style="margin:-4px 0 8px">You can use ${(t.vars || []).map((v) => `<code>{${v}}</code>`).join(', ')}${kind === 'paid' ? ' (<code>{details}</code> says what was unlocked, e.g. the resume or the pass)' : ''}. Each new line becomes a new paragraph. The OWNOVA header, "Hi {name}," and the ${kind === 'paid' ? 'button' : 'code box'} are added automatically. ${kind === 'paid' ? 'Sent when an admin accepts a payment.' : kind === 'reset' ? 'Sent only when a customer presses Forgot password.' : 'Sent to a new admin.'} ${t.custom ? '<b>Edited</b> (✎).' : 'Using the default text.'}</p>
+        <p class="small muted" style="margin:-4px 0 8px">You can use ${(t.vars || []).map((v) => `<code>{${v}}</code>`).join(', ')}${kind === 'paid' ? ' (<code>{details}</code> says what was unlocked, e.g. the resume or the pass)' : ''}. Each new line becomes a new paragraph. The Ownix O header, "Hi {name}," and the ${kind === 'paid' ? 'button' : 'code box'} are added automatically. ${kind === 'paid' ? 'Sent when an admin accepts a payment.' : kind === 'reset' ? 'Sent only when a customer presses Forgot password.' : 'Sent to a new admin.'} ${t.custom ? '<b>Edited</b> (✎).' : 'Using the default text.'}</p>
         <div class="error" id="etErr"></div>
         <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">
           <button type="button" class="btn btn-sm btn-primary" id="etSave">${ui('check', 15)} Save template</button>

@@ -18,7 +18,7 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
-        <!-- Android 12+ system splash: OWNOVA O swinging on the light peacock wash -->
+        <!-- Android 12+ system splash: Ownix O O swinging on the light peacock wash -->
         <item name="windowSplashScreenBackground">#EEF7F6</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_swing</item>
         <item name="windowSplashScreenAnimationDuration">1300</item>

@@ -1,6 +1,6 @@
 {
   "appId": "com.makeitownresume.app",
-  "appName": "OWNOVA",
+  "appName": "Ownix O",
   "webDir": "www",
   "server": { "url": "https://makeitownresume.onrender.com", "cleartext": false, "androidScheme": "https" },
   "android": { "allowMixedContent": false }

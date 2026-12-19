@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">OWNOVA</string>
-    <string name="title_activity_main">OWNOVA</string>
+    <string name="app_name">Ownix O</string>
+    <string name="title_activity_main">Ownix O</string>
     <string name="package_name">com.makeitownresume.app</string>
     <string name="custom_url_scheme">com.makeitownresume.app</string>
 </resources>

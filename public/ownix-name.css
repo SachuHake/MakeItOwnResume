@@ -1,0 +1,60 @@
+/* Ownix O wordmark: the last O hangs on a rope from a small pivot and swings (झोका).
+   Loaded last. Screen readers still read the name as "Ownix O". */
+.zoka-o.zoka-o {
+  --rope: .44em;                      /* rope length above the O */
+  display: inline-block; position: relative;
+  margin-left: 0; line-height: 1.05;
+  font-style: normal;
+  color: var(--brand, #0a6272);
+  background: none; -webkit-background-clip: border-box; background-clip: border-box; -webkit-text-fill-color: currentColor;
+  transform-origin: 50% calc(-1 * var(--rope) + .2em);
+  animation: zoka-o 2.6s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+}
+/* the rope, from the pivot down to the top of the O */
+.zoka-o.zoka-o::before {
+  content: ""; position: absolute; left: 50%; top: calc(-1 * var(--rope) + .2em);
+  width: .085em; height: calc(var(--rope) + .02em); margin-left: -.0425em;
+  border-radius: 1em; background: currentColor;
+}
+/* the pivot the rope hangs from */
+.zoka-o.zoka-o::after {
+  content: ""; position: absolute; left: 50%; top: calc(-1 * var(--rope) + .2em);
+  width: .2em; height: .2em; margin: -.1em 0 0 -.1em;
+  border-radius: 50%; background: currentColor;
+}
+@keyframes zoka-o { from { transform: rotate(0deg); } to { transform: rotate(-20deg); } }   /* hangs straight, then swings out to the right only */
+@media (prefers-reduced-motion: reduce) { .zoka-o.zoka-o { animation: none; transform: rotate(-10deg); } }
+
+/* room above the name for the rope */
+.brand .wm-name, .brand-lock .bl-name, .brand-foot b { padding-top: .4em; }
+.brand-lock.light .bl-name .zoka-o, .brand-foot .zoka-o { color: var(--brand, #0a6272); }
+
+/* Slogan: a flowing handwritten script in the brand colours, a little tilted like it is on the swing. */
+.brand .wm-tag, .brand-lock .bl-tag, .brand-foot span, .zoka-tag {
+  font-family: 'Dancing Script', 'Segoe Script', cursive;
+  font-weight: 700; font-style: normal; letter-spacing: .01em; line-height: 1.15;
+  background: linear-gradient(100deg, var(--brand, #0a6272) 0%, #138a7a 45%, #a8700f 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--brand, #0a6272);
+  display: inline-block; transform: rotate(-2deg); transform-origin: left center;
+}
+.brand .wm-tag { font-size: 16px; margin-top: 2px; }
+.brand-lock .bl-tag { font-size: 20px; margin-top: 4px; }
+.brand-foot span { font-size: 18px; }
+.zoka-tag { font-size: 16.5px; margin-top: 2px; }
+@media (max-width: 560px) { .brand .wm-tag { font-size: 14px; } .brand-lock .bl-tag { font-size: 17.5px; } }
+
+/* Logo and name a little bigger: top bar, login screens, footer */
+.brand > img { width: 42px; height: 42px; }
+.brand { gap: 10px; }
+.brand .wm-name.wm-name { font-size: 23px; }
+.brand-lock > img { width: 66px; height: 66px; }
+.brand-lock .bl-name.bl-name { font-size: 29px; }
+.brand-foot > img { width: 42px; height: 42px; }
+.brand-foot b { font-size: 18px; }
+@media (max-width: 560px) {
+  .brand > img { width: 38px; height: 38px; }
+  .brand .wm-name.wm-name { font-size: 20px; }
+  .brand-lock > img { width: 54px; height: 54px; }
+  .brand-lock .bl-name.bl-name { font-size: 25px; }
+}

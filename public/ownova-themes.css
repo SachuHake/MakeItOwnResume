@@ -1,5 +1,5 @@
 /* =====================================================================
-   OWNOVA colour sets (loaded last)
+   Ownix O colour sets (loaded last)
 
    Each login gets one of these light colour sets, never the same one twice in
    a row for the same person (chosen by pickTheme() in app.js, set on
@@ -43,7 +43,7 @@ html[data-theme="tulsi"] {
   --e1: #0f6b4a; --e2: #5bbf8a; --e3: #a6e0c0; --e4: #e9c46a; --e5: #cdeccf; --e5a: rgba(205, 236, 207, .5); --e2a: rgba(91, 191, 138, .18);
 }
 
-/* Jamun: lavender and plum, close to the OWNOVA logo */
+/* Jamun: lavender and plum, close to the Ownix O logo */
 html[data-theme="jamun"] {
   --brand: #5b34b8; --brand-2: #5b34b8; --brand-ink: #43248f; --brand-soft: #eee9fb; --ring: rgba(91, 52, 184, .2); --edge: #2a1561;
   --iris: linear-gradient(90deg, #5b34b8, #9d84e6 35%, #e39ac4 65%, #e9c46a);
