@@ -172,6 +172,8 @@ ${st.passOn === false ? '' : `<li><b>${pass}: ₹${esc(st.pricePass)}.</b> For $
 <p>You own your resume content. You allow us to store and process it only to provide the service. Do not upload unlawful, false or someone else's personal content.</p>
 <h2>Payments</h2>
 <p>All payments are made online by UPI (Google Pay, PhonePe, Paytm, BHIM or any UPI or bank app) through UPIGateway's secure payment page. A payment unlocks downloads as soon as it is confirmed. <b>All payments are final and are not refunded</b>; see our <a href="/refund">Cancellation and Refund Policy</a>.</p>
+${st.referralOn === false ? '' : `<h2>Refer a friend</h2>
+<p>Every customer can share a personal referral link. A friend who creates a new account with it gets 5 free career-tool credits. When that friend's first payment is accepted, the customer who referred them gets 1 free resume download (worth the Simple template price; for a higher template only the difference is paid) and 5 credits${st.referralLimit ? `, for up to ${st.referralLimit} friends` : ''}. Rewards have no cash value, cannot be exchanged for money, and are lost if the account is deleted. We may withhold rewards that come from fake or duplicate accounts, and we may change or end the programme at any time; rewards already given stay.</p>`}
 <h2>Acceptable use</h2>
 <p>Do not misuse the service, including trying to break its security, scraping it, overloading it, or getting downloads without paying. We may suspend accounts that do.</p>
 <h2>Templates and the brand</h2>

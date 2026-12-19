@@ -105,6 +105,8 @@
     idcard: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2M15 12h2M7 16h6"/>',
     lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+    gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
     users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
     ticket: '<path d="M2 9a3 3 0 0 0 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 0 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
     clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
@@ -497,8 +499,10 @@
       e.preventDefault();
       const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
       try {
-        const body = { email: email.value, password: password.value, ...(mode === 'register' ? { name: document.getElementById('name').value } : {}) };
+        const refCode = (() => { try { const r = JSON.parse(localStorage.getItem('mior_ref') || 'null'); return r && Date.now() - r.at < 30 * 86400000 ? r.code : ''; } catch { return ''; } })();
+        const body = { email: email.value, password: password.value, ...(mode === 'register' ? { name: document.getElementById('name').value, ...(refCode && { ref: refCode }) } : {}) };
         const r = await api('/api/auth/' + mode, { method: 'POST', body });
+        if (mode === 'register') try { localStorage.removeItem('mior_ref'); } catch {}
         await signedIn(r);
       } catch (err) { document.getElementById('err').textContent = err.message; btn.disabled = false; }
     };
@@ -601,6 +605,7 @@
         <div class="dstat"><span class="d-ico c3">${ui('ticket', 20)}</span><div><b>${me.member && !isAdmin(me) ? 'Member' : me.passUntil ? 'Active' : 'No pass'}</b><span>${me.passUntil ? 'until ' + esc(fmtDate(me.passUntil)) : passOn() ? `${config.passDays}-day pass · ₹${config.pricePass}` : 'Pay per resume'}${me.member && !isAdmin(me) ? ' · <a href="#/upgrade">Membership</a>' : passOn() ? ` · <a href="#/pass">${me.passUntil ? 'Extend' : 'Buy'}</a>` : ''}</span></div></div>
       </div>
       <div id="hubBox"></div>
+      <div id="referBox"></div>
       <h2 class="sub-h">Your resumes</h2>
       ${full ? `<div class="notice warn small" id="resumeLimit" style="margin-bottom:12px">${ui('lock', 14)} <b>Limit reached: ${list.length} of ${maxRes} resumes.</b> Delete one (the bin button on its card) to add a new one.</div>` : ''}
       <div class="resume-grid">
@@ -623,6 +628,7 @@
         <form id="pw" class="pw-form"><input type="password" id="pwc" placeholder="Current password" required><input type="password" id="pwn" placeholder="New password (8+ characters)" title="At least 8 characters" minlength="8" required><button class="btn btn-ghost">Change password</button></form>
       </div>`;
     if (toolsOn() && careerExt.dashboard) careerExt.dashboard(document.getElementById('hubBox'));
+    if (!isAdmin(me)) referCard(document.getElementById('referBox'));
     $app.querySelectorAll('[data-full]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); toast(fullMsg, true); }));
     $app.querySelectorAll('[data-del]').forEach((b) => (b.onclick = async () => {
       if (!confirm('Delete this resume? This cannot be undone.')) return;
@@ -633,6 +639,37 @@
       try { const r = await api('/api/me/password', { method: 'POST', body: { current: pwc.value, next: pwn.value } }); if (r.token) store.token = r.token; toast('Password updated. Other devices are logged out.'); e.target.reset(); }
       catch (err) { toast(err.message, true); }
     };
+  }
+
+  // ---------- refer a friend (server/referral.js) ----------
+  async function referCard(box) {
+    let r; try { r = await api('/api/referral'); } catch { return; }
+    if (!r.on || !box || !document.body.contains(box)) return;
+    const left = Math.max(0, r.limit - r.rewarded);
+    const msg = `I build my resume on OWNOVA. Join with my link and get ${r.friendCredits} free credits: ${r.link}`;
+    box.innerHTML = `<div class="refer-card">
+      <div class="refer-top"><span class="refer-ico">${ui('gift', 24)}</span>
+        <div><h3>Refer a friend</h3>
+          <p>Your friend gets <b>${r.friendCredits} free credits</b> when they sign up with your link. When their first payment is accepted, you get <b>${r.referrerDownloads} free resume download</b> + <b>${r.referrerCredits} credits</b>${r.limit ? ` (up to ${r.limit} friends)` : ''}.</p></div></div>
+      <div class="refer-link"><input id="refLink" readonly value="${esc(r.link)}" aria-label="Your referral link">
+        <button class="btn btn-primary btn-sm" id="refCopy" type="button">${ui('copy', 15)} Copy</button>
+        <a class="btn btn-sm refer-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Share on WhatsApp</a>
+        ${navigator.share ? `<button class="btn btn-ghost btn-sm" id="refShare" type="button">More…</button>` : ''}</div>
+      <div class="refer-stats">
+        <div><b>${r.joined}</b><span>friends joined</span></div>
+        <div><b>${r.rewarded}${r.limit ? ` / ${r.limit}` : ''}</b><span>rewards earned</span></div>
+        <div><b>${r.freeDownloads}</b><span>free download${r.freeDownloads === 1 ? '' : 's'} to use</span></div>
+      </div>
+      ${r.freeDownloads ? `<p class="small muted" style="margin:10px 0 0">To use a free download, open a resume and press <b>Download</b>: the payment page shows <b>Use free download</b>. It covers the Simple template price; for a higher template you pay only the difference.</p>` : ''}
+      ${r.limit && !left ? '<p class="small muted" style="margin:8px 0 0">You have earned all your referral rewards. Thank you for spreading the word!</p>' : ''}
+    </div>`;
+    document.getElementById('refCopy').onclick = async () => {
+      const i = document.getElementById('refLink');
+      try { await navigator.clipboard.writeText(i.value); } catch { i.select(); document.execCommand('copy'); }
+      toast('Link copied. Share it with your friends!');
+    };
+    const sh = document.getElementById('refShare');
+    if (sh) sh.onclick = () => navigator.share({ title: 'OWNOVA', text: msg, url: r.link }).catch(() => {});
   }
 
   // ---------- editor ----------
@@ -986,6 +1023,8 @@
     $app.innerHTML = `
       ${head}
       ${check.changed ? `<div class="notice warn small">${ui('lock', 14)} You changed “${esc(resume.title)}” after downloading it. Your earlier payment covered the downloaded version, so this new version needs a new payment. The ${config.passDays}-day pass covers unlimited changes with ${passDl()}.</div>` : ''}
+      ${!passOnly && me.freeDownloads > 0 && !resume.upgrade && !check.premium ? `<div class="notice ok free-dl"><span>${ui('gift', 16)} You have <b>${me.freeDownloads} free download${me.freeDownloads === 1 ? '' : 's'}</b> from referring friends. ${tplLevel(resume.template) > 0 ? `It covers the Simple template price (₹${config.priceSingle}); this template is ₹${resume.price}, so you would then pay only ₹${resume.price - config.priceSingle}.` : 'It covers this resume completely.'}</span>
+        <button class="btn btn-primary btn-sm" id="useFree" type="button">Use 1 free download</button></div>` : ''}
       ${check.limitReached ? `<div class="notice warn small">${ui('clock', 14)} You have used today's ${check.dailyLimit} pass downloads. More downloads from midnight (India time), or buy this resume now.</div>` : ''}
       <p class="muted">${passOnly ? (config.upi && config.upi.house ? 'Pay with any UPI app. The pass starts as soon as we accept your payment.' : 'Pay with any UPI app. The pass starts as soon as the payment goes through.') : (config.upi && config.upi.house ? 'Choose a plan and pay with any UPI app. Your download unlocks as soon as we accept your payment.' : 'Choose a plan and pay with any UPI app. Your download unlocks as soon as the payment goes through.')}</p>
       <div class="plans">
@@ -1117,6 +1156,19 @@
       toast('Payment received! Your download is unlocked.');
     }
     $app.querySelectorAll('[data-plan]').forEach((b) => (b.onclick = () => selectPlan(b.dataset.plan)));
+    // Refer-a-friend reward: one free download on this resume (pays the Simple level; a higher template leaves the difference).
+    const useFree = document.getElementById('useFree');
+    if (useFree) useFree.onclick = async () => {
+      const higher = tplLevel(resume.template) > 0;
+      if (!confirm(higher ? `Use 1 free download on "${resume.title}"?\n\nIt covers ₹${config.priceSingle} (Simple level). You then pay only the ₹${resume.price - config.priceSingle} difference for this template.` : `Use 1 free download on "${resume.title}"?`)) return;
+      useFree.disabled = true;
+      try {
+        const r = await api(`/api/resumes/${resumeId}/use-free`, { method: 'POST', body: {} });
+        await loadMe();
+        toast(r.resume.canDownload ? 'Free download used. Your resume is unlocked: press Download PDF.' : 'Free download used. Pay the difference below to download this template.');
+        if (r.resume.canDownload) location.hash = '#/edit/' + resumeId; else viewPay(resumeId);
+      } catch (ex) { toast(ex.message, true); useFree.disabled = false; }
+    };
     selectPlan(plan);
   }
 
@@ -1411,6 +1463,13 @@
           <p class="small muted" style="margin:-4px 0 8px">In the UPIGateway portal, set the <b>Webhook URL</b> to <code class="wrap-any">${esc(st.webhookUrl)}</code> (recommended; payments also confirm without it). ${st.upiKeySet ? '<label class="small" style="display:inline-flex;gap:6px;align-items:center;margin-left:4px"><input type="checkbox" id="stUpiClear" style="width:auto"> Turn UPI payments off (remove key)</label>' : ''}</p>
           ${st.upiMock ? '<p class="small" style="margin:-4px 0 8px;color:#b45309">Mock mode is on (UPIGATEWAY_MOCK=1 in .env): payments are fake. Remove it before going live.</p>' : ''}`}
 
+          <h3 class="tbl-title" style="margin-top:10px">${ui('gift', 18)} <span>Refer a friend <span class="muted small tbl-sub">rewards for bringing new customers</span></span> <span class="badge ${st.referralOn ? 'ok' : 'bad'}">${st.referralOn ? 'ON' : 'OFF'}</span></h3>
+          <div class="grid2">
+            <label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="checkbox" class="tgl" role="switch" id="stRefOn" ${st.referralOn ? 'checked' : ''}> <span>Customers can share their referral link</span></label>
+            <div class="field"><label>Rewarded friends per customer <span class="muted">· 0 = no rewards</span></label><input id="stRefLimit" type="number" min="0" max="1000" step="1" value="${st.referralLimit}"></div>
+          </div>
+          <p class="small muted" style="margin:-4px 0 10px">A friend who signs up with a customer's link gets 5 free credits. When that friend's first payment is accepted, the customer gets 1 free resume download (Simple template price) + 5 credits.</p>
+
           <h3 class="tbl-title" style="margin-top:10px">${ui('idcard', 18)} <span>Business details <span class="muted small tbl-sub">shown on Contact, Terms and Privacy pages</span></span></h3>
           <div class="grid2">
             <div class="field"><label>Business / owner name</label><input id="stBiz" value="${esc(st.bizName || '')}" maxlength="100"></div>
@@ -1459,6 +1518,7 @@
             houseUpiOn: stHouseOn.checked, houseVpa: document.getElementById('stHouseVpa').value.trim(), housePayee: document.getElementById('stHousePayee').value.trim(),
             siteOpen: stOpen.checked, closedMessage: document.getElementById('stClosedMsg').value,
             singleOn: document.getElementById('stSingleOn').checked, passOn: document.getElementById('stPassOn').checked,
+            referralOn: document.getElementById('stRefOn').checked, referralLimit: +document.getElementById('stRefLimit').value,
             bizName: stBiz.value, supportEmail: stMail.value, supportPhone: stPhone.value, bizAddress: stAddr.value } });
           Object.assign(config, st); config.upi = { enabled: !!(st.houseUpi || st.upiKeySet || st.upiMock), house: !!st.houseUpi, mock: !!st.upiMock };
           config.closed = !st.siteOpen; config.closedMessage = st.closedMessage;
@@ -1471,7 +1531,7 @@
       const days = rows[0] && rows[0].inactiveDays;
       return `${days ? `<p class="small muted" style="margin-top:0">A user who has not used the site for <b>${days} days</b> is deleted automatically, with their resumes and payment records. Admins are never deleted, nor is anyone with a running pass or a payment waiting for approval.</p>` : ''}<div class="row" style="margin-bottom:10px"><input id="q" placeholder="Search name or email, press Enter" value="${esc(sessionStorage.getItem('mior_q') || '')}" style="max-width:320px"></div>
         ${rows.length ? `<table><tr><th>Name</th><th>Email</th><th>Joined</th><th>Last active</th><th>Resumes</th><th>Pass</th><th>Tools</th><th></th></tr>
-        ${rows.map((u) => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td class="small">${esc(fmtDate(u.createdAt))}</td><td class="small">${esc(fmtDate(u.lastActive))}</td><td>${u.resumeCount}</td>
+        ${rows.map((u) => `<tr><td>${esc(u.name)}${u.referredBy ? `<div class="small muted" title="${esc(u.referredBy.email)}">${ui('gift', 12)} via ${esc(u.referredBy.name)}${u.referredBy.rewarded ? ' · rewarded' : ''}</div>` : ''}${u.referrals && u.referrals.joined ? `<div class="small muted">${ui('users', 12)} referred ${u.referrals.joined} · rewarded ${u.referrals.rewarded}${u.referrals.freeDownloads ? ` · ${u.referrals.freeDownloads} free dl` : ''}</div>` : ''}</td><td>${esc(u.email)}</td><td class="small">${esc(fmtDate(u.createdAt))}</td><td class="small">${esc(fmtDate(u.lastActive))}</td><td>${u.resumeCount}</td>
           <td>${u.passUntil ? `<span class="badge ok">until ${esc(fmtDate(u.passUntil))}</span>` : '<span class="badge warn">none</span>'}</td>
           <td class="small">${u.member ? `<span class="badge ok">Member</span><div class="muted">until ${esc(fmtDate(u.memberUntil))}</div>` : `<b>${u.credits ?? 0}</b> credits`}</td>
           <td><div class="row"><button class="btn btn-ghost btn-sm" data-credits="${u.id}" data-name="${esc(u.name)}">± Credits</button><button class="btn btn-ghost btn-sm" data-member="${u.id}:${u.member ? 'end' : '30'}" data-name="${esc(u.name)}">${u.member ? 'End membership' : '+30 days member'}</button><button class="btn btn-ghost btn-sm" data-access="${u.id}:1">+${config.passDays} days</button>${u.passUntil ? `<button class="btn btn-bad btn-sm" data-access="${u.id}:0">End pass</button>` : ''}</div></td></tr>`).join('')}</table>` : '<div class="empty">No users found.</div>'}`;
@@ -1535,6 +1595,14 @@
 
   // ---------- boot ----------
   (async function boot() {
+    // Refer a friend: a link like /?ref=CODE is remembered (30 days) and sent with the sign-up; the address is cleaned up.
+    try {
+      const u = new URL(location.href), ref = (u.searchParams.get('ref') || '').trim();
+      if (ref) {
+        localStorage.setItem('mior_ref', JSON.stringify({ code: ref.slice(0, 12), at: Date.now() }));
+        u.searchParams.delete('ref'); history.replaceState(null, '', u.pathname + u.search + u.hash);
+      }
+    } catch {}
     try { [config, appInfo] = await Promise.all([api('/api/config'), api('/api/app-info')]); configAt = Date.now(); } catch {}
     await loadMe();
     // Opening the site (or the app) with no page in the address starts on the Templates page.

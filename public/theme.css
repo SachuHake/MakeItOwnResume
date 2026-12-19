@@ -772,3 +772,20 @@ a.pill + a.pill { margin-left: 8px; }
    almost no width, so it sits on top of the first digit. Inter draws ₹ and the digits side by side everywhere. */
 .price, .plan .price, .price-card .amt, .qr-paid span, .kpi-val, .kpi-feat .kpi-val, .tier b { font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .tier b { flex: none; white-space: nowrap; font-weight: 800; }
+
+/* ---------- Refer a friend ---------- */
+.refer-card { margin: 18px 0 6px; padding: 20px; border-radius: 20px; background: linear-gradient(135deg, #fff7ed 0%, #fdf2f8 50%, #f5f3ff 100%); border: 1px solid #f3e8ff; box-shadow: var(--shadow-sm); }
+.refer-top { display: flex; gap: 14px; align-items: flex-start; }
+.refer-top h3 { margin: 0 0 4px; font-size: 18px; }
+.refer-top p { margin: 0; color: #475569; font-size: 14px; }
+.refer-ico { flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #f59e0b, #db2777); box-shadow: 0 8px 20px rgba(219,39,119,.25); }
+.refer-link { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 12px; }
+.refer-link input { flex: 1 1 220px; min-width: 0; font-size: 13.5px; background: #fff; }
+.refer-wa { background: #25d366; color: #fff; border: 0; }
+.refer-wa:hover { background: #1ebe5b; color: #fff; }
+.refer-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.refer-stats > div { background: #fff; border: 1px solid #efe9fb; border-radius: 14px; padding: 10px 12px; text-align: center; }
+.refer-stats b { display: block; font-size: 22px; font-family: Inter, system-ui, sans-serif; font-weight: 800; color: #111827; }
+.refer-stats span { font-size: 12px; color: var(--muted); }
+.free-dl { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
+.free-dl > span { flex: 1 1 260px; }

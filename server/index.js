@@ -32,6 +32,8 @@ const SETTING_DEFAULTS = {
   plan_single_on: '1',
   plan_pass_on: '1',
   site_open: '1',
+  referral_on: '1',          // Refer a friend (server/referral.js)
+  referral_limit: '10',      // rewarded friends per person
   closed_message: '',
   // In-house UPI (server/houseupi.js): ON / OFF, UPI ID and payee name (super admin, Admin > Settings). .env gives the starting values.
   house_upi_on: process.env.HOUSE_UPI === '1' && (process.env.HOUSE_UPI_VPA || '').trim() ? '1' : '0',
@@ -66,7 +68,8 @@ function settings() {
   return { priceSingle, priceStep, priceTiers: priceTiers(priceSingle, priceStep), pricePass: +out.price_pass, passDays: +out.pass_days, passDailyLimit: +out.pass_daily_limit,
     bizName: out.biz_name, supportEmail: out.support_email, supportPhone: out.support_phone, bizAddress: out.biz_address,
     singleOn: out.plan_single_on !== '0', passOn: out.plan_pass_on !== '0',
-    siteOpen: out.site_open !== '0', closedMessage: out.closed_message };
+    siteOpen: out.site_open !== '0', closedMessage: out.closed_message,
+    referralOn: out.referral_on !== '0', referralLimit: Math.max(0, +out.referral_limit || 0) };
 }
 // The UPIGateway API key, or null when payments are not set up. Mock mode works without a key.
 function upiKey() {
@@ -179,7 +182,7 @@ const passActive = (u) => !!(u && (isAdminRole(u.role) || (u.pass_until && u.pas
 // The date downloads are covered until: the later of the pass and the membership.
 const accessUntil = (u) => [u.pass_until, u.member_until].filter((t) => t && t > sqlNow()).sort().pop() || null;
 const publicUser = (u) => u && ({ id: u.id, name: u.name, email: u.email, role: u.role, phone: u.phone || '', passUntil: passActive(u) ? (isAdminRole(u.role) ? '9999-12-31 00:00:00' : accessUntil(u)) : null, createdAt: u.created_at,
-  member: career.memberActive(u), memberUntil: !isAdminRole(u.role) && career.memberActive(u) ? u.member_until : null, credits: career.memberActive(u) ? null : career.balance(u) });
+  member: career.memberActive(u), memberUntil: !isAdminRole(u.role) && career.memberActive(u) ? u.member_until : null, credits: career.memberActive(u) ? null : career.balance(u), freeDownloads: u.free_downloads || 0 });
 
 function auth(req, res, next) {
   const token = (req.get('Authorization') || '').replace(/^Bearer\s+/i, '');
@@ -226,6 +229,8 @@ const premiumLocked = (r, user) => career.isPremium(r.template) && !career.membe
 house.configure(houseCfg);
 house.mount(app, { db, auth, adminOnly, settings, siteUrl, planAmount, tplLevel, PLAN_IDS, resumeAccess, randCode, confirmOrder, planOnSale, PLAN_OFF, premiumLocked, PREMIUM_ONLY, planLabel });
 career.mount(app, { auth, adminOnly, superOnly, templates, resumePdfText: textPdf });
+// Refer a friend: links, rewards on the friend's first accepted payment, free downloads.
+const referral = require('./referral').mount(app, { db, auth, career, settings, siteUrl, isAdminRole, resumeAccess: (r, u) => resumeAccess(r, u), rowToResume: (r, u) => rowToResume(r, u) });
 require('./learn').mount(app, { auth, certificatePdf, siteUrl });   // Education: English and certification courses
 
 // ---------- UPIGateway ----------
@@ -318,7 +323,9 @@ app.post('/api/auth/register', limitRegister, (req, res) => {
   if (sec.passwordProblem(password)) return res.status(400).json({ error: sec.passwordProblem(password) });
   if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) return res.status(409).json({ error: 'Email already registered. Please log in.' });
   const info = db.prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)').run(name, email, hashPassword(password));
-  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
+  let user = db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
+  // Signed up with a friend's link: remember the referrer and give the new user their welcome credits.
+  if (req.body.ref) { try { referral.onRegister(user, req.body.ref); user = db.prepare('SELECT * FROM users WHERE id = ?').get(user.id); } catch (e) { console.error('[referral]', e.message); } }
   res.json({ token: signToken(user), user: publicUser(user) });
 });
 
@@ -573,6 +580,8 @@ function grant(p) {
   }
   if (p.plan === 'pass15') extendPass(p.user_id, settings().passDays);
   if (career.PLAN_IDS.includes(p.plan)) career.grant(p);
+  // Refer a friend: the friend's first accepted payment rewards the person who referred them.
+  try { referral.onPaid(p.user_id); } catch (e) { console.error('[referral]', e.message); }
 }
 function extendPass(userId, days) {
   db.prepare(`UPDATE users SET pass_until = datetime(
@@ -585,7 +594,7 @@ app.get('/api/admin/users', auth, adminOnly, (req, res) => {
     SELECT u.*, (SELECT COUNT(*) FROM resumes r WHERE r.user_id = u.id) AS resume_count
     FROM users u WHERE u.role = 'user' AND (lower(u.name) LIKE ? OR lower(u.email) LIKE ?)
     ORDER BY u.id DESC LIMIT 500`).all(q, q);
-  res.json(rows.map((u) => ({ ...publicUser(u), resumeCount: u.resume_count, lastActive: u.last_active_at || u.created_at, inactiveDays: INACTIVE_DAYS })));
+  res.json(rows.map((u) => ({ ...publicUser(u), resumeCount: u.resume_count, lastActive: u.last_active_at || u.created_at, inactiveDays: INACTIVE_DAYS, referredBy: referral.referredBy(u.id), referrals: referral.stats(u) })));
 });
 
 // Customers get only "payment accepted" emails (plus a reset code when THEY press
@@ -706,6 +715,12 @@ app.put('/api/admin/settings', auth, superOnly, (req, res) => {
     pairs.push(['plan_single_on', singleOn ? '1' : '0'], ['plan_pass_on', passOn ? '1' : '0']);
   }
   if (b.siteOpen !== undefined) pairs.push(['site_open', b.siteOpen ? '1' : '0']);
+  if (b.referralOn !== undefined) pairs.push(['referral_on', b.referralOn ? '1' : '0']);
+  if (b.referralLimit !== undefined) {
+    const lim = int(b.referralLimit, 0, 1000);
+    if (lim === null) return res.status(400).json({ error: 'Friends per person must be a whole number from 0 to 1000.' });
+    pairs.push(['referral_limit', lim]);
+  }
   if (b.closedMessage !== undefined) pairs.push(['closed_message', String(b.closedMessage || '').trim().slice(0, 200)]);
   if (b.upiClear) pairs.push(['upigateway_key', '']);
   // In-house UPI: the QR pays this UPI ID. Turning it ON needs a valid UPI ID.
