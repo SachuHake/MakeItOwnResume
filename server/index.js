@@ -54,11 +54,12 @@ if (!process.env.TOKEN_SECRET) {
 // Level 0 (Simple) costs the lowest price; each level up adds price_step. Levels come from public/templates.js.
 function priceTiers(base, step) {
   const T = templates(), names = Object.fromEntries(T.CATEGORIES);
-  return T.PRICE_LEVELS.map((cat, i) => ({ cat, label: names[cat] || cat, price: base + i * step }));
+  return T.PRICE_LEVELS.map((cats, i) => ({ cat: [].concat(cats).join('+'), label: [].concat(cats).map((c) => names[c] || c).join(' & '), price: base + i * step }));
 }
+// A template's price level: the index of the level that lists its category (categories in one level share a price).
 function tplLevel(id) {
   const T = templates(), t = T.TEMPLATES.find((x) => x.id === id);
-  return Math.max(0, t ? T.PRICE_LEVELS.indexOf(t.cat) : 0);
+  return Math.max(0, t ? T.PRICE_LEVELS.findIndex((cats) => [].concat(cats).includes(t.cat)) : 0);
 }
 const levelPrice = (lvl, st) => st.priceSingle + lvl * st.priceStep;
 function settings() {
@@ -101,7 +102,10 @@ app.disable('x-powered-by');
 
 // Security headers expected of a public site (and checked by Google / payment gateways).
 app.use((req, res, next) => {
-  if (process.env.FORCE_HTTPS === '1' && !req.secure && req.method === 'GET' && !req.path.startsWith('/api/')) {
+  // Always https on the live site (Render sets RENDER; FORCE_HTTPS=1 does the same elsewhere). Pages move to https;
+  // API calls over plain http are refused, so a password or token is never sent unencrypted.
+  if ((process.env.FORCE_HTTPS === '1' || process.env.RENDER) && !req.secure && !/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.get('host') || '')) {
+    if (req.path.startsWith('/api/')) return res.status(403).json({ error: 'Please use the secure https:// address.' });
     return res.redirect(301, 'https://' + req.get('host') + req.originalUrl);
   }
   res.set({
@@ -109,8 +113,11 @@ app.use((req, res, next) => {
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'X-Frame-Options': 'SAMEORIGIN',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(self)',
+    'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+    'Cross-Origin-Resource-Policy': 'same-site',
+    'X-Permitted-Cross-Domain-Policies': 'none',
   });
-  if (req.secure) res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  if (req.secure) res.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
   next();
 });
 // Content-Security-Policy on every response: only this site's scripts run (see server/security.js).

@@ -23,7 +23,7 @@
   const singleOn = () => config.singleOn !== false, passOn = () => config.passOn !== false;
   // "₹50 for that resume or ₹199 for a 15-day pass", with only the plans that are on sale.
   // Template price levels (Control panel > Settings): Simple costs the lowest price, each level up adds the difference.
-  const tplLevel = (id) => { const t = TEMPLATES.find((x) => x.id === id); return Math.max(0, t ? PRICE_LEVELS.indexOf(t.cat) : 0); };
+  const tplLevel = (id) => { const t = TEMPLATES.find((x) => x.id === id); return Math.max(0, t ? PRICE_LEVELS.findIndex((cats) => [].concat(cats).includes(t.cat)) : 0); };
   const tplPrice = (id) => (+config.priceSingle || 0) + tplLevel(id) * (+config.priceStep || 0);
   const tiered = () => (+config.priceStep || 0) > 0;
   const tierList = () => (config.priceTiers || []).map((t) => `${t.label} ₹${t.price}`).join(' · ');
@@ -1593,7 +1593,7 @@
         const names = Object.fromEntries(CATEGORIES);
         document.getElementById('stPreview').innerHTML = `<div class="small muted" style="margin-bottom:8px">What users will see</div>
           <div class="plan active" style="margin-bottom:10px"><div class="plan-name">This resume · by template level</div>
-            <div class="tier-list">${PRICE_LEVELS.map((c, i) => `<div class="tier"><span class="tier-n">${i + 1}</span><span>${names[c] || c} <span class="muted small">(${TEMPLATES.filter((t) => t.cat === c).length})</span></span><b>₹${one + i * step}</b></div>`).join('')}</div>
+            <div class="tier-list">${PRICE_LEVELS.map((cats, i) => (cats = [].concat(cats), `<div class="tier"><span class="tier-n">${i + 1}</span><span>${cats.map((c) => names[c] || c).join(' & ')} <span class="muted small">(${TEMPLATES.filter((t) => cats.includes(t.cat)).length})</span></span><b>₹${one + i * step}</b></div>`)).join('')}</div>
             <div class="small muted">Per resume, one-time. Switching up a level after paying costs only the difference.</div></div>
           <div class="plan"><div class="plan-name">${days}-day pass</div><div class="price">₹${pass}</div><div class="small muted">${daily ? `${daily} download${daily === 1 ? '' : 's'} a day` : 'Unlimited downloads'} for ${days} days</div></div>`;
       };

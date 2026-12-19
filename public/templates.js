@@ -398,7 +398,8 @@
   }
 
   // Download price levels, cheapest first: level 1 = the lowest price set in the Control panel, each next level
-  // adds the "difference per level". A template's level is its category.
-  const PRICE_LEVELS = ['simple', 'professional', 'creative', 'elegant'];
+  // adds the "difference per level". A template's level is its category; categories listed together share a price
+  // (Simple and Elegant cost the same, the lowest price).
+  const PRICE_LEVELS = [['simple', 'elegant'], ['professional'], ['creative']];
   window.ResumeTemplates = { TEMPLATES, CATEGORIES, COLORS, SAMPLE, DEFAULT_TITLES, PRICE_LEVELS, renderResume };
 })();

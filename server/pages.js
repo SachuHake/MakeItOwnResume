@@ -92,7 +92,7 @@ function shell(title, body, st, { noindex = false, site = '', slug = '' } = {}) 
 <meta name="description" content="${esc(title)} of ${esc(st.bizName || APP)}, the online resume builder." />
 ${noindex ? '<meta name="robots" content="noindex" />' : `<link rel="canonical" href="${esc(site)}/${slug}" />`}
 <meta name="theme-color" content="#0a6272" />
-<link rel="icon" href="/ownova-swing-favicon.ico" sizes="48x48" /><link rel="icon" href="/ownova-swing-anim.svg" type="image/svg+xml" /><script src="/no-devtools.js"></script><script src="/ownova-swing-favicon.js" defer></script>
+<link rel="icon" href="/ownova-swing-favicon.ico" sizes="48x48" /><link rel="icon" href="/ownova-swing-anim.svg" type="image/svg+xml" /><script src="/https-only.js"></script><script src="/no-devtools.js"></script><script src="/ownova-swing-favicon.js" defer></script>
 <link rel="apple-touch-icon" href="/ownova-swing-apple-touch.png" />
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/ownix-name.css" />

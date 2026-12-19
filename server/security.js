@@ -46,6 +46,8 @@ function csp(req, res, next) {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'self'",
+    // on https, anything the page still asks for over http is fetched over https instead (never mixed content)
+    ...(req.secure ? ['upgrade-insecure-requests'] : []),
   ].join('; '));
   next();
 }
