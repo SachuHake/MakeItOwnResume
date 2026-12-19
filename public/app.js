@@ -1214,9 +1214,10 @@
     const tabsNow = () => [['all', 'Payments'], ...(config.upi && config.upi.house ? [['approve', 'Approve payments']] : []), ['users', 'Users'], ['career', 'Career tools'], ...(isSuper(me) ? [['admins', 'Admins'], ['settings', 'Settings']] : [])];
     let tab = sessionStorage.getItem('mior_admintab') || 'all';
     if (!tabsNow().some(([k]) => k === tab)) tab = 'all';
-    let syncedAt = 0, edited = false;
+    let edited = false;
+    let qTyped = null;
     async function draw(auto) {
-      const y = window.scrollY;
+      const y = window.scrollY, qEl = document.getElementById('q'); qTyped = auto && qEl ? qEl.value : null;
       const TABS = tabsNow();
       const [stats, rows] = await Promise.all([
         api('/api/admin/stats'),
@@ -1230,7 +1231,7 @@
       if (location.hash !== '#/admin') return;
       $app.innerHTML = `
         <div class="page-head"><div><div class="eyebrow">Control centre</div><h1>Control panel</h1></div>
-          <div class="sync-note"><span class="small muted" id="syncAt" title="The figures and lists refresh by themselves every 5 minutes">${ui('refresh', 14)} Synced ${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} · auto every 5 min</span><button class="btn btn-ghost btn-sm" id="syncNow" type="button">${ui('refresh', 14)} Refresh</button></div></div>
+          <div class="sync-note"><span class="small muted" id="syncAt" title="The figures and lists refresh by themselves every 5 minutes, with no click needed">${ui('refresh', 14)} Synced ${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} · next in <b id="syncNext">${syncLeft()}</b></span><button class="btn btn-ghost btn-sm" id="syncNow" type="button">${ui('refresh', 14)} Refresh</button></div></div>
         ${config.closed ? `<div class="card" style="border:2px solid #dc2626;color:#991b1b;margin-bottom:14px;padding:12px 16px"><b>The website is OFF.</b> Customers cannot use it. ${isSuper(me) ? 'Switch it ON in Settings.' : 'Only a super admin can switch it ON.'}</div>` : ''}
         <div class="stats kpis">
           <div class="kpi kpi-feat"><span class="kpi-ico">${ui('rupee', 22)}</span><span class="kpi-lbl">Revenue</span><b class="kpi-val">₹${Number(stats.revenue).toLocaleString('en-IN')}</b><span class="kpi-sub">from approved payments</span></div>
@@ -1248,9 +1249,9 @@
       // How many payments wait for a yes or no, on the tab itself.
       if (config.upi && config.upi.house) api('/api/admin/upi-orders?view=count').then((c) => { const b = $app.querySelector('[data-tab="approve"]'); if (b && c.review) b.textContent = `Approve payments (${c.review})`; }).catch(() => {});
       if (tab === 'settings') bindSettings();
-      syncedAt = Date.now(); edited = false;
-      if (auto) window.scrollTo(0, y);
-      document.getElementById('syncNow').onclick = () => draw();
+      edited = false;
+      if (auto) { window.scrollTo(0, y); if (qTyped != null && document.getElementById('q')) document.getElementById('q').value = qTyped; }
+      document.getElementById('syncNow').onclick = () => { nextSync = Date.now() + ADMIN_SYNC_MS; draw(); };
       $app.addEventListener('input', () => { edited = true; }, { once: true });
       $app.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; sessionStorage.setItem('mior_admintab', tab); draw(); }));
       $app.querySelectorAll('[data-access]').forEach((b) => (b.onclick = async () => {
@@ -1583,19 +1584,23 @@
           <td class="small">${u.member ? `<span class="badge ok">Member</span><div class="muted">until ${esc(fmtDate(u.memberUntil))}</div>` : `<b>${u.credits ?? 0}</b> credits`}</td>
           <td><div class="row"><button class="btn btn-ghost btn-sm" data-credits="${u.id}" data-name="${esc(u.name)}">± Credits</button><button class="btn btn-ghost btn-sm" data-member="${u.id}:${u.member ? 'end' : '30'}" data-name="${esc(u.name)}">${u.member ? 'End membership' : '+30 days member'}</button><button class="btn btn-ghost btn-sm" data-access="${u.id}:1">+${config.passDays} days</button>${u.passUntil ? `<button class="btn btn-bad btn-sm" data-access="${u.id}:0">End pass</button>` : ''}<button class="btn btn-bad btn-sm" data-deluser="${u.id}" data-name="${esc(u.name)}" data-email="${esc(u.email)}" title="Delete this account">${ui('trash', 14)} Delete</button></div></td></tr>`).join('')}</table>` : '<div class="empty">No users found.</div>'}`;
     }
+    nextSync = Date.now() + ADMIN_SYNC_MS;
     await draw();
-    // Auto refresh: every 5 minutes the open tab reloads its figures and lists (new users, payments to approve…).
-    // It waits while the admin is typing, has a popup open, or is on Settings, so nothing they are editing is lost.
+    // Auto refresh: every 5 minutes, with no click needed, the open tab reloads its figures and lists (as if Refresh
+    // were pressed). Switching tabs does not move the timer; pressing Refresh starts a new 5 minutes.
+    // It only holds off while a popup is open or Settings has changes not yet saved, so nothing being edited is lost.
     clearInterval(adminSync);
     adminSync = setInterval(() => {
       if (location.hash !== '#/admin' || !me) { clearInterval(adminSync); return; }
-      if (document.hidden || Date.now() - syncedAt < ADMIN_SYNC_MS - 1000) return;
-      const a = document.activeElement;
-      if (tab === 'settings' || edited || document.querySelector('.modal') || (a && a.matches('input,textarea,select'))) return;
+      const left = document.getElementById('syncNext');
+      if (Date.now() < nextSync) { if (left) left.textContent = syncLeft(); return; }
+      if (document.querySelector('.modal') || (tab === 'settings' && edited)) { if (left) left.textContent = 'after you save or close'; return; }
+      nextSync = Date.now() + ADMIN_SYNC_MS;
       draw(true).catch(() => {});
-    }, 15 * 1000);
+    }, 1000);
   }
-  const ADMIN_SYNC_MS = 5 * 60 * 1000; let adminSync = 0;
+  const ADMIN_SYNC_MS = 5 * 60 * 1000; let adminSync = 0, nextSync = 0;
+  const syncLeft = () => { const t = Math.max(0, Math.ceil((nextSync - Date.now()) / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 
   // ---------- tables on phones ----------
   // Every table gets its column names on each cell (data-label), so on a phone each row shows as a labelled card
