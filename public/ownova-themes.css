@@ -1,0 +1,62 @@
+/* =====================================================================
+   OWNOVA colour sets (loaded last)
+
+   Each login gets one of these light colour sets, never the same one twice in
+   a row for the same person (chosen by pickTheme() in app.js, set on
+   <html data-theme="...">). Logged out, the site is in Peacock (ownova-peacock.css).
+   Every set keeps a white-text contrast of at least 4.5:1 on its buttons.
+   ===================================================================== */
+
+/* Lotus: pink lotus, soft rose */
+html[data-theme="lotus"] {
+  --brand: #a8285f; --brand-2: #a8285f; --brand-ink: #7f1d47; --brand-soft: #fbe8f0; --ring: rgba(168, 40, 95, .2); --edge: #5c1233;
+  --iris: linear-gradient(90deg, #a8285f, #e0679b 35%, #b48be8 65%, #e8b84a);
+  --wash: linear-gradient(120deg, #fdeef3 0%, #fbeaf6 45%, #f2ecfd 78%, #fff4e2 100%);
+  --wash-solid: #fdf0f5; --wash-line: #f2d3e1; --wash-sheet: #fff7fa;
+  --e1: #b23a72; --e2: #e98bb4; --e3: #f6c3d9; --e4: #ecc65a; --e5: #c5e6cf; --e5a: rgba(197, 230, 207, .4); --e2a: rgba(233, 139, 180, .18);
+}
+
+/* Marigold: saffron and marigold orange */
+html[data-theme="marigold"] {
+  --brand: #a84a06; --brand-2: #a84a06; --brand-ink: #7d3604; --brand-soft: #fdf0e1; --ring: rgba(168, 74, 6, .2); --edge: #5a2703;
+  --iris: linear-gradient(90deg, #a84a06, #f08a24 35%, #f6c445 65%, #7cbf6a);
+  --wash: linear-gradient(120deg, #fff3e2 0%, #fdf1d8 45%, #fcebe0 78%, #eef6e3 100%);
+  --wash-solid: #fff5e8; --wash-line: #f3dcbc; --wash-sheet: #fffaf2;
+  --e1: #c2551a; --e2: #f29a4a; --e3: #fbd07a; --e4: #e9a93a; --e5: #b5dc9f; --e5a: rgba(181, 220, 159, .4); --e2a: rgba(242, 154, 74, .18);
+}
+
+/* Monsoon: sky and rain blue */
+html[data-theme="monsoon"] {
+  --brand: #1a5aa0; --brand-2: #1a5aa0; --brand-ink: #134278; --brand-soft: #e5effb; --ring: rgba(26, 90, 160, .2); --edge: #0c2c52;
+  --iris: linear-gradient(90deg, #1a5aa0, #5fa0e6 35%, #8fd3d8 65%, #e9c46a);
+  --wash: linear-gradient(120deg, #e6f2fd 0%, #e8eefb 45%, #e8f6f4 78%, #f7f1e2 100%);
+  --wash-solid: #edf5fd; --wash-line: #cfe0f3; --wash-sheet: #f6faff;
+  --e1: #1d4e9e; --e2: #6ea8e8; --e3: #a9d1f5; --e4: #e9c46a; --e5: #9ed9c8; --e5a: rgba(158, 217, 200, .4); --e2a: rgba(110, 168, 232, .18);
+}
+
+/* Tulsi: fresh leaf green */
+html[data-theme="tulsi"] {
+  --brand: #14714a; --brand-2: #14714a; --brand-ink: #0f5537; --brand-soft: #e3f3ea; --ring: rgba(20, 113, 74, .2); --edge: #083522;
+  --iris: linear-gradient(90deg, #14714a, #4fb985 35%, #b9df8f 65%, #e9c46a);
+  --wash: linear-gradient(120deg, #e5f5ec 0%, #eaf6e5 45%, #f3f7e1 78%, #fbf3df 100%);
+  --wash-solid: #ecf7f0; --wash-line: #cde6d6; --wash-sheet: #f5fbf7;
+  --e1: #0f6b4a; --e2: #5bbf8a; --e3: #a6e0c0; --e4: #e9c46a; --e5: #cdeccf; --e5a: rgba(205, 236, 207, .5); --e2a: rgba(91, 191, 138, .18);
+}
+
+/* Jamun: lavender and plum, close to the OWNOVA logo */
+html[data-theme="jamun"] {
+  --brand: #5b34b8; --brand-2: #5b34b8; --brand-ink: #43248f; --brand-soft: #eee9fb; --ring: rgba(91, 52, 184, .2); --edge: #2a1561;
+  --iris: linear-gradient(90deg, #5b34b8, #9d84e6 35%, #e39ac4 65%, #e9c46a);
+  --wash: linear-gradient(120deg, #efe9fc 0%, #ebeefc 45%, #f5ebf9 78%, #fcf1e4 100%);
+  --wash-solid: #f3effd; --wash-line: #ddd3f5; --wash-sheet: #f9f7ff;
+  --e1: #4b2a9e; --e2: #9d84e6; --e3: #cfc2f5; --e4: #e9c46a; --e5: #b9e0d3; --e5a: rgba(185, 224, 211, .4); --e2a: rgba(157, 132, 230, .18);
+}
+
+/* the first career tool's icon follows the set; the other three keep the feather's colours */
+html[data-theme] .tool-tile:nth-child(4n+1) .tt-ico, html[data-theme] .tool-tile:nth-child(4n+1) .tt-ico svg { color: var(--brand) !important; }
+html[data-theme] .kpis .kpi:nth-child(2) .kpi-val { color: var(--brand); }
+
+/* a short fade when the colours change at login */
+html.theme-fade body, html.theme-fade .card, html.theme-fade .btn, html.theme-fade .dash-hero, html.theme-fade .topbar::after {
+  transition: background-color .4s, color .4s, border-color .4s, box-shadow .4s;
+}

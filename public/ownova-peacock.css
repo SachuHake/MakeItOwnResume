@@ -1,0 +1,114 @@
+/* =====================================================================
+   OWNOVA peacock colours (loaded last, after ownova.css and ownova-3d.css)
+
+   The palette of a peacock feather: deep teal for actions, peacock blue,
+   emerald green, the gold of the feather's eye (the highlighter), and the
+   violet of the OWNOVA logo. The signature is the feather's "eye", drawn in
+   rings on the big headers, and an iridescent thread under the top bar.
+   ===================================================================== */
+:root {
+  --pc-teal: #0a6272;      /* actions */
+  --pc-teal-ink: #064653;
+  --pc-deep: #063540;      /* dark panels */
+  --pc-blue: #1d4e9e;
+  --pc-green: #11805b;
+  --pc-violet: #5326c9;    /* the logo */
+  --pc-gold: #e2b33c;
+  --brand: var(--pc-teal);
+  --brand-2: var(--pc-teal);
+  --brand-ink: var(--pc-teal-ink);
+  --brand-soft: #e2f1f1;
+  --ring: rgba(10, 98, 114, .22);
+  --edge: #03303a;
+  --ok: var(--pc-green); --ok-soft: #e3f3ec;
+  --hl: rgba(226, 179, 60, .5);
+  --iris: linear-gradient(90deg, #0a6272, #1d4e9e 30%, #5326c9 52%, #11805b 76%, #e2b33c);
+  /* the light header wash and the rings of the feather's eye (each colour set in ownova-themes.css changes these) */
+  --wash: linear-gradient(120deg, #e4f4f1 0%, #e6effb 45%, #efeafc 78%, #fcf4de 100%);
+  --wash-solid: #eef7f6; --wash-line: #d4e8e6; --wash-sheet: #f4faf9;
+  --e1: #3d5fc4; --e2: #7fa6e6; --e3: #5cc0b5; --e4: #ecc65a; --e5: #8fd6b3;
+  --e5a: rgba(143, 214, 179, .35); --e2a: rgba(127, 166, 230, .2);
+}
+
+/* an iridescent thread under the top bar */
+.topbar { border-bottom: 0; box-shadow: 0 1px 0 var(--line); }
+.topbar::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--iris); }
+.brand .wm-name b, .brand .wordmark b { color: var(--brand); }
+
+/* ---------- the feather's eye on the big headers (light) ---------- */
+/* a pale wash of the feather's colours: teal, blue, violet, a touch of gold */
+.dash-hero, .tools-hero, .learn-hero {
+  background-color: var(--wash-solid);
+  background-image: var(--wash);
+  color: var(--ink); border-color: var(--wash-line);
+}
+/* the eye takes the free space between the heading and the buttons, so it never sits under text */
+.dash-hero-in > :last-child:not(:first-child), .th-in > :last-child:not(:first-child) { order: 2; }
+.dash-hero-in::after, .th-in::after {
+  content: ''; order: 1; flex: 1 1 150px; align-self: stretch; min-height: 120px; margin: -20px 0;
+  background: radial-gradient(circle at 50% 50%,
+    var(--e1) 0 15px, var(--e2) 16px 24px, var(--e3) 25px 36px, var(--e4) 37px 41px, var(--e5) 42px 58px,
+    var(--e5a) 59px 80px, var(--e2a) 81px 102px, transparent 103px);
+}
+.dash-hero h1, .tools-hero h1, .learn-hero h1 { color: var(--ink) !important; }
+.dash-hero p, .tools-hero p, .learn-hero p { color: var(--ink-2) !important; }
+.th-wallet { background: rgba(255, 255, 255, .75); border-color: var(--wash-line); color: var(--ink); }
+.th-wallet:hover { background: #fff; border-color: var(--brand); }
+.th-login { color: var(--brand); }
+/* the second sheet under the header, in the palest teal */
+.dash-hero, .tools-hero { box-shadow: 0 7px 0 -3px var(--wash-sheet), 0 7px 0 -2px var(--ring), 0 20px 28px -20px rgba(28, 26, 38, .3); }
+@media (max-width: 700px) {
+  /* phones: a small eye in the top corner, clear of the words */
+  .dash-hero-in::after, .th-in::after { display: none; }
+  .dash-hero, .tools-hero, .learn-hero {
+    background-image:
+      radial-gradient(circle at calc(100% - 34px) 34px,
+        var(--e1) 0 8px, var(--e2) 9px 13px, var(--e3) 14px 19px, var(--e4) 20px 22px, var(--e5) 23px 30px, var(--e5a) 31px 38px, transparent 39px),
+      var(--wash);
+  }
+  .dash-hero h1, .tools-hero h1 { padding-right: 64px; }
+}
+
+/* ---------- login side panel (light) ---------- */
+.auth-side {
+  color: var(--ink);
+  background-color: var(--wash-solid);
+  background-image:
+    radial-gradient(circle at 85% 88%, var(--e1) 0 24px, var(--e2) 25px 38px, var(--e3) 39px 55px, var(--e4) 56px 62px, var(--e5) 63px 88px, var(--e5a) 89px 124px, transparent 125px),
+    var(--wash);
+}
+.auth-side h1, .auth-side h2, .auth-side h3 { color: var(--ink) !important; }
+.auth-side p, .auth-side li, .ticks.light { color: var(--ink-2) !important; }
+.ticks.light .ui-ico { color: var(--brand); background: var(--brand-soft); }
+.brand-lock.light .bl-name { color: var(--ink); }
+.brand-lock.light .bl-name b { color: var(--brand); }
+.brand-lock.light .bl-tag { color: var(--ink-2); }
+.ap { box-shadow: 0 24px 34px -16px rgba(10, 60, 80, .35); }
+
+/* ---------- the colours at work ---------- */
+.tool-tile:nth-child(4n+1) .tt-ico { --pc-teal: var(--brand); }
+/* each career tool takes one feather colour for its icon */
+.tool-tile:nth-child(4n+1) .tt-ico, .tool-tile:nth-child(4n+1) .tt-ico svg { color: var(--pc-teal) !important; }
+.tool-tile:nth-child(4n+2) .tt-ico, .tool-tile:nth-child(4n+2) .tt-ico svg { color: var(--pc-blue) !important; }
+.tool-tile:nth-child(4n+3) .tt-ico, .tool-tile:nth-child(4n+3) .tt-ico svg { color: var(--pc-violet) !important; }
+.tool-tile:nth-child(4n+4) .tt-ico, .tool-tile:nth-child(4n+4) .tt-ico svg { color: var(--pc-green) !important; }
+/* control panel figures: one colour each */
+.kpis .kpi:nth-child(2) .kpi-val { color: var(--pc-teal); }
+.kpis .kpi:nth-child(3) .kpi-val { color: var(--pc-blue); }
+.kpis .kpi:nth-child(4) .kpi-val { color: var(--pc-green); }
+.kpis .kpi:nth-child(5) .kpi-val { color: var(--pc-violet); }
+.kpis .kpi:nth-child(6) .kpi-val { color: #8a6410; }
+.admin-tabs button.active { border-bottom-color: var(--brand); }
+/* the tabs and filters underline in the feather's colours */
+.filters button.active, .filters button.active:hover { background: var(--brand); border-color: var(--brand); }
+.filters button.active { box-shadow: 0 2px 0 var(--edge); }
+.chip { background: var(--brand-soft); color: var(--brand-ink); }
+.plan.active { border-color: var(--brand); box-shadow: 0 3px 0 var(--brand), var(--sheet-up); }
+.price-card.featured { border-color: var(--brand); }
+.j-step.done { background: #e3f3ec; }
+.user-chip .av, .nc-ico { background: var(--brand); }
+.refer-ico { color: var(--pc-green); }
+.lc-mark { color: var(--pc-blue) !important; }
+.sub-h svg { color: var(--brand); }
+.notice.info { background: var(--brand-soft); color: var(--brand-ink); border-color: var(--wash-line); }
+::selection { background: rgba(226, 179, 60, .45); }

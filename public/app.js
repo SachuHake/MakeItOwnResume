@@ -124,7 +124,29 @@
   };
   const ui = (name, size = 18) => `<svg class="ui-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${UI[name] || ''}</svg>`;
 
+  // ---------- colour set per login ----------
+  // Every login gets a new light colour set (ownova-themes.css), never the same one twice in a row for that person.
+  // The choice is kept on this device per user, so it stays the same until they log out and in again.
+  // Logged out, the site shows Peacock.
+  const THEMES = ['peacock', 'lotus', 'marigold', 'monsoon', 'tulsi', 'jamun'];
+  const themeKey = () => me && 'mior_theme_' + me.id;
+  function applyTheme() {
+    let t = null; try { t = me && localStorage.getItem(themeKey()); } catch {}
+    const el = document.documentElement;
+    if (t && t !== 'peacock' && THEMES.includes(t)) { if (el.dataset.theme !== t) el.dataset.theme = t; }
+    else if (el.dataset.theme) delete el.dataset.theme;
+  }
+  function pickTheme() {
+    if (!me) return;
+    let prev = 'peacock'; try { prev = localStorage.getItem(themeKey()) || 'peacock'; } catch {}
+    const choices = THEMES.filter((t) => t !== prev), t = choices[Math.floor(Math.random() * choices.length)];
+    try { localStorage.setItem(themeKey(), t); } catch {}
+    document.documentElement.classList.add('theme-fade'); setTimeout(() => document.documentElement.classList.remove('theme-fade'), 600);
+    applyTheme();
+  }
+
   function renderNav() {
+    applyTheme();
     const h = location.hash || '#/';
     const link = (href, label, icon) => `<a href="${href}" title="${label}" aria-label="${label}" class="${h.startsWith(href) && href !== '#/' ? 'active' : ''}">${icon ? ui(icon, 16) : ''}<span>${label}</span></a>`;
     const chip = () => `<span class="user-chip" title="${esc(me.email)}"><span class="av">${esc((me.name || '?').trim()[0] || '?').toUpperCase()}</span><span class="nm">${esc((me.name || '').trim())}</span>${isAdmin(me) ? `<span class="role-tag ${me.role}">${ROLE_LABEL[me.role]}</span>` : ''}</span>`;
@@ -218,6 +240,34 @@
     });
   }
   new MutationObserver(() => requestAnimationFrame(fitThumbs)).observe(document.body, { childList: true, subtree: true });
+
+  // ---------- 3D tilt ----------
+  // On a computer with a mouse, resume, template, tool, course and plan cards tilt toward the pointer and a soft light
+  // follows it (styles in ownova-3d.css). Phones, touch screens and "reduce motion" keep them flat.
+  (function tilt3d() {
+    if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const SEL = '.tpl-card, .r-card, .tool-tile, .l-card, .plan, .price-card', MAX = 6;
+    let cur = null, raf = 0, last = null;
+    const reset = (el) => { el.classList.remove('is-tilting'); el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); };
+    document.addEventListener('pointerover', (e) => { const el = e.target.closest && e.target.closest(SEL); if (el) el.classList.add('tilt3d'); }, { passive: true });
+    document.addEventListener('pointermove', (e) => {
+      const el = e.target.closest && e.target.closest(SEL);
+      if (cur && cur !== el) reset(cur);
+      cur = el; last = e;
+      if (!el || raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0; if (!cur || !last) return;
+        const r = cur.getBoundingClientRect(), x = (last.clientX - r.left) / r.width, y = (last.clientY - r.top) / r.height;
+        cur.classList.add('tilt3d', 'is-tilting');
+        const m = cur.matches('.plan, .price-card') ? 3 : MAX;   // cards full of text tilt less, so the words stay crisp
+        cur.style.setProperty('--ry', ((x - .5) * 2 * m).toFixed(2) + 'deg');
+        cur.style.setProperty('--rx', ((.5 - y) * 2 * m).toFixed(2) + 'deg');
+        cur.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); cur.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      });
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { if (cur) reset(cur); cur = null; }, { passive: true });
+    window.addEventListener('blur', () => { if (cur) reset(cur); cur = null; });
+  })();
 
   // ---------- rupee sign ----------
   // Some browsers and phones draw ₹ from a font where it has almost no width, so it lands on top of the digits (₹5 → "₹" over "5").
@@ -461,6 +511,7 @@
         const r = await api('/api/auth/login', { method: 'POST', body: { email: email.value, password: password.value } });
         store.token = r.token; await loadMe();
         if (!isAdmin(me)) { store.token = null; me = null; renderNav(); throw new Error('This login is only for admins.'); }
+        pickTheme();
         toast(`Welcome back, ${me.name}`);
         sessionStorage.removeItem('mior_next');
         location.hash = '#/admin'; route();
@@ -503,7 +554,7 @@
     $app.querySelector('.pw-toggle').onclick = (e) => { const i = document.getElementById('password'); i.type = i.type === 'password' ? 'text' : 'password'; e.currentTarget.classList.toggle('on'); };
     // Logged in (log in or sign-up): carry on where the visitor was going.
     async function signedIn(r) {
-        store.token = r.token; await loadMe();
+        store.token = r.token; await loadMe(); pickTheme();
         toast(mode === 'login' ? `Welcome back, ${me.name}` : `Account created${toolsOn() && me.credits ? `. You have ${me.credits} free credits for the career tools` : ''}`);
         const newTpl = sessionStorage.getItem('mior_newtpl'); sessionStorage.removeItem('mior_newtpl');
         const next = sessionStorage.getItem('mior_next'); sessionStorage.removeItem('mior_next');
@@ -615,10 +666,10 @@
       <section class="dash-hero">
         <div class="mesh"><i class="m1"></i><i class="m2"></i></div>
         <div class="dash-hero-in">
-          <div><div class="eyebrow light">My workspace</div><h1>Hi, ${first} 👋</h1>
+          <div><div class="eyebrow light">My workspace</div><h1>Hi, <span class="nm">${first}</span></h1>
           <p>${me.member && !isAdmin(me) ? `You are a member until <b>${esc(fmtDate(me.memberUntil))}</b>: unlimited career tools and resume downloads.` : me.passUntil ? `Your ${config.passDays}-day pass is active until <b>${esc(fmtDate(me.passUntil))}</b>: ${passDl()}, any resume.` : 'Build and preview for free. Pay only when you download.'}</p></div>
           <div class="row" style="gap:10px;flex-wrap:wrap"><a class="btn btn-white btn-lg" id="newResumeBtn" href="#/templates" ${full ? 'data-full="1" aria-disabled="true" style="opacity:.6"' : ''}>${ui('plus', 18)} New resume</a>
-            ${isAdmin(me) || !passOn() || me.member ? '' : `<a class="btn btn-ghost btn-lg" id="passBtn" href="#/pass" style="background:#ffffff26;color:#fff;border-color:#ffffff66">${ui('ticket', 18)} ${me.passUntil ? 'Extend pass' : 'Get the pass'}</a>`}</div>
+            ${isAdmin(me) || !passOn() || me.member ? '' : `<a class="btn btn-ghost btn-lg" id="passBtn" href="#/pass">${ui('ticket', 18)} ${me.passUntil ? 'Extend pass' : 'Get the pass'}</a>`}</div>
         </div>
       </section>
       <div class="dash-stats">

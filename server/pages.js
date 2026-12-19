@@ -95,18 +95,18 @@ ${noindex ? '<meta name="robots" content="noindex" />' : `<link rel="canonical" 
 <link rel="icon" href="/ownova-favicon.ico" sizes="48x48" /><link rel="icon" href="/ownova-logo.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/ownova-apple-touch.png" />
 <style>
-:root{--ink:#1e1b4b;--muted:#5b5876;--line:#e7e5f4;--brand:#6d28d9;--bg:#faf9ff;--card:#fff}
-@media (prefers-color-scheme:dark){:root{--ink:#ecebff;--muted:#b3b0cc;--line:#2e2b48;--brand:#a78bfa;--bg:#110f1f;--card:#1a1730}}
+:root{--ink:#1c1a26;--muted:#67636f;--line:#e3dfd6;--brand:#5326c9;--bg:#f5f3ee;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--ink:#efece6;--muted:#b4afa6;--line:#34313b;--brand:#b39cff;--bg:#17151c;--card:#201e26}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header,main,footer{max-width:820px;margin:0 auto;padding:0 16px}
 header{display:flex;align-items:center;gap:10px;padding-top:18px;padding-bottom:18px}
 header a{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700}
-main{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 24px}
+main{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px 24px}
 h1{font-size:28px;line-height:1.25;margin:0 0 6px}h2{font-size:19px;margin:26px 0 6px}
 .muted{color:var(--muted);font-size:14px}a{color:var(--brand)}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px}dt{font-weight:600}dd{margin:0;overflow-wrap:anywhere}
 footer{padding-top:22px;padding-bottom:30px;font-size:14px;color:var(--muted)}footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px}
-.ok{font-size:44px}.btn{display:inline-block;background:var(--brand);color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600}
+.ok{font-size:44px}.btn{display:inline-block;background:var(--brand);color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600}
 @media (max-width:560px){main{padding:22px 16px}dl{grid-template-columns:1fr}dd{margin-bottom:8px}}
 </style>
 </head>
