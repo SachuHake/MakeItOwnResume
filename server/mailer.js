@@ -29,8 +29,41 @@ function transportFor(c) {
   }
   return cached.transport;
 }
-// Checks the login to the SMTP server (Control panel > Settings > Test).
-async function verifyMail(c = current()) { if (!c.host) throw new Error('No SMTP server is set.'); await transportFor(c).verify(); return true; }
+// Mailjet: send over HTTPS with its Send API instead of SMTP. Hosts such as Render's free plan block outgoing SMTP
+// ports (25, 465, 587), so SMTP times out there; HTTPS (port 443) always works. Same API key and secret key.
+const isMailjet = (c) => /(^|\.)mailjet\.com$/i.test(c.host || '');
+const MJ = 'https://api.mailjet.com';
+async function mailjet(c, path, body) {
+  const r = await fetch(MJ + path, {
+    method: body ? 'POST' : 'GET', signal: AbortSignal.timeout(15000),
+    headers: { Authorization: 'Basic ' + Buffer.from(`${c.user}:${c.pass}`).toString('base64'), ...(body && { 'Content-Type': 'application/json' }) },
+    body: body && JSON.stringify(body),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401) throw new Error('Mailjet refused the API key / secret key (401)');
+  if (!r.ok) {
+    const m = data.Messages && data.Messages[0] && data.Messages[0].Errors && data.Messages[0].Errors[0];
+    throw new Error(`Mailjet: ${(m && (m.ErrorMessage || m.ErrorCode)) || data.ErrorMessage || r.status}`);
+  }
+  return data;
+}
+function parseFrom(from) {
+  const m = String(from).match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
+  return m ? { Email: m[2].trim(), Name: m[1].trim() || undefined } : { Email: String(from).trim() };
+}
+async function sendViaMailjet(c, { to, subject, text, html }) {
+  const To = String(to).split(',').map((e) => e.trim()).filter(Boolean).map((Email) => ({ Email }));
+  const data = await mailjet(c, '/v3.1/send', { Messages: [{ From: parseFrom(c.from), To, ReplyTo: { Email: REPLY_TO }, Subject: subject, TextPart: text, ...(html && { HTMLPart: html }) }] });
+  const st = data.Messages && data.Messages[0] && data.Messages[0].Status;
+  if (st !== 'success') throw new Error(`Mailjet did not accept the email (${st || 'unknown'})`);
+}
+
+// Checks the login (Control panel > Settings > Save): Mailjet through its API, others through SMTP.
+async function verifyMail(c = current()) {
+  if (!c.host) throw new Error('No SMTP server is set.');
+  if (isMailjet(c)) { await mailjet(c, '/v3/REST/sender?Limit=1'); return true; }
+  await transportFor(c).verify(); return true;
+}
 
 // Every email is a no-reply email: it says so at the bottom, and replies go to a no-reply address (MAIL_REPLY_TO to change).
 const NO_REPLY = 'This is an automated email. Please do not reply to it.';
@@ -40,7 +73,8 @@ async function sendMail({ to, subject, text, html }) {
   text = `${text.replace(/\s+$/, '')}\n\n${NO_REPLY}\n`;
   const foot = `<p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#94a3b8;text-align:center;margin:16px 0">${NO_REPLY}</p>`;
   if (html) html = html.includes('</body>') ? html.replace('</body>', foot + '</body>') : html + foot;
-  await transportFor(c).sendMail({ from: c.from, replyTo: REPLY_TO, to, subject, text, html });
+  if (c.host && isMailjet(c)) await sendViaMailjet(c, { to, subject, text, html });
+  else await transportFor(c).sendMail({ from: c.from, replyTo: REPLY_TO, to, subject, text, html });
   if (!c.host) console.log(`\n[mail] SMTP not configured, so this email was NOT sent. It would have gone to ${to}:\n  Subject: ${subject}\n  ${text.replace(/\n/g, '\n  ')}\n`);
   return { sent: !!c.host };
 }
