@@ -1,0 +1,82 @@
+/* Ownix O motion (loaded last). Only transform-type properties and opacity move, so it stays smooth on phones.
+   The classes are added by motion.js when a screen opens; typing, filtering and auto-refresh never animate. */
+:root {
+  --m-out: cubic-bezier(.23, 1, .32, 1);      /* strong ease-out: things arriving */
+  --m-io: cubic-bezier(.77, 0, .175, 1);       /* on-screen movement */
+}
+@keyframes m-fade { from { opacity: 0; } }
+@keyframes m-rise { from { opacity: 0; translate: 0 10px; } }
+@keyframes m-card { from { opacity: 0; translate: 0 16px; scale: .985; } }
+@keyframes m-pop  { from { opacity: 0; translate: 0 8px; scale: .96; } }
+@keyframes m-float { from { translate: 0 0; } to { translate: 0 -9px; } }
+
+/* ---------- a new screen: quick fade and small rise ---------- */
+#app.m-page > * { animation: m-rise 240ms var(--m-out) backwards; }
+
+/* ---------- cards on a new screen arrive in a short cascade (delay set per card) ---------- */
+.m-item { animation: m-rise 340ms var(--m-out) backwards; animation-delay: var(--d, 0ms); }
+
+/* ---------- login / sign-up ---------- */
+#app.m-page > .auth-shell.m-auth { animation: m-card 520ms var(--m-out) backwards; }
+.m-auth .m-in { animation: m-rise 460ms var(--m-out) backwards; animation-delay: var(--d, 0ms); }
+.auth-shell.m-swap .auth-main { animation: m-rise 260ms var(--m-out) backwards; }   /* Log in <-> Sign up: only the form changes */
+.auth-shell.m-swap, #app.m-page > .auth-shell.m-swap { animation: none; }
+/* the two sample resumes drift gently (decorative; this screen is seen rarely) */
+.auth-papers .ap1 { animation: m-float 6.5s ease-in-out infinite alternate; }
+.auth-papers .ap2 { animation: m-float 5.2s ease-in-out -2.4s infinite alternate-reverse; }
+/* fields respond to focus */
+.input-ico svg { transition: color 160ms ease, scale 160ms var(--m-out); }
+.input-ico:focus-within svg { color: var(--brand); scale: 1.08; }
+
+/* ---------- pop-ups: grow in from slightly smaller, leave a bit faster ---------- */
+.modal { animation: m-fade 200ms ease-out backwards; }
+.modal .modal-panel { animation: m-pop 260ms var(--m-out) backwards; }
+.modal.m-out { opacity: 0; transition: opacity 150ms ease-out; pointer-events: none; }
+.modal.m-out .modal-panel { scale: .97; transition: scale 150ms ease-out; }
+
+/* ---------- messages at the bottom slide up smoothly ---------- */
+.toast { transition: transform 420ms var(--m-out), opacity 260ms ease, visibility 420ms; }
+
+/* ---------- buttons ---------- */
+/* main buttons: a soft light sweeps across on hover (mouse only; phones skip it) */
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary { overflow: hidden; isolation: isolate; }
+  .btn-primary::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .26) 50%, transparent 70%);
+    translate: -110% 0;
+  }
+  .btn-primary:hover:not(:disabled)::after { translate: 110% 0; transition: translate 700ms var(--m-io); }
+}
+/* ripple from the press point (motion.js adds the span); the button clips it */
+.btn { overflow: hidden; isolation: isolate; }
+.m-ripple { position: absolute; border-radius: 50%; pointer-events: none; z-index: -1; background: currentColor; opacity: 0; }
+.btn-primary .m-ripple { background: #fff; }
+/* busy: a light bar runs along the bottom of the button until the work is done */
+@keyframes m-busy { from { translate: -100% 0; } to { translate: 250% 0; } }
+.btn.m-busy::before {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 40%; border-radius: 3px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .95), transparent);
+  animation: m-busy 900ms var(--m-io) infinite;
+}
+.btn-ghost.m-busy::before, .btn-white.m-busy::before { background: linear-gradient(90deg, transparent, var(--brand), transparent); }
+/* section headings on the home page rise in when scrolled to */
+.m-sec { animation: m-rise 560ms var(--m-out) backwards; }
+
+/* on/off switches: the knob stretches while pressed, like a phone switch */
+.tgl::after { transition: left .2s var(--m-out), width .16s var(--m-out); }
+.tgl:active::after { width: 27px; }
+.tgl:checked:active::after { left: 18px; }
+
+/* ---------- "reduce motion": soft fades only, nothing moves ---------- */
+@media (prefers-reduced-motion: reduce) {
+  #app.m-page > *, .m-item, .m-auth .m-in, .auth-shell.m-swap .auth-main, #app.m-page > .auth-shell.m-auth, .modal .modal-panel { animation-name: m-fade; }
+  .auth-papers .ap1, .auth-papers .ap2 { animation: none; }
+  .input-ico:focus-within svg { scale: none; }
+  .modal.m-out .modal-panel { scale: none; }
+  .btn-primary::after { display: none; }
+  .m-sec { animation-name: m-fade; }
+  .btn.m-busy::before { animation: none; width: 100%; opacity: .5; }
+  .tgl:active::after { width: 22px; }
+  .tgl:checked:active::after { left: 23px; }
+}

@@ -303,7 +303,8 @@
     const wrap = document.createElement('div');
     wrap.className = 'modal';
     wrap.innerHTML = `<div class="modal-panel ${wide ? 'wide' : ''}" role="dialog" aria-modal="true"><button class="modal-x" aria-label="Close">✕</button>${html}</div>`;
-    const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+    // Closing fades out quickly (motion.css), then the pop-up is removed.
+    const close = () => { if (wrap.classList.contains('m-out')) return; document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; wrap.classList.add('m-out'); setTimeout(() => wrap.remove(), 150); };
     const onKey = (e) => { if (e.key === 'Escape') close(); };
     wrap.addEventListener('click', (e) => { if (e.target === wrap || e.target.classList.contains('modal-x')) close(); });
     document.addEventListener('keydown', onKey);
@@ -1645,7 +1646,7 @@
       if (location.hash !== '#/admin' || !me) { clearInterval(adminSync); return; }
       const left = document.getElementById('syncNext');
       if (Date.now() < nextSync) { if (left) left.textContent = syncLeft(); return; }
-      if (document.querySelector('.modal') || (tab === 'settings' && edited)) { if (left) left.textContent = 'after you save or close'; return; }
+      if (document.querySelector('.modal:not(.m-out)') || (tab === 'settings' && edited)) { if (left) left.textContent = 'after you save or close'; return; }
       nextSync = Date.now() + ADMIN_SYNC_MS;
       draw(true).catch(() => {});
     }, 1000);
